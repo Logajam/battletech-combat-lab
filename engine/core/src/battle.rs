@@ -180,6 +180,12 @@ pub struct Battle {
     /// player can replan, orchestrator.rs `mine_replan`)
     pub mine_hit: bool,
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
+    /// the leg and swarm attacks declared this Weapon Attack Phase (`anti_mech`)
+    pub assaults: Vec<(UnitId, UnitId, crate::anti_mech::Assault)>,
+    /// the last blow a vehicle took: what infantry inside takes with a Cargo/Infantry critical hit (TW p.194)
+    pub blow: (i64, crate::mech_state::DamageType),
+    /// did the move being made end before its planned hex (a fall, a slide): nobody gets off then (TW p.225)
+    pub cut_short: bool,
     /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
     /// attacks at hexes): (attacker, target unit or hex label, weapon name, number, parts). Never rolls.
     pub decl_math: Vec<(UnitId, DeclTarget, String, i64, crate::tn_parts::Parts)>,
@@ -199,6 +205,12 @@ pub struct Battle {
     pub piloting: i64,
     /// The unit whose Piloting is set by `with_piloting` now: the PSR lines name it (Daniel, 2026-12-09: "PSR's in the log are still missing labels that let you know which unit is taking the PSR")
     pub psr_unit: Option<UnitId>,
+    /// the shot being resolved fires armor-piercing rounds: its critical modifier, for a vehicle's hit (`vehicle_crits::Shot`)
+    pub shot_ap: Option<i64>,
+    /// is the attack being resolved a torpedo's?
+    pub shot_torpedo: bool,
+    /// the shot being resolved comes from under water: a ship on the surface it damages is breached as easily as a boat below (TW p.198)
+    pub shot_below: bool,
     /// the named items of the modifier the NEXT `roll_psrs` is given (Daniel, 2026-12-10, GATOR for every calculated number); taken by that roll
     pub psr_items: crate::tn_parts::Parts,
     /// hazards._IN_PHASE
@@ -309,7 +321,14 @@ impl Battle {
         table
     }
 
-    pub fn new(cfg: Config, board: Board, units: Vec<Mech>, dice: Box<dyn Dice>) -> Battle {
+    pub fn new(cfg: Config, board: Board, mut units: Vec<Mech>, dice: Box<dyn Dice>) -> Battle {
+        crate::flight::ready(&board, &mut units);
+        // an Omni 'Mech's handholds are for battle armor (TW p.227): with no infantry about, its saved state is what it always was
+        if units.iter().all(|m| m.infantry().is_none()) {
+            units.iter_mut().for_each(|m| m.omni = false);
+        }
+        crate::vehicle_move::ready(&cfg, &mut units);
+        crate::proto::muster(&cfg, &mut units);
         let piloting = if cfg.has("PILOTING") { cfg.i("PILOTING") } else { 5 };
         let team_cfgs = crate::team_settings::build(&cfg);
         Battle {
@@ -336,6 +355,9 @@ impl Battle {
             stand_walk: None,
             mine_hit: false,
             fire_declared: Vec::new(),
+            assaults: Vec::new(),
+            blow: (0, crate::mech_state::DamageType::Physical),
+            cut_short: false,
             decl_math: Vec::new(),
             minefields: Vec::new(),
             chaff: Default::default(),
@@ -345,6 +367,9 @@ impl Battle {
             turn: 0,
             piloting,
             psr_unit: None,
+            shot_ap: None,
+            shot_torpedo: false,
+            shot_below: false,
             psr_items: Vec::new(),
             hazards_in_phase: false,
             replay: None,
@@ -436,6 +461,11 @@ impl Battle {
 
 impl Battle {
     /// `_with_piloting(mech, fn)`: piloting_rolls reads one global PILOTING; set it to this mech's own skill for the call.
+    /// The level unit `u`'s base would be at in hex `label`: the ground, or for a unit that rides on it the water's surface (`los::Rides`).
+    pub fn level_at(&self, u: UnitId, label: &str) -> i64 {
+        self.units[u].height().rides.base(&self.board.hexes[label])
+    }
+
     pub fn with_piloting<R>(&mut self, u: UnitId, f: impl FnOnce(&mut Battle) -> R) -> R {
         let saved = (self.piloting, self.psr_unit);
         self.piloting = self.units[u].piloting;

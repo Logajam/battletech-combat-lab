@@ -525,8 +525,17 @@ pub fn range_stealth_bonus(target: &Mech) -> [(&'static str, i64); 3] {
     [("short", count * 0), ("medium", count), ("long", count * 2)]
 }
 
-/// TN bonus for every attack against a target with an active Void-Signature System.
+
+/// What `void_signature_modifier` is called in a to-hit number.
+pub fn hidden_by(target: &Mech) -> &'static str {
+    if target.infantry().is_some() { "target's camouflage" } else { "target's stealth or void signature" }
+}
+
+/// TN bonus for every attack against a target with an active Void-Signature System, or infantry in mimetic armor or camouflage.
 pub fn void_signature_modifier(target: &Mech, hexes_moved: Option<i64>, mp_spent: Option<i64>) -> i64 {
+    if target.infantry().is_some() {
+        return crate::infantry_fire::camouflage(target, hexes_moved.unwrap_or(target.move_fc));
+    }
     if !active_stealth(target).contains(&"void_signature") {
         return 0;
     }
@@ -583,7 +592,7 @@ pub fn reset_movement_boost(mech: &mut Mech) {
 
 /// The Running MP multiplier the working MASC / supercharger give.
 pub fn boost_multiplier(b: &mut Battle, u: UnitId, planned: bool) -> f64 {
-    let live = ["masc", "supercharger"].iter().filter(|k| system_live(&b.units[u], k)).count();
+    let live = ["masc", "supercharger"].iter().filter(|k| system_live(&b.units[u], k)).count() * usize::from(!crate::convert::rolls(&b.units[u]) && !crate::convert::changing(&b.units[u]));
     if live == 0 || (planned && !use_escalating(b, u, "MASC / supercharger", None, false)) {
         return run_multiplier_by_boosters(0);
     }
@@ -592,6 +601,9 @@ pub fn boost_multiplier(b: &mut Battle, u: UnitId, planned: bool) -> f64 {
 
 /// The working MASC / supercharger a unit has, in the order the rules list them (MASC, then supercharger).
 pub fn live_boosters(m: &Mech) -> Vec<&'static str> {
+    if crate::convert::rolls(m) {
+        return Vec::new(); // no help to tracks or wheels (MegaMek)
+    }
     ["masc", "supercharger"].into_iter().filter(|k| system_live(m, k)).collect()
 }
 
@@ -632,7 +644,7 @@ pub fn roll_chosen_boosters(b: &mut Battle, u: UnitId, kinds: &[&'static str]) -
 /// Called when the mech declares its movement: rolls each working MASC / supercharger; returns the systems that failed.
 pub fn resolve_movement_boosters(b: &mut Battle, u: UnitId) -> Vec<&'static str> {
     reset_movement_boost(&mut b.units[u]);
-    if !(system_live(&b.units[u], "masc") || system_live(&b.units[u], "supercharger")) {
+    if live_boosters(&b.units[u]).is_empty() || crate::convert::changing(&b.units[u]) {
         return vec![];
     }
     // BTTT's bot uses a MASC / supercharger when the path it walks needs it (bttt.rs `wants_boost`); every other bot follows the stub's policy
@@ -671,7 +683,17 @@ pub fn apply_booster_failures(b: &mut Battle, u: UnitId, failed: &[&str]) {
         let count = crits_for_roll(roll);
         let name = b.units[u].side_name.clone().unwrap_or_default();
         b.log(format!("    {}: {} failure - critical check {}: {} critical hit(s).", name, kind, roll, count));
-        if *kind == "masc" {
+        if b.units[u].vehicle().is_some() {
+            // on anything but a 'Mech the hits are motive system hits; once it is immobile the next one destroys the engine (TO:AUE p.156)
+            for _ in 0..count {
+                if b.units[u].vehicle().is_some_and(|v| v.motive_gone || v.motive_pending.contains(&4)) {
+                    crate::vehicle_crits::hit_engine(b, u);
+                    break;
+                }
+                crate::vehicle_crits::motive_roll(b, u, "front", 0, "the failed booster");
+            }
+            destroy_system(b, u, kind, "failed activation");
+        } else if *kind == "masc" {
             masc_crits(b, u, count);
         } else {
             supercharger_crits(b, u, count);

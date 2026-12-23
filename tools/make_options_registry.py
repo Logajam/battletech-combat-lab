@@ -34,7 +34,8 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 # Section 3 STUBS). They stay in engine/defaults/config.json as research knobs for `btsim --set` A/Bs.
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 # PASSIVE_BUILDINGS: with CORE_BUILDINGS a real choice (2026-12-22), the old locked line said nothing any more
-HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS"}
+# VEHICLES and the ones after it: nothing on the page may show them before the release (INTEGRATION__UNIT_TYPES_SPEC_1.md, G7)
+HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS", "VEHICLES", "SKIDDING", "PROTOS_PER_ACTIVATION", "BOTS_ENTER_ENEMY_HEXES", "LOAD_CARRIERS"}
 TECHNICAL = ("VERBOSE",)
 RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "DOMINO_DODGE"}
 # the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)

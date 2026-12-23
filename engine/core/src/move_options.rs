@@ -7,7 +7,7 @@ use crate::fasthash::{HashMap, HashSet};
 use crate::fasthash::IndexMap;
 
 use crate::battle::{Battle, UnitId};
-use crate::combat::{classify_movement_mode, fc_to_tmm, mode_to_amm};
+use crate::combat::{classify_movement_mode, fc_to_tmm};
 use crate::hex_geometry::{self, State};
 use crate::mech_state::*;
 use crate::pathfinder::Hex;
@@ -94,7 +94,7 @@ impl Opt {
     }
     /// The pick dict {hex, facing, mode, fc, mp_spent}.
     pub fn pick(&self) -> crate::ranged_combat::Pick {
-        crate::ranged_combat::Pick { hex: self.label.to_string(), facing: self.facing_compass.to_string(), mode: self.mode.to_string(), fc: self.fc, mp_spent: self.mp_spent, charge: false, dfa: false, route: None, entry: None, stand: None }
+        crate::ranged_combat::Pick { hex: self.label.to_string(), facing: self.facing_compass.to_string(), mode: self.mode.to_string(), fc: self.fc, mp_spent: self.mp_spent, charge: false, dfa: false, route: None, entry: None, stand: None, on: None }
     }
 }
 
@@ -113,7 +113,7 @@ pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> 
             fc,
             mode,
             mp_spent,
-            amm: mode_to_amm(mode),
+            amm: crate::combat::amm_of(m, mode),
             move_heat: crate::heat::movement_heat(m, mode, fc),
             tmm: fc_to_tmm(fc, mode == "Jump").unwrap() + target_size_modifier(m),
             void_mod: crate::equipment_systems::void_signature_modifier(m, Some(fc), Some(mp_spent)),
@@ -176,10 +176,11 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         starts = vec![start_facing];
         run_budget = compute_running_mp(m);
         jump_mp = crate::water::jump_mp(b, u);
-        backward_mp = if backward && w > 0 { Some(w) } else { None };
+        // (a vehicle driving erratically counts as at flank speed: no backing up, TW pp.50, 222)
+        backward_mp = if backward && w > 0 && !m.vehicle().is_some_and(|v| v.erratic) { Some(w) } else { None };
     } else {
         walk = 0;
-        starts = (0..6).collect();
+        starts = restart_facings(m, start_facing);
         run_budget = standup_mp.unwrap();
         jump_mp = 0;
         // walking points may go backward (p.46), after a stand as before it
@@ -218,11 +219,28 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
             }
         }
     }
+    // a vehicle that starts on pavement and keeps to it has 1 MP more (TW p.61)
+    if let Some(paved) = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap())) {
+        let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
+        for ((x, y, facing), col) in &table.entries {
+            let psrs = table.psrs.as_ref().and_then(|p| p.get(&(*x, *y, *facing)));
+            let hz = table.hazards.get(&(*x, *y, *facing));
+            for (mp_spent, fc) in col {
+                let key: StateKey = (*x, *y, *facing, *fc, classify_movement_mode(*mp_spent, walk + 1), *mp_spent);
+                if let Some(p) = psrs {
+                    notes.note(key, p[mp_spent], hz.and_then(|h| h.get(mp_spent)).copied().unwrap_or(0.0));
+                }
+                if seen.insert(state_no_xy(&key)) {
+                    out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                }
+            }
+        }
+    }
     if standup.is_none() {
         if let Some(got) = crate::ranged_combat::minimum_move(b, u, sx, sy, start_facing, run_budget, &|k| seen.contains(&state_no_xy(k)), level_limit) {
             let key: StateKey = got;
             // _minimum_move notes its PSRs itself (only on a board that has PSR terrain)
-            if terrain_rules::has_psr_terrain(&b.board) {
+            if !crate::convert::driven(m) && terrain_rules::has_psr_terrain(&b.board) {
                 let here = &b.board.hexes[m.hex.as_deref().unwrap()];
                 let label = hex_geometry::hex_label(key.0, key.1).unwrap();
                 let info = &b.board.hexes[&label];
@@ -244,17 +262,20 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         }
     }
     // on mechanical jump boosters the unit cannot steer in flight: it lands facing the way it took off (TO:AUE p.105)
-    let boosters = m.jump_boosters_on;
+    // (infantry has no facing to choose, TW p.214, and its jump must take it out of the hex)
+    let afoot = m.infantry().is_some();
+    let boosters = m.jump_boosters_on || afoot;
+    let driven = crate::convert::driven(m);
     if jump_mp > 0 {
         for ((x, y, facing), fc) in crate::combat::build_jump_states(&b.board, sx, sy, jump_mp).unwrap() {
-            if boosters && facing != start_facing {
+            if (boosters && facing != start_facing) || (driven && !(crate::vehicle_move::may_land(m, b.board.info_xy(x, y).unwrap()) && crate::buildings::clears(b, u, (sx, sy), (x, y), jump_mp))) {
                 continue;
             }
             let k = (x, y, facing, fc, "Jump", jump_mp);
             note_landing(b, &k, &level_limit, notes);
             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
         }
-        for facing in (0..6).filter(|f| !boosters || *f == start_facing) {
+        for facing in (0..6).filter(|f| !afoot && (!boosters || *f == start_facing)) {
             let k = (sx, sy, facing, 0, "Jump", 1);
             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
         }
@@ -278,17 +299,18 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
     let mut seen: HashSet<StateNo> = HashSet::default();
     let mut out = Vec::new();
     let blocked = blocked_hexes(b, u);
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::mech_state::ground_limit(m).on_board();
+    let afoot = m.infantry().is_some();
     for label in edge {
-        let Some((label, cost)) = crate::buildings::walk_on(b, u, label) else { continue };
+        let Some((label, cost)) = crate::buildings::way_on(b, u, label, run) else { continue };
         let info = &b.board.hexes[&label];
         let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
-        if blocked.contains(&(ex, ey)) || cost > run {
+        if blocked.contains(&(ex, ey)) {
             continue;
         }
-        let (ea, er) = terrain_rules::step_psrs(None, info, false);
+        let (ea, er) = if crate::convert::driven(m) { (0, 0) } else { terrain_rules::step_psrs(None, info, false) };
         let eh = terrain_rules::step_hazard(info, 2);
-        for f0 in 0..6 {
+        for f0 in entry_facings(m) {
             let table = b.movement_table(ex, ey, f0, run - cost, None, level_limit, &blocked);
             for ((x, y, facing), col) in &table.entries {
                 let psrs = table.psrs.as_ref().and_then(|p| p.get(&(*x, *y, *facing)));
@@ -316,10 +338,10 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
         for label in edge {
             let Some(info) = b.board.hexes.get(label) else { continue };
             let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
-            if blocked.contains(&(ex, ey)) || info.impassable {
+            if blocked.contains(&(ex, ey)) || info.impassable || !crate::vehicle_move::may_land(m, info) {
                 continue;
             }
-            for facing in 0..6 {
+            for facing in entry_facings(m) {
                 let k = (ex, ey, facing, 1, "Jump", 1);
                 note_landing(b, &k, &level_limit, notes);
                 if seen.insert(state_no_xy(&k)) {
@@ -329,7 +351,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
             if jump_mp > 1 {
                 if let Ok(states) = crate::combat::build_jump_states(&b.board, ex, ey, jump_mp - 1) {
                     for ((x, y, facing), fc) in states {
-                        if blocked.contains(&(x, y)) {
+                        if (afoot && facing != 0) || blocked.contains(&(x, y)) || !crate::vehicle_move::may_land(m, b.board.info_xy(x, y).unwrap()) || !crate::buildings::clears(b, u, (ex, ey), (x, y), jump_mp - 1) {
                             continue;
                         }
                         let k = (x, y, facing, fc + 1, "Jump", jump_mp);
@@ -343,6 +365,23 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
         }
     }
     out
+}
+
+/// The facings a move that starts over in the middle of the turn may begin with: any for a 'Mech that has just stood up, its own for a vehicle (one that
+/// met a mine or slipped).
+pub fn restart_facings(m: &crate::mech_state::Mech, facing: i64) -> Vec<i64> {
+    if crate::convert::driven(m) { vec![facing] } else { (0..6).collect() }
+}
+
+/// The facings a unit may enter the board with: infantry has none to choose.
+pub fn entry_facings(m: &crate::mech_state::Mech) -> std::ops::Range<i64> {
+    if m.infantry().is_some() { 0..1 } else { 0..6 }
+}
+
+/// MP the hex a unit walks onto the board into takes, or None: with 1 MP infantry may always enter one it is allowed in (Minimum Movement, TW p.49).
+pub fn way_on(m: &crate::mech_state::Mech, info: &crate::board_parser::Hex, run: i64) -> Option<i64> {
+    let cost = terrain_rules::walk_on_cost(info, crate::mech_state::entry_limit(m), false)?;
+    if m.infantry().is_some() && run > 0 { Some(cost.min(run)) } else { Some(cost).filter(|c| *c <= run) }
 }
 
 /// Everything besides the board that `reduced_options` reads for a unit already on the board and not standing up, with no hexes left out.
@@ -463,7 +502,14 @@ pub fn occupied_hexes(b: &Battle, mover: UnitId, other: UnitId) -> HashSet<(i64,
         Some(serde_json::Value::String(s)) => vec![s.clone()],
         _ => b.units[other].hex.iter().cloned().collect(),
     };
-    labels.iter().filter(|l| !l.is_empty()).map(|l| hex_geometry::parse_hex_label(l).unwrap()).collect()
+    let mut full: HashSet<(i64, i64)> = labels.iter().filter(|l| !l.is_empty()).map(|l| hex_geometry::parse_hex_label(l).unwrap()).collect();
+    if mover != other && !(b.cfg.has("BOTS_ENTER_ENEMY_HEXES") && b.cfg.b("BOTS_ENTER_ENEMY_HEXES")) && b.units.iter().any(|m| m.kind_data.is_some()) {
+        // a bot does not choose to end beside an enemy, where neither can shoot the other (a person may: `play_session` asks with `other` = `mover`);
+        // staying where it is remains open to it when an enemy has come into its own hex or clings to it
+        let team = &b.units[mover].team;
+        full.extend(b.units.iter().filter(|m| m.team != *team && !m.destroyed && !m.aloft() && m.hex != b.units[mover].hex).filter_map(|m| m.hex.as_deref()).filter_map(|h| hex_geometry::parse_hex_label(h).ok()));
+    }
+    full
 }
 
 pub type StateXY = State;

@@ -134,6 +134,21 @@ impl DamageState {
 fn damage_items(m: &Mech, d: &DamageState) -> crate::tn_parts::Parts {
     use crate::tn_parts::put;
     let mut p: crate::tn_parts::Parts = Vec::new();
+    if let Some(v) = m.vehicle() {
+        put(&mut p, "motive damage and driver hits", v.driving_modifier());
+        return p;
+    }
+    if m.kind_data.is_some() {
+        return p;
+    }
+    if crate::convert::rolls(m) {
+        return crate::convert::driving_items(m);
+    }
+    put(&mut p, "a LAM pilot's hits", crate::airmech::pilot_items(m));
+    if crate::airmech::aloft(m).is_some() {
+        p.extend(crate::airmech::flight_items(m, d.gyro_hits));
+        return p;
+    }
     put(&mut p, "gyro hits taken earlier", d.gyro_hits * if has_hd_gyro(m) { HD_GYRO_HIT_MODIFIER } else { PREEXISTING_GYRO_HIT_MODIFIER });
     let mut act = 0;
     for loc in &m.leg_locations {
@@ -176,26 +191,27 @@ pub fn has_hardened_armor_anywhere(m: &Mech) -> bool {
 
 pub fn special_case_modifier(m: &Mech) -> i64 {
     let mut total = 0;
+    if m.vehicle().is_some_and(|v| v.erratic) {
+        total += 1; // driving erratically (TW p.222)
+    }
     if has_hardened_armor_anywhere(m) {
         total += 1;
     }
-    if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 {
+    if (m.mech_type == "quad" || m.mech_type == "quadvee" && !crate::convert::rolls(m)) && destroyed_leg_count(m) == 0 {
         total += QUAD_PSR_MODIFIER;
     }
     if m.mech_type == "tripod" && destroyed_leg_count(m) == 0 {
         total += TRIPOD_PSR_MODIFIER;
     }
     total += tripod_pilot_modifier(m);
-    if leg_aes_working(m) {
+    if leg_aes_working(m) && !crate::convert::rolls(m) {
         total -= 2;
     }
     if has_small_cockpit(m) || has_torso_cockpit(m) {
         total += COCKPIT_PSR_MODIFIER;
     }
     total += torso_cockpit_sensor_penalty(m);
-    if matches!(m.taser_interference_until, Some(Some(_))) {
-        total += 2;
-    }
+    total += crate::advanced_weapons::interference(m);
     if m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0) {
         total += 1;
     }
@@ -211,7 +227,7 @@ pub fn psr_auto_fail(m: &Mech) -> Option<&'static str> {
         Some("shut down")
     } else if all_crew_unconscious(m) {
         Some("all crew unconscious")
-    } else if pilot_unconscious(m) && m.mech_type != "tripod" {
+    } else if pilot_unconscious(m) && !crate::convert::gunner_can_drive(m) {
         Some("MechWarrior unconscious")
     } else {
         None
@@ -231,13 +247,13 @@ fn special_items(m: &Mech) -> crate::tn_parts::Parts {
     use crate::tn_parts::put;
     let mut p: crate::tn_parts::Parts = Vec::new();
     put(&mut p, "hardened armor", if has_hardened_armor_anywhere(m) { 1 } else { 0 });
-    put(&mut p, "quad with every leg", if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 { QUAD_PSR_MODIFIER } else { 0 });
+    put(&mut p, "quad with every leg", if (m.mech_type == "quad" || m.mech_type == "quadvee" && !crate::convert::rolls(m)) && destroyed_leg_count(m) == 0 { QUAD_PSR_MODIFIER } else { 0 });
     put(&mut p, "tripod with every leg", if m.mech_type == "tripod" && destroyed_leg_count(m) == 0 { TRIPOD_PSR_MODIFIER } else { 0 });
-    put(&mut p, "tripod pilot", tripod_pilot_modifier(m));
-    put(&mut p, "leg AES", if leg_aes_working(m) { -2 } else { 0 });
+    put(&mut p, if m.shift.is_some() { "the gunner at the controls" } else { "tripod pilot" }, tripod_pilot_modifier(m));
+    put(&mut p, "leg AES", if leg_aes_working(m) && !crate::convert::rolls(m) { -2 } else { 0 });
     put(&mut p, "small or torso-mounted cockpit", if has_small_cockpit(m) || has_torso_cockpit(m) { COCKPIT_PSR_MODIFIER } else { 0 });
     put(&mut p, "damaged torso-cockpit sensors", torso_cockpit_sensor_penalty(m));
-    put(&mut p, "taser interference", if matches!(m.taser_interference_until, Some(Some(_))) { 2 } else { 0 });
+    put(&mut p, "taser interference", crate::advanced_weapons::interference(m));
     put(&mut p, "modular armor still on", if m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0) { 1 } else { 0 });
     p
 }
@@ -257,7 +273,21 @@ pub fn fall_damage(m: &Mech) -> i64 {
 
 /// Shared fall handler: prone, falling damage in 5-point clusters, the seatbelt check.
 pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: Option<&str>) {
-    b.units[u].prone = true;
+    if b.units[u].vehicle().is_some() {
+        return crate::vehicle_move::drop_down(b, u, levels);
+    }
+    if b.units[u].infantry().is_some() {
+        return crate::infantry_fire::drop_down(b, u, levels);
+    }
+    if b.units[u].proto().is_some() {
+        return crate::proto::drop_down(b, u, levels);
+    }
+    if crate::airmech::aloft(&b.units[u]).is_some() {
+        return crate::airmech::crash(b, u, cause, crate::airmech::missed(&b.units[u]));
+    }
+    // (a QuadVee on its tracks is hurt by a drop like any 'Mech, but stays on them)
+    b.units[u].prone = b.units[u].can_fall();
+    crate::anti_mech::host_fell(b, u);
     let levels = levels + crate::buildings::wall_levels(b, u);
     let (side, side_note): (String, String) = match side {
         None => {
@@ -293,8 +323,7 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
     let needed = b.piloting + levels;
     let level_note = if levels != 0 { format!(" (Piloting {} + {} levels)", b.piloting, levels) } else { String::new() };
     if is_immobile(&b.units[u]) || needed > 12 {
-        b.units[u].pilot_hits += 1;
-        mark_consciousness_check_pending(&mut b.units[u]);
+        crate::mech_state::pilot_hit(&mut b.units[u], 1, false);
         let why = if is_immobile(&b.units[u]) { "immobile".to_string() } else { format!("needs {}", needed) };
         let ph = b.units[u].pilot_hits;
         b.log(format!("  Seatbelt check: {} - pilot takes 1 hit automatically ({}/6).", why, ph));
@@ -302,8 +331,7 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
     } else {
         let roll = b.roll_2d6();
         if roll < needed {
-            b.units[u].pilot_hits += 1;
-            mark_consciousness_check_pending(&mut b.units[u]);
+            crate::mech_state::pilot_hit(&mut b.units[u], 1, false);
             let ph = b.units[u].pilot_hits;
             b.log(format!("  Seatbelt check: needs {}{}. Rolled {}. FAILED - pilot takes 1 hit ({}/6).", needed, level_note, roll, ph));
             b.ev("PILOT_HIT").unit(u).n(ph).sub("fall").emit(b);
@@ -331,6 +359,9 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
 /// +1 to any PSR the 'Mech makes while in an ice hex (Core p.124 with errata v0.1: no PSR for entering ice, but every PSR made in the
 /// hex is harder; Piloting Skill Roll Table p.111). Added by `roll_psrs` and the stand-up roll. (Code review 2026-12-11, G-A1.)
 pub fn ice_modifier(b: &Battle, u: UnitId) -> i64 {
+    if crate::airmech::aloft(&b.units[u]).is_some() {
+        return 0;
+    }
     match b.units[u].hex.as_ref().and_then(|h| b.board.hexes.get(h)) {
         Some(info) if info.features.has("ice") => 1,
         _ => 0,
@@ -338,18 +369,31 @@ pub fn ice_modifier(b: &Battle, u: UnitId) -> i64 {
 }
 
 pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool {
-    roll_psrs_as(b, count, modifier, what, "falls.", "remains standing.")
+    roll_psrs_margin(b, count, modifier, what) >= 0
+}
+
+/// `roll_psrs` with the margin: 0 or more passed, less than 0 the points it failed by.
+pub fn roll_psrs_margin(b: &mut Battle, count: i64, modifier: i64, what: &str) -> i64 {
+    // a vehicle's driving roll fails without a fall, and its caller says what comes of it
+    let vehicle = b.psr_unit.is_some_and(|u| b.units[u].vehicle().is_some() || crate::airmech::aloft(&b.units[u]).is_some());
+    let (failed, passed) = if vehicle { ("", "") } else { ("falls.", "remains standing.") };
+    roll_psrs_words(b, count, modifier, what, failed, passed)
 }
 
 /// `roll_psrs` for a roll whose failure is not a fall: the words the log ends with, failed and passed.
 pub fn roll_psrs_as(b: &mut Battle, count: i64, modifier: i64, what: &str, failed: &str, passed: &str) -> bool {
+    roll_psrs_words(b, count, modifier, what, failed, passed) >= 0
+}
+
+fn roll_psrs_words(b: &mut Battle, count: i64, modifier: i64, what: &str, failed: &str, passed: &str) -> i64 {
+    let end = |word: &str, what: &str| if what.is_empty() { format!("  {}.", word) } else { format!("  {} - {}", word, what) };
     // no roll for a shut-down 'Mech or an unconscious MechWarrior: it fails (psr_auto_fail; B9)
     if let Some(why) = b.psr_unit.and_then(|u| psr_auto_fail(&b.units[u])) {
         b.psr_items.clear();
         let name = b.psr_unit.and_then(|u| b.units[u].side_name.clone()).unwrap_or_default();
         b.log(format!("{}{}: {} - fails automatically (p.110).", if name.is_empty() || what.contains(&name) { String::new() } else { format!("{}: ", name) }, what, why));
-        b.log(format!("  Failed - {}", failed));
-        return false;
+        b.log(end("Failed", if failed.is_empty() { "falls." } else { failed }));
+        return -12;
     }
     let ice = b.psr_unit.map_or(0, |u| ice_modifier(b, u));
     let needed = b.piloting + modifier + ice;
@@ -363,7 +407,7 @@ pub fn roll_psrs_as(b: &mut Battle, count: i64, modifier: i64, what: &str, faile
     };
     // the number in its named items: the caller's (`psr_items`), else its whole modifier as one line (callers that have not named theirs yet)
     let named = std::mem::take(&mut b.psr_items);
-    let mut p: crate::tn_parts::Parts = vec![("piloting skill".to_string(), b.piloting)];
+    let mut p: crate::tn_parts::Parts = vec![(b.psr_unit.map_or("piloting skill", |u| crate::tn_parts::skill_word(&b.units[u])).to_string(), b.piloting)];
     if named.is_empty() {
         crate::tn_parts::put(&mut p, "modifiers for this roll", modifier);
     } else {
@@ -376,13 +420,14 @@ pub fn roll_psrs_as(b: &mut Battle, count: i64, modifier: i64, what: &str, faile
         let idx = if count > 1 { format!(" {}/{}", i, count) } else { String::new() };
         b.log(format!("{}{}: needs {} ({}). Rolled {}.", what, idx, needed, tn_text, roll));
         if roll < needed {
+            crate::airmech::note_miss(b, needed - roll);
             let more = if i < count { format!(" ({} more not rolled.)", count - i) } else { String::new() };
-            b.log(format!("  Failed - {}{}", failed, more));
-            return false;
+            b.log(format!("{}{}", end("Failed", failed), more));
+            return roll - needed;
         }
     }
-    b.log(format!("  Succeeded - {}", passed));
-    true
+    b.log(end("Succeeded", passed));
+    0
 }
 
 pub fn can_stand(m: &Mech) -> bool {
@@ -399,6 +444,9 @@ pub fn can_stand(m: &Mech) -> bool {
 
 /// Which Movement Phase PSR trigger applies moving in `mode` ("running" / "jump"), or None.
 pub fn movement_psr_trigger(m: &Mech, mode: &str) -> Option<&'static str> {
+    if crate::convert::rolls(m) || crate::airmech::flying(m) {
+        return None; // no rolls against falling in Vehicle mode (IO p.133), nor on its jets
+    }
     if m.gyro_hits > 0 && (mode == "jump" || !has_hd_gyro(m)) {
         return Some("gyro hit");
     }
@@ -545,7 +593,7 @@ fn stand_up_tries(b: &mut Battle, u: UnitId, mp_available: Option<i64>, once: bo
             needed = b.piloting + modifier;
             let r = b.roll_2d6();
             roll = Some(r);
-            let mut items = vec![("piloting skill".to_string(), b.piloting)];
+            let mut items = vec![(crate::tn_parts::skill_word(&b.units[u]).to_string(), b.piloting)];
             items.extend(mech_items(&b.units[u]));
             items.push(("standing up".to_string(), STAND_UP_MODIFIER));
             crate::tn_parts::put(&mut items, "standing on ice", ice_modifier(b, u));
@@ -604,7 +652,7 @@ pub fn resolve_careful_stand(b: &mut Battle, u: UnitId) -> bool {
         let modifier = preexisting_modifier(m) + special_case_modifier(m) + STAND_UP_MODIFIER + careful;
         let needed = b.piloting + modifier;
         let r = b.roll_2d6();
-        let mut items = vec![("piloting skill".to_string(), b.piloting)];
+        let mut items = vec![(crate::tn_parts::skill_word(&b.units[u]).to_string(), b.piloting)];
         items.extend(mech_items(&b.units[u]));
         items.push(("standing up".to_string(), STAND_UP_MODIFIER));
         crate::tn_parts::put(&mut items, "taking its time (TO:AR p.22)", careful);
@@ -629,16 +677,18 @@ pub const CAREFUL_STAND_MODIFIER: i64 = -2;
 
 /// After each attack phase. forced_triggers: extra (reason, modifier) PSR triggers that aren't damage.
 pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]) {
-    attack_phase_psr(b, u, forced_triggers, false)
+    attack_phase_psr(b, u, forced_triggers, false);
+    crate::airmech::check(b, u);
 }
 
 /// The weapon attack phase's PSRs: as `resolve_attack_phase_psr`, but a 'Mech with a DFA declared does not fall here (p.79; B5).
 pub fn resolve_weapon_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]) {
-    attack_phase_psr(b, u, forced_triggers, true)
+    attack_phase_psr(b, u, forced_triggers, true);
+    crate::airmech::check(b, u);
 }
 
 fn attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)], weapon_phase: bool) {
-    if b.is_destroyed(u) || b.units[u].prone {
+    if b.is_destroyed(u) || b.units[u].prone || !b.units[u].can_fall() {
         return;
     }
     let snap = b.units[u].pre_attack_phase_snapshot.clone();
@@ -650,19 +700,22 @@ fn attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]
     let mut rolls = 0;
     let mut automatic_fall = false;
 
+    let airborne = crate::airmech::aloft(&b.units[u]).is_some();
     let mut current_total = Num::I(0);
     for v in b.units[u].locations.values() {
         current_total = current_total + full_points(v.armor) + full_points(v.rear_armor.unwrap_or(Num::I(0))) + v.structure;
     }
     let damage_this_phase = Num::from_json(&snap["total_armor_structure"]) - current_total - snap.get("lost_without_damage").map_or(Num::I(0), Num::from_json);
     if damage_this_phase >= Num::I(20) {
-        modifier += DAMAGE_20_PLUS_MODIFIER;
-        trig.push(("20 or more armor and structure lost this phase".to_string(), DAMAGE_20_PLUS_MODIFIER));
+        // an AirMech in the air: 1 for every full 20 points (IO p.110)
+        let plus = if airborne { (0..).take_while(|n| damage_this_phase >= Num::I(20 * (n + 1))).count() as i64 } else { DAMAGE_20_PLUS_MODIFIER };
+        modifier += plus;
+        trig.push(("20 or more armor and structure lost this phase".to_string(), plus));
         rolls += 1;
-        b.log(format!("PSR trigger: {} armor+structure lost this phase (>=20) -> {:+}.", damage_this_phase.py_str(), DAMAGE_20_PLUS_MODIFIER));
+        b.log(format!("PSR trigger: {} armor+structure lost this phase (>=20) -> {:+}.", damage_this_phase.py_str(), plus));
     }
     let snap_destroyed = snap_strs(&snap["destroyed_legs"]);
-    let legs = b.units[u].leg_locations.clone();
+    let legs = if airborne { Vec::new() } else { b.units[u].leg_locations.clone() }; // (its legs do not keep it up in the air)
     let mut newly_destroyed: Vec<String> = Vec::new();
     for loc in &legs {
         if snap_destroyed.contains(loc) {
@@ -773,7 +826,7 @@ pub fn resolve_consciousness_checks(b: &mut Battle, u: UnitId, phase_label: &str
             continue;
         }
         b.units[u].crew.get_mut(&role).unwrap().check_pending = false;
-        let hits = b.units[u].pilot_hits;
+        let hits = crate::convert::hits_of(&b.units[u], &role);
         if hits >= 6 {
             // Six hits: the MechWarrior is dead, not unconscious (Core p.117: "The sixth hit is lethal"; the Consciousness
             // table's 6 column reads "Dead"), so there is no roll. The unit can still stand only with a Cockpit Command
@@ -806,8 +859,8 @@ pub fn resolve_end_phase_wakeup(b: &mut Battle, u: UnitId) {
     let roles: Vec<String> = b.units[u].crew.keys().cloned().collect();
     for role in &roles {
         let st = b.units[u].crew[role].clone();
-        if st.unconscious && !st.went_out_this_turn {
-            let hits = b.units[u].pilot_hits;
+        let hits = crate::convert::hits_of(&b.units[u], role);
+        if st.unconscious && !st.went_out_this_turn && (hits < 6 || !crate::convert::two_crew(&b.units[u])) {
             let needed = consciousness_target_number(hits).unwrap_or_else(|e| panic!("{}", e));
             let roll = b.roll_2d6();
             b.log(format!("End Phase wake-up check ({}, {} pilot hits): needs {}. Rolled {}.", role, hits, needed, roll));

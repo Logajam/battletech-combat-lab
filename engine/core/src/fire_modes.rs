@@ -376,7 +376,11 @@ pub fn tc_eligible(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> boo
 }
 
 pub fn range_mod(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, distance: i64) -> Option<i64> {
-    range_mod_of(&weapon_range(b, u, w, plan)?, distance)
+    let wr = weapon_range(b, u, w, plan)?;
+    if b.units[u].proto().is_some() && crate::proto::blind_at(&b.units[u], bracket_of(&wr, distance)) {
+        return None;
+    }
+    range_mod_of(&wr, distance)
 }
 
 fn range_mod_of(wr: &RangeSpec, distance: i64) -> Option<i64> {
@@ -396,7 +400,8 @@ fn range_mod_of(wr: &RangeSpec, distance: i64) -> Option<i64> {
 }
 
 pub fn bracket(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, distance: i64) -> Option<&'static str> {
-    bracket_of(&weapon_range(b, u, w, plan)?, distance)
+    let wr = weapon_range(b, u, w, plan)?;
+    bracket_of(&wr, distance).filter(|br| !crate::proto::blind_at(&b.units[u], Some(br)))
 }
 
 fn bracket_of(wr: &RangeSpec, distance: i64) -> Option<&'static str> {
@@ -433,6 +438,9 @@ pub fn third(hits: i64) -> i64 {
 
 /// E[damage | hit] for this plan; with ams_engaged, as if the target's AMS took it.
 pub fn expected_hit(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, ams_engaged: bool) -> f64 {
+    if let Some(n) = crate::infantry_fire::expected_damage(b, u, w) {
+        return n;
+    }
     let dmg: f64 = if is_inferno(plan) {
         crate::advanced_weapons::INFERNO_HEAT_PER_MISSILE as f64 * b.cfg.f("TARGET_HEAT_WORTH")
     } else {
@@ -705,6 +713,9 @@ pub fn special(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 }
 
 fn special_by_name(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
+    if crate::infantry_fire::gun(&b.units[u], w).is_some() {
+        return false; // its weapons have one way to fire (infantry_fire.rs)
+    }
     let dt_missile = b.units[u].items[w].damage_type.as_deref() == Some("Missile");
     let cn = canonical_name(b, u, w);
     dt_missile
@@ -965,7 +976,11 @@ impl<'a> Planner<'a> {
         if self.ams_share != 0.0 && b.units[a].items[w].damage_type.as_deref() == Some("Missile") && !cn.mortar && hit > 0.0 {
             hit -= self.ams_share * (hit - expected_hit(b, a, w, plan, true));
         }
-        hit += b.cfg.f("TARGET_HEAT_WORTH") * wp::expected_target_heat(b, a, w);
+        if b.units[t].tracks_heat() {
+            hit += b.cfg.f("TARGET_HEAT_WORTH") * wp::expected_target_heat(b, a, w);
+        } else {
+            hit += crate::vehicle_fire::plasma_extra(b, a, w); // damage in place of the heat (TW pp.139-140)
+        }
         if cn.taser && b.units[t].mass.unwrap_or(0) <= 100 {
             hit += b.cfg.f("TASER_EFFECT_WORTH");
         }

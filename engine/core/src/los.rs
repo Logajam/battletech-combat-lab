@@ -254,10 +254,43 @@ pub struct Height {
     pub levels: i64,
     pub standing: bool,
     pub superheavy: bool,
+    pub rides: Rides,
 }
 
-pub const SUPERHEAVY_STANDING: Height = Height { levels: 3, standing: true, superheavy: true };
-pub const SUPERHEAVY_PRONE: Height = Height { levels: 2, standing: false, superheavy: true };
+/// What a unit's height is counted from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Rides {
+    /// the ground, under water the bed ('Mechs)
+    Ground,
+    /// the ground, but the water's surface over water (vehicles)
+    Surface,
+    /// one level above that: a WiGE in the air (TW pp.55, 199)
+    Skim,
+    /// the air: a fixed elevation, whatever the hex below (TW p.196: seen as if from a clear hex at that level)
+    Air(i64),
+    /// a ship on the surface: as `Surface`, but it and what is under water see each other (TW pp.102, 108)
+    Afloat,
+    /// a submarine so many levels under the surface (TW p.99)
+    Sunk(i64),
+}
+
+impl Rides {
+    /// The level a unit's base is at in this hex.
+    #[inline]
+    pub fn base(&self, info: &HexInfo) -> i64 {
+        match self {
+            Rides::Ground => info.level,
+            Rides::Surface => info.surface_level.unwrap_or(info.level),
+            Rides::Skim => info.surface_level.unwrap_or(info.level) + 1,
+            Rides::Air(level) => *level,
+            Rides::Afloat => info.surface_level.unwrap_or(info.level),
+            Rides::Sunk(depth) => info.surface_level.unwrap_or(info.level) - depth,
+        }
+    }
+}
+
+pub const SUPERHEAVY_STANDING: Height = Height { levels: 3, standing: true, superheavy: true, rides: Rides::Ground };
+pub const SUPERHEAVY_PRONE: Height = Height { levels: 2, standing: false, superheavy: true, rides: Rides::Ground };
 pub const SUPERHEAVY_COVER_STEP: i64 = 2;
 
 /// The LOS height code of a 'Mech (p.57; p.240).
@@ -266,10 +299,10 @@ pub fn mech_height(prone: bool, superheavy: bool) -> Height {
         return if prone { SUPERHEAVY_PRONE } else { SUPERHEAVY_STANDING };
     }
     let levels = if prone { PRONE_HEIGHT } else { STANDING_HEIGHT };
-    Height { levels, standing: levels == STANDING_HEIGHT, superheavy: false }
+    Height { levels, standing: levels == STANDING_HEIGHT, superheavy: false, rides: Rides::Ground }
 }
 
-pub const STANDING: Height = Height { levels: 2, standing: true, superheavy: false };
+pub const STANDING: Height = Height { levels: 2, standing: true, superheavy: false, rides: Rides::Ground };
 
 pub const WOODS_HEIGHT: i64 = 2;
 
@@ -351,13 +384,16 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     let a_info = a_info.ok_or_else(|| format!("LOS attacker hex {} is not on the loaded board.", fmt_hex(attacker_hex)))?;
     let b_info = b_info.ok_or_else(|| format!("LOS target hex {} is not on the loaded board.", fmt_hex(target_hex)))?;
 
-    let (a_level, b_level) = (a_info.level, b_info.level);
+    let (a_level, b_level) = (attacker_height.rides.base(a_info), target_height.rides.base(b_info));
     let a_los = a_level + attacker_height.levels;
     let b_los = b_level + target_height.levels;
 
     // CORE_BUILDINGS (p.135): from inside a building of two levels or more nobody sees the roof of that hex, nor of an adjacent building two
     // levels or more high, and nobody there sees in
-    let hidden = board.interiors && !hex_target && crate::buildings::roof_hides(attacker_hex, a_info, target_hex, b_info);
+    // (whoever flies over the next building is on no roof; over that very building its roof is between them all the same)
+    let flies = |h: &Height| matches!(h.rides, Rides::Air(_) | Rides::Skim);
+    let hidden = board.interiors && !hex_target && crate::buildings::roof_hides(attacker_hex, a_info, target_hex, b_info)
+        && (crate::hex_geometry::ground(attacker_hex) == crate::hex_geometry::ground(target_hex) || !(flies(&attacker_height) || flies(&target_height)));
     let path = hex_line_flat(attacker_hex, target_hex);
     let n = path.len() as i64 - 1;
     if n == 0 {
@@ -395,6 +431,12 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
         return Err(format!("LOS line {} -> {} runs off the loaded board.", fmt_hex(attacker_hex), fmt_hex(target_hex)));
     }
 
+    // between ships, submarines and what stands under water, the water itself hides nothing (TW pp.102, 108): only the bed and the land do
+    let boat = |h: &Height| matches!(h.rides, Rides::Afloat | Rides::Sunk(_));
+    let under = |h: &Height, info: &HexInfo| h.rides == Rides::Ground && info.depth.unwrap_or(0) >= if h.standing { 2 } else { 1 } + i64::from(h.superheavy);
+    let clear_water = boat(&attacker_height) && (boat(&target_height) || under(&target_height, b_info)) || boat(&target_height) && under(&attacker_height, a_info);
+    let top_of = |info: &HexInfo| if clear_water && info.depth.unwrap_or(0) >= 1 { info.level } else { info.surface_level.unwrap_or(info.level) };
+
     let walk = |hexes_on: &Vec<Hex>| -> Walked {
         let mut steps: Vec<LOSStep> = Vec::with_capacity(hexes_on.len() + 2); // both ends included
         let mut first = LOSStep::new(0, attacker_hex);
@@ -411,7 +453,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             if !after {
                 // a water hex's own level for blocking is its SURFACE, not its bed (Core p.57: in a hex with a level and a depth, the
                 // level is the water surface; code review 2026-12-11, A5). Woods, fields and the target's LOS level keep `level`.
-                blocks = intervenes(info.surface_level.unwrap_or(level), *h);
+                blocks = intervenes(top_of(info), *h);
                 let density = woods_density(info);
                 if !blocks && density == Some(ULTRA_HEAVY) {
                     blocks = intervenes(level + ULTRA_HEAVY_HEIGHT, *h);
@@ -456,7 +498,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
                     }
                 }
                 let a_depth = a_info.depth.unwrap_or(0) - if attacker_height.superheavy { 1 } else { 0 };
-                let a_submerged = a_depth >= 2 || (a_depth >= 1 && !attacker_height.standing);
+                let a_submerged = matches!(attacker_height.rides, Rides::Sunk(_)) || attacker_height.rides == Rides::Ground && (a_depth >= 2 || (a_depth >= 1 && !attacker_height.standing));
                 if b_info.depth == Some(step) && !a_submerged {
                     cover = 1;
                 }
@@ -494,7 +536,8 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
 
     let (mut target_woods, mut target_smoke) = (0, 0);
     // a hex as the target: the terrain in it adds nothing to an attack on it (Core p.66, "Hexes as Targets")
-    if blocked_at.is_none() && !hex_target {
+    // nor does it to a unit in the air above it (TW p.196)
+    if blocked_at.is_none() && !hex_target && !matches!(target_height.rides, Rides::Air(_)) {
         // a superheavy is never hidden by Level 1 foliage, even prone (it is 2+ levels tall, Core p.240); woods, jungle and smoke, two
         // levels tall, still count for it (p.240, "Terrain Modifiers")
         let foliage_too_low = target_height.superheavy && woods_height(b_info) < WOODS_HEIGHT;
@@ -549,7 +592,7 @@ pub fn trace_los_path(attacker_hex: Hex, target_hex: Hex, board: &Board, attacke
 }
 
 /// The height of a hex as a target: its own ground level, nothing standing on it (hex_attack.rs).
-pub const HEX_TARGET: Height = Height { levels: 0, standing: false, superheavy: false };
+pub const HEX_TARGET: Height = Height { levels: 0, standing: false, superheavy: false, rides: Rides::Ground };
 
 /// Line of sight to a HEX as the target (hex_attack.rs; Core p.58 "Hexes as Targets"): the target's line-of-sight level is the hex's
 /// own level, and a hex next to it intervenes only when higher than it.

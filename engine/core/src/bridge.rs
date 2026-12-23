@@ -85,7 +85,7 @@ pub fn state_json_mode(b: &Battle, last_board: &mut Option<String>, compact_base
         "indirect_pairs": b.indirect_pairs.iter().map(|(a, t)| json!([a, t])).collect::<Vec<_>>(),
         "initiative_die": b.initiative_die.iter().map(|(t, v)| (t.clone(), json!(v))).collect::<serde_json::Map<String, Value>>(),
         "narc_indirect": b.narc_indirect.iter().map(|(a, t, d, only)| json!([a, t, d, only])).collect::<Vec<_>>(),
-        "split_fire": b.split_fire.iter().map(|s| json!([s.attacker, match &s.primary { crate::split_fire::Aim::Unit(u) => json!(u), crate::split_fire::Aim::Hex(h) => json!(h) }, s.used, s.heat])).collect::<Vec<_>>(),
+        "split_fire": b.split_fire.iter().map(|s| json!([s.attacker, match &s.primary { crate::split_fire::Aim::Unit(u) => json!(u), crate::split_fire::Aim::Hex(h) => json!(h) }, s.used, s.heat, s.more])).collect::<Vec<_>>(),
         "pending_artillery": b.pending_artillery.iter().map(|s| json!([s.attacker, s.weapon, s.fired_turn, [s.impact.0, s.impact.1], [s.from.0, s.from.1], s.tn, s.damage, s.splash, s.arc_steps, s.munition])).collect::<Vec<_>>(),
         "hazards_in_phase": b.hazards_in_phase,
         "piloting": b.piloting,
@@ -173,6 +173,7 @@ pub fn load_state(b: &mut Battle, v: &Value, base: &[Value]) {
         primary: match s[1].as_u64() { Some(u) => crate::split_fire::Aim::Unit(u as UnitId), None => crate::split_fire::Aim::Hex(s[1].as_str().unwrap_or_default().to_string()) },
         used: s[2].as_array().unwrap().iter().map(|w| w.as_u64().unwrap() as usize).collect(),
         heat: s[3].as_i64().unwrap(),
+        more: s[4].as_i64().unwrap_or(0),
     }).collect()).unwrap_or_default();
     b.pending_artillery = v.get("pending_artillery").and_then(|p| p.as_array()).map(|p| p.iter().map(|s| {
         let i = |k: usize| s[k].as_i64().unwrap();
@@ -209,7 +210,7 @@ pub fn load_state(b: &mut Battle, v: &Value, base: &[Value]) {
 // Combat Lab save of a unit's state needs).
 
 /// The fields of a unit dump that change during a battle (everything else comes from the .mtf and the scenario).
-pub const UNIT_FIELDS: &[&str] = &["_ams_used", "arc_action", "arc_action_locked", "armor_at_turn_start", "armored_slots", "arms_flipped", "autocannon_crits", "blocked_hex", "breached_locations", "breached_slot_set", "capacitor_heat", "capacitors", "cause_of_death", "charging", "club", "cockpit_hit", "crew", "current_heat", "deactivated_heat_sinks", "deferred_end_of_move", "destroyed", "destroyed_heat_sinks", "destroyed_hip_locations", "destroyed_jump_jet_ids", "destroyed_leg_actuators", "destroyed_slot_info", "dfa", "dfa_psr_failed", "engine_hits", "equipment_systems", "escalating_turns", "explosions", "facing", "gyro_hits", "heat_fire_modifier", "heat_managed", "heat_mp_penalty", "hex", "home_edge", "home_edge_row", "hp_log", "jump_only", "locations", "magma_entered", "mech_turret_dir", "modular_armor", "move_fc", "move_mode", "moved_this_turn", "movement_heat", "mp_spent", "narc_pods", "other_unit_hexes", "outside_heat", "pfd_turns_used", "pilot_hits", "pre_attack_phase_snapshot", "preexisting_damage_snapshot", "prone", "radical_on", "round_capable", "run_mp_multiplier", "secondary_hits", "severed_limbs", "severed_seen", "shield_raised", "shutdown", "started_in_liquid", "stuck", "systems_off", "systems_used_this_turn", "tag_designated", "taser_interference_until", "taser_shutdown_until", "torso_twist", "tsemp_hits", "tsemp_interference_until", "tsm_active", "turn_number", "turret_last_offset", "unjamming", "weapons_fired_this_turn", "withdrawal"];
+pub const UNIT_FIELDS: &[&str] = &["_ams_used", "arc_action", "arc_action_locked", "armor_at_turn_start", "armored_slots", "arms_flipped", "autocannon_crits", "blocked_hex", "breached_locations", "breached_slot_set", "capacitor_heat", "capacitors", "cause_of_death", "charging", "club", "cockpit_hit", "crew", "current_heat", "deactivated_heat_sinks", "deferred_end_of_move", "destroyed", "destroyed_heat_sinks", "destroyed_hip_locations", "destroyed_jump_jet_ids", "destroyed_leg_actuators", "destroyed_slot_info", "dfa", "dfa_psr_failed", "engine_hits", "equipment_systems", "escalating_turns", "explosions", "facing", "gyro_hits", "heat_fire_modifier", "heat_managed", "heat_mp_penalty", "hex", "home_edge", "home_edge_row", "hp_log", "jump_only", "locations", "magma_entered", "mech_turret_dir", "modular_armor", "move_fc", "move_mode", "moved_this_turn", "movement_heat", "mp_spent", "narc_pods", "other_unit_hexes", "outside_heat", "pfd_turns_used", "pilot_hits", "pre_attack_phase_snapshot", "preexisting_damage_snapshot", "prone", "radical_on", "ridden", "round_capable", "run_mp_multiplier", "secondary_hits", "severed_limbs", "severed_seen", "shield_raised", "shift", "shutdown", "started_in_liquid", "stuck", "systems_off", "systems_used_this_turn", "tag_designated", "taser_interference_until", "taser_shutdown_until", "torso_twist", "tsemp_hits", "tsemp_interference_until", "tsm_active", "turn_number", "turret_last_offset", "unit_kind", "unjamming", "weapons_fired_this_turn", "withdrawal"];
 
 /// The fields of an equipment object that change during a battle (shots, jams, explosions, capacitor charge...).
 pub const ITEM_FIELDS: &[&str] = &["capacitor", "charged", "charging", "damage_per_shot", "exploded", "explosion_damage", "fired_once", "firing", "heat", "is_explosive", "jammed", "linked_ppc", "modular_points", "partner", "partner_of_slot", "pod_used", "shield_da", "shield_dc", "shots_left", "tsemp_recharge_until"];
@@ -799,6 +800,23 @@ fn call(b: &mut Battle, bots: &mut dyn BotSet, method: &str, a: &Value) -> Value
             bots.manage_heat_equipment(b);
             Value::Null
         }
+        "choose_assault" => {
+            let offers: Vec<crate::anti_mech::Offer> = a["offers"].as_array().into_iter().flatten().map(crate::anti_mech::Offer::from_json).collect();
+            json!(bots.choose_assault(b, a["unit"].as_u64().unwrap() as UnitId, &offers))
+        }
+        "choose_sweep" => {
+            let arms: Vec<crate::anti_mech::Sweep> = a["arms"].as_array().into_iter().flatten().map(crate::anti_mech::Sweep::from_json).collect();
+            json!(bots.choose_sweep(b, a["unit"].as_u64().unwrap() as UnitId, &arms))
+        }
+        "choose_unload" => {
+            let open: Vec<UnitId> = a["open"].as_array().into_iter().flatten().filter_map(|x| x.as_u64()).map(|x| x as UnitId).collect();
+            json!(bots.choose_unload(b, a["unit"].as_u64().unwrap() as UnitId, &open))
+        }
+        "choose_board" => {
+            let open: Vec<crate::carriers::Berth> = a["open"].as_array().into_iter().flatten().map(|x| crate::carriers::Berth { unit: x[0].as_u64().unwrap() as UnitId, outside: x[1].as_bool().unwrap_or(false) }).collect();
+            json!(bots.choose_board(b, a["unit"].as_u64().unwrap() as UnitId, &open))
+        }
+        "choose_erratic" => json!(bots.choose_erratic(b, a["unit"].as_u64().unwrap() as UnitId)),
         "choose_spot" => match bots.choose_spot(b, a["unit"].as_u64().unwrap() as UnitId) {
             Some((target, fires)) => json!([target, fires]),
             None => Value::Null,
@@ -849,7 +867,7 @@ fn call(b: &mut Battle, bots: &mut dyn BotSet, method: &str, a: &Value) -> Value
             // or entering it (it crashed here; session 30, Hydra v CASPAR game 2).
             if crate::forces::enemies_of(b, mover).is_empty() {
                 if let Some(h) = b.units[mover].hex.clone() {
-                    let stay = Pick { hex: h, facing: b.units[mover].facing.clone(), mode: "Stand Still".into(), fc: 0, mp_spent: 0, charge: false, dfa: false, route: None, entry: None, stand: None };
+                    let stay = Pick { hex: h, facing: b.units[mover].facing.clone(), mode: "Stand Still".into(), fc: 0, mp_spent: 0, charge: false, dfa: false, route: None, entry: None, stand: None, on: None };
                     return json!({"pick": pick_json(&stay), "note": "no enemy left: stands still", "gate": Value::Null});
                 }
             }
@@ -865,7 +883,7 @@ fn call(b: &mut Battle, bots: &mut dyn BotSet, method: &str, a: &Value) -> Value
                     None => (b.units[mover].facing.clone(), 0),
                 };
                 let mode = if turns > 0 { "Walk" } else { "Stand Still" };
-                let pick = Pick { hex: h, facing, mode: mode.into(), fc: 0, mp_spent: turns, charge: false, dfa: false, route: None, entry: None, stand: None };
+                let pick = Pick { hex: h, facing, mode: mode.into(), fc: 0, mp_spent: turns, charge: false, dfa: false, route: None, entry: None, stand: None, on: None };
                 return json!({"pick": pick_json(&pick), "note": "cannot stand: turns on the ground", "gate": Value::Null});
             }
             let set = mover_sees_others(b, mover);
@@ -1132,6 +1150,7 @@ fn pick_back(v: &Value) -> Pick {
         route: v.get("route").and_then(|r| r.as_array()).map(|r| r.iter().filter_map(|s| s.as_str().and_then(crate::step_walk::Step::from_name)).collect()),
         entry: None,
         stand: None,
+        on: None,
     }
 }
 
@@ -1188,6 +1207,24 @@ impl BotSet for Recorder<'_> {
     }
     fn manage_heat_equipment(&mut self, b: &mut Battle) {
         self.run(b, "manage_heat_equipment", json!({}));
+    }
+    fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
+        let a = self.run(b, "choose_assault", json!({"unit": u, "offers": offers.iter().map(|o| o.to_json()).collect::<Vec<_>>()}));
+        a.as_u64().map(|i| i as usize)
+    }
+    fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
+        let a = self.run(b, "choose_sweep", json!({"unit": u, "arms": arms.iter().map(|s| s.to_json()).collect::<Vec<_>>()}));
+        a.as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|s| s.to_string()).collect()
+    }
+    fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
+        self.run(b, "choose_unload", json!({"unit": carrier, "open": open})).as_u64().map(|x| x as UnitId)
+    }
+    fn choose_board(&mut self, b: &mut Battle, carrier: UnitId, open: &[crate::carriers::Berth]) -> Vec<UnitId> {
+        let list: Vec<Value> = open.iter().map(|o| json!([o.unit, o.outside])).collect();
+        self.run(b, "choose_board", json!({"unit": carrier, "open": list})).as_array().into_iter().flatten().filter_map(|x| x.as_u64()).map(|x| x as UnitId).collect()
+    }
+    fn choose_erratic(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        self.run(b, "choose_erratic", json!({"unit": u})).as_bool().unwrap_or(false)
     }
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         let a = self.run(b, "choose_spot", json!({"unit": u}));

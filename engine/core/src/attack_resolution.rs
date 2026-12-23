@@ -8,7 +8,7 @@ use crate::ammo;
 use crate::arcs::{self, ArcKey};
 use crate::battle::{Battle, UnitId};
 use crate::combat;
-use crate::damage_resolution::{apply_damage, check_critical, cluster_hits_count, get_weapons, transfer_map};
+use crate::damage_resolution::{apply_damage, check_critical, cluster_hits_count, get_weapons, transfer_of};
 use crate::electronics;
 use crate::equipment::{ItemId, Slot};
 use crate::equipment_systems as equip;
@@ -110,7 +110,7 @@ pub fn target_side_part(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
 /// (Code review 2026-12-11, A1: the -4 used to REPLACE the TMM, up to 6 points too easy to hit.)
 pub fn target_tmm(m: &Mech) -> i64 {
     let stuck = (if hazards::is_stuck(m) { hazards::STUCK_TO_HIT } else { 0 }) + target_size_modifier(m);
-    let moved = combat::fc_to_tmm(m.move_fc, m.move_mode == "Jump").unwrap();
+    let moved = combat::fc_to_tmm(m.move_fc, m.move_mode == "Jump").unwrap() + if crate::vehicle_move::skidded(m) { 2 } else { 0 };
     moved + if is_immobile(m) { IMMOBILE_TMM } else { 0 } + stuck
 }
 
@@ -137,19 +137,37 @@ fn own_hex_modifier(b: &Battle, target: UnitId, t_hex: (i64, i64)) -> i64 {
 
 /// A 'Mech's height for line of sight (p.57).
 pub fn los_height(m: &Mech) -> Height {
-    mech_height(m.prone, is_superheavy(m))
+    m.height()
 }
 
 /// Attack direction (Core p.73): the hexside of the target's hex that the line of sight crosses, read against the
 /// target's facing.
 pub fn attack_side(b: &Battle, a_hex: (i64, i64), t_hex: (i64, i64), target_facing: i64, a_height: Height, t_height: Height) -> &'static str {
     if hex_geometry::ground(a_hex) == hex_geometry::ground(t_hex) {
-        return "front"; // a building's roof and its inside: from straight above or below, no hexside
+        // two units in one hex: what strikes there falls on a random side (hex_share.rs); a building's roof and its inside: from straight above or below
+        return "front";
     }
+    side_by_relative_hexside(entry_hexside(b, a_hex, t_hex, target_facing, a_height, t_height))
+}
+
+fn entry_hexside(b: &Battle, a_hex: (i64, i64), t_hex: (i64, i64), target_facing: i64, a_height: Height, t_height: Height) -> i64 {
     let trace = trace_los_path(a_hex, t_hex, &b.board, a_height, t_height).unwrap();
     let entry = trace.steps[trace.steps.len() - 2].hex;
-    let relative = (combat::direction_facing(t_hex, entry).unwrap() - target_facing).rem_euclid(6);
-    side_by_relative_hexside(relative)
+    (combat::direction_facing(t_hex, entry).unwrap() - target_facing).rem_euclid(6)
+}
+
+/// `attack_side` for a hit about to land on `target`: a large ground vehicle's flanks have a front and a rear half (TW p.206).
+pub fn attack_side_on(b: &Battle, target: UnitId, a_hex: (i64, i64), t_hex: (i64, i64), target_facing: i64, a_height: Height, t_height: Height) -> &'static str {
+    let side = attack_side(b, a_hex, t_hex, target_facing, a_height, t_height);
+    if a_hex == t_hex || !matches!(side, "left" | "right") || !b.units[target].vehicle().is_some_and(|v| v.six_sided()) {
+        return side;
+    }
+    side_of_six(entry_hexside(b, a_hex, t_hex, target_facing, a_height, t_height))
+}
+
+/// The struck side of a large ground vehicle by the relative hexside.
+pub fn side_of_six(r: i64) -> &'static str {
+    ["front", "front right", "rear right", "rear", "rear left", "front left"][r as usize]
 }
 
 pub fn standing() -> Height {
@@ -163,6 +181,15 @@ pub const AIMED_SHOT_LOCATION: &str = "Center Torso";
 
 /// Where aimed shots at `target` go this phase (p.70), or None.
 pub fn aimed_shot_location(b: &Battle, target: UnitId, partial_cover: bool) -> Option<String> {
+    if b.units[target].proto().is_some() {
+        return None; // nobody aims at a part of a ProtoMech (TW p.185)
+    }
+    if b.units[target].vehicle().is_some() {
+        // the location with the least left to shoot away (its loss is the vehicle's, TW p.193); the side facing the attacker is checked by the shot
+        let t = &b.units[target];
+        let left = |l: &crate::mech_state::Location| (l.armor + l.structure).f();
+        return t.locations.iter().filter(|(_, l)| is_immobile(t) && !l.destroyed).min_by(|a, b| left(a.1).total_cmp(&left(b.1))).map(|(n, _)| n.clone());
+    }
     let loc = AIMED_SHOT_LOCATION.to_string();
     let t = &b.units[target];
     if !is_immobile(t) || !t.locations.contains_key(&loc) {
@@ -350,6 +377,25 @@ pub fn arc_unavailable(m: &Mech, key: &ArcKey) -> HashSet<ItemId> {
 
 /// Attacker-side ranged conditions: (TN modifier, unavailable weapons, note), or None if it can't make ranged attacks.
 pub fn firing_conditions(b: &mut Battle, attacker: UnitId) -> Option<(i64, HashSet<ItemId>, String)> {
+    if b.units[attacker].ridden.is_some() {
+        // battle armor hangs in front of some of its weapons (TW p.226)
+        let (n, mut out, note) = own_firing_conditions(b, attacker)?;
+        out.extend(crate::carriers::covered(b, attacker));
+        return Some((n, out, note));
+    }
+    own_firing_conditions(b, attacker)
+}
+
+fn own_firing_conditions(b: &mut Battle, attacker: UnitId) -> Option<(i64, HashSet<ItemId>, String)> {
+    if b.units[attacker].vehicle().is_some() {
+        return crate::vehicle_fire::conditions(b, attacker);
+    }
+    if b.units[attacker].infantry().is_some() {
+        return crate::infantry_fire::conditions(b, attacker);
+    }
+    if b.units[attacker].proto().is_some() {
+        return crate::proto::conditions(b, attacker);
+    }
     let sensors = sensor_modifier(&b.units[attacker]);
     let prone = prone_fire(b, attacker);
     let (sensors, prone) = match (sensors, prone) {
@@ -365,14 +411,18 @@ pub fn firing_conditions(b: &mut Battle, attacker: UnitId) -> Option<(i64, HashS
     }
     let gunner = tripod_gunner_modifier(&b.units[attacker]);
     if gunner != 0 {
-        note.push(format!("tripod gunner out +{}", gunner));
+        note.push(format!("{} +{}", if crate::convert::two_crew(&b.units[attacker]) { "the pilot fires, the gunner is out" } else { "tripod gunner out" }, gunner));
+    }
+    let converting = crate::convert::firing_modifier(&b.units[attacker]);
+    if converting != 0 {
+        note.push(format!("converting +{}", converting));
     }
     // a haywire iNarc pod (Core p.193): +1 to every ranged attack
     let haywire = if electronics::haywire_on(&b.units[attacker]) { 1 } else { 0 };
     if haywire != 0 {
         note.push("haywire pod +1".to_string());
     }
-    Some((sensors + prone.0 + gunner + haywire, prone.1, note.join(", ")))
+    Some((sensors + prone.0 + gunner + converting + haywire, prone.1, note.join(", ")))
 }
 
 /// attack_resolution.tn_adjuster (and water.range_adjuster around it): the per-weapon TN change.
@@ -380,6 +430,8 @@ pub fn firing_conditions(b: &mut Battle, attacker: UnitId) -> Option<(i64, HashS
 pub struct Adjuster {
     pub attacker: UnitId,
     pub stealth: [(&'static str, i64); 3],
+    /// -1 for infantry firing at battle armor (`infantry_fire::size_relief`)
+    pub size_relief: i64,
     pub aim: Option<String>,
     pub aim_adjust: i64,
     /// the aim is a targeting computer's at a MOBILE target: only weapons the computer serves aim, pulse weapons do not, and its -1 is not taken
@@ -407,7 +459,8 @@ pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&st
 fn adjuster_with(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64, tc: bool, locs: std::rc::Rc<WeaponLocs>) -> Adjuster {
     Adjuster {
         attacker,
-        stealth: equip::range_stealth_bonus(&b.units[target]),
+        stealth: if b.units[attacker].kind_data.is_some() || b.units[target].kind_data.is_some() { crate::infantry_fire::stealth(b, attacker, target) } else { equip::range_stealth_bonus(&b.units[target]) },
+        size_relief: crate::infantry_fire::size_relief(b, attacker, target),
         aim: aim.map(|s| s.to_string()),
         aim_adjust: aim.map_or(0, |a| aimed_tn_adjust(a, cover_modifier, is_immobile(&b.units[target]))),
         aim_mobile: aim.is_some() && !is_immobile(&b.units[target]),
@@ -453,16 +506,21 @@ impl Adjuster {
                 _ => 0,
             },
         );
+        put("infantry against battle armor", self.size_relief);
         put("grappled by a chain whip", self.grapple);
         let wm = weapon_rules::weapon_tn_modifier(b, a, w, bracket);
         if wm != 0 {
             let label = format!("{}'s own modifier", b.units[a].items[w].name);
             put(&label, wm);
         }
+        if b.units[a].proto().is_some() {
+            put("damaged arm", crate::proto::arm_modifier(&b.units[a], weapon_locations(&b.units[a]).get(&w).map_or(&[], |v| v.as_slice())));
+        }
         if self.mortar != 0 && adv::is_mortar(b, a, w) {
             put("mortar fired indirectly", self.mortar);
         }
         put("damaged arm actuators", arm_actuator_modifier(&b.units[a], locs));
+        put("stabilizer hit: your movement counts twice", crate::vehicle_fire::stabilizer_modifier(&b.units[a], locs));
         put("arm AES", self.arm_aes(&b.units[a], locs));
         let aiming = self.aim.is_some() && match plan {
             Some(p) => fire_modes::aimable(b, a, w, p) && (!self.aim_mobile || (fire_modes::tc_eligible(b, a, w, p) && !weapon_rules::is_pulse(b, a, w))),
@@ -549,7 +607,7 @@ pub fn weapon_attack_parts(b: &mut Battle, attacker: UnitId, target: UnitId, w: 
     let cover = if at_hex { 0 } else { trace.steps.last().unwrap().partial_cover };
     let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
     let a = &b.units[attacker];
-    tp::put(&mut p, &format!("you {}", match a.move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), combat::mode_to_amm(&a.move_mode));
+    tp::put(&mut p, &tp::you_moved(a), combat::amm_of(a, &a.move_mode));
     if at_hex {
         tp::put(&mut p, "a hex is an immobile target", IMMOBILE_TMM);
     } else {
@@ -564,7 +622,7 @@ pub fn weapon_attack_parts(b: &mut Battle, attacker: UnitId, target: UnitId, w: 
     p.extend(cond);
     if !at_hex {
         let t = &b.units[target];
-        tp::put(&mut p, "target's stealth or void signature", equip::void_signature_modifier(t, None, None));
+        tp::put(&mut p, equip::hidden_by(t), equip::void_signature_modifier(t, None, None));
         tp::put(&mut p, "target is prone", prone_target_modifier(t, distance));
     }
     let rm = weapon_selection::weapon_range_mod(b, attacker, w, distance).unwrap_or(0);
@@ -609,7 +667,7 @@ impl Gunner {
 pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemId], at_hex: bool, gunner: Option<&Gunner>) -> Option<(Vec<(ItemId, i64)>, i64, String)> {
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
-    if a_hex == t_hex {
+    if a_hex == t_hex && b.units[attacker].infantry().is_none() || !at_hex && crate::tow::in_the_way(b, attacker, target) {
         return None;
     }
     let heights = (los_height(&b.units[attacker]), los_height(&b.units[target]));
@@ -620,8 +678,8 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
         return None;
     }
     let (cond_mod, unavailable, cond_note) = conditions.unwrap();
-    let a_water = water::state(b, attacker);
-    let t_water = water::state(b, target);
+    let a_water = water::fire_state(b, attacker);
+    let t_water = water::fire_state(b, target);
     let read;
     let gunner = match gunner {
         Some(g) => g,
@@ -635,6 +693,9 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
     let key = arcs::key_for(&arcs::arcs_between(a_hex, t_hex), a_facing, &arcs::current_action(&b.units[attacker]), &gunner.legs);
     let mut unavailable = unavailable;
     unavailable.extend(blocked);
+    if a_hex == t_hex {
+        unavailable.extend(crate::infantry_fire::barred_here(&b.units[attacker]));
+    }
     unavailable.extend(arcs::unavailable(&b.units[attacker], &gunner.weapons, &gunner.locs, &key));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
     unavailable.extend(crate::grapple::blocked_weapon_ids(b, attacker, target));
@@ -649,7 +710,7 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
         target_tmm(&b.units[target]) + equip::void_signature_modifier(&b.units[target], None, None) + prone_target_modifier(&b.units[target], distance)
     };
     let a = &b.units[attacker];
-    let pre_tn = a.gunnery + combat::mode_to_amm(&a.move_mode) + los_mod + a.heat_fire_modifier + equip::own_attack_modifier(a) + cond_mod + own;
+    let pre_tn = a.gunnery + combat::amm_of(a, &a.move_mode) + los_mod + a.heat_fire_modifier + equip::own_attack_modifier(a) + cond_mod + own;
     let adjust = with_range_adjuster(adjuster_with(b, attacker, target, None, cover, gunner.tc, gunner.locs.clone()), &b.units[attacker], a_water);
     let mut tns = Vec::new();
     for &w in weapons {
@@ -669,7 +730,7 @@ pub fn weapons_can_bear(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     if a_hex == t_hex {
-        return false;
+        return b.units[attacker].infantry().is_some();
     }
     let a = &b.units[attacker];
     let pair = arcs::arcs_between(a_hex, t_hex);
@@ -752,6 +813,15 @@ pub fn target_heat(b: &mut Battle, target: UnitId, attacker: UnitId, weapon: Ite
 /// hit-location roll, head-hit pilot damage, floating TAC on a 2, then apply_damage(). Returns the location struck.
 #[allow(clippy::too_many_arguments)]
 pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: DamageType, side: &str, tag: &str, reroll_legs: bool, cover: Cover, heat_weapon: bool) -> Option<String> {
+    if b.units[target].vehicle().is_some() {
+        return Some(crate::vehicle_crits::strike(b, target, damage, damage_type, side, tag, crate::vehicle_crits::Shot { armor_piercing: b.shot_ap, torpedo: b.shot_torpedo }));
+    }
+    if b.units[target].infantry().is_some() {
+        return crate::infantry_fire::struck(b, target, damage, damage_type, tag, heat_weapon);
+    }
+    if b.units[target].proto().is_some() {
+        return crate::proto::strike(b, target, damage, damage_type, tag, false);
+    }
     let armor_field = if side == "rear" { "rear_armor" } else { "armor" };
     if cover == Cover::Kick {
         let loc = crate::physical::location(b, "kick", side, target);
@@ -775,6 +845,10 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
     }
     if b.buildings.shooter.is_some() && b.units[target].leg_locations.contains(&loc) {
         crate::buildings::leg_hit_uncovered(b, target);
+    }
+    let damage = crate::anti_mech::share_hit(b, target, &loc, side.starts_with("rear"), damage, damage_type);
+    if damage == 0 {
+        return Some(loc);
     }
     if loc == "Head" && head_hit_hurts_pilot(&b.units[target]) {
         pilot_hit(&mut b.units[target], 1, true);
@@ -806,7 +880,7 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
         // this hit destroys that location (as the standard TAC below; code review 2026-12-11, B10)
         let mut crit_loc = tac_loc.clone();
         while b.units[target].locations[crit_loc.as_str()].destroyed {
-            match transfer_map(&crit_loc) {
+            match transfer_of(&b.units[target], &crit_loc) {
                 Some(n) => crit_loc = n.to_string(),
                 None => break,
             }
@@ -828,7 +902,7 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
         let mut t = Some(loc.clone());
         while let Some(l) = &t {
             if b.units[target].locations[l.as_str()].destroyed {
-                t = transfer_map(l).map(|s| s.to_string());
+                t = transfer_of(&b.units[target], l).map(|s| s.to_string());
             } else {
                 break;
             }
@@ -892,18 +966,25 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
             let facing = hex_geometry::compass_to_facing(&b.units[nem].facing).unwrap();
             let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
             let n_hex = hex_geometry::parse_hex_label(b.units[nem].hex.as_deref().unwrap()).unwrap();
-            let side = attack_side(b, a_hex, n_hex, facing, standing(), standing()).to_string();
+            let side = attack_side_on(b, nem, a_hex, n_hex, facing, standing(), standing()).to_string();
             let redirected = DeclaredAttack { target: nem, side, cover: Cover::No, ams: None, apds: None, aimed_at: None, ..attack.clone() };
             resolve_one_attack(b, attacker, nem, &redirected);
             return;
         }
+    }
+    crate::infantry_fire::new_attack(b, target);
+    if crate::infantry_fire::gun(&b.units[attacker], w).is_some() {
+        crate::infantry_fire::volley(b, attacker, target, attack);
+        return;
     }
     if electronics::is_narc(b, attacker, w) {
         resolve_pod(b, attacker, target, attack);
         return;
     }
     let plan = attack.fire.clone().unwrap_or_else(ShotPlan::plain);
-    target_heat(b, target, attacker, w);
+    if b.units[target].tracks_heat() {
+        target_heat(b, target, attacker, w);
+    }
     let tag_hex = b.units[target].tag_designated.as_deref() == Some("hex");
     if plan.kind == "homing" && tag_hex {
         b.log(format!("    {} homing missile hits the TAG-designated hex: {} area-effect damage to {} in it (p.190; Daniel 2026-10-21).", wname, wp::HOMING_AE, tname));
@@ -933,6 +1014,13 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         let (from, at) = (hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap(), hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap());
         let splash = wp::splash(b, attacker, w);
         crate::artillery::area_strike(b, attacker, from, at, dmg, splash, Some(target));
+        return;
+    }
+    if b.units[target].is_platoon() {
+        crate::infantry_fire::on_platoon(b, attacker, target, attack, &plan);
+        return;
+    }
+    if !b.units[target].tracks_heat() && crate::vehicle_fire::plasma_hit(b, attacker, target, w, attack) {
         return;
     }
     if adv::is_nail_gun(b, attacker, w) {
@@ -1040,6 +1128,18 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
             hits * per
         ));
     }
+    if inferno && b.units[target].vehicle().is_some() {
+        crate::vehicle_crits::inferno_hit(b, target, hits, &side);
+        return;
+    }
+    if inferno && b.units[target].proto().is_some() {
+        crate::proto::infernos(b, target, hits);
+        return;
+    }
+    if inferno && b.units[target].is_suits() {
+        crate::infantry_fire::infernos_on_suits(b, target, hits);
+        return;
+    }
     if inferno {
         adv::inferno_hit(b, target, hits, &format!("{} infernos", wname), has_heat_dissipating_armor(&b.units[target]));
         return;
@@ -1065,6 +1165,18 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
                 break;
             }
             let l = loc.as_ref().unwrap().clone();
+            if b.units[target].infantry().is_some() {
+                // the array strikes one trooper; what is over when that one is dead is lost (TW pp.137, 219)
+                if !crate::infantry::suit_alive(&b.units[target], crate::infantry::suit_number(&l)) {
+                    break;
+                }
+                crate::infantry::hurt_suit(b, target, crate::infantry::suit_number(&l), per, dtype);
+                continue;
+            }
+            if b.units[target].vehicle().is_some() {
+                crate::vehicle_crits::strike_at(b, target, &l, crate::vehicle_tables::Extra::None, per, dtype, &side, Default::default());
+                continue;
+            }
             if l == "Head" && head_hit_hurts_pilot(&b.units[target]) {
                 pilot_hit(&mut b.units[target], 1, true);
         b.pilot_hit_ev(target, "head hit");
@@ -1093,9 +1205,31 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
 /// A nail / rivet gun hit (MegaMek's rule): 1D6 to a location with no armor left.
 fn resolve_nail(b: &mut Battle, target: UnitId, attack: &DeclaredAttack, wname: &str) {
     let side = attack.side.as_str();
+    if b.units[target].infantry().is_some() {
+        let dmg = b.pick_number(adv::NAIL_DIE);
+        b.log(format!("    {} hit for {}.", wname, dmg));
+        crate::infantry_fire::struck(b, target, dmg, DamageType::Ballistic, "", false);
+        return;
+    }
+    if b.units[target].vehicle().is_some() {
+        let roll = b.roll_2d6();
+        let (loc, _) = crate::vehicle_crits::locate(b, target, roll, side, "");
+        if b.units[target].locations[&loc].armor > Num::I(0) {
+            b.log(format!("      {} still has armor - the nails do nothing (MegaMek: armor BAR 5+).", loc));
+            return;
+        }
+        let dmg = b.pick_number(adv::NAIL_DIE);
+        crate::vehicle_crits::strike_at(b, target, &loc, crate::vehicle_tables::Extra::None, dmg, DamageType::Ballistic, side, Default::default());
+        return;
+    }
     let mut field = if side == "rear" { "rear_armor" } else { "armor" };
     let loc_roll = b.roll_2d6();
-    let mut loc: Option<String> = Some(resolve_hit_location(b, target, loc_roll, side));
+    let near = b.units[target].proto().map(|_| crate::proto::location_for(&b.units[target], loc_roll, false));
+    if near == Some(None) {
+        b.log(format!("    {} hit - hit location roll {}: a near miss (TW p.185).", wname, loc_roll));
+        return;
+    }
+    let mut loc: Option<String> = Some(near.flatten().map_or_else(|| resolve_hit_location(b, target, loc_roll, side), |l| l.to_string()));
     b.log(format!("    {} hit - hit location roll {} ({} table): {}.", wname, loc_roll, side, loc.as_ref().unwrap()));
     if attack.cover.truthy() && b.units[target].leg_locations.contains(loc.as_ref().unwrap()) {
         b.log("      Leg hit strikes the partial cover - no damage (p.66).");
@@ -1103,7 +1237,7 @@ fn resolve_nail(b: &mut Battle, target: UnitId, attack: &DeclaredAttack, wname: 
     }
     while let Some(l) = &loc {
         if b.units[target].locations[l.as_str()].destroyed {
-            loc = transfer_map(l).map(|s| s.to_string());
+            loc = transfer_of(&b.units[target], l).map(|s| s.to_string());
             field = "armor";
         } else {
             break;
@@ -1125,7 +1259,7 @@ fn resolve_nail(b: &mut Battle, target: UnitId, attack: &DeclaredAttack, wname: 
     }
     let mut dmg = b.pick_number(adv::NAIL_DIE);
     let structure = b.units[target].locations[loc.as_str()].structure;
-    let nxt = transfer_map(&loc);
+    let nxt = transfer_of(&b.units[target], &loc);
     let nxt_ok = nxt.is_some_and(|n| !b.units[target].locations[n].destroyed && armored(b, n, "armor"));
     if Num::I(dmg) > structure && nxt_ok {
         b.log(format!("      1D6 = {}; only {} can land - the rest would transfer into armor.", dmg, structure.py_str()));
@@ -1160,11 +1294,19 @@ pub fn apply_groups(b: &mut Battle, target: UnitId, total: i64, size: i64, dtype
 
 /// Area-effect damage on a 'Mech in the hex: 5-point groupings, standard hit location table.
 pub fn resolve_area(b: &mut Battle, target: UnitId, damage: i64, side: &str, cover: Cover) {
+    if b.units[target].infantry().is_some() {
+        crate::infantry_fire::blast(b, target, damage);
+        return;
+    }
     apply_groups(b, target, damage, wp::AREA_GROUPING, DamageType::AreaEffect, side, cover, "AE ");
 }
 
 /// An AIRBURST mortar volley's damage to one unit in the hex (TO:AUE p.185): one point a shell, delivered in 1-point clusters.
 pub fn resolve_airburst(b: &mut Battle, target: UnitId, shells: i64, side: &str, cover: Cover) {
+    if b.units[target].is_platoon() {
+        crate::infantry_fire::blast(b, target, shells);
+        return;
+    }
     apply_groups(b, target, shells, 1, DamageType::AreaEffect, side, cover, "AB ");
 }
 
@@ -1310,8 +1452,18 @@ fn resolve_pod(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declar
         resolve_hit(b, target, dmg, DamageType::Missile, &attack.side, "", false, attack.cover, false);
         return;
     }
+    if b.units[target].infantry().is_some() {
+        b.log(format!("    {} hit: such a pod does nothing to infantry (TW p.139).", wname));
+        return;
+    }
     let roll = b.roll_2d6();
-    let mut loc = resolve_hit_location(b, target, roll, &attack.side);
+    let vehicle = b.units[target].vehicle().is_some();
+    let proto = b.units[target].proto().is_some();
+    if proto && crate::proto::location_for(&b.units[target], roll, false).is_none() {
+        b.log(format!("    {} hit: location roll {}, a near miss - the pod is lost (TW p.185).", wname, roll));
+        return;
+    }
+    let mut loc = if proto { crate::proto::location_for(&b.units[target], roll, false).unwrap().to_string() } else if vehicle { crate::vehicle_crits::locate(b, target, roll, &attack.side, "").0 } else { resolve_hit_location(b, target, roll, &attack.side) };
     if attack.cover == Cover::Kick {
         loc = crate::physical::location(b, "kick", &attack.side, target);
     } else if attack.cover.truthy() && b.units[target].leg_locations.contains(&loc) {
@@ -1350,6 +1502,11 @@ fn resolve_aimed_hit(b: &mut Battle, attacker: UnitId, target: UnitId, weapon: I
         return;
     }
     b.log(format!("    {} hit for {}: aimed at {}, 1D6 {} - on target.", wname, damage, aimed, die));
+    if b.units[target].vehicle().is_some() {
+        let shot = crate::vehicle_crits::Shot { armor_piercing: b.shot_ap, torpedo: b.shot_torpedo };
+        crate::vehicle_crits::strike_at(b, target, &aimed, crate::vehicle_tables::Extra::None, damage, dtype, side, shot);
+        return;
+    }
     if aimed == "Head" && head_hit_hurts_pilot(&b.units[target]) {
         pilot_hit(&mut b.units[target], 1, true);
         b.pilot_hit_ev(target, "head hit");
@@ -1439,6 +1596,13 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         b.ev("HOLD_FIRE").unit(attacker).other(target).what("shut down").emit(b);
         return Prep::Done;
     }
+    // Core p.117: nobody awake, no attack. Battles of plain 'Mechs still get this wrong, as they always have: putting it right changes their results,
+    // which is the owner's to say (backlog, Bugs, "An unconscious MechWarrior fires").
+    if all_crew_unconscious(&b.units[attacker]) && (!crate::hex_share::mechs_only(b) || b.units.iter().any(|m| m.shift.is_some())) {
+        b.log(format!("  [Ranged] {}: nobody awake in the cockpit - no attacks (p.117).", a_name));
+        b.ev("HOLD_FIRE").unit(attacker).other(target).what("crew unconscious").emit(b);
+        return Prep::Done;
+    }
     if b.units[attacker].charging.is_some() || b.units[attacker].dfa.is_some() {
         let what = if b.units[attacker].charging.is_some() { "charging" } else { "in a death from above on" };
         b.log(format!("  [Ranged] {}: {} {} - no ranged attacks this turn (pp.78-79).", a_name, what, t_name));
@@ -1469,10 +1633,18 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             return Prep::Done;
         }
     }
+    if crate::carriers::attached(b, target) {
+        b.log(format!("  [Ranged] {}: {} clings to another unit and is no target (TW p.220).", a_name, t_name));
+        return Prep::Done;
+    }
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
-    if a_hex == t_hex {
-        b.log(format!("  [Ranged] {}: same hex as target - no attack (undefined).", a_name));
+    if crate::tow::in_the_way(b, attacker, target) {
+        b.log(format!("  [Ranged] {}: no attack on {} - another part of the train is in the way (TW p.205).", a_name, t_name));
+        return Prep::Done;
+    }
+    if a_hex == t_hex && b.units[attacker].infantry().is_none() {
+        b.log(format!("  [Ranged] {}: same hex as target - no weapon attack{}.", a_name, if b.units.iter().all(|m| m.kind_data.is_none()) { " (undefined)" } else { " (TW p.103)" }));
         return Prep::Done;
     }
     if !dry {
@@ -1586,15 +1758,21 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     }
 
     let distance = hex_distance(a_hex, t_hex);
-    let amm = combat::mode_to_amm(&b.units[attacker].move_mode);
+    let amm = combat::amm_of(&b.units[attacker], &b.units[attacker].move_mode);
     let tmm = target_tmm(&b.units[target]);
     let heat_mod = b.units[attacker].heat_fire_modifier;
     let stealth_mod = equip::void_signature_modifier(&b.units[target], None, None) + equip::own_attack_modifier(&b.units[attacker]);
     let Some((cond_mod, mut unavailable, mut cond_note)) = firing_conditions(b, attacker) else {
-        b.log(format!("  [Ranged] {}: can't make ranged attacks (sensors destroyed, or prone with no arm to prop on).", a_name));
+        let why = crate::vehicle_fire::silent(&b.units[attacker]).or_else(|| crate::infantry_fire::silent(&b.units[attacker])).unwrap_or("sensors destroyed, or prone with no arm to prop on");
+        b.log(format!("  [Ranged] {}: can't make ranged attacks ({}).", a_name, why));
         return Prep::Done;
     };
     unavailable.extend(ammo::unavailable_weapons(&b.units[attacker]));
+    let t_label = b.units[target].hex.clone().unwrap();
+    unavailable.extend(crate::infantry_fire::barred(b, attacker, &t_label));
+    if b.units[target].infantry().is_some() {
+        unavailable.extend(crate::infantry_fire::pods(&b.units[attacker])); // Narc pods do nothing to infantry (TW p.139)
+    }
     unavailable.extend(crate::c3rs::launchers(b, attacker)); // a C3 Remote Sensor Launcher targets a hex only (TO:AUE p.111)
     unavailable.extend(fire_modes::jammed_ids(&b.units[attacker]));
     unavailable.extend(wp::array_gun_ids(b, attacker));
@@ -1613,8 +1791,8 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             }
         }
     }
-    let a_water = water::state(b, attacker);
-    let t_water = water::state(b, target);
+    let a_water = water::fire_state(b, attacker);
+    let t_water = water::fire_state(b, target);
     let w_locs = weapon_locations(&b.units[attacker]);
     let all_w = get_weapons(&b.units[attacker]);
     let torpedo_line = a_water != water::GROUND && t_water != water::GROUND && {
@@ -1638,7 +1816,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     if spot_extra != 0 {
         cond_note = if cond_note.is_empty() { format!("indirect {}", spot_extra) } else { format!("{} + indirect {}", cond_note, spot_extra) };
     }
-    let sec_mod = if secondary { crate::split_fire::SECONDARY_MODIFIER } else { 0 };
+    let sec_mod = if secondary { crate::split_fire::modifier(b, attacker) } else { 0 };
     if sec_mod != 0 {
         cond_note = if cond_note.is_empty() { format!("secondary target {}", sec_mod) } else { format!("{} + secondary target {}", cond_note, sec_mod) };
     }
@@ -1652,7 +1830,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     let parts = {
         use crate::tn_parts as tp;
         let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
-        tp::put(&mut p, &format!("you {}", match b.units[attacker].move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), amm);
+        tp::put(&mut p, &tp::you_moved(&b.units[attacker]), amm);
         tp::put(&mut p, "target's movement", tmm);
         if !indirect {
             p.extend(tp::los_parts(&trace, b, true));
@@ -1665,7 +1843,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         }
         tp::put(&mut p, "your heat", heat_mod);
         tp::put(&mut p, "target is prone", prone_mod);
-        tp::put(&mut p, "target's stealth or void signature", equip::void_signature_modifier(&b.units[target], None, None));
+        tp::put(&mut p, equip::hidden_by(&b.units[target]), equip::void_signature_modifier(&b.units[target], None, None));
         tp::put(&mut p, "your own stealth equipment", equip::own_attack_modifier(&b.units[attacker]));
         let cond = tp::condition_parts(b, attacker);
         p.extend(cond);
@@ -1677,7 +1855,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         tp::close(p, pre_tn, "other")
     };
 
-    let side = attack_side(b, a_hex, t_hex, hex_geometry::compass_to_facing(&b.units[target].facing).unwrap(), heights.0, heights.1).to_string();
+    let side = attack_side_on(b, target, a_hex, t_hex, hex_geometry::compass_to_facing(&b.units[target].facing).unwrap(), heights.0, heights.1).to_string();
     let mut aim: Option<String> = None;
     let mut aim_destruction: Option<i64> = None;
     if indirect {
@@ -1834,6 +2012,26 @@ pub fn salvo_key(b: &mut Battle, attacker: UnitId, w: ItemId, plan: &ShotPlan) -
     }
 }
 
+/// A ProtoMech's choice with either its arms' weapons or its main gun taken out (`proto::one_grip`); a platoon's with either its field guns or its own arms.
+fn one_grip(b: &mut Battle, ctx: &DeclCtx, choice: &DeclChoice, fired: &[ItemId]) -> DeclChoice {
+    let mut out = choice.clone();
+    let worth: Vec<(ItemId, f64)> = out.weapons.iter().map(|w| (*w, table_value(b, ctx.attacker, *w, ctx.distance, ctx.sel_pre_tn).unwrap_or(0.0))).collect();
+    let mut price = |w: ItemId| worth.iter().find(|x| x.0 == w).map_or(0.0, |x| x.1);
+    if let Some(what) = crate::infantry_fire::one_crew(&b.units[ctx.attacker], &mut out.weapons, &mut price) {
+        out.exp_dmg = out.weapons.iter().map(|w| price(*w)).sum();
+        let nm = b.units[ctx.attacker].side_name.clone().unwrap_or_default();
+        b.log(format!("  [Ranged] {}: its {} stay silent - a platoon makes one kind of attack in a turn (TO:AUE pp.116, 123).", nm, what));
+        return out;
+    }
+    let dropped = crate::proto::one_grip(&b.units[ctx.attacker], &mut out.weapons, fired, &mut price);
+    if let Some(what) = dropped {
+        out.exp_dmg = out.weapons.iter().map(|w| worth.iter().find(|x| x.0 == *w).map_or(0.0, |x| x.1)).sum();
+        let nm = b.units[ctx.attacker].side_name.clone().unwrap_or_default();
+        b.log(format!("  [Ranged] {}: its {} stay silent - arm weapons and main gun do not fire in the same turn (TW p.184).", nm, if what == "arms" { "arm weapons" } else { "main gun's shots" }));
+    }
+    out
+}
+
 pub fn finish_declaration(
     b: &mut Battle,
     ctx: &DeclCtx,
@@ -1845,6 +2043,13 @@ pub fn finish_declaration(
     let (attacker, target) = (ctx.attacker, ctx.target);
     let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
     let t_name = b.units[target].side_name.clone().unwrap_or_default();
+    let gripped: DeclChoice;
+    let choice = if b.units[attacker].proto().is_some() || crate::infantry::one_of_two(&b.units[attacker]) {
+        gripped = one_grip(b, ctx, choice, &report.fired);
+        &gripped
+    } else {
+        choice
+    };
     let weapons = &choice.weapons;
     let mut chosen = choice.action.clone();
     if weapons.is_empty() {
@@ -1852,12 +2057,12 @@ pub fn finish_declaration(
         chosen = ArcAction { twist: cur.twist, flip: cur.flip, turret: chosen.turret.clone() };
     }
     arcs::declare(&mut b.units[attacker], chosen.clone());
-    let desc = arcs::describe(&chosen);
+    let desc = arcs::describe(&b.units[attacker], &chosen);
     if !desc.is_empty() && !weapons.is_empty() {
         if ctx.secondary {
-            b.log(format!("  [Ranged] {} keeps its declared twist / flip ({} is in its torso's {} arc).", a_name, t_name, arcs::arc_name(choice.key_torso_arc)));
+            b.log(format!("  [Ranged] {} keeps its declared twist / flip ({} is in its {} {} arc).", a_name, t_name, if b.units[attacker].vehicle().is_some() { "turret's" } else { "torso's" }, arcs::arc_name(choice.key_torso_arc)));
         } else {
-            b.log(format!("  [Ranged] {} {} ({} is in its torso's {} arc after that).", a_name, desc, t_name, arcs::arc_name(choice.key_torso_arc)));
+            b.log(format!("  [Ranged] {} {} ({} is in its {} {} arc after that).", a_name, desc, t_name, if b.units[attacker].vehicle().is_some() { "turret's" } else { "torso's" }, arcs::arc_name(choice.key_torso_arc)));
         }
     }
     let mut held_names: Vec<String> = Vec::new();
@@ -1903,6 +2108,9 @@ pub fn finish_declaration(
         if let Some(aim) = &ctx.aim {
             line += &format!(" (aimed at {})", aim);
         }
+        if !a.tracks_heat() {
+            line += &format!(" ({})", note_c);
+        } else {
         line += &format!(" (weapon heat {}", choice.weapon_heat);
         if surcharge != 0 {
             line += &format!(" +{} damaged radical", surcharge);
@@ -1911,6 +2119,7 @@ pub fn finish_declaration(
             " of budget {} = max {} + sink {} - current {} - movement {} - other {}; {})",
             budget, a.max_heat, ctx.dissipation, a.current_heat, a.movement_heat, ctx.other, note_c
         );
+        }
         b.log(line);
     }
     // The decisions themselves (stubs warn here): each special weapon's ammunition / rate.
@@ -1926,7 +2135,7 @@ pub fn finish_declaration(
     report.weapon_heat += choice.weapon_heat + surcharge;
     report.fired.extend(weapons);
     crate::split_fire::record(b, attacker, target, weapons, choice.weapon_heat + surcharge);
-    let t_dir = combat::direction_facing(ctx.a_hex, ctx.t_hex).unwrap();
+    let t_dir = combat::direction_facing(ctx.a_hex, ctx.t_hex).unwrap_or(ctx.a_facing); // (infantry may fire at its own hex, TW p.214)
     // FIRING ORDER (Daniel, 2026-11-14: "fire the weapons that deal the most damage to one location first, then in descending
     // order of cluster size - the AC/20 before the SRM-6 even if the unit lists the SRM-6 first"). The salvo is one
     // simultaneous attack; this is the order its to-hit rolls are made and its hits applied, so a big hit that opens a
@@ -1955,7 +2164,9 @@ pub fn finish_declaration(
         let plan = plans.iter().find(|(x, _)| *x == w).map(|(_, p)| p.clone()).unwrap_or_else(ShotPlan::plain);
         let special = fire_modes::special(b, attacker, w);
         let mut ammo_note = String::new();
-        if wp::is_mga(b, attacker, w) {
+        if crate::infantry_fire::gun(&b.units[attacker], w).is_some() {
+            ammo_note = crate::infantry_fire::fire(b, attacker, w);
+        } else if wp::is_mga(b, attacker, w) {
             ammo_note = fire_modes::take_array_rounds(b, attacker, w, plan.shots);
         } else if !weapon_rules::is_streak(b, attacker, w) {
             let kind: Option<String> = if !special || ["8", "12", "16", "8c", "12c", "16c"].contains(&plan.kind.as_str()) || ["saturation", "artillery", "distant", "homing"].contains(&plan.kind.as_str()) { None } else { Some(plan.kind.clone()) };
@@ -2081,7 +2292,7 @@ pub fn finish_declaration(
         let turn = b.units[attacker].turn_number;
         if adv::is_hvac(b, attacker, w) {
             adv::hvac_smoke(b, attacker, target, turn);
-            if roll == adv::HVAC_MISFEED_ROLL {
+            if roll == adv::HVAC_MISFEED_ROLL && b.units[attacker].infantry().is_none() {
                 adv::hvac_misfeed(b, attacker, w, &first_loc);
             }
         }
@@ -2090,7 +2301,7 @@ pub fn finish_declaration(
         }
         // CASELESS AMMO (Core pp.191-192; N10): on an attack roll of 2 the feed breaks - the shot misses, the gun is useless
         // for the rest of the battle, and a critical hit check is made, its hits going to the gun
-        if plan.munition() == "caseless" && roll == 2 {
+        if plan.munition() == "caseless" && roll == 2 && b.units[attacker].infantry().is_none() {
             hit = false;
             b.units[attacker].items[w].jammed = Some(true);
             let crit = b.roll_2d6();
@@ -2108,7 +2319,7 @@ pub fn finish_declaration(
             }
         }
         let jam_at = if fire_modes::is_rotary(b, attacker, w) { fire_modes::jam_threshold(&plan) } else { 0 };
-        if roll <= jam_at {
+        if roll <= jam_at && b.units[attacker].infantry().is_none() { // (field guns do not jam: TO:AUE p.123)
             b.units[attacker].items[w].jammed = Some(true);
             b.log(format!("      {} JAMS (roll {} with {} shots, p.183) - the shots still fire.", wname, roll, plan.shots));
         }
@@ -2164,6 +2375,10 @@ pub trait RangedBot {
         false
     }
     fn assign_damage(&mut self, _b: &mut Battle, _attacker: UnitId, _target: UnitId, _dmg: f64) {}
+    /// See `BotSet::choose_assault`.
+    fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
+        crate::anti_mech::stub_assault(b, u, offers)
+    }
     /// Does this unit spot for indirect fire this turn: (target, it also fires)? (spotting.rs; default STUB_SPOT)
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         crate::stubs::stub_spot(b, u)
@@ -2314,6 +2529,15 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         let attacker = seq[next];
         next += 1;
         let ev0 = b.log.ev.list.len();
+        // infantry at close quarters attacks the legs or swarms instead of firing (anti_mech.rs)
+        if b.units[attacker].infantry().is_some() && crate::anti_mech::declare(b, attacker, &mut |b, u, o| bot.choose_assault(b, u, o)) {
+            if b.decl_feed.is_some() {
+                let it = crate::history::decl_item(b, "fire", attacker, &[], false, ev0);
+                b.decl_feed.as_mut().unwrap().push(it);
+            }
+            b.ranged_acted.push(attacker);
+            continue;
+        }
         // the primary target: a unit, or a hex (a person's; hex_attack.rs)
         let Some(aim) = bot.aim_of(b, attacker) else {
             // a slot that holds fire is still a turn of the declarations (Daniel, 2026-12-16: "I don't fire 1. It fires 1."; history::decl_item)
@@ -2446,6 +2670,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         merged.extend(r);
         reports[idx(attacker)].attacks_list = merged;
     }
+    crate::anti_mech::resolve(b);
     for &(attacker, target) in &pairs {
         let hp_before = total_hp(&b.units[target]);
         let attacks: Vec<DeclaredAttack> = reports[idx(attacker)].attacks_list.iter().filter(|a| a.target == target).cloned().collect();
@@ -2478,11 +2703,21 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 // ARMOR-PIERCING AMMO (Core p.191; N10): a hit that damages only armor makes a critical check, -3 / -2 / -1 by
                 // the autocannon's size
                 let ap = attack.fire.as_ref().is_some_and(|f| f.munition() == "ap");
+                let vehicle = b.units[target].vehicle().is_some();
+                b.shot_torpedo = vehicle && crate::weapon_rules::is_torpedo(&b.units[attacker], w);
+                b.shot_below = vehicle && water::fire_state(b, attacker) == water::SUBMERGED;
+                if ap && vehicle {
+                    // every armor-piercing hit on a vehicle rolls on its critical column (TW p.192), at the round's own modifier (Core p.191)
+                    let dmg = b.units[attacker].items[w].damage_per_shot.unwrap_or(0);
+                    b.shot_ap = Some(if dmg <= 2 { -3 } else if dmg <= 5 { -2 } else { -1 });
+                }
                 let before: Vec<(String, f64, f64)> = if ap { armor_and_structure(&b.units[target]) } else { Vec::new() };
                 b.buildings.shooter = b.board.interiors.then_some(attacker);
                 resolve_one_attack(b, attacker, target, attack);
                 b.buildings.shooter = None;
-                if ap && !b.is_destroyed(target) {
+                b.shot_ap = None;
+                (b.shot_torpedo, b.shot_below) = (false, false);
+                if ap && (b.units[target].kind_data.is_none() || b.units[target].proto().is_some()) && !b.is_destroyed(target) {
                     let after = armor_and_structure(&b.units[target]);
                     let structure_hit = before.iter().zip(after.iter()).any(|(x, y)| y.2 < x.2);
                     let armor_hit = before.iter().zip(after.iter()).find(|(x, y)| y.1 < x.1).map(|(x, _)| x.0.clone());

@@ -147,7 +147,7 @@ pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<S
             continue;
         }
         let Some((true, los_modifier)) = hex_sight(b, s.spotter, hex) else { continue };
-        let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
+        let amm = crate::combat::amm_of(&b.units[s.spotter], &b.units[s.spotter].move_mode);
         let attacking = if s.fires && !s.tag && !console_spots_free(b, s.spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
         let extra = INDIRECT_MODIFIER + amm + attacking;
         if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
@@ -166,7 +166,7 @@ pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<S
             continue;
         }
         let Some((true, los_modifier)) = sight(b, s.spotter, s.target) else { continue };
-        let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
+        let amm = crate::combat::amm_of(&b.units[s.spotter], &b.units[s.spotter].move_mode);
         let attacking = if attacking_penalty(b, &s) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
         let extra = INDIRECT_MODIFIER + amm + attacking;
         if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
@@ -208,7 +208,7 @@ pub fn best_spotter(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<
             continue;
         }
         let Some((true, los_modifier)) = sight(b, s.spotter, target) else { continue };
-        let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
+        let amm = crate::combat::amm_of(&b.units[s.spotter], &b.units[s.spotter].move_mode);
         let attacking = if attacking_penalty(b, &s) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
         let extra = INDIRECT_MODIFIER + amm + attacking;
         if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
@@ -458,7 +458,7 @@ pub fn spot_terms(b: &mut Battle, spotter: UnitId, aim: &Aim, fires: bool) -> Re
         }
     }
     let Some((true, los)) = aim_sight(b, spotter, aim) else { return Err("it has no line of sight to that target".into()) };
-    let amm = crate::combat::mode_to_amm(&b.units[spotter].move_mode);
+    let amm = crate::combat::amm_of(&b.units[spotter], &b.units[spotter].move_mode);
     let attacking = if fires && tag.is_none() && !console_spots_free(b, spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
     Ok((los, amm, attacking))
 }
@@ -503,7 +503,7 @@ pub fn spots_json(b: &mut Battle, team: &str) -> serde_json::Value {
 pub fn spotters_json(b: &mut Battle, team: &str, aim: &Aim) -> serde_json::Value {
     let mut out = Vec::new();
     for u in 0..b.units.len() {
-        if b.units[u].team.as_deref() != Some(team) || b.units[u].hex.is_none() || b.is_destroyed(u) || has_fired(b, u) {
+        if b.units[u].team.as_deref() != Some(team) || b.units[u].hex.is_none() || b.is_destroyed(u) || has_fired(b, u) || crate::carriers::attached(b, u) {
             continue;
         }
         let acted = b.ranged_acted.contains(&u);

@@ -20,8 +20,193 @@ CHECKED on that branch:
 | Mixed battles in cities, both options on | 760 battles, six bots, 11 maps: no crash, nobody but a 'Mech (and who rides on it) inside a building |
 | `tools/vehicle_log_audit.py` on 360 of them | 7 kinds of complaint, 19 lines, about ProtoMechs, Anti-Missile Systems and the checker's own reading; as many kinds with buildings off (11) |
 | Engine tests | `core_buildings` 29 of 29 (4 new: tank and ProtoMech, jumpers, a pushed tank, a VTOL). Failing: `cl1_setup` and `stage6_attach` (the vehicle branch's new `omni` key), `stage1` and `mech_roundtrip` (as on `main`) |
+Again after taking in diving submarines and flying and swimming infantry (`bccbc767`): 300 more mixed city battles without a crash, 40 'Mech battles the same as `main`.
 The hover, wheeled, VTOL, WiGE and foot units in those battles are made up from the repo's own unit files; MegaMek's library was not used.
 
+### 2026-12-22 (CR-UNIT-TYPES) - Vehicles of every motive type fight, behind the `VEHICLES` switch (off) (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Given the switch to turn off everything. Build out functional Tracked tanks. Run a game with them, and insure that all the logs match the expectations"; then the other types, "test each the same way as the Tracked tanks were tested".
+With the switch off (the default) a unit file of any other type is refused, and nothing on the page shows it. A battle of 'Mechs only is unchanged: 72 of 72 reference battles match.
+HOW EACH TYPE WAS JUDGED: (1) every unit file read and compared with MegaMek's own answers (movement, armor, structure, gear, Battle Value: `tools/compare_units_megamek.py`); (2) random battles over all six bots; (3) `tools/vehicle_log_audit.py`
+reads each log line by line against tables typed separately from the rulebook pages (it shares no code with the engine), and says what breaks a rule.
+| Type | Files compared | Battle Value equal | Battles read | Complaints at the end |
+|---|---|---|---|---|
+| Tracked | 547 | 545 | 1,000 | none |
+| Wheeled | 294 | 293 | 240 | none |
+| Hover | 317 | 316 | 163 | none |
+| Jump jets on vehicles | with their type | all | 60 (381 jumps) | none |
+| VTOL (30 tons or less) | 139 | 138 (Donar, Close Support: 571 against 582) | 160 | none |
+| WiGE | 32 | 32 | 60 | none |
+| Ships: naval, hydrofoil, submarine | 24 | 24 | 60, on a made-up sea map | none |
+VTOL, expected and seen (pages TW unless said):
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Hit table with the rotor; rotor damage a tenth, rounded up; 1 Cruising MP lost a rotor hit, at the end of the phase | 196-197 | 1,975 locations, 577 rotor hits, 252 losses |
+| Four columns of critical hits; no motive hits | 197-198 | 294 results |
+| Flies above its hex and the treetops; 1 MP a level | 54 | 3,134 turns in the air |
+| +1 to hit it in the air; nothing for woods or smoke in its hex | 117, 196 | 2,382 shots |
+| Sideslips after a turn at Flank; +3 with a jet booster (Flank is then twice Cruise) | 67-68, TO:AUE 162 | 97 sideslips |
+| Engine Damage or no MP in the air: a Driving roll at +4 over clear, paved, rough or a building, else destroyed | 197 | 28 landings |
+WiGE (TW pp.55-56, 199): takes off for 5 MP and flies 1 level above whatever it is over; fewer than five hexes in a turn and it lands (226 landings, 142 take-offs seen), a crash where it cannot; no MP left in the air, or a dead engine and a failed roll, crashes it (45 crashes).
+Ships (TW pp.56, 138, 198): water of Depth 1 or more only, Flank allowed; a hit on the hull is a breach on the lowest roll (1,121 checks); torpedoes run through water and roll again when they would hit a turret (81 seen).
+Submarines under water (`dive.rs`; tests `engine/core/tests/submarines.rs`), 60 battles on the sea and lake maps, no complaints:
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| 1 MP a level down or up, 1 MP a hex whatever its depth; it moves and turns only off the bottom | 56 | 54 changes of depth, 385 moves under water in one set of 36 |
+| More levels in a turn than its Cruising MP: a roll on the motive table | 56 | tested |
+| Ships, boats and what stands under water see each other through the surface; nobody else does (the owner's exception b) | 102, 108 | 350 shots |
+| Torpedoes keep their ranges, energy weapons have the table's, nothing else fires | 109, 138 | the same shots |
+| Under water every location is checked for a breach, 2 to 4; a ship on the surface breaches on 2, or on 2 to 4 when it is hit from under water | 198 | 1,243 checks |
+Found on the way: a VTOL's or WiGE's take-off (and a dive) was not paid for by the BTTT bot or by a route a person draws; both now start their walk with it on the bill (`UnitWalk::off`).
+CHOSEN, for the owner to look at: a bot's boat goes one level down when it carries something that works there, has 12 hexes of room and an enemy is in the water, else it stays up (`dive::stub_depth`).
+Sharing a hex (TW pp.57-59, 103, 147, 151): two units a side and four in all at each elevation, at most one 'Mech; entering an enemy's hex ends the move; no weapon attack inside one's own hex except by infantry; a 'Mech may kick what stands at its feet, on a random side;
+who has to make way is of the same class first. Seen in 96 battles made for it and in all those below (580 shared hexes in one set of 154). `hex_share.rs`. A bot does not end beside an enemy unless it wants to (`BOTS_ENTER_ENEMY_HEXES`, off).
+Conventional infantry and battle armor (`mechsim/infantry.json`, `infantry.rs`, `infantry_fire.rs`, `anti_mech.rs`, `pods.rs`):
+| | Unit files that can fight | Equal to MegaMek's reading | Battles read | Complaints at the end |
+|---|---|---|---|---|
+| Platoons | 2,035 of 2,038 | all but explained differences | 24, and with the others below | none |
+| Battle armor | 1,182 of 1,188 | all but explained differences | 24, and with the others below | none |
+| Both, with vehicles and 'Mechs | | | 154, then 320 with leg and swarm attacks | none |
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| No facing, no attacker movement modifier; ground costs of their own; jump or walk, never into water | 52, 213-214 | 27,200 moves |
+| A platoon's volley: cluster roll for the men, damage in twos; range by the weapon, down to its own hex | 215 | 8,000 declarations |
+| Battle armor: one attack a weapon, a cluster roll for the suits, each hitting another trooper | 218-219 | 10,100 suits struck |
+| Losses of a platoon by the kind of weapon: tenth, fifth, burst-fire dice; doubled in the open; mechanized, armor kits | 216-217, TO:AUE 129 | 516 worked out |
+| +1 to hit battle armor, not for other infantry; a kick is 3 harder; no charge, push or prone | 144, 148, 219 | 8,300 shots, 400 blows |
+| Heavy weapons: move or fire; one-shot missiles; infernos three men a missile, or a suit for every third | 142, 213, 218 | yes |
+| Leg attack: 4 damage and a critical roll; swarm: holds, then damage every turn without a roll, on its own location table | 220-223 | 169 leg attacks (116 hit), 395 swarms (196 held), 795 turns of damage |
+| Hits on a swarmed unit strike the infantry on 5 or 6 | 222-223 | 515 |
+| Getting rid of them: arms, a jump, a fall, erratic driving; those thrown off do nothing more that turn | 221-222 | 41 sweeps (14 worked), 26 jumps (5), 46 drives (11) |
+| A-Pods and B-Pods as the owner ruled | 130, plan 6k | 207 pod lines in 36 battles made for them |
+Infantry that flies or swims, and beast riders (`craft.rs`; tests `engine/core/tests/flying_swimming_infantry.rs`): battle armor with VTOL MP or UMUs, microlites and micro-copters, SCUBA and submarine platoons, eleven kinds of beast. 122 more files read, their
+Battle Values equal to MegaMek's; 96 battles (48 on land, 48 on the sea and lake maps), no complaints at the end:
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Flyers: 1 MP a hex over anything, +1 to hit (battle armor +1 more), nothing covers them | 54, 117, 219 | 2,487 moves in the air |
+| Swimmers: 1 MP a hex and a level in the water, on foot on land, ashore and in only at the surface | 56, TO:AUE 153 | 840 moves in the water, 74 times in or out, 27 changes of depth |
+| Under water: torpedoes and energy weapons by their table; a platoon's weapons reach half as far | 109, TO:AUE 153 | 108 declarations |
+| Beasts: their own MP, size (1 or 2 easier to hit), hide (losses / 2 or / 4) and bite in the platoon's own hex | TO:AUE 106-108 | in the losses worked out and the volleys at range 0 |
+Disposable weapons and implants (tests `engine/core/tests/platoon_extras.rs`): 39 more files, every Battle Value equal to MegaMek's; 60 battles, no complaints at the end:
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Disposable weapons: one shot a trooper a battle, three times the damage, in place of the platoon's other attack | TO:AUE 116 | 39 volleys |
+| Pain shunts: half the losses to flamers and plasma; no withdrawing over losses | IO 77 | 18 |
+| Dermal armor: +1 to what divides its losses; no weapon too heavy to carry. Triple-strength myomer: +0.14 a trooper in its own hex. Laser sights or multi-modal eyes: 1 easier to hit with | IO 78-81 | in the losses and rolls |
+FOUND BY THE CHECKER: a platoon with disposable weapons first fired them together with its rifles, because the rule "one kind of attack a turn" was only asked of platoons with field guns; it is now one question for both (`infantry::one_of_two`). Gladiator also charged infantry for falls, which only 'Mechs take.
+STILL REFUSED: three platoons (gas effusers, prosthetic limbs, the light minesweeper) and six battle armor files with tube artillery.
+CHOSEN, for the owner to look at: a flyer never lands; a swimmer goes into the water beside it when an enemy is in there, and comes ashore when none is.
+Carriers (`carriers.rs`), 206 battles (138 with troop carriers, 68 with OmniMechs), no complaints at the end:
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Troop space by the ton: 3 to 28 for a platoon, 1 a suit; mechanized platoons only above 100 tons | 38, 40, 223 | 395 boardings |
+| One unit off a turn, at the end of the carrier's move; it does nothing more and counts as not having moved; jumpers may leave a flying VTOL | 224-225 | 315 dismounts |
+| Battle armor on Omnis, or anywhere with magnetic clamps for 1 MP: places by trooper number, no weapon fired from behind one | 226-227 | 160 volleys |
+| A hit where someone rides: 1D6 for each trooper, 5 or 6 strikes that one first; a fall knocks them off, 2D6 | 222, 227-228 | 115 hits, 15 falls |
+| The carrier dies: 1 to 4 survives, 1 to 3 out of a VTOL or WiGE that crashed, 1 to 2 off its outside; lost with it in the air | 223-224, 228 | 53 |
+| A Cargo/Infantry critical hit gives the whole blow to a unit inside | 194 | 9 blows inside, slides included |
+BATTLE ARMOR WEAPONS WITH RULES OF THEIR OWN (`infantry.rs` `Special`, `Tool`; `advanced_weapons.rs`): 262 squads more. Battle Values: 14 of 1,159 differ from MegaMek's, by 14 points at most. 126 battles, no complaints at the end; cargo tests (`suit_weapons.rs`).
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Advanced SRM +1, MRM -1 on the cluster roll; MRM +1 to hit | TW 303-304, Core 186 | 80 hits |
+| LB-X: four hits of 1 a suit, by the cluster roll; 4 in a swarm | TO:AUE 98 | 98 hits |
+| Taser: a suit a turn, once each; 12 (11 for others) shuts a unit down for 3 turns, it may wake on 7 (8); else +1 for 3 turns; feedback after every hit | TO:AUE 157-158 | 43 effects, 41 feedbacks |
+| Light TAG as any TAG; a compact Narc a suit, no jumping and no leg or swarm attack while a pod is left; nothing to infantry | TW 139, 229, Core 200 | 82, 48 |
+| Weapon packs: no jumping, 3 MP less for medium and 2 for heavier suits, until dropped in the End Phase | TO:AUE 98-99 | 5 dropped |
+| Man-portable plasma rifle: 2 a suit; infantry 2 + 1D6 a suit | TW 303, MegaMek | yes |
+QUADVEES (13 files; `convert.rs`; cargo tests `quadvees.rs`, 9; checker `tools/quadvee_log_audit.py`): every Battle Value equal to MegaMek's. 156 battles (96 among themselves and 'Mechs, 60 mixed with tanks, flyers, infantry and ProtoMechs), no complaints at the end.
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| A change of form at the start of the move: 2 MP, 1 more for each critical hit to its legs' gear, out of the MP of the form it began in; once a turn; +3 to its own attacks that turn | IO 133 | over 100 changes |
+| On its tracks or wheels: Cruise and Flank, wheels 1 MP more, no jumping, a quarter less for a lost track, nothing off for an actuator; the ground of a tank, but it wades | IO 133, TW 143 | about 2,000 moves in each form |
+| No roll against falling, one level tall, no partial cover, submerged at Depth 1; it may only charge; infantry swarms it at -2 | IO 133-134 | in the same battles |
+| The torso turns all the way round, 2 hexsides with a damaged gyro, 1 without one | IO 133 | over 900 turns |
+| Pilot and gunner: hits of their own, each does the other's work at +2, three primary targets while both are awake, a seat of their own in the head | IO 133-134 | over 400 checks |
+Read from MegaMek where the book is silent: no change while prone or submerged, no MASC or supercharger on tracks, +3 to Driving rolls with a track lost. NOT BUILT: riders thrown off by a change of form.
+CHOSEN, for the owner to look at: a bot rolls while that is faster or its gyro is hit, and stands up near an enemy when it loses nothing by it (`convert::stub_form`).
+FOUND BY READING THESE LOGS: a 'Mech whose whole crew is unconscious still declared its weapon attacks (Core p.117 forbids it). Cause: `attack_resolution::prepare_declaration` asked only about a shutdown. Right now in every battle with one of the new unit
+types; a battle of plain 'Mechs is as it was, because putting it right changes 20 of the 72 reference battles: the owner's call (backlog, Bugs).
+LARGE VEHICLES (over the weight limit of their motive type: 48 files; `vehicle_tables.rs`, `unit_kind.rs` `six_sided`, `large_support`; cargo tests `large_vehicles.rs`, 9): 130 battles, no complaints at the end. 72 of 72 'Mech reference battles unchanged.
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Six armor sides, a hit table of their own; without a turret 10 to 12 strike the side attacked; +2 motive from any flank | TW 206, 193 | 4,400 locations, 940 motive rolls |
+| Two levels tall; 1 easier to hit, 2 easier for a blow (support vehicles only) | TW 99, 110, TO:AR 77 | 530 shots |
+| A large support vehicle fills its hex: one friendly and two enemy infantry units at most beside it | TW 57 | yes |
+| Infantry gets on and off it in the hexes beside it, at its level | TW 207, 224 | 24 battles |
+| A superheavy combat vehicle stacks as any tank and carries two battle armor units on its outside | TO:AUE 190 | yes |
+Battle Values equal MegaMek's but for 6 (3 files give no barrier rating; the Destrier's turret and front guns, by TM; two by 2 and 16 points). Found on the way and fixed for every vehicle: Hydra's aimed shots priced a vehicle's sides on the 'Mech table, so it never aimed well.
+TRAILERS (22 files that carry the mark; `tow.rs`; cargo tests `trailers.rs`, 8): 72 battles, no complaints at the end. A trailer stays a unit of its own that moves, waits and fires within its tractor's turn.
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Pulled up to the tractor's own weight; to a quarter of it 3 MP or half less, whichever is less; more: half | TW 205 | 2,400 moves of trailers |
+| The first small one shares its tractor's hex, two to a hex behind, a large one alone; they follow the hexes the tractor took | TW 57, 205 | yes |
+| No shot over a hitch; from the front only the first in a hex can be hit, from behind only the last | TW 205, TM 98 | yes |
+| A wreck lets go of what is behind it: immobile targets | TW 205 | 49 left behind |
+Infantry weapons on small support vehicles (18 files: hoverbikes, buggies): one gun fires as one trooper does, with that trooper's ranges and its damage rounded (MegaMek's InfantryWeaponHandler; TW p.215). 36 battles, no complaints.
+A 'Mech's taser now uses the right column on vehicles and ProtoMechs, stops one suit of battle armor, and kills one man of a platoon (TO:AUE pp.157-158).
+FIELD GUNS AND FIELD ARTILLERY (TO:AUE pp.122-123; `infantry.rs` `Piece`, `infantry_fire.rs`): 688 platoons tow autocannons, Gauss rifles, rifles, an artillery piece or an Arrow IV; Battle Values equal MegaMek's. 90 battles, 913 shots of field guns, no complaints at the end; 5 tests on fixed numbers
+(`field_guns.rs`).
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| A gun needs a man for every ton (2 at least); the last guns of the list fall silent first, for good | TO:AUE 123 | 200 guns lost |
+| Fires only where its platoon stood all turn, never into its own hex; by the weapon's own ranges and damage; no jam, no misfeed | TO:AUE 123 | 913 shots |
+| Field guns or the men's own weapons, not both in a turn; the bots take the half worth more | TO:AUE 123 | 66 times |
+| An artillery piece: 1 MP, and a facing to turn for it | TO:AUE 123 | 32 turns of a piece |
+| No leg or swarm attack while a gun is served; no extra +1 for a second target | TO:AUE 123 | tests only |
+Every bot's platoon stays put while a gun can fire at somebody from where it stands (`stands_to_fire`), or turns its artillery piece.
+LAND-AIR 'MECHS (21 files, 19 Standard and 2 Bimodal; `airmech.rs`; cargo tests `lams.rs`, 14; checker `tools/lam_log_audit.py`): 'Mech and AirMech modes, no Fighter mode (it needs aerospace). Every Battle Value equal to MegaMek's
+(a LAM's bomb bays count as explosive there). 216 battles over six bots (168 LAMs with 'Mechs and each other, 48 mixed with every other type), no crashes and no complaints at the end.
+| Expected | Page | Seen in the logs (the last three sets, 132 battles) |
+|---|---|---|
+| A change is announced at the start of a move and done at its end: half the MP, +3 on its own fire; none with a damaged gyro or arm, in water, or for a Bimodal LAM | IO 106-107 | 266 changes, 4,261 volleys |
+| AirMech: a third of its Walking MP on its legs; three Cruising MP for each Jumping MP on its jets; no jumps | IO 108 | 325 moves on its legs, 743 flights |
+| Take-off 5 MP; fewer than five hexes and it lands, or hovers for 5 MP more; it lands before it is a 'Mech again | IO 108 | 24 take-offs, 218 landings, 44 hovers |
+| Aerospace piloting in the air, 'Mech piloting on the ground; 1 harder for each pilot hit; gyro and avionics count, legs do not | IO 106, 110 | tests, and every roll read |
+| Turn Modes always: a turn after too few straight hexes is a roll, and the Failed Maneuver Table when it fails | TO:AR 23-24, IO 108 | 82 rolls, 51 failures |
+| It fires at +3 Cruising and +4 at Flank; +1 to hit it in any turn it spent AirMech MP; no torso turn, no partial cover, one level tall | IO 112 | 429 shots at one |
+| Heat a third of its MP; 3 more points of cooling | IO 113 | every flight |
+| Any failed roll in the air is a crash, and a slide | IO 113-114 | 11 crashes |
+Kept simple, on the backlog: it flies one elevation above the ground only; no ram, no blows in a turn it flew, no bombs, no MP gained by diving. The bots fly while the enemy is more than 12 hexes off and stand on their legs within 7
+(`airmech::stub_form`); a person has no control for it yet. A setup may start one in the air (`airmech_mode`) and give the second skill set (`crew2`).
+FAULTS found while testing, fixed. (1) CAUSE: a unit's route was looked up AFTER it had taken off, when the search no longer counts the climb, so the route was not found and nothing on the way was rolled for (WiGEs, VTOLs and submarines too, when the
+first leg held a roll). It is found first now (`route_from_the_ground`). (2) CAUSE: an Omni 'Mech carried one more mark into its saved state (`omni`, for the riders), also in battles of 'Mechs alone; it is kept only where infantry plays. Two standing
+tests (`cl1_setup`, `stage6_attach`) had caught it and had not been run on this branch. (3) Four older cargo tests no longer built after this branch's changes (`to_munitions`, `stage1`, `stage2_pathfinder`, `step_walk`): brought up to date, no expectation changed.
+All cargo tests now run: 414 pass; `mech_roundtrip`, two of `stage1` and a doc comment of `memtag.rs` fail, as they do on `main` (old Python answers; none is on the check list). The new types' tests are on the check list (`tests/run_checks.py`).
+PROTOMECHS (`proto.rs`): 81 of 86 unit files load (3 gliders and 2 with electric discharge armor are refused by name); movement, armor, structure and Battle Value equal MegaMek's on all 81. 187 battles read by `tools/proto_log_audit.py`, which keeps a record sheet of its own for
+every ProtoMech and follows each line on it: no complaints at the end. The rare events are `engine/core/tests/protomechs.rs` (11 tests on fixed dice).
+| Expected | Page | Seen in the logs |
+|---|---|---|
+| Hit table with near misses on 3 and 11; a second table without them for blasts, falls and collisions; an absent main gun is the torso | 185 | 9,488 locations, 1,038 near misses |
+| Everything transfers to the torso; the torso's loss is the end of it, the head's or the legs' is not | 185-186 | 4,683 transfers |
+| Critical hits cross off boxes: head +1 / +2, arm +1 / gone, legs -1 / half / none, torso jump -1 / half and a die for a torso weapon | 186, IO 100 | 1,405 rolls, 3,227 boxes |
+| One point on the pilot for each attack that crosses a shaded box | 185 | 1,411 points |
+| A Point of five moves, fires and withdraws as one unit (setting `PROTOS_PER_ACTIVATION`) | 184, 258 | 4,908 Points in turn |
+| Arm weapons or the main gun, not both in a turn | 184 | no volley with both |
+| Frenzy: its only blow, base 4, in its own hex, 1 to 3 points (more with the quad melee system) | 187, IO 100 | 238 |
+| Myomer Booster: Running is twice Walking; a roll when it is used, a 2 hurts the pilot | 187 | 246 rolls |
+| Without legs it may still turn one hexside while an arm is left | 186 | 68 turns |
+| Not charged, swarmed or leg-attacked; no aimed shots at it; no Piloting Skill Rolls | 59, 185, 187, 220 | none seen |
+| Infernos: a location for every three missiles of the phase | 142 | tests only |
+FAULTS the ProtoMech logs showed, fixed. (1) CAUSE: Points were formed before the units had their sides, so one Point could mix both teams and others broke in two. (2) A legless ProtoMech took its turn before its Point: units that cannot move go first, and it still may turn.
+(3) A frenzy killed mechanized infantry four times too fast: it counts as infantry fire (TW p.187). (4) Battle armor with magnetic clamps could ride on a ProtoMech. (5) A bin's own number of shots was lost, on vehicles too (`ammo::attach_ammo` reads it from the name).
+Bots: whoever fits starts aboard (setting `LOAD_CARRIERS`), and gets off when it could fire after one move of its own. Artillery passes passengers by; so do the bots' targets.
+FAULTS the logs showed, fixed: a swarm's own damage could strike the swarm; a unit whose hex an enemy had entered was not allowed to stay in it; battle armor's Heavy Flamer rolled a 'Mech's dice (TO:AUE p.124: 4D6).
+FOUND ON THE WAY, on `main` too: two units in water with the line between them along the map's edge crashed the game (`water::water_line` asked for hexes beside the map); fixed.
+RULE-BY-RULE REVIEW AGAINST TOTAL WARFARE (2026-12-23): `INTEGRATION__TW_REVIEW.md` lists every rule for these unit types, its page, its status and its code. Ten faults found and put right (its first table), most with one cause: a rule written for 'Mechs
+against 'Mechs was reused, and what Total Warfare adds for the new types was not asked there. Tests: `engine/core/tests/tw_review.rs` (9). 'Mech reference battles unchanged, 72 of 72. 264 battles read, no complaints at the end.
+| Expected | Page | Seen |
+|---|---|---|
+| A 'Mech never charges a vehicle; a vehicle charges both | TW 148 | tests; 67 lines of charges in the logs |
+| Among infantry in its hex a prone 'Mech thrashes: a third of its tons, no miss, then a Piloting roll or 5 falling damage at 50 tons | TW 151 | 5 in battles, 3 of them failing the roll |
+| One punch at a vehicle in its hex, 2 harder; TAG not at infantry; iNarc pods come off a resting vehicle; nothing falls on infantry; a swarm with UMUs lives under water; a WiGE lands on shallows | TW 151, 142, 139, 152, 222, 55 | tests only: none came up in the battles |
+SAVES AND THE SWITCH (the groundwork's G6 and G7; `engine/core/tests/vehicles_switch.rs`, 3 tests): with `VEHICLES` off each of 12 units of the new types is refused by name; a list of types lets in those alone; after six turns with every type on the board, over three bots,
+each unit is written and read back without a loss. FAULT found with `btsim --bridge-parity` over the new types' battles: a bot that decides from snapshots saw an old value of who rides on a unit and of a QuadVee's or LAM's form. CAUSE: `ridden` and `shift` were
+missing from `bridge.rs` `UNIT_FIELDS`; added. 105 battles give the same decisions both ways; one that differs is an older gap of the bridge (a mine on the way; backlog, Bugs).
+JOINED WITH THE BUILDINGS OPTION (2026-12-23): `claude/buildings-on-vehicles` and `main` are merged in. A QuadVee on its tracks and an AirMech in the air stay out of buildings too (`buildings::goes_in`). 75 of 75 reference battles match; 72 battles of mixed units with `CORE_BUILDINGS` on:
+no crashes, 4 moves ending inside a building, all by 'Mechs. The two doubts that branch noted are gone: the lost take-off route is fixed (above), and a 'Mech no longer charges a tank at all.
+SPEED (gladiator, processor time, before and after all of this work, alternating runs): 12 a side 1.58 and 1.62 s, 24 a side 5.20 and 5.20 s; peak memory 87 and 88 MB, 120 and 126 MB.
+CERTIFIED RULES (`rules_cert.py --mine` before the merge): 414 Core rules rest on code this work touched. None was stamped: the reference battles play the same, but the rules were not each read again, so they are left due for the next audit.
+Rules calls: skidding on pavement is LEFT OUT ("leave out skidding on roads. Side slips for hovercraft, wige's and vtols is ok."): setting `SKIDDING`, off, hidden from the page. What is not built and the open questions: backlog C6a and C6b.
+Files: `unit_kind.rs` (the questions), `blk_parser.rs`, `vehicle_tables.rs`, `vehicle_crits.rs`, `vehicle_fire.rs`, `vehicle_move.rs`, `flight.rs`.
 ### 2026-12-22 (CR-BUILDINGS-ANSWERS) - The hybrid follows the owner's four answers
 His answers, quoted in `INTEGRATION__BUILDINGS_PLAN.md` Section 7: the class by strength (as built); "Use Core rules damage.  Infantry can be SOL."; the weight class limit on entry (built for 'Mechs, now the design for tanks too); "Add floors, use the VTOL up down arrows". The ledger is out of the design; new: how much less infantry inside takes (5a), who may force a way in (5b), floors and one control
 shared with VTOLs and submarines (5c). `INTEGRATION__UNIT_TYPES_PLAN.md` Section 8 and the handoff's traps 10 and 11 say the same to the vehicle work. CORRECTED in the handoff: a vehicle's building limit is -1, not 0, which would have let it into civilian buildings. Documents only; no switch or default changed.

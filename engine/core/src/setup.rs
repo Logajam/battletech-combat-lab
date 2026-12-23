@@ -64,6 +64,10 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
         m.shutdown = false;
         m.deactivated_heat_sinks = 0;
     }
+    if let Some(w) = b.units[u].shift.as_mut().and_then(|s| s.wing.as_mut()) {
+        // a LAM pilot's second skill set (IO p.106); not given, the aerospace piloting is as good as the other
+        w.other_piloting = cfg.crew2.map_or(cfg.piloting, |c| c.1);
+    }
     heat::attach_heat_traits(b, u);
     ammo::attach_ammo(b, u);
     // half loads first: the book applies a special munition's multiplier only after the half load (Core p.37)
@@ -102,6 +106,18 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
 /// A key the unit does not carry is ignored (a unit edited after the choice was made).
 pub fn apply_start_states(b: &mut Battle, u: UnitId, start: &[(String, bool)]) {
     for (key, on) in start {
+        if key == "airmech_mode" {
+            if let Some(s) = b.units[u].shift.as_mut().filter(|s| s.wing.as_ref().is_some_and(|w| !w.bimodal)) {
+                s.form = if *on { crate::convert::Form::Air } else { crate::convert::Form::Mech };
+            }
+            continue;
+        }
+        if key == "vehicle_mode" {
+            if let Some(s) = b.units[u].shift.as_mut() {
+                s.form = if *on { crate::convert::Form::Vehicle } else { crate::convert::Form::Mech };
+            }
+            continue;
+        }
         if let Some(id) = key.strip_prefix("bombast:").and_then(|n| n.parse::<usize>().ok()) {
             if id < b.units[u].items.len() && crate::bombast::is_bombast_item(b, u, id) {
                 b.units[u].items[id].charged = Some(*on);

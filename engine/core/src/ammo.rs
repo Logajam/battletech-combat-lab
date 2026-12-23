@@ -433,6 +433,9 @@ pub fn bin_to_draw(b: &Battle, u: UnitId, weapon: ItemId, munition: Option<&str>
 
 /// spend() that also returns the munition actually fired: (note, munition).
 pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, kind: Option<&str>) -> (String, String) {
+    if let Some(note) = crate::infantry::spend_tool(&mut b.units[u], weapon) {
+        return (note, "standard".into());
+    }
     if b.units[u].items[weapon].one_shot.unwrap_or(false) {
         b.units[u].items[weapon].fired_once = Some(true);
         // the single shot is whatever munition the unit's setup loaded (Core p.182)

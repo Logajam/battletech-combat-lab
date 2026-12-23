@@ -49,6 +49,14 @@ pub fn aimed_location(b: &mut Battle, target: UnitId, rear_shot: bool, partial_c
     if partial_cover || !crate::mech_state::is_immobile(&b.units[target]) {
         return None;
     }
+    if b.units[target].proto().is_some() {
+        return None; // (TW p.185)
+    }
+    if b.units[target].vehicle().is_some() {
+        let loc = crate::attack_resolution::aimed_shot_location(b, target, partial_cover)?;
+        let destruction = armor(b, target, &loc, false) + internal(b, target, &loc);
+        return Some((loc, destruction));
+    }
     let locs = crate::attack_resolution::weapon_locations(&b.units[target]);
     let mut ranked: Vec<&str> = Vec::new();
     for w in crate::damage_resolution::get_weapons(&b.units[target]) {

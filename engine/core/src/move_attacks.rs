@@ -17,7 +17,6 @@ use crate::water;
 
 pub use ma::can_be_attacked;
 
-const PRONE_HEIGHT: i64 = 1;
 const STANDING_HEIGHT: i64 = 2;
 
 /// Hexes other units stand in (the unit's `other_unit_hexes`, set by the turn loop; empty when not set): a charge or
@@ -40,6 +39,22 @@ pub struct Pose {
     pub tmm: i64,
     pub prone: bool,
     pub superheavy: bool,
+    /// infantry: nobody charges it (TW p.148)
+    pub men: bool,
+    /// a vehicle: only another vehicle may charge it (TW p.148)
+    pub vehicle: bool,
+    /// how many levels a jump must clear to come down on it (TW p.149)
+    pub height: i64,
+    /// its state in or on the water there (`water::state_in`)
+    pub water: &'static str,
+}
+
+fn jump_over(m: &Mech, prone: bool) -> i64 {
+    if m.kind_data.is_some() {
+        m.height().levels
+    } else {
+        (if is_superheavy(m) { 3 } else { STANDING_HEIGHT }) - prone as i64
+    }
 }
 
 pub fn pose_of(b: &Battle, u: UnitId) -> Pose {
@@ -48,9 +63,13 @@ pub fn pose_of(b: &Battle, u: UnitId) -> Pose {
         label: m.hex.clone().unwrap(),
         xy: hex_geometry::parse_hex_label(m.hex.as_deref().unwrap()).unwrap(),
         facing: hex_geometry::compass_to_facing(&m.facing).unwrap(),
-        tmm: crate::attack_resolution::target_tmm(m),
+        tmm: crate::attack_resolution::target_tmm(m) + crate::mech_state::large_target_blow(m),
         prone: m.prone,
         superheavy: is_superheavy(m),
+        men: m.infantry().is_some() || m.proto().is_some(),
+        vehicle: m.vehicle().is_some(),
+        height: jump_over(m, m.prone),
+        water: water::state(b, u),
     }
 }
 
@@ -59,9 +78,13 @@ pub fn pose_at(b: &Battle, label: &str, facing_compass: &str, fc: i64, mode: &st
         label: label.to_string(),
         xy: hex_geometry::parse_hex_label(label).unwrap(),
         facing: hex_geometry::compass_to_facing(facing_compass).unwrap(),
-        tmm: crate::combat::fc_to_tmm(fc, mode == "Jump").unwrap() + target.map_or(0, |t| target_size_modifier(&b.units[t])),
+        tmm: crate::combat::fc_to_tmm(fc, mode == "Jump").unwrap() + target.map_or(0, |t| target_size_modifier(&b.units[t]) + crate::mech_state::large_target_blow(&b.units[t])),
         prone: false,
         superheavy: target.is_some_and(|t| is_superheavy(&b.units[t])),
+        men: target.is_some_and(|t| b.units[t].infantry().is_some() || b.units[t].proto().is_some()),
+        vehicle: target.is_some_and(|t| b.units[t].vehicle().is_some()),
+        height: target.map_or(STANDING_HEIGHT, |t| jump_over(&b.units[t], false)),
+        water: target.map_or_else(|| water::state_at(&b.board, Some(label), false, false), |t| water::state_in(b, t, label, false)),
     }
 }
 
@@ -135,6 +158,12 @@ impl MoverIndex {
     /// Stop next to the target facing it with the MP to enter its hex (p.78); best (most hexes, least MP) per (hex, mode).
     pub fn charge_states(&self, b: &Battle, pose: &Pose) -> Vec<Pick> {
         let hexes = &b.board.hexes;
+        if b.units[self.mover].vehicle().is_some_and(|v| v.motive.flies()) || b.units[self.mover].infantry().is_some() || b.units[self.mover].proto().is_some() || crate::airmech::flying(&b.units[self.mover]) || pose.men {
+            return vec![]; // a VTOL rams only by accident (TW p.67); infantry and ProtoMechs neither charge nor are charged (pp.148, 187); an AirMech in the air rams instead (IO p.112, BACKLOG)
+        }
+        if pose.vehicle && b.units[self.mover].vehicle().is_none() {
+            return vec![]; // a vehicle is charged by vehicles only (TW p.148)
+        }
         let t_info = &hexes[&pose.label];
         let mut best: IndexMap<(String, i64, &'static str), (i64, i64)> = IndexMap::default();
         let held = held_hexes(b, self.mover);
@@ -157,7 +186,7 @@ impl MoverIndex {
                 continue;
             }
             let Some(cost) = terrain_rules::step_cost(Some(&hexes[&n]), t_info, self.level_limit, false) else { continue };
-            let allowed = water::physical_allowed(water::state_at(&b.board, Some(&n), false, is_superheavy(&b.units[self.mover])), water::state_at(&b.board, Some(&pose.label), pose.prone, pose.superheavy));
+            let allowed = water::physical_allowed(water::state_in(b, self.mover, &n, false), pose.water);
             if allowed.as_ref().is_some_and(|a| !a.contains(&"charge")) {
                 continue;
             }
@@ -174,7 +203,7 @@ impl MoverIndex {
                 }
             }
         }
-        best.into_iter().map(|((n, f, m), (fc, neg))| Pick { hex: n, facing: hex_geometry::facing_to_compass(f).unwrap().to_string(), mode: m.to_string(), fc, mp_spent: -neg, charge: true, dfa: false, route: None, entry: None, stand: None }).collect()
+        best.into_iter().map(|((n, f, m), (fc, neg))| Pick { hex: n, facing: hex_geometry::facing_to_compass(f).unwrap().to_string(), mode: m.to_string(), fc, mp_spent: -neg, charge: true, dfa: false, route: None, entry: None, stand: None, on: None }).collect()
     }
 
     /// A jump that can land on the target's hex, stopping in the hex next to it along the path.
@@ -188,17 +217,16 @@ impl MoverIndex {
             return vec![];
         }
         // mechanical jump boosters may not be used for a Death From Above (TO:AUE p.105)
-        if b.units[self.mover].jump_boosters_on {
+        if b.units[self.mover].jump_boosters_on || b.units[self.mover].kind_data.is_some() {
             return vec![];
         }
-        if water::state_at(&b.board, Some(&pose.label), pose.prone, pose.superheavy) == water::SUBMERGED {
+        if pose.water == water::SUBMERGED {
             return vec![];
         }
         let start_xy = self.start_xy.unwrap();
         let dist = hex_distance(start_xy, pose.xy);
         let hexes = &b.board.hexes;
-        let height = if pose.superheavy { if pose.prone { 2 } else { 3 } } else if pose.prone { PRONE_HEIGHT } else { STANDING_HEIGHT };
-        let need = hexes[&pose.label].level + height - hexes[self.start_label.as_ref().unwrap()].level;
+        let need = hexes[&pose.label].level + pose.height - hexes[self.start_label.as_ref().unwrap()].level;
         if dist > self.jump_mp || need > self.jump_mp {
             return vec![];
         }
@@ -213,7 +241,7 @@ impl MoverIndex {
             return vec![]; // the jump would end on another unit's hex (stacking, p.49)
         }
         let facing = crate::combat::direction_facing(stop, pose.xy).unwrap();
-        vec![Pick { hex: label, facing: hex_geometry::facing_to_compass(facing).unwrap().to_string(), mode: "Jump".to_string(), fc: dist, mp_spent: dist, charge: false, dfa: true, route: None, entry: None, stand: None }]
+        vec![Pick { hex: label, facing: hex_geometry::facing_to_compass(facing).unwrap().to_string(), mode: "Jump".to_string(), fc: dist, mp_spent: dist, charge: false, dfa: true, route: None, entry: None, stand: None, on: None }]
     }
 }
 
@@ -224,7 +252,7 @@ pub fn values(b: &Battle, mover: UnitId, target: UnitId, pose: &Pose, state: &Pi
     let h = crate::attack_resolution::standing();
     let side = crate::attack_resolution::attack_side(b, a_xy, pose.xy, pose.facing, h, h);
     let direction = crate::combat::direction_facing(a_xy, pose.xy).unwrap();
-    let t_water = water::state_at(&b.board, Some(&pose.label), pose.prone, pose.superheavy);
+    let t_water = pose.water;
     let wet = |table: &str, s: &str| water::physical_value_factor(&b.units[target], t_water, table, s);
     let (m, t) = (&b.units[mover], &b.units[target]);
     if state.charge {
@@ -238,7 +266,7 @@ pub fn values(b: &Battle, mover: UnitId, target: UnitId, pose: &Pose, state: &Pi
     let tn = crate::dfa::to_hit(b, mover, target, pose.tmm);
     let p = ma::hit_chance(tn);
     let dmg = crate::dfa::target_damage(m);
-    let (table, t_side) = if pose.prone { ("standard", "rear") } else { ("punch", side) };
+    let (table, t_side) = crate::dfa::table_and_side(pose.prone, pose.vehicle, side);
     let dealt = p * (table_worth(dmg, target, table, t_side) * wet(table, t_side) + ma::displacement_worth(b, target, &pose.label, direction).f());
     let self_cost = p * table_worth(crate::dfa::attacker_damage(m), mover, "kick", "front") + (1.0 - p) * table_worth(crate::dfa::miss_fall_damage(m), mover, "standard", "rear");
     (dealt, self_cost, p, tn, dmg, side, false)

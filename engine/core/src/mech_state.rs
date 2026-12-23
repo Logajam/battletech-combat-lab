@@ -127,8 +127,12 @@ pub const SUPERHEAVY_HEAD: i64 = 4;
 pub const LARGE_TARGET_MODIFIER: i64 = -1;
 pub const SUPERHEAVY_PHYSICAL_MODIFIER: i64 = 1;
 
+/// Is this a superheavy 'MECH (Core p.240)? Asked of the kind first: a 120-ton vehicle is only a big vehicle.
 pub fn is_superheavy(mech: &Mech) -> bool {
-    mech.mass.unwrap_or(0) >= SUPERHEAVY_MIN_TONS
+    match mech.kind() {
+        crate::unit_kind::UnitKind::BattleMech => mech.mass.unwrap_or(0) >= SUPERHEAVY_MIN_TONS,
+        crate::unit_kind::UnitKind::Vehicle | crate::unit_kind::UnitKind::Infantry | crate::unit_kind::UnitKind::Proto => false,
+    }
 }
 
 pub fn engine_hits_to_destroy(mech: &Mech) -> i64 {
@@ -139,8 +143,27 @@ pub fn engine_hits_to_destroy(mech: &Mech) -> i64 {
     }
 }
 
+fn large_support(m: &Mech) -> bool {
+    m.vehicle().is_some_and(|v| v.large_support())
+}
+
+/// A physical attack is 2 easier against a large support vehicle (TW p.110): the point that `target_size_modifier` does not give.
+pub fn large_target_blow(target: &Mech) -> i64 {
+    if large_support(target) { LARGE_TARGET_MODIFIER } else { 0 }
+}
+
 pub fn target_size_modifier(mech: &Mech) -> i64 {
-    if is_superheavy(mech) {
+    if mech.kind_data.is_some() && large_support(mech) {
+        LARGE_TARGET_MODIFIER + mech.airborne().is_some() as i64 // (TW p.110)
+    } else if let Some(x) = mech.infantry().and_then(|d| d.beast) {
+        mech.airborne().is_some() as i64 - x.size // (TO:AUE p.108)
+    } else if mech.airborne().is_some() && mech.is_suits() {
+        2 // (TW pp.117, 219)
+    } else if mech.airborne().is_some() || crate::airmech::flew(mech) {
+        1 // harder to hit in the air, whatever it does (TW p.196)
+    } else if mech.is_suits() {
+        1 // for all but infantry (TW p.219; `infantry_fire::size_relief`)
+    } else if is_superheavy(mech) {
         LARGE_TARGET_MODIFIER
     } else {
         0
@@ -185,7 +208,7 @@ pub struct Location {
 }
 
 impl Location {
-    fn new(armor: i64, rear: Option<i64>, structure: i64) -> Location {
+    pub(crate) fn new(armor: i64, rear: Option<i64>, structure: i64) -> Location {
         Location { armor: Num::I(armor), rear_armor: rear.map(Num::I), structure: Num::I(structure), destroyed: false }
     }
     pub fn to_json(&self) -> Value {
@@ -249,6 +272,14 @@ pub struct BvView {
 
 #[derive(Clone, Debug)]
 pub struct Mech {
+    /// an OmniMech, with handholds for battle armor (TW p.226)
+    pub omni: bool,
+    /// battle armor rides on its outside: does it slow the unit by a Walking or Cruising MP (`carriers`, TW p.227)?
+    pub ridden: Option<bool>,
+    /// what only a unit that is NOT a BattleMech has (unit_kind.rs): None on every 'Mech, so `Mech::kind` is read from it
+    pub kind_data: Option<Box<crate::unit_kind::KindData>>,
+    /// a 'Mech that changes form (convert.rs); None for every other
+    pub shift: Option<Box<crate::convert::Shift>>,
     pub mech_type: String,
     pub chassis: String,
     pub model: String,
@@ -420,6 +451,8 @@ pub struct Mech {
     pub bv_built: Option<i64>,
     pub turret_last_offset: Option<i64>,
     pub taser_interference_until: Option<Option<i64>>,
+    /// whose doing the taser's interference and its shutdown are: a battle armor taser's (TO:AUE p.158: +1, no heat; a roll to wake early)?
+    pub suit_taser: [bool; 2],
     pub taser_shutdown_until: Option<Option<i64>>,
     pub tsemp_hits: Option<Vec<i64>>,
     pub tsemp_interference_until: Option<Option<i64>>,
@@ -613,6 +646,10 @@ impl Mech {
         let initial_sensor_slots = crits.get("Head").map_or(0, |h| h.iter().filter(|s| s.is_name("Sensors")).count() as i64);
 
         let mut m = Mech {
+            omni: false,
+            ridden: None,
+            kind_data: None,
+            shift: None,
             mech_type: mech_type.to_string(),
             chassis: String::new(),
             model: String::new(),
@@ -756,6 +793,7 @@ impl Mech {
             bv_built: None,
             turret_last_offset: None,
             taser_interference_until: None,
+            suit_taser: [false; 2],
             taser_shutdown_until: None,
             tsemp_hits: None,
             tsemp_interference_until: None,
@@ -833,12 +871,38 @@ pub fn ground_level_limited(mech: &Mech) -> bool {
 /// What this 'Mech's ground move may do: the level limit (`ground_level_limited`) and, for a tripod or quad with no leg destroyed,
 /// the lateral shift (Core p.236, p.238) and, for the tripod, the one-MP facing change (p.237).
 pub fn ground_limit(mech: &Mech) -> crate::terrain_rules::GroundLimit {
+    if let Some(v) = mech.vehicle() {
+        return crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::vehicle_move::ground_limit(v) };
+    }
+    if let Some(d) = mech.infantry() {
+        return crate::infantry::ground_limit(d);
+    }
+    if mech.proto().is_some() {
+        // one level a hex (TW p.184)
+        return crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::terrain_rules::max_level_change(true, false) };
+    }
+    if mech.shift.is_some() {
+        let own = crate::convert::ground_limit(mech).unwrap_or_else(|| on_legs(mech));
+        return crate::terrain_rules::GroundLimit { first: crate::convert::first_cost(mech), buildings: crate::buildings::limit_of(mech), ..own };
+    }
+    on_legs(mech)
+}
+
+fn on_legs(mech: &Mech) -> crate::terrain_rules::GroundLimit {
     let mut limit = crate::terrain_rules::max_level_change(ground_level_limited(mech), is_superheavy(mech));
     let sound = destroyed_leg_count(mech) == 0;
     limit.lateral = sound && (is_quad(mech) || mech.mech_type == "tripod");
     limit.free_facing = sound && mech.mech_type == "tripod";
     limit.buildings = crate::buildings::limit_of(mech);
     limit
+}
+
+/// `ground_limit` for the hex a unit is placed in or enters the board by, where no level changes.
+pub fn entry_limit(mech: &Mech) -> crate::terrain_rules::GroundLimit {
+    if crate::convert::driven(mech) {
+        return ground_limit(mech);
+    }
+    crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::terrain_rules::max_level_change(false, false) }
 }
 
 pub fn has_hd_gyro(mech: &Mech) -> bool {
@@ -893,7 +957,7 @@ pub const TRIPOD_CREW_DISABLED_MODIFIER: i64 = 2;
 
 pub fn tripod_pilot_modifier(mech: &Mech) -> i64 {
     if mech.mech_type != "tripod" {
-        return 0;
+        return crate::convert::pilot_modifier(mech);
     }
     if mech.crew["pilot"].unconscious {
         TRIPOD_CREW_DISABLED_MODIFIER
@@ -908,7 +972,7 @@ pub fn physical_attacker_modifier(mech: &Mech) -> i64 {
 
 pub fn tripod_gunner_modifier(mech: &Mech) -> i64 {
     if mech.mech_type != "tripod" || !mech.crew.contains_key("gunner") {
-        return 0;
+        return crate::convert::gunner_modifier(mech);
     }
     if mech.crew["gunner"].unconscious {
         TRIPOD_CREW_DISABLED_MODIFIER
@@ -940,8 +1004,9 @@ pub fn technical_officer_bonus(mech: &Mech) -> i64 {
 }
 
 pub fn mark_consciousness_check_pending(mech: &mut Mech) {
-    for state in mech.crew.values_mut() {
-        if !state.unconscious {
+    let shared = !crate::convert::two_crew(mech); // (a QuadVee's gunner counts hits of their own: `convert::hurt_gunner`)
+    for (role, state) in mech.crew.iter_mut() {
+        if !state.unconscious && (shared || role == "pilot") {
             state.check_pending = true;
         }
     }
@@ -951,6 +1016,9 @@ pub fn mark_consciousness_check_pending(mech: &mut Mech) {
 pub fn pilot_hit(mech: &mut Mech, n: i64, head: bool) {
     mech.pilot_hits += n;
     mark_consciousness_check_pending(mech);
+    if head {
+        crate::convert::hurt_gunner(mech, n);
+    }
     if head && console_active(mech) {
         mech.secondary_hits = Some(mech.secondary_hits.unwrap_or(0) + n);
     }
@@ -1001,7 +1069,7 @@ pub fn has_small_cockpit(mech: &Mech) -> bool {
 }
 
 pub fn head_hit_hurts_pilot(mech: &Mech) -> bool {
-    !has_torso_cockpit(mech)
+    mech.proto().is_none() && !has_torso_cockpit(mech)
 }
 
 pub fn torso_cockpit_sensor_penalty(mech: &Mech) -> i64 {
@@ -1026,6 +1094,16 @@ pub fn legs_gone(mech: &Mech) -> bool {
 }
 
 pub fn is_immobile(mech: &Mech) -> bool {
+    if let Some(v) = mech.vehicle() {
+        // a Cruising MP of 0 alone does not make it an immobile target (TW p.193); a dead engine or its tracks gone do (TW pp.193, 195)
+        return v.engine_hit || (v.motive_gone && !v.trailer) || v.crew_killed || (v.trailer && (v.tow.tractor.is_none() || v.tow.stopped)) || mech.shutdown;
+    }
+    if mech.infantry().is_some() {
+        return false;
+    }
+    if mech.proto().is_some() {
+        return pilot_unconscious(mech) || crate::proto::legless(mech) || mech.shutdown;
+    }
     mech.shutdown || all_crew_unconscious(mech) || legs_gone(mech)
 }
 
@@ -1042,6 +1120,20 @@ fn has_ranged_weapon(mech: &Mech) -> bool {
 pub fn is_destroyed(mech: &mut Mech, to_the_death: bool) -> bool {
     if mech.destroyed {
         return true;
+    }
+    if mech.kind_data.is_some() {
+        let cause = if mech.infantry().is_some() {
+            crate::infantry::cause_of_loss(mech)
+        } else if mech.proto().is_some() {
+            crate::proto::cause_of_loss(mech)
+        } else {
+            crate::vehicle_crits::cause_of_loss(mech)
+        };
+        if cause.is_some() {
+            mech.destroyed = true;
+            mech.cause_of_death = cause;
+        }
+        return mech.destroyed;
     }
     if mech.locations["Center Torso"].destroyed {
         mech.destroyed = true;
@@ -1070,7 +1162,7 @@ pub fn is_destroyed(mech: &mut Mech, to_the_death: bool) -> bool {
                 state.unconscious = true;
             }
         }
-    } else if mech.pilot_hits >= 6 {
+    } else if mech.pilot_hits >= 6 && crate::convert::crew_dead(mech) {
         mech.destroyed = true;
         mech.cause_of_death = Some("6 Pilot Hits".into());
         return true;
@@ -1080,7 +1172,7 @@ pub fn is_destroyed(mech: &mut Mech, to_the_death: bool) -> bool {
         mech.cause_of_death = Some("Engine Destroyed".into());
         return true;
     }
-    if gyro_destroyed(mech) && !to_the_death {
+    if gyro_destroyed(mech) && !to_the_death && !crate::convert::rolls(mech) {
         mech.destroyed = true;
         mech.cause_of_death = Some("Gyro Destroyed".into());
         return true;
@@ -1095,6 +1187,17 @@ pub fn is_destroyed(mech: &mut Mech, to_the_death: bool) -> bool {
 
 /// Crippling Damage (BattleMech Manual): see the Python's docstring.
 pub fn is_crippled(mech: &Mech) -> bool {
+    if mech.vehicle().is_some() {
+        // TW p.258: all the armor of one location gone, or every weapon destroyed (a location built without armor does not count)
+        let bare = mech.locations.iter().any(|(l, s)| s.armor <= Num::I(0) && mech.max_armor.get(l).copied().unwrap_or(0) > 0);
+        return bare || !has_ranged_weapon(mech);
+    }
+    if let Some(d) = mech.infantry() {
+        return !d.shunt && 2 * crate::infantry::alive(mech) <= d.strength; // half of them lost (TW p.258)
+    }
+    if mech.proto().is_some() {
+        return crate::proto::is_crippled(mech);
+    }
     if mech.pilot_hits >= 4 {
         return true;
     }
@@ -1135,7 +1238,25 @@ pub fn is_crippled(mech: &Mech) -> bool {
 
 /// Current effective walking MP (leg damage, TSM, heat, IMP).
 pub fn compute_walk_mp(mech: &Mech) -> i64 {
-    0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0) - if mech.bola_hit_turn.is_some() { 1 } else { 0 })
+    if let Some(v) = mech.vehicle() {
+        // modular armor still holding points costs a Cruising MP (TO:AUE p.93)
+        return if is_immobile(mech) { 0 } else if crate::flight::crawls(v) { v.cruise_mp.min(1) } else { (crate::tow::cruise(v, v.cruise_mp) - has_modular_armor(mech) as i64 - (mech.ridden == Some(true)) as i64).max(0) };
+    }
+    if let Some(d) = mech.infantry() {
+        return crate::infantry::walk_mp(mech, d);
+    }
+    if mech.proto().is_some() {
+        return crate::proto::walk_mp(mech);
+    }
+    if let Some(mp) = crate::convert::walk_mp(mech) {
+        return mp;
+    }
+    legs_walk_mp(mech)
+}
+
+/// What its legs give a 'Mech, whatever else it may turn into.
+pub fn legs_walk_mp(mech: &Mech) -> i64 {
+    0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0) - if mech.bola_hit_turn.is_some() { 1 } else { 0 } - (mech.ridden == Some(true)) as i64)
 }
 
 fn has_modular_armor(mech: &Mech) -> bool {
@@ -1172,6 +1293,24 @@ pub fn compute_running_mp(mech: &Mech) -> i64 {
 /// The Running MP the 'Mech would have with `multiplier` (1.5 plain, 2.0 with one of MASC / a supercharger, 2.5 with both; Core p.45),
 /// without touching its state: the movement screen prices what a booster would buy before the person decides to use one.
 pub fn running_mp_at(mech: &Mech, multiplier: f64) -> i64 {
+    if mech.vehicle().is_some_and(|v| v.erratic || v.stunned(mech.turn_number) || v.flight.is_some_and(|f| f.stabilizer_hit)) {
+        return compute_walk_mp(mech); // a stunned crew drives no faster than Cruise (TW p.195)
+    }
+    if mech.vehicle().is_some_and(|v| v.flight.is_some_and(|f| f.jet_booster)) {
+        return 2 * compute_walk_mp(mech); // no roll to engage it (TO:AUE p.162)
+    }
+    if mech.vehicle().is_some_and(crate::flight::crawls) {
+        return compute_walk_mp(mech); // 1 Ground MP is all a landed WiGE has that cannot take off (TW p.55)
+    }
+    if mech.infantry().is_some() {
+        return compute_walk_mp(mech); // it has one speed (TW p.214)
+    }
+    if mech.proto().is_some() {
+        return crate::proto::run_mp(mech);
+    }
+    if let Some(mp) = crate::convert::run_mp(mech) {
+        return mp;
+    }
     let mut running = (compute_walk_mp(mech) as f64 * multiplier).ceil() as i64;
     if running > 0 && mech.leg_locations.iter().any(|l| mech.armor_type.get(l) == Some(&ArmorType::Hardened)) {
         running = 1.max(running - 1);
@@ -1320,11 +1459,24 @@ pub fn arm_aes_working(mech: &Mech, arm: &str) -> bool {
 
 pub fn leg_aes_working(mech: &Mech) -> bool {
     // every leg location must be working, one location at a time
-    mech.leg_locations.iter().all(|l| arm_aes_working(mech, l))
+    !mech.leg_locations.is_empty() && mech.leg_locations.iter().all(|l| arm_aes_working(mech, l))
 }
 
 /// Current effective jump MP.
 pub fn compute_jump_mp(mech: &Mech) -> i64 {
+    // vehicular jump jets need a working engine (TO:AUE p.161); a stunned crew does no more than cruise (TW p.195)
+    if mech.vehicle().is_some_and(|v| is_immobile(mech) || v.trailer || !v.tow.train.is_empty() || v.stunned(mech.turn_number)) {
+        return 0;
+    }
+    if let Some(d) = mech.infantry() {
+        return if crate::infantry::may_jump(d) { mech.base_jump_mp } else { 0 };
+    }
+    if mech.proto().is_some() {
+        return crate::proto::jump_mp(mech);
+    }
+    if crate::convert::rolls(mech) || crate::convert::changing(mech) || crate::airmech::air(mech) {
+        return 0; // no jump on its tracks or wheels (IO p.133), nor in the turn it changes (MegaMek); an AirMech's jets carry it another way (IO p.108)
+    }
     if mech_shields(mech).iter().any(|(_, _, size)| shield_row(size).4) {
         return 0;
     }
@@ -1347,8 +1499,13 @@ pub fn partial_wing_jump_bonus(mech: &Mech) -> i64 {
     0.max(if mech.mass.unwrap_or(0) >= 60 { 1 } else { 2 } - mech.partial_wing_hits)
 }
 
+const AIRMECH_COOLING: i64 = 3;
+
 /// The Partial Wing's heat dissipation now: 3, less 1 per critical hit it has taken (Core p.204).
 pub fn partial_wing_heat_bonus(mech: &Mech) -> i64 {
+    if crate::airmech::air(mech) {
+        return AIRMECH_COOLING; // (IO p.113)
+    }
     if !mech.partial_wing_active {
         return 0;
     }

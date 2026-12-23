@@ -1,0 +1,147 @@
+# MegaMek Data (C) 2025-2026 by The MegaMek Team is licensed under CC BY-NC-SA 4.0.
+# To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+#
+# NOTICE: The MegaMek organization is a non-profit group of volunteers
+# creating free software for the BattleTech community.
+#
+# MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+# of The Topps Company, Inc. All Rights Reserved.
+#
+# Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+# InMediaRes Productions, LLC.
+#
+# MechWarrior Copyright Microsoft Corporation. MegaMek Data was created under
+# Microsoft's "Game Content Usage Rules"
+# <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+# affiliated with Microsoft.
+
+#Saved from version 0.51.01 on 2026-07-12
+<UUID>
+019f583e-e8a9-7832-8227-e6b2f1d99586
+</UUID>
+
+<UnitType>
+Tank
+</UnitType>
+
+<Name>
+Devastator II Superheavy Tank
+</Name>
+
+<Model>
+
+</Model>
+
+<mul id:>
+8037
+</mul id:>
+
+<mul2_id>
+7H3QM1CFG6
+</mul2_id>
+
+<year>
+3143
+</year>
+
+<type>
+IS Level 3
+</type>
+
+<role>
+Juggernaut
+</role>
+
+<motion_type>
+Tracked
+</motion_type>
+
+<cruiseMP>
+2
+</cruiseMP>
+
+<engine_type>
+0
+</engine_type>
+
+<armor_type>
+4
+</armor_type>
+
+<armor_tech_rating>
+0
+</armor_tech_rating>
+
+<armor_tech_level>
+5
+</armor_tech_level>
+
+<armor>
+40
+30
+30
+30
+30
+20
+</armor>
+
+<Body Equipment>
+ISCASE
+ISAMS Ammo
+ISAMS Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+ISImprovedHeavyGauss Ammo
+IS Ammo SRM-4
+SponsonTurret
+IS Vehicle Flamer Ammo
+IS Light Machine Gun Ammo - Full
+</Body Equipment>
+
+<Front Equipment>
+ISImprovedHeavyGaussRifle
+ISImprovedHeavyGaussRifle
+ISAntiMissileSystem
+Flamer (Vehicle)
+Small Laser
+</Front Equipment>
+
+<Front Right Equipment>
+ISERMediumLaser(ST)
+Light Machine Gun
+</Front Right Equipment>
+
+<Front Left Equipment>
+ISERMediumLaser(ST)
+Light Machine Gun
+</Front Left Equipment>
+
+<Rear Right Equipment>
+</Rear Right Equipment>
+
+<Rear Left Equipment>
+</Rear Left Equipment>
+
+<Rear Equipment>
+SRM 4
+</Rear Equipment>
+
+<source>
+TR:3150
+</source>
+
+<published>
+RS:3150
+</published>
+
+<tonnage>
+160.0
+</tonnage>
+

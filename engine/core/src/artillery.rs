@@ -311,7 +311,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
     let need = crate::weapon_profiles::HOMING_TN;
     if roll >= need {
         let facing = hex_geometry::compass_to_facing(&b.units[t].facing).unwrap();
-        let side = crate::attack_resolution::attack_side(b, from, t_xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        let side = crate::attack_resolution::attack_side_on(b, t, from, t_xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
         b.log(format!("    {}'s homing round homes on {}: needs {}, rolled {} -> HIT: {} direct-fire damage, {} area-effect damage to the rest of the hex (p.190).", wname, t_name, need, roll, dmg, ae));
         b.ev("HOMING_HIT").unit(attacker).other(t).sub("mech").what(&wname).dmg(dmg as f64).emit(b);
         crate::attack_resolution::resolve_hit(b, t, dmg, crate::mech_state::DamageType::Ballistic, side, "", false, crate::attack_resolution::Cover::No, false);
@@ -361,8 +361,8 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         ev.emit(b);
     }
     for u in 0..b.units.len() {
-        if Some(u) == skip || b.is_destroyed(u) {
-            continue;
+        if Some(u) == skip || b.is_destroyed(u) || b.units[u].aloft() || crate::carriers::aboard(b, u) {
+            continue; // (a blast on the ground does not reach what flies over it, nor passengers: their carrier takes it, TW p.228)
         }
         let Some(xy) = hex_xy(b, u) else { continue };
         let d = hex_distance(impact, xy);
@@ -383,7 +383,7 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         }
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
-        let side = crate::attack_resolution::attack_side(b, origin, xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        let side = crate::attack_resolution::attack_side_on(b, u, origin, xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
         b.log(format!("      {} is {}: {} area-effect damage.", name, where_, amount));
         crate::attack_resolution::resolve_area(b, u, amount, side, crate::attack_resolution::Cover::No);
     }

@@ -664,7 +664,7 @@ fn name(b: &Battle, u: UnitId) -> String {
 /// What a push would do (p.83; it does no damage of its own), in the words of the page's Damage column. None: not a push.
 fn push_effect(b: &Battle, attacker: UnitId, target: UnitId, o: &PhysOption) -> Option<String> {
     let (here, facing) = (b.units[target].hex.as_deref()?, crate::hex_geometry::compass_to_facing(&b.units[attacker].facing).ok()?);
-    o.push.then(|| match crate::movement_attacks::displacement(b, here, facing) {
+    o.push.then(|| match crate::movement_attacks::displacement(b, target, here, facing) {
         ("off", _, _) => "off the map".to_string(),
         ("moved", Some(to), drop) if drop >= 2 => format!("to {}, {} levels down", to, drop),
         ("moved", Some(to), _) => format!("to {}", to),
@@ -677,7 +677,7 @@ fn push_effect(b: &Battle, attacker: UnitId, target: UnitId, o: &PhysOption) -> 
 fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str, limbs: &[&str]) -> String {
     let (a, t) = (&b.units[attacker], &b.units[target]);
     let (ah, th) = (a.hex.clone().unwrap_or_default(), t.hex.clone().unwrap_or_default());
-    let same_level = b.board.hexes.get(&ah).map(|h| h.level) == b.board.hexes.get(&th).map(|h| h.level);
+    let same_level = b.board.hexes.get(&ah).map(|h| a.height().rides.base(h)) == b.board.hexes.get(&th).map(|h| t.height().rides.base(h));
     if limbs.iter().any(|l| a.locations.get(*l).is_none_or(|x| x.destroyed)) {
         return "the limb is gone".into();
     }
@@ -1119,10 +1119,10 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
             let (Some(ah), Ok(facing)) = (b.units[u].hex.clone(), crate::hex_geometry::compass_to_facing(&b.units[u].facing)) else { return Some(json!({"error": "not on the board"})) };
             let (a_xy, level) = (hex_of(&ah)?, b.board.hexes.get(&ah)?.level);
             let ahead = crate::princess_geometry::neighbor(a_xy, facing);
-            let base = crate::physical::base_tn(&b.units[u], crate::combat::mode_to_amm(&b.units[u].move_mode), 0, 0, 0);
+            let base = crate::physical::base_tn(&b.units[u], crate::combat::amm_of(&b.units[u], &b.units[u].move_mode), 0, 0, 0);
             let fired: HashSet<ItemId> = b.units[u].weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
             let act = crate::arcs::current_action(&b.units[u]);
-            let groups = if b.units[u].prone || b.is_destroyed(u) { Default::default() } else { crate::physical::options_at(b, u, a_xy, facing, level, ahead, level, false, &fired, &act, false) };
+            let groups = if b.units[u].prone || b.is_destroyed(u) { Default::default() } else { crate::physical::options_at(b, u, a_xy, facing, level, ahead, level, false, &fired, &act, crate::physical::Frame::Usual) };
             let attacks: Vec<Value> = groups.iter().flat_map(|(k, os)| os.iter().map(move |o| json!({"kind": k, "name": o.name, "limb": o.limb, "tn": base + o.mod_, "damage": o.damage.f(), "heat": o.heat}))).collect();
             Some(json!({"phys": {"base": base, "attacks": attacks}}))
         }
@@ -2831,13 +2831,13 @@ impl Controller for Screen {
     }
 
     fn physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId, _inner: &mut GladiatorBots) -> PhysicalChoice {
-        if b.is_destroyed(attacker) || b.is_destroyed(target) || b.units[attacker].hex == b.units[target].hex {
+        if b.is_destroyed(attacker) || b.is_destroyed(target) || crate::hex_share::too_close(b, attacker, target) {
             return None;
         }
         // THE PHYSICAL ATTACK BOXES (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, J): every attack the unit could make on EVERY
         // adjacent enemy (a punch may go at a secondary target: Core p.82 lets each arm punch a target in its own side arc), and the usual
         // ones it cannot make with the reason (pp.77, 81-83). The engine asked about `target`; the answer may name others.
-        let mut foes: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| !b.is_destroyed(e) && crate::forces::distance(b, attacker, e) == Some(1)).collect();
+        let mut foes: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| !b.is_destroyed(e) && (crate::forces::distance(b, attacker, e) == Some(1) || crate::hex_share::may_kick_here(b, attacker, e))).collect();
         if !foes.contains(&target) {
             foes.insert(0, target);
         }
@@ -2867,7 +2867,7 @@ impl Controller for Screen {
             for (k, opts) in g {
                 for o in opts {
                     let mut parts = crate::physical::base_parts_for(b, attacker, *e);
-                    crate::tn_parts::put(&mut parts, &format!("{}: its own modifier", o.name), o.mod_);
+                    crate::physical::own_parts(&mut parts, &b.units[*e], o);
                     attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "effect": push_effect(b, attacker, *e, o), "heat": o.heat}));
                 }
             }

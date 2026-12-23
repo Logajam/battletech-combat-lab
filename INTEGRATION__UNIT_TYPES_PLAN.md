@@ -297,9 +297,9 @@ gives +3 to hit that turn; Vehicle mode moves by the tracked or wheeled rules, i
 **Hook:** `mode` on the unit, tracked and wheeled movement from 6a, `Turret` arcs, the command console's second crew member (`crew2`) for the gunner. Leftover `quadvee` branches
 are still in the code (left out 2026-12-18 at the owner's word).
 
-### 6j. LAMs (23)
+### 6j. LAMs (21 files: 19 Standard, 2 Bimodal)
 
-'Mech mode is a 'Mech with two extra criticals (landing gear, avionics). **AirMech mode** (21 Standard LAMs): walks at a third of its speed; or flies as a modified WiGE at three
+'Mech mode is a 'Mech with two extra criticals (landing gear, avionics). **AirMech mode** (19 Standard LAMs): walks at a third of its speed; or flies as a modified WiGE at three
 times its jump MP, climbing at 1 MP a level, with 5 MP to take off or hover, a rising attacker modifier, no torso twist, kicks and punches in the air at half damage, a ram, and crash
 rolls (IO 108-114). Converting halves movement and gives +3 to hit (106-107). Two skill sets. **Fighter mode** needs altitude, thrust and the low-altitude map: aerospace, not this
 plan (answer 4). **Hook:** after VTOL and WiGE, mostly a mix of the two.

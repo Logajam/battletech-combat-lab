@@ -111,7 +111,7 @@ pub fn inferno_iv(b: &mut Battle, impact: (i64, i64)) {
         b.board_changed();
     }
     for u in 0..b.units.len() {
-        if b.is_destroyed(u) {
+        if b.is_destroyed(u) || crate::carriers::aboard(b, u) {
             continue;
         }
         let in_it = unit_xy(b, u).map(hex_geometry::ground).and_then(xy_label).is_some_and(|l| labels.contains(&l));
@@ -148,6 +148,10 @@ pub fn trigger(b: &mut Battle, u: UnitId, label: &str) {
         return;
     }
     let name = b.units[u].side_name.clone().unwrap_or_default();
+    if b.units[u].infantry().is_some() || b.units[u].vehicle().is_some_and(|v| !v.motive.sets_off_mines()) {
+        b.log(format!("    {} passes over the minefield at {} without setting it off (Core p.156).", name, label));
+        return;
+    }
     let mut spent: Vec<usize> = Vec::new();
     for i in ids {
         if b.is_destroyed(u) {
@@ -168,6 +172,14 @@ pub fn trigger(b: &mut Battle, u: UnitId, label: &str) {
         for _ in 0..groups {
             if b.is_destroyed(u) {
                 break;
+            }
+            if b.units[u].vehicle().is_some() {
+                crate::vehicle_crits::strike(b, u, MINE_GROUP_DAMAGE, DamageType::AreaEffect, "front", "", Default::default());
+                continue;
+            }
+            if b.units[u].proto().is_some() {
+                crate::proto::strike(b, u, MINE_GROUP_DAMAGE, DamageType::AreaEffect, "", true);
+                continue;
             }
             let loc = crate::physical::location(b, "kick", "front", u);
             b.log(format!("      Kick Location Table (front): {}.", loc));
@@ -256,7 +268,7 @@ pub fn airburst(b: &mut Battle, attacker: UnitId, weapon: usize, impact: (i64, i
     let mut any = false;
     b.ev("BLAST").unit(attacker).sub("ripple").what(&label).n(0).emit(b); // the explosion graphic: a ripple of small bursts
     for u in 0..b.units.len() {
-        if b.is_destroyed(u) {
+        if b.is_destroyed(u) || b.units[u].aloft() || crate::carriers::aboard(b, u) {
             continue;
         }
         let Some(xy) = b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) else { continue };
@@ -266,7 +278,7 @@ pub fn airburst(b: &mut Battle, attacker: UnitId, weapon: usize, impact: (i64, i
         any = true;
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
-        let side = crate::attack_resolution::attack_side(b, from.unwrap_or(impact), xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        let side = crate::attack_resolution::attack_side_on(b, u, from.unwrap_or(impact), xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
         b.log(format!("      {} is under the airburst over {}: {} shells, 1 damage each in 1-point clusters (TO:AUE p.185).", name, label, shells));
         crate::attack_resolution::resolve_airburst(b, u, shells, &side, crate::attack_resolution::Cover::No);
     }

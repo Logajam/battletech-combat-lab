@@ -5,7 +5,9 @@ use crate::battle::{Battle, UnitId};
 /// The standing unit in hex `label`, other than those in `exclude`.
 pub fn unit_in_hex(b: &mut Battle, label: &str, exclude: &[UnitId]) -> Option<UnitId> {
     for u in 0..b.units.len() {
-        if (b.units[u].hex.as_deref() == Some(label) || (b.board.interiors && crate::buildings::also_full(b, u).as_deref() == Some(label))) && !b.is_destroyed(u) && !exclude.contains(&u) {
+        // what flies over the hex is not in anyone's way there
+        let here = b.units[u].hex.as_deref() == Some(label) || (b.board.interiors && crate::buildings::also_full(b, u).as_deref() == Some(label));
+        if here && !b.units[u].aloft() && !b.is_destroyed(u) && !exclude.contains(&u) && !crate::carriers::attached(b, u) {
             return Some(u);
         }
     }
@@ -41,7 +43,10 @@ pub fn teams_standing(b: &mut Battle) -> Vec<String> {
 /// Standing units on other teams.
 pub fn enemies_of(b: &mut Battle, unit: UnitId) -> Vec<UnitId> {
     let team = b.units[unit].team.clone();
-    standing(b).into_iter().filter(|u| b.units[*u].team != team && *u != unit).collect()
+    let foes: Vec<UnitId> = standing(b).into_iter().filter(|u| b.units[*u].team != team && *u != unit).collect();
+    // infantry clinging to a unit is no target (TW p.220): nobody plans for it while there is another enemy
+    let open: Vec<UnitId> = foes.iter().copied().filter(|u| !crate::carriers::attached(b, *u)).collect();
+    if open.is_empty() { foes } else { open }
 }
 
 pub fn hex_xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
@@ -53,27 +58,27 @@ pub fn distance(b: &Battle, a: UnitId, c: UnitId) -> Option<i64> {
     Some(hex_distance(hex_xy(b, a)?, hex_xy(b, c)?))
 }
 
-/// Hex labels of every OTHER standing unit on the board (a set).
+/// Hex labels where OTHER standing units leave this one no room to end its move (a set; with 'Mechs alone, every hex another stands in).
 pub fn occupied_labels(b: &mut Battle, unit: UnitId) -> Vec<String> {
-    let mut v: Vec<String> = standing(b).into_iter().filter(|u| *u != unit).filter_map(|u| b.units[u].hex.clone()).collect();
+    let mut v = crate::hex_share::full_labels(b, unit);
     if b.board.interiors {
         v.extend(crate::buildings::closed_to(b, unit));
+        v.sort();
+        v.dedup();
     }
-    v.sort();
-    v.dedup();
     v
 }
 
 /// (x, y) of every mobile enemy on the board: no ground step may enter them (a set, sorted).
 pub fn blocked_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
-    let mut v: Vec<(i64, i64)> = enemies_of(b, unit).into_iter().filter(|u| b.units[*u].hex.is_some() && !is_immobile(&b.units[*u])).filter_map(|u| hex_xy(b, u)).collect();
+    let mut v = crate::hex_share::closed_or_stop(b, unit);
     if b.board.interiors {
         // the other place of a building an enemy fills whole (buildings.rs `also_full`)
         let more: Vec<String> = enemies_of(b, unit).into_iter().filter(|u| !is_immobile(&b.units[*u])).filter_map(|u| crate::buildings::also_full(b, u)).collect();
-        v.extend(more.iter().filter_map(|l| crate::hex_geometry::parse_hex_label(l).ok()));
+        v.extend(more.iter().filter_map(|l| hex_geometry::parse_hex_label(l).ok()));
+        v.sort();
+        v.dedup();
     }
-    v.sort();
-    v.dedup();
     v
 }
 
@@ -168,7 +173,7 @@ pub fn move_index(b: &mut Battle, unit: UnitId) -> f64 {
 }
 
 pub fn can_select_move(m: &Mech) -> bool {
-    !(m.shutdown || all_crew_unconscious(m) || is_immobile(m))
+    !(m.shutdown || all_crew_unconscious(m) || is_immobile(m)) || crate::proto::can_drag(m)
 }
 
 pub fn can_select_fire(m: &Mech) -> bool {
@@ -186,6 +191,7 @@ pub struct Activation {
     eligible: crate::fasthash::IndexMap<String, Vec<UnitId>>,
     idle: crate::fasthash::IndexMap<String, Vec<UnitId>>,
     queue: std::collections::VecDeque<UnitId>,
+    train: std::collections::VecDeque<UnitId>,
     round_open: bool,
     can_select: fn(&Mech) -> bool,
     started: bool,
@@ -197,18 +203,29 @@ pub struct Activation {
 
 impl Activation {
     pub fn new(b: &mut Battle, teams_in_order: &[String], can_select: fn(&Mech) -> bool) -> Activation {
-        let live = standing(b);
+        // infantry aboard a carrier takes no turn and counts for nobody's (TW p.223)
+        let live: Vec<UnitId> = standing(b).into_iter().filter(|u| !crate::carriers::aboard(b, *u) && crate::tow::tractor_of(&b.units[*u]).is_none()).collect();
         let mut eligible = crate::fasthash::IndexMap::default();
         let mut idle = crate::fasthash::IndexMap::default();
         for t in teams_in_order {
             eligible.insert(t.clone(), live.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(t) && can_select(&b.units[*u])).collect::<Vec<_>>());
             idle.insert(t.clone(), live.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(t) && !can_select(&b.units[*u])).collect::<Vec<_>>());
         }
-        Activation { teams: teams_in_order.to_vec(), eligible, idle, queue: Default::default(), round_open: false, can_select, started: false, round_tally: Default::default(), team_cursor: 0, pending_takes: 0, pending_team: None }
+        Activation { teams: teams_in_order.to_vec(), eligible, idle, queue: Default::default(), train: Default::default(), round_open: false, can_select, started: false, round_tally: Default::default(), team_cursor: 0, pending_takes: 0, pending_team: None }
     }
 
-    /// The next unit, or None when the phase is over. `pick` chooses among a side's eligible units (default: first).
+    /// The next unit, or None when the phase is over. `pick` chooses among a side's eligible units (default: first). A tractor's trailers come right
+    /// after it, as parts of its turn (TW p.205).
     pub fn next(&mut self, b: &mut Battle, pick: &mut dyn FnMut(&mut Battle, &[UnitId]) -> UnitId) -> Option<UnitId> {
+        if let Some(u) = self.train.pop_front() {
+            return Some(u);
+        }
+        let u = self.next_turn(b, pick)?;
+        self.train.extend(crate::tow::train_of(b, u));
+        Some(u)
+    }
+
+    fn next_turn(&mut self, b: &mut Battle, pick: &mut dyn FnMut(&mut Battle, &[UnitId]) -> UnitId) -> Option<UnitId> {
         let _ = (self.can_select, self.started);
         loop {
             if let Some(u) = self.queue.pop_front() {
@@ -221,7 +238,7 @@ impl Activation {
                 self.round_open = true;
                 self.started = true;
                 // the round's tallies as the round begins
-                self.round_tally = self.teams.iter().map(|t| (t.clone(), self.eligible[t].len() as i64)).collect();
+                self.round_tally = self.teams.iter().map(|t| (t.clone(), crate::proto::turns(b, &self.eligible[t]))).collect();
                 self.team_cursor = 0;
                 self.pending_takes = 0;
                 self.pending_team = None;
@@ -232,6 +249,12 @@ impl Activation {
                 let cands = self.eligible[&t].clone();
                 let unit = pick(b, &cands);
                 self.eligible.get_mut(&t).unwrap().retain(|x| *x != unit);
+                if b.units[unit].proto().is_some() {
+                    // its Point goes with it (TW p.184)
+                    let (with, rest): (Vec<UnitId>, Vec<UnitId>) = self.eligible[&t].iter().partition(|x| crate::proto::same_point(&b.units[**x], &b.units[unit]));
+                    self.eligible.insert(t, rest);
+                    self.queue.extend(with);
+                }
                 self.pending_takes -= 1;
                 return Some(unit);
             }
@@ -245,7 +268,7 @@ impl Activation {
                 let u = self.idle.get_mut(&t).unwrap().remove(0);
                 self.queue.push_back(u);
             }
-            let n = self.eligible[&t].len() as i64;
+            let n = crate::proto::turns(b, &self.eligible[&t]);
             if n == 0 {
                 continue;
             }
@@ -292,7 +315,7 @@ pub fn choose_target(b: &mut Battle, attacker: UnitId, with_map: bool, adjacent_
     let mut candidates: Vec<(i64, usize, UnitId)> = Vec::new();
     for (i, e) in enemies_of(b, attacker).into_iter().enumerate() {
         let Some(d) = distance(b, attacker, e) else { continue };
-        if adjacent_only && d != 1 {
+        if adjacent_only && d != 1 && !crate::hex_share::may_kick_here(b, attacker, e) || crate::tow::in_the_way(b, attacker, e) {
             continue;
         }
         candidates.push((d, i, e));

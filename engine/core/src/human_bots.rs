@@ -397,6 +397,24 @@ impl<C: Controller> BotSet for HumanBots<C> {
         self.inner.manage_heat_equipment(b);
     }
 
+    fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
+        self.inner.choose_assault(b, u, offers)
+    }
+
+    fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
+        self.inner.choose_sweep(b, u, arms)
+    }
+
+    fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
+        self.inner.choose_unload(b, carrier, open)
+    }
+    fn choose_board(&mut self, b: &mut Battle, carrier: UnitId, open: &[crate::carriers::Berth]) -> Vec<UnitId> {
+        self.inner.choose_board(b, carrier, open)
+    }
+    fn choose_erratic(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        self.inner.choose_erratic(b, u)
+    }
+
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         if !self.is_h(b, u, "fire") {
             return self.inner.choose_spot(b, u);
