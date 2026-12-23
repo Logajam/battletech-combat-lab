@@ -123,15 +123,17 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
 
   // ---------------------------------------------------------------- the board at a past step (one draw at a time)
+  // a recorded unit state as the page's units have it: the record keeps the MP of the step short, as `mp` [walk, run, jump] (history.rs `unit_state`)
+  const stateOf = (p) => (p && p.mp ? { ...p, walk: p.mp[0], run: p.mp[1], jump: p.mp[2] } : p);
   function enter() {
     if (st.entered) return null;                         // already drawing from the past state (chrome called inside redraw): the outer draw puts it back
     const EMPTY = { fires: [], mines: [], smoke: [] };
     const i = pastIndex(); if (i == null) { MV.setEffects(S.effects || EMPTY); return null; }   // the live board's own fire, mines and smoke
     const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req, fire: S.fire, decl: S.decl, phys: S.phys, effects: S.effects };
     S.effects = stp.fx || EMPTY; MV.setEffects(S.effects);   // the fire, mines and smoke of that step (the map keeps them until the next draw says otherwise)
-    S.units = S.units.map((u) => { const p = stp.state && stp.state[u.name]; if (!p) return u;
+    S.units = S.units.map((u) => { const p = stateOf(stp.state && stp.state[u.name]); if (!p) return u;
       // what the wings and the inspector read must be the unit as it was at this step, not as it is now: the slots destroyed then, the sinks working then
-      const q = { ...u, flip: false, ...p, moved: null, move_heat: 0 };   // `flip` is in a step only while the arms are flipped
+      const q = { ...u, flip: false, ut: null, ...p, moved: null, move_heat: 0 };   // `flip` is in a step only while the arms are flipped
       if (p.crit_dead && u.crit_alive) { q.crit_alive = {}; for (const loc of Object.keys(u.crit_alive)) q.crit_alive[loc] = u.crit_alive[loc].map((_, i) => !(p.crit_dead[loc] || []).includes(i)); }
       return q; });
     S.log = st.logEnd[i] != null ? st.log.slice(0, st.logEnd[i]) : [];
@@ -426,7 +428,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.setup = meta.setup || null; COLOURS = rec.colours || {};
     const last = rec.steps[rec.steps.length - 1].state, labels = Object.keys(rec.mechs);
     S.units = labels.map((label, i) => { const m = rec.mechs[label];
-      return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...last[label] }; });
+      return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, kind: m.kind, gunnery: m.gunnery, piloting: m.piloting, walk: "?", run: "?", jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...stateOf(last[label]) }; });   // "?": a replay recorded before 2026-12-23 has no MP and no skills
     S.board = rec.board; S.myTeam = (rec.team_order || [])[0]; S.over = true; S.end = { replay: rec };
     fullFrom(rec);
     buildMap(); S.needFocus = false;

@@ -79,6 +79,8 @@ pub fn choose(b: &mut Battle, u: UnitId) {
     let prey = crate::dive::prey(b, u);
     let beside = |b: &Battle, want: bool| (0..6).filter_map(|k| crate::movement_attacks::neighbour(&hex, k)).any(|n| b.board.hexes.get(&n).is_some_and(|h| wet(h) == want && !h.impassable));
     let (on, plan) = match c.at {
+        // a person's stays as it is (`types_choice` changes it), but out of air it comes up
+        at if crate::types_choice::person(b, u) => (at.is_some() || !walks, if c.breath.is_some_and(|n| c.held >= n) { 0 } else { at.unwrap_or(0) }),
         // on land: into the water beside it when an enemy is in there
         None => (!walks || prey && beside(b, true), 0),
         // afloat, nobody to fight here, and a shore beside it: ashore

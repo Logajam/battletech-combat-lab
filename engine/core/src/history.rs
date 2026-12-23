@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! {"sim", "seed" (text: seeds pass JavaScript's exact-integer limit),
-//!  "mechs": {label: {name, bot, tons, max_hp, locations, max: {loc: [armor, rear, structure]}}},
+//!  "mechs": {label: {name, bot, tons, gunnery, piloting, max_hp, locations, max: {loc: [armor, rear, structure]}}},
 //!  "teams": {label: team}, "team_order": [team, ...],
 //!  "board": {width, height, hexes: {label: {"l": level, "f": {feature: first param}, "b": 1 if a building}}},
 //!  "steps": [{"turn", "phase", "state": {label: UNIT STATE}, "log": [lines since the last step]}],
@@ -182,17 +182,21 @@ impl History {
                     (loc.clone(), json!([get(&m.max_armor), get(&m.max_rear_armor), get(&m.max_structure)]))
                 })
                 .collect();
-            mechs.insert(
-                side.clone(),
-                json!({
+            let mut entry = json!({
                     "name": format!("{} {}", m.chassis, m.model).trim(),
                     "bot": m.bot,
                     "tons": m.mass,
+                    // the pilot's skills: a replay's unit cards and Status tab had only "?" to show (the owner's team cards, 2026-12-23)
+                    "gunnery": m.gunnery,
+                    "piloting": m.piloting,
                     "max_hp": crate::attack_resolution::total_hp(m).to_json(),
                     "locations": m.locations.keys().collect::<Vec<_>>(),
                     "max": max,
-                }),
-            );
+                });
+            if let Some(kind) = crate::unit_card::fixed(m) {
+                entry["kind"] = kind;
+            }
+            mechs.insert(side.clone(), entry);
             let team = m.team.clone().unwrap_or_else(|| side.clone());
             if !team_order.contains(&team) {
                 team_order.push(team.clone());
@@ -284,6 +288,8 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
         "facing": m.facing,
         "crit_dead": crit_dead,
         "sinks": crate::mech_state::compute_heat_dissipation(m),
+        // walk / run / jump MP as they stand at this step (heat and damage taken off); short, because every unit of every step carries it
+        "mp": [crate::mech_state::compute_walk_mp(m), crate::mech_state::compute_running_mp(m), crate::mech_state::compute_jump_mp(m)],
         "twist": crate::arcs::current_action(m).twist,
         "prone": m.prone,
         "shutdown": m.shutdown,
@@ -297,6 +303,10 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
     // they are, so the records of every other step stay as they were
     if crate::arcs::current_action(m).flip {
         out["flip"] = json!(true);
+    }
+    // a unit that is no 'Mech: what only its kind has (unit_card.rs)
+    if let Some(other) = crate::unit_card::state(b, u) {
+        out["ut"] = other;
     }
     out
 }

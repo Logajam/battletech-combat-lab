@@ -60,7 +60,7 @@ function getResults() {
 // "tag" (bug B16, Daniel 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
 // begins"): a TAG attack is resolved before any weapon is declared (Core p.200), so its lines are shown as soon as they come.
 const SEC = { move: 0, ranged: 1, phys: 2, heat: 3, tag: -1 };
-const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, shield: 0, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
+const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, shield: 0, choice: 0, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
 S.queue = []; S.shown = []; S.fresh = []; S.lastSec = "move";
 function secOf(l) {
   if (/\[Movement select\]|Firing order/.test(l)) return "hide";
@@ -221,7 +221,7 @@ function fmtDamage(l, target, st) {
 // heat / C Restarts. On each line there is the option for Details. This will open up the full report with all the dice rolls for that event"). The report and REC's Log
 // read the engine's lines through this one reader. It does not rewrite them: it only says which lines belong together, so an event's Details are its own lines through
 // reportHtmlRaw, as the report always showed them, and a line it does not know becomes an event of its own. No line is lost, except bot reasoning, which is never shown.
-//   {k, sec, turn, u, o, w, at: [the numbers of its lines], lines}; k: turn | init | deploy | move | psr | spot | nolos | fire | phys | heat | power | crippled | dead | end | line
+//   {k, sec, turn, u, o, w, at: [the numbers of its lines], lines}; k: turn | init | deploy | move | slip | psr | spot | nolos | fire | swarm | phys | heat | power | crippled | dead | end | line
 const EV_SKIP = /\[Movement select\]|Firing order|fires in order|back for the Physical phase \(plans/;
 function eventsOf(lines) {
   const evs = []; let cur = null, pend = [], sec = "move", turn = 0, m;
@@ -236,8 +236,11 @@ function eventsOf(lines) {
     else if (/\[TAG\]/.test(l)) sec = "tag"; else if (/\[Physical\]/.test(l)) sec = "phys"; else if (/\[Heat\]|\[End\]|-- end of turn/.test(l)) sec = "heat";
     if (/^\s*Deployment/.test(l)) { if (cur && cur.k === "deploy") add(cur, i, l); else open("deploy", i, l); return; }
     if (/^\s*Initiative/.test(l)) { open("init", i, l); return; }
-    if ((m = /\[Movement\] (.+?): (?:(\S+)(?: \S+)?|off the board) -> (\S+?)(?: ([A-Z]{1,2}))?, ([A-Z][A-Za-z ]+?) \((\d+) MP, (\d+) hex/.exec(l))) { open("move", i, l, { u: m[1], to: m[3], mode: m[5], hexes: +m[7] }); return; }
+    if ((m = /\[Movement\] (.+?): (?:(\S+)(?: \S+)?|off the board) -> (\S+?)(?: ([A-Z]{1,2}))?, ([A-Z][A-Za-z ]+?)(?: \(\d+ MP, | after \d+ MP \()(\d+) hex/.exec(l))) { open("move", i, l, { u: m[1], to: m[3], mode: m[5], hexes: +m[6] }); return; }
     if ((m = /\[Movement\] (.+?): still prone at/.exec(l))) { open("move", i, l, { u: m[1], prone: true }); return; }
+    // a sideslip: the roll, and where it ended up
+    if ((m = /\[Movement\] (.+?): sideslip roll leaving/.exec(l))) { open("slip", i, l, { u: m[1] }); return; }
+    if (cur && cur.k === "slip" && /slips into|slipped, and stands/.test(l)) { cur.to = (/(?:slips into|stands at) (\d{4})/.exec(l) || [])[1]; add(cur, i, l); return; }
     // the throws to get up come before the line of the move they belong to
     if (/^(Stand attempt|Insufficient MP|Cannot stand|No running MP)/.test(l) || (pend.length && !/^\s*\[(?!STANDARD|[A-Z]+\/)/.test(l) && !/PSR/.test(l))) { pend.push([i, l]); return; }
     // the pilot's rolls to stay on their feet, with what called for them
@@ -251,6 +254,7 @@ function eventsOf(lines) {
     if ((m = /\[End\] (.+?) is now CRIPPLED/.exec(l))) { open("crippled", i, l, { u: m[1] }); return; }
     if ((m = /\[Ranged\] (.+?) (?:twists its torso|turns its turret|reverses its arms|flips its arms)/.exec(l))) { (twist[m[1]] = twist[m[1]] || []).push([i, l]); return; }
     if ((m = /\[Ranged\] (.+?) -> (.+?): range \d/.exec(l))) { pend = twist[m[1]] || []; delete twist[m[1]]; open("fire", i, l, { u: m[1], o: m[2] }); return; }
+    if ((m = /\[Ranged\] (.+?) -> (.+?): (?:declares a|the)? ?SWARM/.exec(l))) { open("swarm", i, l, { u: m[1], o: m[2], w: /declares/.test(l) ? "declares" : "" }); return; }
     if ((m = /\[Resolve\] (.+?) -> (.+?): /.exec(l))) { const e = find((x) => x.k === "fire" && x.u === m[1] && x.o === m[2]); if (e) add((cur = e), i, l); else open("fire", i, l, { u: m[1], o: m[2] }); return; }
     if ((m = /\[Physical\] (.+?) -> (.+?): (\w+).*? needs /.exec(l))) {
       if (cur && cur.k === "phys" && cur.u === m[1] && cur.o === m[2]) add(cur, i, l); else open("phys", i, l, { u: m[1], o: m[2], w: m[3] });
@@ -294,6 +298,8 @@ function eventText(e) {
       if (e.prone) return `${b(e.u)} ${tried ? "can't get up" : "stays down"}`;
       return `${b(e.u)} ${up ? "stands up" : ""}${e.hexes ? `${up ? " and " : ""}${EV_MOVE[e.mode] || "moves"} to ${esc(hexText(e.to))}` : up ? "" : /Still|Stationary/.test(e.mode) ? "stands still" : "turns in place"}`; }
     case "psr": return `${b(e.u || "The unit")} ${e.fell ? `falls${dmg() ? `: ${dmg()} damage` : ""}` : "stays on its feet"}`;
+    case "slip": return `${b(e.u)} ${e.to ? `sideslips to ${esc(hexText(e.to))}` : e.lines.some((l) => /Failed/.test(l)) ? "sideslips" : "holds its line through the turn"}`;
+    case "swarm": { const l = e.lines[0], d = /does (\d+) damage/.exec(l); return `${b(e.u)} ${e.w ? "goes to swarm" : "swarms"} ${b(e.o)}${d ? `: ${d[1]} damage` : / needs /.test(l) ? (/HIT/.test(l) ? ": holds on" : ": missed") : ""}`; }
     case "fire": return `${b(e.u)} shoots at ${b(e.o)}${rolls().length ? after() : e.lines.some((l) => /firing nothing/.test(l)) ? ": holds its fire" : ""}`;
     case "spot": return `${b(e.u)} spots ${b(e.o)} for indirect fire`;
     case "nolos": return `${b(e.u)} holds its fire: no line of sight to ${b(e.o)}`;

@@ -15,9 +15,10 @@ trial_records/progress/
 # MegaMek bridge build output (megamek_bridge/build.sh)
 megamek_bridge/build/
 
-# Combat Lab (engine/lab): its list cache, and units / boards it unpacked from data/meks.zip and data/maps.zip
+# Combat Lab (engine/lab): its list cache, and units / boards it unpacked from data/meks.zip, data/units.zip and data/maps.zip
 lab_cache/
 data/meks/
+data/units/
 data/maps/
 
 # Combat Lab in the browser (tools/build_web_lab.py): the finished static site
