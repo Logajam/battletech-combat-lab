@@ -66,7 +66,8 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     // them lands), else the step its line was written in
     st.evs = eventsOf(st.log); st.ev = null;
     st.evStep = st.evs.map((e) => {
-      if (e.k === "fire" || e.k === "phys") for (let j = st.steps.length - 1; j >= 0; j--) { const s = st.steps[j]; if (s.k === e.k && turnOf(s) === e.turn && s.unit === e.u && s.target === e.o) return j; }
+      const own = e.k === "phys" ? "phys" : ["fire", "nolos", "swarm"].includes(e.k) ? "fire" : null;   // a unit that held its fire has its own step too
+      if (own) for (let j = st.steps.length - 1; j >= 0; j--) { const s = st.steps[j]; if (s.k === own && turnOf(s) === e.turn && s.unit === e.u && s.target === e.o) return j; }
       return st.logEnd.findIndex((end) => end > e.at[0]);
     });
   }
