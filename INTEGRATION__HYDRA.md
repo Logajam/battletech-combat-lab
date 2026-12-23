@@ -876,6 +876,59 @@ direction. (2) MegaMek's way, a penalty on any roll that may fail: it punishes t
 Level, so there is nothing to tune, and the true odds stay. It is not made for an opponent: it reads the map and the dice, and nothing of what the enemy's bot does. Numbers against
 Gladiator and Princess: Change Record, CR-HYDRA-SLIPS.
 
+### Keeping the range (2026-12-23)
+
+The owner, 2026-12-23, on a run of 6 custom VTOLs (Hydra) against 12 Hetzer assault guns (an AC/20 each, Princess): "Can you explain why Hydra
+seems to be moving the VTOLs in close? They have both range and speed vs the tanks. The should just be sitting out of range sniping at them until the tanks die,
+and only move in if the tanks find a hiding spot that can't be circles around." Code: `engine/core/src/hydra_range.rs`, switch `HYDRA_KEEP_RANGE`, on by default.
+
+**What happened.** His lost battle was played again from his run file, every choice set beside the best spot no tank could answer. On turn 2 a VTOL moved early,
+took a 7+ shot from 3 hexes (gain 5.5, cost 2.1) over an 11+ shot from 14 hexes that no tank could answer (gain 1.3, cost 0), and four tanks still to move drove up to it.
+
+**CAUSE 1: what a typical turn is.** A spot is rated (d0 + gain) / (r0 + cost), and d0 and r0 are both sides' guns at their best range. For this force: 11 dealt, 38 taken. So
+a trade at three for one read as better than usual, and the worse the odds got the less a loss counted (turn 11: 1.8 against 58.7). But a side that is
+faster and shoots further need not take that turn at all.
+**FIX.** For each pair of units, from their damage by range and their speed: does this one hold the range (`standoff`: half as fast again, and at least a tenth of its best fire left
+from beyond the enemy's reach), and how much fire does it keep out there. An enemy that ALL of my side can keep away from counts for a tenth of its guns in r0; my own
+guns count for what they keep (`typical_turn`). Used only where it makes the better turn, so a side that cannot keep away plays exactly as before.
+
+**CAUSE 2: who answers.** The play-out gives the three nearest units still to move an answer, friends among them; every other enemy counted from where it stood, so with
+twelve tanks "cost 0.00" spots were shot at from the next hex.
+**FIX.** When the side keeps the range and more than three enemies are still to move, half of the spots played out are chosen by what each of those enemies could come and do
+(`could_do`), and at each spot the three of them that could do most to it answer, besides the three nearest units.
+
+**It still finishes.** With no free shot on offer it takes the best trade there is, as ever, so it neither hides nor stalls. The case the owner names, tanks tucked in where they cannot
+be circled: four Hetzers of Cruise 1 among a city's buildings against four light VTOLs, 30 - 0 in 14 turns on average with 99% of the VTOLs left (30 - 0 and 97% without the rule).
+
+**Results.** The owner's own run, its first ten battles: 10 - 0 with 95% of the VTOLs' points left (7 - 3 and 85% before).
+Sets of slow units against faster ones that shoot further, on two maps, Hydra in command of the fast side against Princess, 30 battles each, the same dice with and without the rule:
+
+| The fast side v the slow one | With | Without | Points left, with / without |
+|---|---|---|---|
+| 3 Yellow Jacket VTOLs, hills | 27 - 1 - 2 | 24 - 2 - 4 | 95% / 85% |
+| 3 Drillson hovercraft, woods | 27 - 3 | 22 - 8 | 89% / 78% |
+| tanks and VTOLs mixed | 28 - 2 | 26 - 3 - 1 | 84% / 82% |
+| a Phoenix Hawk v a Hunchback | 27 - 3 | 26 - 3 - 1 | 87% / 80% |
+| 2 Griffins v 3 Hunchbacks | 6 - 23 - 1 | 3 - 27 | 45% / 52% |
+
+'Mechs against 'Mechs, where neither side is faster as a whole, are as good as before: the benchmark's 15 match-ups against Gladiator with fresh dice, 231 of 360 with the rule and 228
+without. The whole benchmark, Hydra against each of the others (`trial_records/commander_elo_v1_2026-12-23_hydra_range.jsonl`): 1096 - 344 - 60, Elo 1640; before, 1097 - 351 - 52 and 1635.
+(A first version read as keeping the range wherever two equal sums differed in their last bit, so it was on in even 'Mech fights; `typical_turn` asks for an enemy that is really held off now.)
+
+**What it costs.** Small battles take as long as before. The owner's own took 13 s on one core where it took 7: all six VTOLs now live and think to the end (113 play-outs for 51), and each play-out
+asks more enemies (38 ms for 24).
+
+**TRIED AND DROPPED**
+
+| Idea | Result |
+|---|---|
+| Every enemy that could reach one of the best spots answers at all of them | the same results, a quarter more time on the owner's run |
+| Each unit by its own speed, whatever its friends can do | the 'Mech lance on grass 22 - 37: the fast ones hang back and the slow ones die alone (the lesson of "a lance that keeps back", above). It gained a little in mixed forces of tanks and VTOLs (36 - 1 to 35 - 4) |
+| What could come added straight to every spot's cost | the owner's run 10 - 0 without a scratch, but a Phoenix Hawk against a Hunchback 8 - 4 where it was 12 - 0: with one or two enemies it shuts out spots that the play-out knows to be good |
+| The same for every Hydra, keeping the range or not | Griffins against Hunchbacks 1 - 23 (4 - 20 without) |
+| Enemies answering with the worst they could do, not with what suits them best | 60 - 35, 58 - 36 where the rule as kept took 77 - 18 |
+| Going round an enemy for up to two turns when the only trades are bad ones | hardly ever comes up (1 choice in 100); no difference |
+
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -905,3 +958,4 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | Prices that hold still, waits played out (2026-12-22) | built, switches `HYDRA_FORECAST_EXACT` / `HYDRA_HOLDS`, ON by default |
 | Gear: stealth, shields, capacitors, mines (2026-12-22) | built, `hydra_gear.rs`, switches `HYDRA_STEALTH` / `HYDRA_SHIELD` / `HYDRA_CAPACITOR`, ON by default |
 | The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |
+| Keeping the range (2026-12-23) | built, `hydra_range.rs`, switch `HYDRA_KEEP_RANGE`, ON by default |

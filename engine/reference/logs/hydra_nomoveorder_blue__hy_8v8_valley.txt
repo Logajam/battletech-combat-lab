@@ -4357,21 +4357,21 @@ Blue 6: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
   [Movement] Red 1: 1905 NW -> 1905 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue 1: Hydra: no spot deals damage - closes on Red 8
   [Movement] Blue 1: 0701 SE -> 0901 NE, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue 5: Hydra: rate 3.901 = (team 62.0 + gain 44.14 on Red 2) / (team 27.1 + cost 0.07 + risk 0.00) (4 of 4 enemies weighed, 40 spots; play-out of 4 spots, responders Blue 3, Blue 7, Blue 8)
+  [Movement select] Blue 5: Hydra: rate 4.656 = (team 61.3 + gain 44.14 on Red 2) / (team 22.6 + cost 0.07 + risk 0.00) (4 of 4 enemies weighed, 40 spots; play-out of 4 spots, responders Blue 3, Blue 7, Blue 8; keeps the range)
   [Movement] Blue 5: 0408 SW -> 0409 S, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 6: score 2684.743 = dealt 12.39 x1.00 + (HP 412.0 - received 0.36 x1.00 - PSR 0.00) / enemies' future on me 1.00 x my best future 6.49 [two-ply, 98 of 252 spots (grid search) x 136 replies (short list); modeled reply Blue 6 -> 1208 NE Walk]
   [Movement] Red 6: 1907 N -> 1907 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue 3: Hydra: rate 2.794 = (team 62.0 + gain 13.87 on Red 2) / (team 27.1 + cost 0.01 + risk 0.00) (4 of 4 enemies weighed, 530 spots; play-out of 21 spots, responders Blue 7, Red 2, Blue 8)
+  [Movement select] Blue 3: Hydra: rate 3.327 = (team 61.3 + gain 13.87 on Red 2) / (team 22.6 + cost 0.01 + risk 0.00) (4 of 4 enemies weighed, 530 spots; play-out of 21 spots, responders Blue 7, Red 2, Blue 8; keeps the range)
   [Movement] Blue 3: 0108 N -> 0109 N, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-  [Movement select] Blue 7: Hydra: rate 2.660 = (team 62.0 + gain 12.76 on Red 2) / (team 27.1 + cost 0.96 + risk 0.00) (4 of 4 enemies weighed, 482 spots; play-out of 21 spots, responders Red 2, Blue 8, Red 8)
+  [Movement select] Blue 7: Hydra: rate 3.146 = (team 61.3 + gain 12.76 on Red 2) / (team 22.6 + cost 0.96 + risk 0.00) (4 of 4 enemies weighed, 482 spots; play-out of 21 spots, responders Red 2, Blue 8, Red 8; keeps the range)
   [Movement] Blue 7: 0808 N -> 0610 NE, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Red 2: score 26.325 = dealt 0.00 x1.00 + (HP 195.0 - received 76.95 x1.00 - PSR 0.00) / enemies' future on me 25.24 x my best future 5.63 [two-ply, 29 of 35 spots (grid search) x 538 replies (short list); modeled reply Blue 8 -> 0909 S Stand Still]
   [Movement] Red 2: 0913 N -> 0914 NW, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0) - includes a backward move
-  [Movement select] Blue 6: Hydra: rate 2.292 = (team 62.0 + gain 12.60 on Red 2) / (team 27.1 + cost 5.40 + risk 0.00) (4 of 4 enemies weighed, 135 spots; play-out of 25 spots, responders Red 8, Blue 8)
+  [Movement select] Blue 6: Hydra: rate 2.641 = (team 61.3 + gain 12.60 on Red 2) / (team 22.6 + cost 5.40 + risk 0.00) (4 of 4 enemies weighed, 135 spots; play-out of 25 spots, responders Red 8, Blue 8; keeps the range)
   [Movement] Blue 6: 1211 NE -> 1112 N, Walk (2 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red 8: score 2152.366 = dealt 20.95 x1.00 + (HP 363.0 - received 2.18 x1.00 - PSR 0.00) / enemies' future on me 1.00 x my best future 5.91 [two-ply, 195 of 499 spots (grid search) x 538 replies (short list); modeled reply Blue 8 -> 1308 NE Jump]
   [Movement] Red 8: 1307 S -> 1407 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
-  [Movement select] Blue 8: Hydra: rate 2.622 = (team 62.0 + gain 17.65 on Red 2) / (team 27.1 + cost 3.23 + risk 0.00) (4 of 4 enemies weighed, 524 spots)
+  [Movement select] Blue 8: Hydra: rate 3.058 = (team 61.3 + gain 17.65 on Red 2) / (team 22.6 + cost 3.23 + risk 0.00) (4 of 4 enemies weighed, 524 spots; keeps the range)
   [Movement] Blue 8: 0909 SW -> 1012 SE, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
   [Ranged] Firing order: Red 8 declares next (big guns first: expected 1.7).
   [Ranged] Firing order: Blue 5 declares next (big guns first: expected 17.5).

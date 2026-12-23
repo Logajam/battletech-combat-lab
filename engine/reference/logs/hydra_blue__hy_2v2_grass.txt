@@ -1001,9 +1001,9 @@ FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 4: fr
 
 === TURN 17 ===
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
-  [Movement select] Blue 1: Hydra: rate 27.068 = (team 16.4 + gain 21.93 on Red 1) / (team 1.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 990 spots; play-out of 64 spots, responders Blue 2)
+  [Movement select] Blue 1: Hydra: rate 270.675 = (team 16.4 + gain 21.93 on Red 1) / (team 0.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 990 spots; play-out of 64 spots, responders Blue 2; keeps the range)
   [Movement] Blue 1: 1311 SW -> 1311 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue 2: Hydra: rate 37.046 = (team 16.4 + gain 36.06 on Red 1) / (team 1.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 224 spots)
+  [Movement select] Blue 2: Hydra: rate 370.457 = (team 16.4 + gain 36.06 on Red 1) / (team 0.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 224 spots; keeps the range)
   [Movement] Blue 2: 1211 S -> 1211 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
 Cannot stand (destroyed gyro, or too many legs / arms lost - pp.51, 98). Remains prone.
   [Movement] Red 1: still prone at 1312.

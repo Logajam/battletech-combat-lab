@@ -1,7 +1,7 @@
 # scenario ev_dfa_b, Hydra drives Red,Blue, HYDRA_FORECAST_EXACT=false, HYDRA_HOLDS=0
 # seed 1: winner Red, 10 turns
-#   Red: 370.0 of 547.0 armor + structure left, team destroyed False, units 2, 49 hits of 77 attacks, 298.0 damage dealt
-#   Blue: 296.0 of 720.0 armor + structure left, team destroyed True, units 2, 17 hits of 53 attacks, 146.0 damage dealt
+#   Red: 386.0 of 547.0 armor + structure left, team destroyed False, units 2, 41 hits of 77 attacks, 272.0 damage dealt
+#   Blue: 349.0 of 720.0 armor + structure left, team destroyed True, units 2, 15 hits of 50 attacks, 130.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -247,10 +247,10 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 8.
 
 === TURN 3 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red 2: Hydra: DFA (TN 5, P 0.83, 20 dmg) on Blue 1 (gain 330.13, cost 11.63, risk 0.00) - rate 11.682 beats 10.672
+  [Movement select] Red 2: Hydra: DFA (TN 5, P 0.83, 20 dmg) on Blue 1 (gain 330.13, cost 11.63, risk 0.00) - rate 15.519 beats 13.868
   [Movement] Red 2 declares DEATH FROM ABOVE on Blue 2 (in the air next to it; jumped 3 hexes).
   [Movement] Red 2: 1308 N -> 1509 SE, Jump (3 MP, 3 hexes, 3 heat; budget walk 2 / run 3 / jump 4)
-  [Movement select] Red 1: Hydra: rate 2.008 = (team 18.1 + gain 21.64 on Blue 1) / (team 18.2 + cost 1.62 + risk 0.00) (2 of 2 enemies weighed, 511 spots; play-out of 52 spots, responders Blue 2)
+  [Movement select] Red 1: Hydra: rate 3.198 = (team 18.1 + gain 21.64 on Blue 1) / (team 10.8 + cost 1.62 + risk 0.00) (2 of 2 enemies weighed, 511 spots; play-out of 52 spots, responders Blue 2; keeps the range)
   [Movement] Red 1: 1107 SE -> 1405 SW, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement] Blue 1: shut down - skips movement (immobile).
   [Movement select] Blue 2: Hydra: rate 1.789 = (team 18.2 + gain 17.91 on Red 2) / (team 18.1 + cost 2.04 + risk 0.00) (2 of 2 enemies weighed, 382 spots)
@@ -457,11 +457,11 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Roll
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 10.
   Success - Cataphract CTF-3D is standing (remaining running MP 4).
-  [Movement select] Red 1: Hydra: rate 1.970 = (team 20.6 + gain 26.29 on Blue 1) / (team 16.7 + cost 7.09 + risk 0.00) (2 of 2 enemies weighed, 72 spots; play-out of 21 spots, responders Blue 2, Red 2, Blue 1)
+  [Movement select] Red 1: Hydra: rate 2.714 = (team 12.1 + gain 26.29 on Blue 1) / (team 7.1 + cost 7.09 + risk 0.00) (2 of 2 enemies weighed, 72 spots; play-out of 21 spots, responders Blue 2, Red 2, Blue 1; keeps the range)
   [Movement] Red 1: 1608 SE -> 1511 SW, Run (4 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 4; stood up with 4 MP left)
   [Movement select] Blue 2: Hydra: rate 0.887 = (team 16.7 + gain 7.25 on Red 1) / (team 20.6 + cost 6.44 + risk 0.00) (2 of 2 enemies weighed, 291 spots; play-out of 32 spots, responders Red 2, Blue 1)
   [Movement] Blue 2: 1409 NE -> 1512 NE, Jump (4 MP, 3 hexes, 3 heat; budget walk 1 / run 2 / jump 4)
-  [Movement select] Red 2: Hydra: rate 1.752 = (team 20.6 + gain 11.97 on Blue 1) / (team 16.7 + cost 1.87 + risk 0.00) (2 of 2 enemies weighed, 435 spots; play-out of 42 spots, responders Blue 1)
+  [Movement select] Red 2: Hydra: rate 2.697 = (team 12.1 + gain 11.97 on Blue 1) / (team 7.1 + cost 1.87 + risk 0.00) (2 of 2 enemies weighed, 435 spots; play-out of 42 spots, responders Blue 1; keeps the range)
   [Movement] Red 2: 1509 NE -> 1513 SW, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 1: Hydra: rate 0.597 = (team 16.7 + gain 13.00 on Red 1) / (team 20.6 + cost 29.19 + risk 0.00) (2 of 2 enemies weighed, 1 spots)
   [Movement] Blue 1: 1410 NW -> 1410 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 0 / run 0 / jump 0)
@@ -647,9 +647,9 @@ Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
   [Movement] Blue 1: shut down - skips movement (immobile).
   [Movement select] Blue 2: Hydra: rate 0.686 = (team 15.1 + gain 6.73 on Red 1) / (team 22.5 + cost 9.28 + risk 0.00) (2 of 2 enemies weighed, 359 spots; play-out of 32 spots, responders Red 2, Red 1)
   [Movement] Blue 2: 1113 SE -> 1109 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 1 / run 2 / jump 4)
-  [Movement select] Red 2: Hydra: rate 3.906 = (team 22.5 + gain 36.76 on Blue 1) / (team 15.1 + cost 0.08 + risk 0.00) (2 of 2 enemies weighed, 584 spots; play-out of 59 spots, responders Red 1)
+  [Movement select] Red 2: Hydra: rate 8.511 = (team 22.5 + gain 36.76 on Blue 1) / (team 6.9 + cost 0.08 + risk 0.00) (2 of 2 enemies weighed, 584 spots; play-out of 59 spots, responders Red 1; keeps the range)
   [Movement] Red 2: 1311 N -> 1411 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
-  [Movement select] Red 1: Hydra: rate 3.906 = (team 22.5 + gain 36.46 on Blue 1) / (team 15.1 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 576 spots)
+  [Movement select] Red 1: Hydra: rate 8.562 = (team 22.5 + gain 36.46 on Blue 1) / (team 6.9 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 576 spots; keeps the range)
   [Movement] Red 1: 1310 NE -> 1212 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Ranged] Firing order: Red 2 declares next (big guns first: expected 25.5).
   [Ranged] Blue 1: shut down - no attacks.
@@ -754,156 +754,84 @@ Attack Phase consciousness check (pilot, 4 pilot hits): needs 10. Rolled 7.
 
 === TURN 8 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
-  [Movement select] Red 2: Hydra: rate 5.397 = (team 22.6 + gain 61.12 on Blue 2) / (team 13.4 + cost 2.07 + risk 0.00) (2 of 2 enemies weighed, 531 spots; play-out of 53 spots, responders Red 1)
-  [Movement] Red 2: 1411 SW -> 1009 N, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Red 1: Hydra: rate 4.793 = (team 22.6 + gain 41.82 on Blue 1) / (team 13.4 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 605 spots)
-  [Movement] Red 1: 1212 N -> 1412 N, Jump (4 MP, 2 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
+  [Movement select] Red 2: Hydra: rate 47.187 = (team 22.6 + gain 40.82 on Blue 1) / (team 1.3 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 531 spots; play-out of 53 spots, responders Red 1; keeps the range)
+  [Movement] Red 2: 1411 SW -> 1412 NW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
+  [Movement select] Red 1: Hydra: rate 36.647 = (team 22.6 + gain 26.67 on Blue 2) / (team 1.3 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 605 spots; keeps the range)
+  [Movement] Red 1: 1212 N -> 1413 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement] Blue 1: all crew unconscious - skips movement (immobile).
   [Movement] Blue 2: shut down - skips movement (immobile).
-  [Ranged] Firing order: Red 1 declares next (big guns first: expected 23.2).
-  [Ranged] Red 1 -> Blue 2: range 5, base TN 4 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Center Torso) (weapon heat 10 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 22.88)
-    [Red 1 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 4 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1) aimed at Center Torso, rolled 5 -> HIT [ISLBXAC10 Ammo: 3 shots left]
-    ISMediumLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 5 -> miss
-    ISUltraAC5 x2: needs 4 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1), rolled 4 -> HIT [ISUltraAC5 Ammo: 4 shots left]
-    ISMediumLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 4 -> miss
-  [Ranged] Red 2 -> Blue 2: range 1, base TN 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Center Torso) (weapon heat 17 of budget 40 = max 30 + sink 15 - current 3 - movement 2 - other 0; expected dmg 22.08)
+  [Ranged] Firing order: Red 2 declares next (big guns first: expected 27.0).
+  [Ranged] Red 2 -> Blue 2: range 5, base TN 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Center Torso) (weapon heat 17 of budget 41 = max 30 + sink 15 - current 3 - movement 1 - other 0; expected dmg 27.04)
   [Ranged] Red 2 fires in order: ['LRM 15', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    LRM 15: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + R inside the weapon's minimum range 6), rolled 8 -> miss [IS Ammo LRM-15: 1 shots left]
-    Medium Laser: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1) aimed at Center Torso, rolled 9 -> HIT
-    Medium Laser: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1) aimed at Center Torso, rolled 9 -> HIT
-    Medium Laser: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1) aimed at Center Torso, rolled 7 -> HIT
-    Medium Laser: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1) aimed at Center Torso, rolled 4 -> HIT
-  [Ranged] Blue 1 -> Red 2: range 4, base TN 7 (G gunnery skill 4 + T target's movement 1 + O firing while prone 2); firing ['ISERLargeLaser'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 4.67)
-    ISERLargeLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + O firing while prone 2), rolled 9 -> HIT
+    LRM 15: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + R inside the weapon's minimum range 2), rolled 5 -> HIT [IS Ammo LRM-15: 1 shots left]
+    Medium Laser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 5 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 4 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 4 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + R medium range 2) aimed at Center Torso, rolled 8 -> HIT
+  [Ranged] Red 1 -> Blue 1: range 2, base TN 3 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1 + O target is prone 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Head) (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 14.47)
+    [Red 1 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
+  [Ranged] Red 1 fires in order: ['ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser', 'ISLBXAC10'].
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 9 -> miss
+    ISUltraAC5 x2: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1 + O target is prone 1 + R inside the weapon's minimum range 1), rolled 9 -> HIT [ISUltraAC5 Ammo: 4 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 7 -> miss
+    ISLBXAC10: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1 + O target is prone 1 + O ammunition: LB-X cluster rounds -1), rolled 4 -> HIT [ISLBXAC10 CL Ammo: 8 shots left]
+  [Ranged] Blue 1 -> Red 2: range 1, base TN 7 (G gunnery skill 4 + O woods in the target's hex 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 0.00)
   [Ranged] Blue 2: shut down - no attacks.
-  [Resolve] Red 1 -> Blue 2: ISLBXAC10
-    ISLBXAC10 hit for 10: aimed at Center Torso, 1D6 3 - rolls for location.
-      Hit location roll 12 (left table): Head.
-      Head hit - pilot takes 1 hit (3/6), regardless of armor.
-10 damage (BALLISTIC) incoming to Head (armor).
-  [STANDARD/BALLISTIC] 7 armor pts destroyed at armor (7 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
-  Head destroyed with no live explosive components - no critical roll.
-  Head DESTROYED!
-    Cockpit destroyed from Head destruction.
-    Heat sink destroyed (Heat Sink) from Head destruction - heat dissipation reduced (now 14).
-  All critical slots in Head marked DESTROYED.
-  0 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Red 1 -> Blue 2: ISUltraAC5
-    ISUltraAC5 hit: cluster roll 6 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
-      Group 1/1: Hit location roll 6 (left table): Left Leg.
-5 damage (BALLISTIC) incoming to Left Leg (armor).
-  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (13 -> 8 remaining).
+  [Resolve] Red 2 -> Blue 2: LRM 15
+    LRM 15 hit: cluster roll 9 on the 15-column table -> 12 connect (12 dmg).
+      Group 1/3: Hit location roll 9 (left table): Right Torso.
+5 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (9 -> 4 remaining).
+      Group 2/3: Hit location roll 11 (left table): Right Leg.
+5 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/15 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+      Group 3/3: Hit location roll 9 (left table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
   [Resolve] Red 2 -> Blue 2: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 5 - on target.
 5 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
   [Resolve] Red 2 -> Blue 2: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 5 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
-  [Resolve] Red 2 -> Blue 2: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 6 (right table): Right Leg.
-5 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/15 remaining).
-  Check for possible critical. Roll a 2.
+      Hit location roll 6 (left table): Left Leg.
+5 damage (ENERGY) incoming to Left Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (13 -> 8 remaining).
+  [Resolve] Red 2 -> Blue 2: Medium Laser
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 1 - rolls for location.
+      Hit location roll 5 (left table): Left Arm.
+5 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/10 remaining).
+  Check for possible critical. Roll a 6.
     No critical hit.
   [Resolve] Red 2 -> Blue 2: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
-  [Resolve] Blue 1 -> Red 2: ISERLargeLaser
-    ISERLargeLaser hit for 8:
-      Hit location roll 6 (right table): Right Leg.
-8 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 3 - rolls for location.
+      Hit location roll 9 (left table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    5: Heat Sink (slot 5)
-    6: Heat Sink (slot 6)
-    1/1 Criticals: Right Leg slot roll: 1D6 3 (slot 3).
-    1/1 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', 'Heat Sink', 'Heat Sink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
-PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1). Rolled 9.
-  Succeeded - remains standing.
-  [Physical] Red 1 -> Blue 1: kick (Left Leg) needs 1 (G piloting skill 5 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 4 -> HIT (14 dmg, left side)
-    kick (Left Leg) hits Blue 1's Center Torso for 14.
-14 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 14 damage applied to structure [STANDARD] (29 -> 15/31 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  [Heat] Red 1: 0 + movement 3 + weapons 10 + engine 0 - sinks 16 -> 0
-  [Heat] Red 2: 3 + movement 2 + weapons 17 + engine 0 - sinks 15 -> 7
-  [Heat] Red 2: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [Heat] Blue 1: 0 + movement 0 + weapons 12 + engine 0 - sinks 20 -> 0
-End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 9.
-  Pilot remains unconscious.
-  -- end of turn 8: Red 1 @ 1412 N: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 8: Red 2 @ 1009 N: HP 176, pilot hits 0, engine 0, gyro 0, heat 7
-  -- end of turn 8: Blue 1 @ 1312 SW: HP 230, pilot hits 4, engine 0, gyro 0, heat 0 [PRONE, UNCONSCIOUS]
-  -- end of turn 8: Blue 2 @ 1109 S: HP 183, pilot hits 3, engine 0, gyro 0, heat 20 [SHUT DOWN, DESTROYED (Head Destroyed)]
-
-=== TURN 9 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
-  [Movement] Blue 1: all crew unconscious - skips movement (immobile).
-  [Movement select] Red 2: Hydra: rate 12.251 = (team 33.1 + gain 59.35 on Blue 1) / (team 5.7 + cost 0.51 + risk 1.32) (1 of 1 enemies weighed, 391 spots; play-out of 60 spots, responders Red 1)
-  [Movement] Red 2: 1009 N -> 1311 SE, Jump (4 MP, 3 hexes, 3 heat; budget walk 2 / run 3 / jump 4)
-Red 2: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 8.
-  Succeeded - remains standing.
-  [Movement select] Red 1: Hydra: rate 17.455 = (team 33.1 + gain 66.83 on Blue 1) / (team 5.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 530 spots)
-  [Movement] Red 1: 1412 N -> 1412 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Firing order: Red 2 declares next (big guns first: expected 25.5).
-  [Ranged] Blue 1 -> Red 2: range 1, base TN 8 (G gunnery skill 4 + T target's movement 2 + O firing while prone 2); firing ['ISERLargeLaser'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 3.33)
-    ISERLargeLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + O firing while prone 2), rolled 6 -> miss
-  [Ranged] Red 2 -> Blue 1: range 1, base TN 1 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Head) (weapon heat 17 of budget 35 = max 30 + sink 15 - current 7 - movement 3 - other 0; expected dmg 13.88)
-  [Ranged] Red 2 fires in order: ['LRM 15', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    LRM 15: needs 7 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2 + R inside the weapon's minimum range 6), rolled 8 -> HIT [IS Ammo LRM-15: 0 shots left]
-    Medium Laser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 2 -> miss
-    Medium Laser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 4 -> miss
-    Medium Laser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 10 -> HIT
-    Medium Laser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 9 -> HIT
-  [Ranged] Red 1 -> Blue 1: range 1, base TN -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Head) (weapon heat 10 of budget 46 = max 30 + sink 16 - current 0 - movement 0 - other 0; expected dmg 19.22)
-    [Red 1 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
-  [Ranged] Red 1 fires in order: ['ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser', 'ISLBXAC10'].
-    ISMediumLaser: needs 5 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 9 -> HIT
-    ISUltraAC5 x2: needs 0 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + R inside the weapon's minimum range 2), rolled 11 -> HIT [ISUltraAC5 Ammo: 2 shots left]
-    ISMediumLaser: needs 5 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 3 -> miss
-    ISLBXAC10: needs -3 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + O ammunition: LB-X cluster rounds -1), rolled 8 -> HIT [ISLBXAC10 CL Ammo: 8 shots left]
-  [AMS] Blue 1: can't engage (crew unconscious).
-  [AMS] Blue 1: can't engage (crew unconscious).
-  [Resolve] Red 2 -> Blue 1: LRM 15
-    LRM 15 hit: cluster roll 11 on the 15-column table -> 15 connect (15 dmg).
-      Group 1/3: Hit location roll 8 (right table): Center Torso.
-5 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (15 -> 10/31 remaining).
-  Check for possible critical. Roll a 3.
-    No critical hit.
-      Group 2/3: Hit location roll 9 (right table): Left Torso.
-5 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (20 -> 15 remaining).
-      Group 3/3: Hit location roll 10 (right table): Left Arm.
-5 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (14 -> 9 remaining).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Head, 1D6 2 - rolls for location.
-      Hit location roll 7 (right table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (20 -> 15 remaining).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Head, 1D6 2 - rolls for location.
-      Hit location roll 8 (right table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (10 -> 5/31 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: Jump Jet (slot 1)
+    2: Jump Jet (slot 2)
+    3: Medium Laser (slot 3)
+    4: IS Ammo LRM-15 (slot 4)
+    1/1 Criticals: Right Torso slot roll: 1D6 1 (slot 1).
+    1/1 Criticals: Jump Jet slot hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'Jump Jet', 'Medium Laser', 'IS Ammo LRM-15', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 3).
+  [Resolve] Red 1 -> Blue 1: ISUltraAC5
+    ISUltraAC5 hit: cluster roll 9 (rapid fire x2) on the 2-column table -> 2 connect (10 dmg).
+      Group 1/2: Hit location roll 3 (left table): Left Leg.
+5 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (17 -> 12 remaining).
+      Group 2/2: Hit location roll 8 (left table): Center Torso.
+5 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (29 -> 24/31 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
@@ -917,263 +845,264 @@ Red 2: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping):
     10: Engine (slot 10)
     11: ISMediumPulseLaser (slot 11)
     12: ISMediumPulseLaser (slot 12)
-    1/1 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 2 (slot 8).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
-      Engine hit (1/3).
-  [Resolve] Red 1 -> Blue 1: ISMediumLaser
-    ISMediumLaser hit for 5: aimed at Head, 1D6 3 - rolls for location.
-      Hit location roll 5 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  [Resolve] Red 1 -> Blue 1: ISUltraAC5
-    ISUltraAC5 hit: cluster roll 6 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
-      Group 1/1: Hit location roll 7 (left table): Left Torso.
-5 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (15 -> 10 remaining).
-  [Resolve] Red 1 -> Blue 1: ISLBXAC10
-    ISLBXAC10 hit: cluster roll 7 (LB-X cluster rounds) on the 10-column table -> 6 connect (6 dmg).
-      Group 1/6: Hit location roll 4 (left table): Left Arm.
-1 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (4 -> 3 remaining).
-      Group 2/6: Hit location roll 9 (left table): Right Torso.
-1 damage (BALLISTIC) incoming to Right Torso (armor).
-  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (15 -> 14 remaining).
-      Group 3/6: Hit location roll 5 (left table): Left Arm.
-1 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (3 -> 2 remaining).
-      Group 4/6: Hit location roll 8 (left table): Center Torso.
-1 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (5 -> 4/31 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 9)
-    9: Engine (slot 10)
-    10: ISMediumPulseLaser (slot 11)
-    11: ISMediumPulseLaser (slot 12)
-    1/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 6 (slot 6).
+    1/2 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 5 (slot 5).
     1/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
       Gyro hit (1/2).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
     3: Engine (slot 3)
     4: Gyro (slot 4)
-    5: Gyro (slot 5)
+    5: Gyro (slot 6)
     6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
+    10: ISMediumPulseLaser (slot 11)
+    11: ISMediumPulseLaser (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 3 (slot 3).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
+      Engine hit (1/3).
+  [Resolve] Red 1 -> Blue 1: ISLBXAC10
+    ISLBXAC10 hit: cluster roll 9 (LB-X cluster rounds) on the 10-column table -> 8 connect (8 dmg).
+      Group 1/8: Hit location roll 6 (left table): Left Leg.
+1 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (12 -> 11 remaining).
+      Group 2/8: Hit location roll 5 (left table): Left Arm.
+1 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (14 -> 13 remaining).
+      Group 3/8: Hit location roll 3 (left table): Left Leg.
+1 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (11 -> 10 remaining).
+      Group 4/8: Hit location roll 6 (left table): Left Leg.
+1 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (10 -> 9 remaining).
+      Group 5/8: Hit location roll 12 (left table): Head.
+      Head hit - pilot takes 1 hit (5/6), regardless of armor.
+1 damage (BALLISTIC) incoming to Head (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (2 -> 1/3 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Head:
+    1: Life Support (slot 1)
+    2: Sensors (slot 2)
+    3: Cockpit (slot 3)
+    4: Sensors (slot 5)
+    5: Life Support (slot 6)
+    1/1 Criticals: Head slot roll: 1D6 3 (slot 3).
+    1/1 Criticals: Cockpit hit.
+      Current crit slots in Head: ['Life Support', 'Sensors', 'DESTROYED', '-Empty-', 'Sensors', 'Life Support', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Cockpit hit - instant kill condition set.
+      Group 6/8: Hit location roll 11 (left table): Right Leg.
+1 damage (BALLISTIC) incoming to Right Leg (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (14 -> 13 remaining).
+      Group 7/8: Hit location roll 3 (left table): Left Leg.
+1 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (9 -> 8 remaining).
+      Group 8/8: Hit location roll 8 (left table): Center Torso.
+1 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (24 -> 23/31 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 8)
     7: Engine (slot 9)
     8: Engine (slot 10)
     9: ISMediumPulseLaser (slot 11)
     10: ISMediumPulseLaser (slot 12)
-    2/2 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 6 (slot 12).
-    2/2 Criticals: ISMediumPulseLaser slot hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'ISMediumPulseLaser', 'DESTROYED']
-      Group 5/6: Hit location roll 4 (left table): Left Arm.
-1 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (2 -> 1 remaining).
-      Group 6/6: Hit location roll 4 (left table): Left Arm.
-1 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (1 -> 0 remaining).
-  [Physical] Red 1 -> Blue 1: kick (Left Leg) needs -2 (G piloting skill 5 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 12 -> HIT (14 dmg, left side)
-  [Physical] Red 2 -> Blue 1: kick (Left Leg) needs 3 (G piloting skill 5 + A you jumped 3 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier 1), rolled 4 -> HIT (6 dmg, right side)
-    kick (Left Leg) hits Blue 1's Left Leg for 14.
-14 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (17 -> 3 remaining).
-    kick (Left Leg) hits Blue 1's Right Torso for 6.
-6 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (14 -> 8 remaining).
-  [Heat] Red 1: 0 + movement 0 + weapons 10 + engine 0 - sinks 16 -> 0
-  [Heat] Red 2: 7 + movement 3 + weapons 17 + engine 0 - sinks 15 -> 12
-  [Heat] Red 2: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue 1: 0 + movement 0 + weapons 12 + engine 5 - sinks 20 -> 0
-End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 6.
-  Pilot remains unconscious.
-  -- end of turn 9: Red 1 @ 1412 N: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 9: Red 2 @ 1311 SE: HP 176, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 9: Blue 1 @ 1312 SW: HP 169, pilot hits 4, engine 1, gyro 1, heat 0 [PRONE, UNCONSCIOUS]
-  -- end of turn 9: Blue 2 @ 1109 S: HP 183, pilot hits 3, engine 0, gyro 0, heat 20 [SHUT DOWN, DESTROYED (Head Destroyed)]
+    1/2 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 3 (slot 9).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
+      Engine hit (2/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 8)
+    7: Engine (slot 10)
+    8: ISMediumPulseLaser (slot 11)
+    9: ISMediumPulseLaser (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 1 (upper block), 1D6 2 (slot 2).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISMediumPulseLaser', 'ISMediumPulseLaser']
+      Engine hit (3/3).
+PSR trigger: 32 armor+structure lost this phase (>=20) -> +1.
+Shut down - Attack Phase PSR auto-fails.
+FALL (auto-fail (shut down)): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 12 -> Head
+5 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (7 -> 2 remaining).
+  Fall cluster (2 dmg): rolled 6 -> Right Torso
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  Seatbelt check: immobile - pilot takes 1 hit automatically (4/6).
+Attack Phase consciousness check (pilot, 4 pilot hits): needs 10. Rolled 8.
+  Pilot knocked unconscious.
+  [Heat] Red 1: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
+  [Heat] Red 2: 3 + movement 1 + weapons 17 + engine 0 - sinks 15 -> 6
+  [Heat] Red 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 2: 20 + movement 0 + weapons 0 + engine 0 - sinks 15 -> 5
+  [Heat] Blue 2: heat 5 is below 14 - power plant restarts automatically.
+  [Heat] Blue 2: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [End] Blue 2 is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 8: Red 1 @ 1413 NW: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 8: Red 2 @ 1412 NW: HP 184, pilot hits 0, engine 0, gyro 0, heat 6
+  -- end of turn 8: Blue 1 @ 1312 SW: HP 226, pilot hits 5, engine 3, gyro 1, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Cockpit Destroyed)]
+  -- end of turn 8: Blue 2 @ 1109 S: HP 179, pilot hits 4, engine 0, gyro 0, heat 5 [PRONE, UNCONSCIOUS]
 
-=== TURN 10 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
-  [Movement select] Red 2: Hydra: rate 9.029 = (team 29.2 + gain 59.38 on Blue 1) / (team 5.6 + cost 4.24 + risk 0.00) (1 of 1 enemies weighed, 336 spots; play-out of 54 spots, responders Red 1)
-  [Movement] Red 2: 1311 SE -> 1311 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 4)
-  [Movement select] Red 1: Hydra: rate 19.821 = (team 29.2 + gain 81.26 on Blue 1) / (team 5.6 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 530 spots)
-  [Movement] Red 1: 1412 N -> 1412 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
-  [Movement] Blue 1: all crew unconscious - skips movement (immobile).
-  [Ranged] Firing order: Red 1 declares next (big guns first: expected 27.1).
-  [Ranged] Red 1 -> Blue 1: range 1, base TN -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Center Torso) (weapon heat 10 of budget 46 = max 30 + sink 16 - current 0 - movement 0 - other 0; expected dmg 27.08)
-    [Red 1 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2) aimed at Center Torso, rolled 7 -> HIT [ISLBXAC10 Ammo: 2 shots left]
-    ISMediumLaser: needs -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2) aimed at Center Torso, rolled 7 -> HIT
-    ISUltraAC5 x2: needs 0 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + R inside the weapon's minimum range 2), rolled 9 -> HIT [ISUltraAC5 Ammo: 0 shots left]
-    ISMediumLaser: needs -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2) aimed at Center Torso, rolled 6 -> HIT
-  [Ranged] Red 2 -> Blue 1: range 1, base TN -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Center Torso) (weapon heat 17 of budget 33 = max 30 + sink 15 - current 12 - movement 0 - other 0; expected dmg 26.86)
+=== TURN 9 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 5, Blue 5; tie re-rolled Red 6, Blue 7).
+  [Movement select] Red 2: Hydra: rate 193.253 = (team 40.0 + gain 39.01 on Blue 2) / (team 0.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 434 spots; play-out of 47 spots, responders Red 1; keeps the range)
+  [Movement] Red 2: 1412 NW -> 1409 N, Run (4 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Red 1: Hydra: rate 183.394 = (team 40.0 + gain 34.98 on Blue 2) / (team 0.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 477 spots; keeps the range)
+  [Movement] Red 1: 1413 NW -> 1510 N, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
+  [Movement] Blue 2: all crew unconscious - skips movement (immobile).
+  [Ranged] Firing order: Red 2 declares next (big guns first: expected 22.3).
+  [Ranged] Red 2 twists its torso 1 hexside left (Blue 2 is in its torso's forward arc after that).
+  [Ranged] Red 2 -> Blue 2: range 3, base TN 4 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Head) (weapon heat 17 of budget 37 = max 30 + sink 15 - current 6 - movement 2 - other 0; expected dmg 5.62)
   [Ranged] Red 2 fires in order: ['LRM 15', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    LRM 15: needs 5 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2 + R inside the weapon's minimum range 6), rolled 10 -> HIT [IS Ammo LRM-15: 7 shots left]
-    Medium Laser: needs -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 12 -> HIT
-    Medium Laser: needs -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 6 -> HIT
-    Medium Laser: needs -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 6 -> HIT
-    Medium Laser: needs -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 7 -> HIT
-  [Ranged] Blue 1 -> Red 2: range 1, base TN 6 (G gunnery skill 4 + O firing while prone 2); firing ['ISERLargeLaser'] (weapon heat 12 of budget 45 = max 30 + sink 20 - current 0 - movement 0 - other 5; expected dmg 5.78)
-    ISERLargeLaser: needs 6 (G gunnery skill 4 + O firing while prone 2), rolled 6 -> HIT
-  [AMS] Blue 1: can't engage (crew unconscious).
-  [AMS] Blue 1: can't engage (crew unconscious).
-  [Resolve] Red 1 -> Blue 1: ISLBXAC10
+    LRM 15: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + R inside the weapon's minimum range 4), rolled 7 -> miss [IS Ammo LRM-15: 0 shots left]
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 4 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 9 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 5 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + O aimed shot 7) aimed at Head, rolled 8 -> miss
+  [Ranged] Red 1 twists its torso 1 hexside left (Blue 2 is in its torso's forward arc after that).
+  [Ranged] Red 1 -> Blue 2: range 4, base TN 5 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Center Torso) (weapon heat 10 of budget 42 = max 30 + sink 16 - current 0 - movement 4 - other 0; expected dmg 20.07)
+    [Red 1 fire control] ISUltraAC5: rapid fire x2
+    ISLBXAC10: needs 5 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1) aimed at Center Torso, rolled 10 -> HIT [ISLBXAC10 Ammo: 3 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + R medium range 2) aimed at Center Torso, rolled 8 -> HIT
+    ISUltraAC5 x2: needs 5 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1), rolled 10 -> HIT [ISUltraAC5 Ammo: 2 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O target is prone 1 + R medium range 2) aimed at Center Torso, rolled 4 -> miss
+  [Ranged] Blue 2 -> Red 2: range 3, base TN 7 (G gunnery skill 4 + T target's movement 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 15 - current 5 - movement 0 - other 0; expected dmg 0.00)
+  [Resolve] Red 1 -> Blue 2: ISLBXAC10
     ISLBXAC10 hit for 10: aimed at Center Torso, 1D6 3 - rolls for location.
       Hit location roll 7 (left table): Left Torso.
 10 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (10 -> 0 remaining).
-  [Resolve] Red 1 -> Blue 1: ISMediumLaser
-    ISMediumLaser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 7 (left table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (13 -> 8/21 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: ISLRM20 (slot 4)
-    5: ISLRM20 (slot 5)
-    6: ISLRM20 (slot 6)
-    7: ISLRM20 (slot 7)
-    8: ISLRM20 (slot 8)
-    9: ISLRM20 Ammo (slot 9)
-    10: ISLRM20 Ammo (slot 10)
-    11: ISAMS Ammo (slot 11)
-    1/1 Criticals: Left Torso slot roll: 1D6 6 (lower block), 1D6 4 (slot 10).
-    1/1 Criticals: ISLRM20 Ammo slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20 Ammo', 'DESTROYED', 'ISAMS Ammo', 'ISCASE']
-    ISLRM20 Ammo destroyed at Left Torso - EXPLOSION (120 dmg)! Pilot takes 1 hit (5/6).
-    Explosion reaches Left Torso. CASE present - at most 10 structure damage.
-    8 structure damage taken (0/21 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: ISLRM20 Ammo (slot 9)
-    2: ISAMS Ammo (slot 11)
-    1/2 Criticals: Left Torso slot roll: 1D6 5 (slot 11).
-    1/2 Criticals: ISAMS Ammo slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20', 'ISLRM20 Ammo', 'DESTROYED', 'DESTROYED', 'ISCASE']
-    ISAMS Ammo destroyed at Left Torso - EXPLOSION (24 dmg)! Pilot takes 1 hit (6/6).
-    Explosion reaches Left Torso. CASE present - at most 10 structure damage.
-    0 structure damage taken (0/21 remaining).
-    Left Torso DESTROYED! (explosion)
-    Engine hit (2/3) from Left Torso destruction.
-    Engine hit (3/3) from Left Torso destruction.
-    Engine hit (4/3) from Left Torso destruction.
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-    Heat sink destroyed (Heat Sink) from Left Arm destruction - heat dissipation reduced (now 19).
-    Heat sink destroyed (Heat Sink) from Left Arm destruction - heat dissipation reduced (now 18).
-  All critical slots in Left Arm marked DESTROYED.
-    CASE contains the explosion. No further transfer.
-    2/2 Criticals: no live explosive component available - discarded.
-    Left Torso DESTROYED! (explosion)
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-  All critical slots in Left Arm marked DESTROYED.
-    CASE contains the explosion. No further transfer.
-  [Resolve] Red 1 -> Blue 1: ISUltraAC5
+  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (19 -> 9 remaining).
+  [Resolve] Red 1 -> Blue 2: ISMediumLaser
+    ISMediumLaser hit for 5: aimed at Center Torso, 1D6 6 - on target.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [Resolve] Red 1 -> Blue 2: ISUltraAC5
+    ISUltraAC5 hit: cluster roll 4 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
+      Group 1/1: Hit location roll 3 (left table): Left Leg.
+5 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (8 -> 3 remaining).
+  [Heat] Red 1: 0 + movement 4 + weapons 10 + engine 0 - sinks 16 -> 0
+  [Heat] Red 2: 6 + movement 2 + weapons 17 + engine 0 - sinks 15 -> 10
+  [Heat] Red 2: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks.
+  [Heat] Blue 2: 5 + movement 0 + weapons 0 + engine 0 - sinks 15 -> 0
+End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 7.
+  Pilot remains unconscious.
+  -- end of turn 9: Red 1 @ 1510 N: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 9: Red 2 @ 1409 N: HP 184, pilot hits 0, engine 0, gyro 0, heat 10
+  -- end of turn 9: Blue 1 @ 1312 SW: HP 226, pilot hits 5, engine 3, gyro 1, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Cockpit Destroyed)]
+  -- end of turn 9: Blue 2 @ 1109 S: HP 159, pilot hits 4, engine 0, gyro 0, heat 0 [PRONE, UNCONSCIOUS]
+
+=== TURN 10 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 7, Blue 7; tie re-rolled Red 7, Blue 9).
+  [Movement select] Red 2: Hydra: rate 279.913 = (team 41.1 + gain 71.77 on Blue 2) / (team 0.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 323 spots; play-out of 48 spots, responders Red 1; keeps the range)
+  [Movement] Red 2: 1409 N -> 1008 NE, Jump (4 MP, 4 hexes, 4 heat; budget walk 2 / run 3 / jump 4)
+  [Movement select] Red 1: Hydra: rate 299.036 = (team 41.1 + gain 79.48 on Blue 2) / (team 0.4 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 506 spots; keeps the range)
+  [Movement] Red 1: 1510 N -> 1208 NW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
+  [Movement] Blue 2: all crew unconscious - skips movement (immobile).
+  [Ranged] Firing order: Red 1 declares next (big guns first: expected 23.4).
+  [Ranged] Red 1 -> Blue 2: range 1, base TN 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (aimed at Head) (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 19.22)
+    [Red 1 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
+  [Ranged] Red 1 fires in order: ['ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser', 'ISLBXAC10'].
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 6 -> miss
+    ISUltraAC5 x2: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + R inside the weapon's minimum range 2), rolled 10 -> HIT [ISUltraAC5 Ammo: 0 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 12 -> HIT
+    ISLBXAC10: needs -1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O ammunition: LB-X cluster rounds -1), rolled 6 -> HIT [ISLBXAC10 CL Ammo: 7 shots left]
+  [Ranged] Red 2 -> Blue 2: range 1, base TN 3 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'LRM 15'] (aimed at Head) (weapon heat 17 of budget 31 = max 30 + sink 15 - current 10 - movement 4 - other 0; expected dmg 5.97)
+  [Ranged] Red 2 fires in order: ['LRM 15', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
+    LRM 15: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2 + R inside the weapon's minimum range 6), rolled 6 -> miss [IS Ammo LRM-15: 7 shots left]
+    Medium Laser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 7 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 6 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 5 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement -4 + O woods in the target's hex 1 + O your heat 1 + O target is prone -2 + O aimed shot 7) aimed at Head, rolled 7 -> miss
+  [Ranged] Blue 2 -> Red 1: range 1, base TN 7 (G gunnery skill 4 + T target's movement 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 45 = max 30 + sink 15 - current 0 - movement 0 - other 0; expected dmg 0.00)
+  [Resolve] Red 1 -> Blue 2: ISUltraAC5
     ISUltraAC5 hit: cluster roll 7 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
-      Group 1/1: Hit location roll 12 (left table): Head.
-      Head hit - pilot takes 1 hit (7/6), regardless of armor.
-5 damage (BALLISTIC) incoming to Head (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/3 remaining).
+      Group 1/1: Hit location roll 8 (left table): Center Torso.
+5 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (14 -> 9 remaining).
+  [Resolve] Red 1 -> Blue 2: ISMediumLaser
+    ISMediumLaser hit for 5: aimed at Head, 1D6 6 - on target.
+      Head hit - pilot takes 1 hit (5/6), regardless of armor.
+5 damage (ENERGY) incoming to Head (armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
   Head destroyed with no live explosive components - no critical roll.
   Head DESTROYED!
     Cockpit destroyed from Head destruction.
+    Heat sink destroyed (Heat Sink) from Head destruction - heat dissipation reduced (now 14).
   All critical slots in Head marked DESTROYED.
-  3 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Red 1 -> Blue 1: ISMediumLaser
-    ISMediumLaser hit for 5: aimed at Center Torso, 1D6 6 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/31 remaining).
-  Center Torso destroyed with no live explosive components - no critical roll.
-  Center Torso DESTROYED!
-    Engine hit (5/3) from Center Torso destruction.
-    Engine hit (6/3) from Center Torso destruction.
-    Engine hit (7/3) from Center Torso destruction.
-    Gyro hit (2/2) from Center Torso destruction.
-    Gyro hit (3/2) from Center Torso destruction.
-    Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (8/3) from Center Torso destruction.
-    Engine hit (9/3) from Center Torso destruction.
-  All critical slots in Center Torso marked DESTROYED.
-  1 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Red 2 -> Blue 1: LRM 15
-    LRM 15 hit: cluster roll 7 on the 15-column table -> 9 connect (9 dmg).
-      Group 1/2: Hit location roll 5 (right table): Right Arm.
-5 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/17 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 2/2: Hit location roll 9 (right table): Left Torso.
-4 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 6 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 1 - rolls for location.
-      Hit location roll 10 (right table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 7 (right table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (8 -> 3 remaining).
-  [Resolve] Red 2 -> Blue 1: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 6 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue 1 -> Red 2: ISERLargeLaser
-    ISERLargeLaser hit for 8:
-      Hit location roll 4 (right table): Right Arm.
-8 damage (ENERGY) incoming to Right Arm (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 5 damage applied to structure [STANDARD] (10 -> 5/10 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Right Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: LRM 15 (slot 3)
-    4: LRM 15 (slot 4)
-    5: LRM 15 (slot 5)
-    1/2 Criticals: Right Arm slot roll: 1D6 2 (slot 2).
-    1/2 Criticals: Upper Arm Actuator hit.
-      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'LRM 15', 'LRM 15', 'LRM 15', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-  Critical hit pool at Right Arm:
-    1: Shoulder (slot 1)
-    2: LRM 15 (slot 3)
-    3: LRM 15 (slot 4)
-    4: LRM 15 (slot 5)
-    2/2 Criticals: Right Arm slot roll: 1D6 5 (slot 5).
-    2/2 Criticals: LRM 15 slot hit.
-      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'LRM 15', 'LRM 15', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-  [Heat] Red 1: 0 + movement 0 + weapons 10 + engine 0 - sinks 16 -> 0
-  [Heat] Red 2: 12 + movement 0 + weapons 17 + engine 0 - sinks 15 -> 14
-  [Heat] Red 2: shutdown avoid roll at heat 14: needs 4, rolled 10 - avoided.
-  [Heat] Red 2: heat 14 -> next turn -2 Walking MP, +2 to ranged attacks.
-  [End] Red 2 is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 10: Red 1 @ 1412 N: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 10: Red 2 @ 1311 SE: HP 168, pilot hits 0, engine 0, gyro 0, heat 14
-  -- end of turn 10: Blue 1 @ 1312 SW: HP 113, pilot hits 7, engine 9, gyro 4, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (6 Pilot Hits)]
-  -- end of turn 10: Blue 2 @ 1109 S: HP 183, pilot hits 3, engine 0, gyro 0, heat 20 [SHUT DOWN, DESTROYED (Head Destroyed)]
+  0 damage remains, transfers to nowhere (attack finished).
+  [Resolve] Red 1 -> Blue 2: ISLBXAC10
+    ISLBXAC10 hit: cluster roll 9 (LB-X cluster rounds) on the 10-column table -> 8 connect (8 dmg).
+      Group 1/8: Hit location roll 10 (left table): Right Arm.
+1 damage (BALLISTIC) incoming to Right Arm (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (13 -> 12 remaining).
+      Group 2/8: Hit location roll 7 (left table): Left Torso.
+1 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (9 -> 8 remaining).
+      Group 3/8: Hit location roll 12 (left table): Head.
+      Head hit - pilot takes 1 hit (6/6), regardless of armor.
+1 damage (BALLISTIC) incoming to Head (armor).
+  Head already destroyed - damage transfers to nowhere (attack finished).
+      Group 4/8: Hit location roll 9 (left table): Right Torso.
+1 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/15 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: Jump Jet (slot 2)
+    2: Medium Laser (slot 3)
+    3: IS Ammo LRM-15 (slot 4)
+    1/1 Criticals: Right Torso slot roll: 1D6 1 (slot 1), that slot cannot take the hit, roll again, 1D6 1 (slot 1), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 4 (slot 4).
+    1/1 Criticals: IS Ammo LRM-15 slot hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'Jump Jet', 'Medium Laser', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    IS Ammo LRM-15 destroyed at Right Torso - EXPLOSION (120 dmg)! Pilot takes 1 hit (7/6).
+    Explosion reaches Right Torso. No CASE present - 20 damage to structure.
+    9 structure damage taken (0/15 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+    Right Torso DESTROYED! (explosion)
+    Jump jet destroyed (Jump Jet) from Right Torso destruction - jump MP reduced (now 2).
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+      Group 5/8: Hit location roll 7 (left table): Left Torso.
+1 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (8 -> 7 remaining).
+      Group 6/8: Hit location roll 10 (left table): Right Arm.
+1 damage (BALLISTIC) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (9 -> 8 remaining).
+      Group 7/8: Hit location roll 8 (left table): Center Torso.
+1 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (8 -> 7 remaining).
+      Group 8/8: Hit location roll 7 (left table): Left Torso.
+1 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (7 -> 6 remaining).
+  [Heat] Red 1: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
+  [Heat] Red 2: 10 + movement 4 + weapons 17 + engine 0 - sinks 15 -> 16
+  [Heat] Red 2: shutdown avoid roll at heat 16: needs 4, rolled 4 - avoided.
+  [Heat] Red 2: heat 16 -> next turn -3 Walking MP, +2 to ranged attacks.
+  -- end of turn 10: Red 1 @ 1208 NW: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Red 2 @ 1008 NE: HP 184, pilot hits 0, engine 0, gyro 0, heat 16
+  -- end of turn 10: Blue 1 @ 1312 SW: HP 226, pilot hits 5, engine 3, gyro 1, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Cockpit Destroyed)]
+  -- end of turn 10: Blue 2 @ 1109 S: HP 123, pilot hits 7, engine 0, gyro 0, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Head Destroyed)]
 
 >>> Battle over on turn 10: Blue destroyed. <<<

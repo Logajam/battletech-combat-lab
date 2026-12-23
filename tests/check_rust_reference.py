@@ -54,7 +54,7 @@ SEED = 1
 # made it mandatory, so these play the first version WITH the edge risk.)
 FIRST_VERSION = ["HYDRA_PLAYOUT=reply", "HYDRA_MOVEMENT_ATTACKS=false", "HYDRA_MOVE_ORDER=index", "HYDRA_WAITING=false", "HYDRA_ATTENTION=range",
                  "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false", "HYDRA_CAPACITOR=false", "HYDRA_SHIELD=false", "HYDRA_STEALTH=false", "HYDRA_AIM=false",
-                 "HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]
+                 "HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0", "HYDRA_KEEP_RANGE=false"]
 
 VARIANTS = {
     "hydra_red__hy_duel_griffin": ("hy_duel_griffin", "Red"),

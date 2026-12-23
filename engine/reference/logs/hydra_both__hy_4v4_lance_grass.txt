@@ -1755,7 +1755,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
 
 === TURN 13 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 5).
-  [Movement select] Red 3: Hydra: rate 2.557 = (team 39.6 + gain 4.02 on Blue 1) / (team 16.1 + cost 0.95 + risk 0.00) (3 of 3 enemies weighed, 1021 spots; play-out of 21 spots, responders Blue 4, Red 1, Blue 2)
+  [Movement select] Red 3: Hydra: rate 2.648 = (team 29.0 + gain 4.02 on Blue 1) / (team 11.5 + cost 0.95 + risk 0.00) (3 of 3 enemies weighed, 1021 spots; play-out of 21 spots, responders Blue 4, Red 1, Blue 2; keeps the range)
   [Movement] Red 3: 1007 S -> 1014 SW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
 Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 3.
   Failed to stand.
@@ -1771,11 +1771,11 @@ FALL (failed to stand): Atlas AS7-K takes 10 falling damage (1D6 6: front table,
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue 1: still prone at 0608.
-  [Movement select] Red 4: Hydra: rate 2.839 = (team 39.8 + gain 9.60 on Blue 1) / (team 16.0 + cost 1.43 + risk 0.00) (3 of 3 enemies weighed, 1139 spots; play-out of 21 spots, responders Blue 4, Red 1, Blue 2)
+  [Movement select] Red 4: Hydra: rate 3.015 = (team 29.1 + gain 9.60 on Blue 1) / (team 11.4 + cost 1.43 + risk 0.00) (3 of 3 enemies weighed, 1139 spots; play-out of 21 spots, responders Blue 4, Red 1, Blue 2; keeps the range)
   [Movement] Red 4: 0502 SE -> 0406 N, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Blue 4: Hydra: rate 0.527 = (team 16.0 + gain 9.22 on Red 4) / (team 39.8 + cost 7.97 + risk 0.00) (3 of 3 enemies weighed, 1691 spots; play-out of 32 spots, responders Red 1, Blue 2)
   [Movement] Blue 4: 1006 NE -> 0405 SE, Walk (7 MP, 6 hexes, 1 heat; budget walk 7 / run 11 / jump 5) - includes a backward move
-  [Movement select] Red 1: Hydra: rate 2.964 = (team 39.8 + gain 8.01 on Blue 4) / (team 16.0 + cost 0.17 + risk 0.00) (3 of 3 enemies weighed, 131 spots; play-out of 29 spots, responders Blue 2)
+  [Movement select] Red 1: Hydra: rate 3.208 = (team 29.1 + gain 8.01 on Blue 4) / (team 11.4 + cost 0.17 + risk 0.00) (3 of 3 enemies weighed, 131 spots; play-out of 29 spots, responders Blue 2; keeps the range)
   [Movement] Red 1: 1607 NW -> 1306 NW, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue 2: Hydra: rate 0.459 = (team 16.0 + gain 7.05 on Red 1) / (team 39.8 + cost 10.33 + risk 0.00) (3 of 3 enemies weighed, 272 spots)
   [Movement] Blue 2: 0907 N -> 1106 SE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
