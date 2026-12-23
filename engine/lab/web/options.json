@@ -19,7 +19,10 @@
 "By name"
 ]
 ],
-"needs": "CORE_BUILDINGS"
+"needs": [
+"CORE_BUILDINGS",
+"HYBRID_BUILDINGS"
+]
 },
 {
 "key": "CORE_BUILDINGS",
@@ -30,7 +33,8 @@
 "default": false,
 "short": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down.",
 "text": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down. Off: buildings are solid terrain that nothing damages.",
-"active": true
+"active": true,
+"excludes": "HYBRID_BUILDINGS"
 },
 {
 "key": "VEHICLES",
@@ -75,6 +79,18 @@
 "short": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
 "text": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
 "active": true
+},
+{
+"key": "HYBRID_BUILDINGS",
+"label": "Hybrid buildings",
+"top": "Game setup",
+"folder": "House rules",
+"kind": "bool",
+"default": false,
+"short": "Buildings for every unit: the Core Rulebook's, with Total Warfare's rules for units that aren't 'Mechs.",
+"text": "Buildings for every unit: the Core Rulebook's, with Total Warfare's rules for units that aren't 'Mechs. Turns Core buildings off.",
+"active": true,
+"excludes": "CORE_BUILDINGS"
 },
 {
 "key": "NARC_HOMING_FOR_FORCE",

@@ -339,6 +339,8 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
     // CORE_BUILDINGS (p.136): aimed at someone on a roof it bursts up there, on the building and everyone on the roof; aimed at a hex, or at
     // someone inside, it bursts at ground level, on the building and everyone in it but nobody on the roof. The hexes next to it the same way.
     let on_roof = b.board.interiors && skip.or(b.buildings.burst_on).is_some_and(|t| b.units[t].hex.as_deref().is_some_and(|h| !hex_geometry::is_inside_label(h) && crate::buildings::at(&b.board, h).is_some()));
+    // HYBRID_BUILDINGS: the floor it bursts on inside, the aimed unit's own
+    let floor = skip.or(b.buildings.burst_on).map_or(0, |t| b.units[t].floor);
     let impact = hex_geometry::ground(impact);
     if b.board.interiors {
         for (i, l) in crate::hex_munitions::hex_and_ring(b, impact).into_iter().enumerate() {
@@ -366,7 +368,7 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         }
         let Some(xy) = hex_xy(b, u) else { continue };
         let d = hex_distance(impact, xy);
-        let (amount, origin, where_) = match d {
+        let (mut amount, origin, where_) = match d {
             0 => (damage, from, "in the impact hex"),
             1 => (splash, impact, "next to the impact"),
             _ => continue,
@@ -379,6 +381,12 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
             let (within, stands) = (hex_geometry::is_inside_label(&h), crate::buildings::at(&b.board, &h).is_some());
             if stands && within == on_roof {
                 continue;
+            }
+            if within && b.units[u].indoors {
+                amount = crate::hybrid_buildings::blast_share(b, u, if d == 0 { floor } else { 0 }, amount);
+                if amount == 0 {
+                    continue;
+                }
             }
         }
         let name = b.units[u].side_name.clone().unwrap_or_default();

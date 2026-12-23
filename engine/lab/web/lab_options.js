@@ -23,14 +23,16 @@ async function loadOptions() {
 const OPTIONS_STORE = { values: () => lab.options, changed: () => { if (!UT.mayChange()) { lab.options.VEHICLES = true; setTimeout(drawOptions, 0); } save(); UT.sync(); optionCounts(); } };
 const optValue = (o, store = OPTIONS_STORE) => (o.key in store.values() ? store.values()[o.key] : o.default);
 
+const isParent = (o) => lab.registry.some((x) => (x.needs || []).includes(o.key));
+
 function optionRow(o, store = OPTIONS_STORE) {
   const vals = store.values();
   const row = document.createElement("div");
   const id = `opt-${store === OPTIONS_STORE ? "" : "t-"}${o.key}`;
   // live = can be changed here. A LOCKED setting (o.locked = why) is shown greyed out like an inactive one: the engine reads it,
   // but it has only one working value for now (Daniel, 2026-12-03: passive buildings, "not really a choice")
-  // an option that only means something with another one on (o.needs) is greyed out until that one is
-  const parent = o.needs && lab.registry.find((x) => x.key === o.needs), waits = !!parent && !optValue(parent, store);
+  // an option that only means something with another one on (o.needs: any of these) is greyed out until one is
+  const parents = lab.registry.filter((x) => (o.needs || []).includes(x.key)), waits = parents.length > 0 && !parents.some((x) => optValue(x, store));
   const live = o.active && !o.locked && !waits;
   row.className = "opt" + (live ? "" : " inactive");
   row.dataset.search = `${o.key} ${o.label} ${o.text} ${o.folder}`.toLowerCase();
@@ -44,7 +46,7 @@ function optionRow(o, store = OPTIONS_STORE) {
     control = `<select id="${id}" ${live ? "" : "disabled"}>${known ? "" : `<option value="${esc(cur)}" selected>${esc(String(val))} (not in the list)</option>`}${o.choices.map((c) => `<option value="${esc(JSON.stringify(c[0]))}"${JSON.stringify(c[0]) === cur ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select>`;
   } else control = `<input type="text" id="${id}" value="${esc(o.kind === "json" ? JSON.stringify(val) : val ?? "")}" ${live ? "" : "disabled"} ${o.default === null ? "placeholder=\"set in the engine\"" : ""}>`;
   row.innerHTML = `<div class="opt-main"><label for="${id}" title="${esc(o.key)}">${esc(o.label)}</label>${control}
-      ${live ? "" : waits ? `<span class="tag off">needs ${esc(parent.label)}</span>` : o.locked ? `<span class="tag off" title="${esc(o.locked)}">only choice for now</span>` : `<span class="tag off">not active yet</span>`}<span class="tag chg" ${o.key in vals ? "" : "hidden"}>changed</span>
+      ${live ? "" : waits ? `<span class="tag off">needs ${esc(parents.map((x) => x.label).join(" or "))}</span>` : o.locked ? `<span class="tag off" title="${esc(o.locked)}">only choice for now</span>` : `<span class="tag off">not active yet</span>`}<span class="tag chg" ${o.key in vals ? "" : "hidden"}>changed</span>
       <button class="btn small" data-reset ${o.key in vals ? "" : "hidden"} title="Back to ${esc(JSON.stringify(o.default))}">Reset</button></div>
     ${o.short ? `<p class="note desc" title="${esc(o.text)}">${esc(o.short)}</p>` : ""}`;
   if (!live) return row;
@@ -63,14 +65,17 @@ function optionRow(o, store = OPTIONS_STORE) {
     else if (o.choices) v = JSON.parse(input.value);
     else v = input.value;
     input.classList.remove("bad");
-    if (lab.registry.some((x) => x.needs === o.key)) setTimeout(drawOptions, 0);
+    // turning one of a pair on turns the other off (o.excludes; the owner, 2026-12-22, the two building options)
+    const other = v === true && lab.registry.find((x) => x.key === o.excludes);
+    if (other) { if (other.default) vals[other.key] = false; else delete vals[other.key]; }
+    if (other || isParent(o)) setTimeout(drawOptions, 0);
     if (JSON.stringify(v) === JSON.stringify(o.default)) delete vals[o.key]; else vals[o.key] = v;
     changed();
   });
   row.querySelector("[data-reset]").addEventListener("click", () => {
     delete vals[o.key];
     if (o.kind === "bool") input.checked = !!o.default; else input.value = o.choices ? JSON.stringify(o.default ?? null) : o.kind === "json" ? JSON.stringify(o.default) : o.default;
-    input.classList.remove("bad"); changed(); if (lab.registry.some((x) => x.needs === o.key)) drawOptions();
+    input.classList.remove("bad"); changed(); if (isParent(o)) drawOptions();
   });
   if (o.key in vals) row.classList.add("changed");
   return row;
