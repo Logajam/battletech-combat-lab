@@ -568,6 +568,24 @@ const { chromium } = require('playwright');
       });
       check(`the name warning does not cover the "Your name" box (${w} px wide)`, !cover.covers && cover.nameBottom > cover.nameTop, JSON.stringify(cover));
     }
+    // THE COMMANDER LIST (the owner, 2026-12-23: "instead of bot change it to commander.  Put human at the top, Then the bots in order of elo"): the team box and the
+    // Configure team window say Commander, Human is first, and the longer word is cut off on no screen.
+    for (const [w, h] of [[390, 780], [844, 390], [1280, 800]]) {
+      await mp.setViewportSize({ width: w, height: h }); await mp.waitForTimeout(200);
+      const c = await mp.evaluate(() => {
+        document.getElementById("tab-units").click();
+        const box = document.querySelector("#tbot-0"), label = box.closest(".fld").querySelector("span"), pen = document.createElement("canvas").getContext("2d");
+        pen.font = getComputedStyle(box).font;
+        openTeamConfig(0);
+        const cfg = document.querySelector('.teamcfg [data-f="bot"]'), said = cfg.closest("label").firstChild.textContent.trim();
+        const list = (el) => [...el.options].map((o) => o.textContent), out = { label: label.textContent, said, list: list(box), same: list(cfg).join() === list(box).join(),
+          labelNeeds: label.scrollWidth, labelHas: label.clientWidth, wordNeeds: Math.max(...list(box).map((x) => pen.measureText(x).width)), boxHas: box.clientWidth };
+        document.querySelector(".teamcfg .closebox").click();
+        return out;
+      });
+      check(`the Commander list: its name, Human first, nothing cut off (${w} px wide)`, c.label === "Commander" && c.said === "Commander" && c.list[0] === "Human" && c.same && c.list.length > 2
+        && c.labelNeeds <= c.labelHas + 1 && c.wordNeeds + 16 <= c.boxHas, JSON.stringify(c));
+    }
     await mp.setViewportSize({ width: 390, height: 780 }); await mp.waitForTimeout(200);
     // LAST START BOX STAYS ON (the owner, 2026-12-17: a team with none ticked was refused at the start, and "Last box stays on"): a tap on a team's only lit box does nothing,
     // on the team box's grid and on the Map page's; every other way to a team with none (an old saved page, the Core Rulebook mode, where Place does not count) puts its side back.
