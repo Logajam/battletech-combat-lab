@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-EVENT-FLAGS) - Flags on the lines of the report and REC's Log (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "If something important happened like internal structure damage, critcial hits, ammo explosions, pilot hits happens during that event Flags appear marking it." Read from the event's own lines (`play_report.js` `EV_FLAGS`): Structure, Critical (with the count), Ammo explosion (Explosion for a Gauss rifle or the like), Pilot hit. A destroyed unit has a line of its
+own at the end of the turn. Pinned in `check_web_rec.py`.
+
 ### 2026-12-23 (CR-EVENT-LINES) - The report and REC's Log: one plain line per event, with Details (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Unit A moves to hex / Unit B moves to Hex. / A Shoots at B / B shoots at A. / A Punches B / A is at 7 Heat / B is at 0 heat / C Restarts. On each line there is the option for Details.  This will open up the full report with all the dice rolls for that event." ONE READER for both (`play_report.js` `eventsOf`): it only says which of the engine's lines belong to
 which event; a line's Details are those lines, shown as the report always showed them. Over 128 recorded battles (46,586 lines) every line lands in exactly one event; a line it does not know becomes an event of its own. When the report opens and what it holds back is unchanged. REC's Log is the whole battle in those lines; the line of the action on the board is highlighted and a
