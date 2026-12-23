@@ -306,13 +306,22 @@ function eventText(e) {
     default: return fmtText(e.lines[0]);
   }
 }
+// FLAGS (the owner, 2026-12-23: "If something important happened like internal structure damage, critcial hits, ammo explosions, pilot hits happens during that event
+// Flags appear marking it"): read from the event's own lines
+const EV_FLAGS = [
+  ["boom", (L) => { const x = L.find((l) => /EXPLOSION \(\d|EXPLODES|explodes as ammunition|ammunition aboard explodes|fuel explodes|MISFEEDS/.test(l)); return x && (/ammo|ammunition|MISFEEDS/i.test(x) ? "Ammo explosion" : "Explosion"); }],
+  ["crit", (L) => { const n = L.filter((l) => /^\s*\d+\/\d+ Criticals: .+ hit\.$|CRITICAL HIT at /.test(l)).length; return n && (n > 1 ? `${n} criticals` : "Critical"); }],
+  ["struct", (L) => L.some((l) => { const m = /applied to structure \[[^\]]+\] \((\d+) -> (\d+)/.exec(l); return m && +m[2] < +m[1]; }) && "Structure"],
+  ["pilot", (L) => L.some((l) => /(?:pilot|MechWarrior) takes \d+ (?:hit|point)/i.test(l)) && "Pilot hit"],
+];
+const eventFlags = (e) => (e.k === "end" ? [] : EV_FLAGS.map(([c, f]) => [c, f(e.lines)]).filter(([, w]) => w));
 const fmtText = (l) => fmtLine(l).replace(/^<div[^>]*>|<\/div>$/g, "").replace(/&gt;&gt;&gt;|&lt;&lt;&lt;/g, "").trim();
 // Details: everything the engine wrote about the event, every roll with it. An event of one line that the line already tells has none.
 const hasDetails = (e) => e.lines.length > 1 || !["line", "spot", "nolos", "crippled", "power", "dead", "turn"].includes(e.k);
 const EV_OPEN = new Set();                                 // the events whose Details are open, "<list>:<number>"
 function eventRow(e, key, more) {
   const open = EV_OPEN.has(key), d = hasDetails(e);
-  return `<div class="ev${more && more.cur ? " cur" : ""}"${more && more.go != null ? ` data-tt-go="${more.go}"` : ""}><span class="evt">${eventText(e)}</span>${d ? `<button class="evb" data-act="ev-details" data-ev="${key}" aria-expanded="${open}">Details</button>` : ""}</div>${d ? `<div class="evd" data-evd="${key}"${open ? "" : " hidden"}>${open ? reportHtmlRaw(e.lines) : ""}</div>` : ""}`;
+  return `<div class="ev${more && more.cur ? " cur" : ""}"${more && more.go != null ? ` data-tt-go="${more.go}"` : ""}><span class="evt">${eventText(e)}${eventFlags(e).map(([c, w]) => ` <i class="evf ${c}">${w}</i>`).join("")}</span>${d ? `<button class="evb" data-act="ev-details" data-ev="${key}" aria-expanded="${open}">Details</button>` : ""}</div>${d ? `<div class="evd" data-evd="${key}"${open ? "" : " hidden"}>${open ? reportHtmlRaw(e.lines) : ""}</div>` : ""}`;
 }
 function eventsHtml(evs, name) {
   let out = "", sec = null;
