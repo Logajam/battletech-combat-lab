@@ -963,6 +963,9 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         let Some(target) = bot.target_of(b, attacker) else {
             if b.board.interiors {
                 let picks = bot.strike_building(b, attacker);
+                if let Some(i) = idx(attacker) {
+                    reports[i].weapon_heat += picks.iter().map(|o| o.heat).sum::<i64>();
+                }
                 declare_blows(b, attacker, picks, &mut blows);
             }
             continue;

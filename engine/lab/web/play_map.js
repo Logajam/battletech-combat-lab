@@ -487,7 +487,7 @@ function drawUnits(layer) {
     // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
-    const flags = [[isIn(u.hex), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
+    const flags = [[isIn(u.hex) && !(u.ut && u.ut.floor), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
     for (const [t, c, o, tip] of u.kind ? PT.flags(u) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
     // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it

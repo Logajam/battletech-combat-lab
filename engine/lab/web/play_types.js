@@ -228,7 +228,7 @@ const PT = (() => {
   // the Commit button's words for them
   function commitWords(c) {
     const t = offers(); if (!t || standing()) return c;
-    const l = t.level, f = (t.forms || []).find((x) => x.on && !x.now), still = !S.dest && !S.attackSel, sub = [];
+    const l = level(), f = (t.forms || []).find((x) => x.on && !x.now), still = !S.dest && !S.attackSel, sub = [];
     if (l && l.plan !== l.now) { const mp = (l.list.find((x) => x[0] === l.plan) || [0, 0])[1], w = l.word === "Floor" ? (l.plan > l.now ? "Go up" : "Go down") : l.word === "Depth" ? (l.plan > l.now ? "Rise" : "Dive") : l.plan > l.now ? "Climb" : "Come down"; if (still) c = { ...c, lab: w, sub: `${mp} MP`, col: mp <= walkOf() ? "#00e5ff" : "#ffd400" }; else sub.push(l.word === "Floor" ? (l.plan === l.roof ? "roof" : `floor ${l.plan}`) : `${l.word.toLowerCase()} ${shown(l)}`); }
     if (f) c = { ...c, lab: f.id === "walk" || f.id === "swim" || f.id === "shore" ? c.lab : still && c.lab === "Stand still" ? "Convert" : `Convert + ${c.lab}` };
     if (t.shake) sub.push("shake off"); if (t.land) sub.push("land");
