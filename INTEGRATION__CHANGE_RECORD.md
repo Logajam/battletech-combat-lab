@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-BUILDINGS-ANSWERS-2) - Infantry can hurt a building; artillery is open
+The owner, 2026-12-23: "Means that if the infantry can't do enough damage to hurt a building they're shit out of luck." So the hybrid holds infantry's damage against Core's Threshold like anyone's; the plan had read "Infantry can be SOL" as no damage at all. Tanks keep the weight class limit ("Same thing I'd do."). Artillery is his to look into: `INTEGRATION__BUILDINGS_PLAN.md` Section 11 has what
+Core, Total Warfare and Tactical Operations say. NEW and open: infantry against civilian buildings, and whether a platoon rolls for its hits on a building. Documents only.
+
 ### 2026-12-23 (CR-BUILDINGS-CHECK) - The hybrid's rules read again beside both books
 The owner, 2026-12-23: "Need the original total war rules summarized, next to the core rule that replaced that rule.  Mark anything you're uncertain on." Done as a document for him; what it found wrong or open is now in `INTEGRATION__BUILDINGS_PLAN.md`. Documents only.
 CORRECTED: blasts do hurt infantry in a Hardened building; the tank's way in was given two ways (Sections 5 and 6); Core keeps motorized and mechanized infantry outside, TW does not; shots between floors count the target's floor too; jump platoons may jump onto a floor, not only battle armor; infantry does not bring a civilian building down by walking in;
