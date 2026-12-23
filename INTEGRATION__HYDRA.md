@@ -912,7 +912,7 @@ Sets of slow units against faster ones that shoot further, on two maps, Hydra in
 | 2 Griffins v 3 Hunchbacks | 6 - 23 - 1 | 3 - 27 | 45% / 52% |
 
 'Mechs against 'Mechs, where neither side is faster as a whole, are as good as before: the benchmark's 15 match-ups against Gladiator with fresh dice, 231 of 360 with the rule and 228
-without. The whole benchmark, Hydra against each of the others (`trial_records/commander_elo_v1_2026-12-23_hydra_range.jsonl`): 1096 - 344 - 60, Elo 1640; before, 1097 - 351 - 52 and 1635.
+without. The whole benchmark, Hydra against each of the others (`trial_records/commander_elo_v1_2026-12-23_hydra_range.jsonl`): 1093 - 345 - 62, Elo 1638; before, 1097 - 351 - 52 and 1635.
 (A first version read as keeping the range wherever two equal sums differed in their last bit, so it was on in even 'Mech fights; `typical_turn` asks for an enemy that is really held off now.)
 
 **What it costs.** Small battles take as long as before. The owner's own took 13 s on one core where it took 7: all six VTOLs now live and think to the end (113 play-outs for 51), and each play-out
