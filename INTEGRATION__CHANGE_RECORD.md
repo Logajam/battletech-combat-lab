@@ -1,3 +1,18 @@
+### 2026-12-23 (CR-BUILDINGS-CONFORM) - Buildings fitted to the vehicle code
+The owner, 2026-12-22: "Now that the vehicle session is much farther along, have the building work conform to it.  Also VTOLs should be in there by now, so you can look up those arrows."
+ON `main`: documents only. The plan's floors now use what the vehicle code has (`los::Rides`, `hex_share.rs`, `Flight::plan`), Section 8 says what the Core option does with units that are no 'Mech, and the handoff's trap 10 names the joined branch. THE ARROWS: not built yet; a VTOL flies at one elevation the engine picks, and the vehicle work has no page code.
+ON BRANCH `claude/buildings-on-vehicles` (waits for the vehicles): `main` joined to the vehicle branch, 18 clashing files settled with the vehicle code's shape leading. Only 'Mechs go into buildings; tanks, infantry and ProtoMechs go round, VTOLs and WiGEs over, jumpers onto roofs that hold.
+CHECKED on that branch:
+| What | Result |
+|---|---|
+| Battles of 'Mechs in cities, the option on, against `main` | 80 battles, every log line the same |
+| Reference battles | all the same |
+| Mixed battles without buildings, against the vehicle branch | 220 battles: 215 the same, 5 differ, each from a vehicle's charge now rolling for its sideslips on the way |
+| Mixed battles in cities, both options on | 760 battles, six bots, 11 maps: no crash, nobody but a 'Mech (and who rides on it) inside a building |
+| `tools/vehicle_log_audit.py` on 360 of them | 7 kinds of complaint, 19 lines, about ProtoMechs, Anti-Missile Systems and the checker's own reading; as many kinds with buildings off (11) |
+| Engine tests | `core_buildings` 29 of 29 (4 new: tank and ProtoMech, jumpers, a pushed tank, a VTOL). Failing: `cl1_setup` and `stage6_attach` (the vehicle branch's new `omni` key), `stage1` and `mech_roundtrip` (as on `main`) |
+The hover, wheeled, VTOL, WiGE and foot units in those battles are made up from the repo's own unit files; MegaMek's library was not used.
+
 ### 2026-12-22 (CR-BUILDINGS-ANSWERS) - The hybrid follows the owner's four answers
 His answers, quoted in `INTEGRATION__BUILDINGS_PLAN.md` Section 7: the class by strength (as built); "Use Core rules damage.  Infantry can be SOL."; the weight class limit on entry (built for 'Mechs, now the design for tanks too); "Add floors, use the VTOL up down arrows". The ledger is out of the design; new: how much less infantry inside takes (5a), who may force a way in (5b), floors and one control
 shared with VTOLs and submarines (5c). `INTEGRATION__UNIT_TYPES_PLAN.md` Section 8 and the handoff's traps 10 and 11 say the same to the vehicle work. CORRECTED in the handoff: a vehicle's building limit is -1, not 0, which would have let it into civilian buildings. Documents only; no switch or default changed.
