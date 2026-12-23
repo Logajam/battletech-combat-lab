@@ -987,7 +987,7 @@ mod tests {
     fn speeds_follow_bttts_order_and_a_jump_needs_the_distance_not_the_cost() {
         // a unit that walks 4, runs 6 (no booster), may run 8 with one, and jumps 5 from (10, 10)
         let lim = Limits { walk: 4, base_run: 6, allowed: 8, jump: 5, start: (10, 10) };
-        let st = |mp: i64| WalkState { x: 10, y: 14, facing: 0, mp, last: 0, used_back: false, forward_count: 0, always_psrs: 0, run_psrs: 0, hazard: 0.0 };
+        let st = |mp: i64| WalkState { x: 10, y: 14, facing: 0, mp, last: 0, used_back: false, forward_count: 0, straight: 0, always_psrs: 0, run_psrs: 0, hazard: 0.0 };
         assert!(lim.valid(8, (10, 14)) && !lim.jumping(&st(8)), "up to the (boosted) running MP is a run");
         // a path past every walking speed is a jump only if the hex is within the jump MP of the start: (10, 14) is 2 hexes away, (10, 26) is 8
         assert!(lim.valid(11, (10, 14)) && lim.jumping(&st(11)), "11 MP of turns and woods, but only 2 hexes: a jump");

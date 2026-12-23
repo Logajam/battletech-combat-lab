@@ -930,7 +930,7 @@ fn needs_backward_move(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Optio
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let facing = hex_geometry::compass_to_facing(&pick.facing).unwrap();
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = b.ground_limit(mover);
     let blocked = crate::ranged_combat::blocked_set(&m.blocked_hex);
     let table = b.movement_table(sx, sy, start_facing, compute_running_mp(m), None, level_limit, &blocked);
     let in_forward = table.end(&(x, y, facing), pick.mp_spent).is_some_and(|e| e.fc as i64 == pick.fc);
@@ -1116,14 +1116,18 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     // (and one with buildings to enter, for whoever goes into them: walking in is a roll and may bring the building down)
     let met = !b.minefields.is_empty() || !b.fires.is_empty() || (b.board.interiors && (crate::buildings::goes_in(&b.units[mover]) || b.units[mover].indoors));
     let driven = crate::convert::driven(&b.units[mover]);
-    let limit = crate::mech_state::ground_limit(&b.units[mover]);
-    // the hexes already behind a vehicle whose move is being taken up again (after a mine or a sideslip)
-    let before = if driven && standup_mp.is_some() { b.units[mover].move_fc } else { 0 };
+    let limit = b.ground_limit(mover);
+    let before = b.hexes_behind(mover);
     let mut spent = 0;
     if !(pick.mode == "Walk" || pick.mode == "Run") || (!met && !driven && !terrain_rules::has_psr_terrain(&b.board)) {
         return None;
     }
     if !met && gate.psrs.unwrap_or(0) == 0 && gate.hazard.unwrap_or(0.0) == 0.0 {
+        if crate::fasthash::check_caches() && driven && pick.mode == "Run" {
+            let start = b.units[mover].hex.as_deref().and_then(|h| hex_geometry::state_from_label(h, &b.units[mover].facing).ok());
+            let path = find_route(b, mover, pick, standup_mp, entry_edge).unwrap_or_default();
+            assert_eq!(crate::vehicle_move::rolls_on(&b.board, limit, start, &path), 0, "{} would skip a sideslip roll on its way to {} ({pick:?}, going on with {standup_mp:?}, onto the map {}, counted {:?}) by {path:?}", name(b, mover), pick.hex, entry_edge.is_some(), gate.psrs);
+        }
         return None;
     }
     let nm = name(b, mover);
@@ -1138,6 +1142,8 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     let mut moved = 0;
     // a vehicle that made a risky turn at Flank speed: the way it was heading before the turn (TW pp.62, 67)
     let mut turned: Option<i64> = None;
+    // (a charge may be run up to with steps back, which are Cruise MP: that part is no Flank move)
+    let mut backed = false;
     // an AirMech on its jets: the hexes since its last turn, for its turn mode (TO:AR p.23)
     let flies = crate::airmech::flying(&b.units[mover]);
     let mut straight = 0;
@@ -1173,7 +1179,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                     return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), mp_after, moved + slid, if m.destroyed { "destroyed" } else { why }));
                 }
             }
-            if running && crate::vehicle_move::turn_risks(limit, &b.board.hexes[&h], before + moved) {
+            if running && !backed && crate::vehicle_move::turn_risks(limit, &b.board.hexes[&h], before + moved) {
                 turned.get_or_insert(heading);
             }
             heading = sf;
@@ -1183,6 +1189,9 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         } else {
             heading = sf;
             straight += 1;
+            if step == "backward" {
+                (backed, turned) = (true, None);
+            }
             let slips = flies || b.units[mover].vehicle().is_some_and(|v| v.motive.slides() == crate::unit_kind::Slide::Sideslip);
             if let (true, Some(dir), Some(h)) = (slips, turned, here.clone()) {
                 turned = None;
@@ -1198,12 +1207,12 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                 }
             }
             if let (Some(dir), Some(h)) = (turned.take(), here.clone()) {
-                if !crate::vehicle_move::skid_roll(b, mover, moved, &h) {
+                if !crate::vehicle_move::skid_roll(b, mover, before + moved, &h) {
                     b.units[mover].hex = Some(h);
                     b.units[mover].move_mode = pick.mode.clone();
                     let was = (sf, mp_after);
                     b.units[mover].facing = hex_geometry::facing_to_compass(was.0).unwrap().to_string();
-                    let slid = crate::vehicle_move::skid(b, mover, dir, moved);
+                    let slid = crate::vehicle_move::skid(b, mover, dir, before + moved);
                     let m = &b.units[mover];
                     return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), was.1, moved + slid, if m.destroyed { "destroyed" } else { "skidded" }));
                 }

@@ -50,18 +50,13 @@ impl PathNotes {
         }
         (e.psrs.unwrap() as i64, e.hazard.unwrap_or(0.0))
     }
-    /// The least a Flank move's sideslips may cost, over the ways to this state (as `note` keeps the least hazard). True: this way's is the least yet.
-    fn note_slip(&mut self, key: &StateKey, cost: f64) -> bool {
-        if key.4 != "Run" {
-            return false;
+    /// The least a Flank move's sideslips may cost, over the ways to this state (as `note` keeps the least hazard).
+    fn note_slip(&mut self, key: &StateKey, cost: f64) {
+        if key.4 == "Run" {
+            self.slips = true;
+            let e = self.at(key);
+            e.slip = Some(e.slip.map_or(cost, |old| old.min(cost)));
         }
-        self.slips = true;
-        let e = self.at(key);
-        let least = e.slip.is_none_or(|old| cost < old);
-        if least {
-            e.slip = Some(cost);
-        }
-        least
     }
     pub fn slip(&self, key: &StateKey) -> Option<f64> {
         self.get(key)?.slip
@@ -301,13 +296,17 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         }
     }
     // a vehicle that starts on pavement and keeps to it has 1 MP more (TW p.61)
-    if let Some(paved) = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap())) {
+    if let Some(paved) = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()), level_limit) {
         let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
         for ((x, y, facing), col) in table.iter() {
             for e in col {
                 let (mp_spent, fc) = (e.mp as i64, e.fc as i64);
                 let key: StateKey = (x, y, facing, fc, classify_movement_mode(mp_spent, walk + 1), mp_spent);
-                let noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
+                let mut noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
+                if level_limit.slips.is_some() {
+                    notes.note_slip(&key, e.slip);
+                    noted = notes.risks(&key);
+                }
                 if seen.insert(state_no_xy(&key)) {
                     out.push((key, noted.0, noted.1));
                 }
@@ -384,8 +383,9 @@ pub type WayOn = (i64, i64, i64, i64);
 struct Ways {
     /// each way on, with how many ends had been found before it was tried
     tried: Vec<(usize, WayOn)>,
-    /// where sideslips are counted: the way on that leads to an end at the least price of them (slips.rs), the first of those that do
-    safest: HashMap<StateNo, WayOn>,
+    /// for a unit that sideslips: the way on that leads to an end of a Flank move at the least price of its slips (slips.rs) and then with the fewest rolls
+    /// for them, the first of those that do; with that price and number
+    safest: HashMap<StateNo, (f64, i32, WayOn)>,
 }
 
 /// The ends of a move onto the board from any hex of `edge`.
@@ -417,10 +417,15 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes, 
                     let total = e.mp as i64 + cost;
                     let key: StateKey = (x, y, facing, e.fc as i64 + 1, classify_movement_mode(total, walk), total);
                     let mut noted = if table.psrs { notes.note(key, (e.always as i64 + ea, e.run_only as i64 + er), e.hazard + eh) } else { notes.both(&key) };
-                    if level_limit.slips.is_some() {
-                        if notes.note_slip(&key, e.slip) {
-                            ways.safest.insert(state_no_xy(&key), way);
+                    if level_limit.sideslips() && key.4 == "Run" {
+                        let risk = (e.slip, e.always + e.run_only, way);
+                        let least = ways.safest.entry(state_no_xy(&key)).or_insert(risk);
+                        if (risk.0, risk.1) < (least.0, least.1) {
+                            *least = risk;
                         }
+                    }
+                    if level_limit.slips.is_some() {
+                        notes.note_slip(&key, e.slip);
                         noted = notes.risks(&key);
                     }
                     if seen.insert(state_no_xy(&key)) {
@@ -568,7 +573,7 @@ pub struct WalkOn {
     /// the ends after the reduction, none left out for another unit
     states: Vec<StateKey>,
     notes: PathNotes,
-    /// the way on a unit takes to each of `states`: the first that leads there, or the one with the least to lose in a sideslip
+    /// the way on a unit takes to each of `states`: the first that leads there, or the one with the least to lose in a sideslip (`Ways::safest`)
     ways: HashMap<StateNo, WayOn>,
 }
 
@@ -625,7 +630,7 @@ fn walk_on(b: &Battle, u: UnitId, edge: &[String]) -> std::sync::Arc<WalkOn> {
     let fresh = || {
         let (mut notes, mut ways) = (PathNotes::default(), Ways::default());
         let mut all = entry_options(b, u, edge, &mut notes, &mut ways);
-        // a state found while one way on was tried belongs to it: `path_to` takes the first that leads there, or the safest where slips are counted
+        // a state found while one way on was tried belongs to it: `path_to` takes the first that leads there, or the safest for a unit that sideslips
         let mut starts = ways.tried.iter().peekable();
         let mut now = None;
         let mut first: HashMap<StateNo, Option<WayOn>> = HashMap::default();
@@ -639,7 +644,7 @@ fn walk_on(b: &Battle, u: UnitId, edge: &[String]) -> std::sync::Arc<WalkOn> {
         only_open(b, u, &mut all);
         let states = reduce(b, u, all, &notes, &HashSet::default());
         let safest = ways.safest;
-        let ways = states.iter().filter_map(|st| Some((state_no_xy(st), safest.get(&state_no_xy(st)).copied().or(first[&state_no_xy(st)])?))).collect();
+        let ways = states.iter().filter_map(|st| Some((state_no_xy(st), safest.get(&state_no_xy(st)).map(|x| x.2).or(first[&state_no_xy(st)])?))).collect();
         std::sync::Arc::new(WalkOn { states, notes: notes.settled(), ways })
     };
     let Some(key) = WalkOnKey::of(b, u, edge) else { return fresh() };

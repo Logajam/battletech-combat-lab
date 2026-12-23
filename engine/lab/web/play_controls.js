@@ -422,7 +422,7 @@ function luckLines(rolls) {
   // every piloting roll on the route with its number (the engine's own: skill, damage, gyro and the terrain's modifier)
   for (const r of rolls || []) {
     if (r.cause === "forced entry" && S.entryHow === "smash") { out.push(`Forced entry at ${esc(gnd(r.hex))}: it fails on purpose.`); continue; }
-    out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(hexText(r.hex))}. ${r.cause === "forced entry" ? "A failed roll is a Destroy Check for the building." : "A failed roll is a fall."}`);
+    out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(hexText(r.hex))}. ${r.cause === "forced entry" ? "A failed roll is a Destroy Check for the building." : r.cause === "sideslip" ? "A failed roll slips on the way it was heading." : r.cause === "tight turn" ? "A failed roll is a fishtail." : "A failed roll is a fall."}`);
   }
   if (o) for (const h of hazardList(o, !!(rolls && rolls.length))) out.push(esc(h));
   return out;

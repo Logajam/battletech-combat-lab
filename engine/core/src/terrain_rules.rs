@@ -187,6 +187,9 @@ pub struct GroundLimit {
     pub paved_only: bool,
     /// MP spent before the first step, whether or not one follows: a change of form (convert.rs)
     pub first: i64,
+    /// the hexes this move has behind it already, where they count for a sideslip roll (TW p.67): it goes on after a slip or a mine
+    /// (`Battle::ground_limit`), or the hex it came onto the map by (`on_board`). 0 for whatever does not sideslip
+    pub behind: i64,
     /// what a sideslip would cost this unit, for the bots that count that (slips.rs)
     pub slips: Option<crate::slips::Risk>,
 }
@@ -197,16 +200,23 @@ impl GroundLimit {
         if let Mover::Foot(_, fresh) = &mut self.mover {
             *fresh = false;
         }
-        if let Some(risk) = &mut self.slips {
-            risk.behind += 1;
-        }
+        self.behind += i64::from(self.sideslips());
         self
+    }
+
+    /// Does a turn at Flank speed risk a sideslip (TW p.67): a VTOL, a WiGE, a hovercraft, an AirMech?
+    pub fn sideslips(&self) -> bool {
+        match self.mover {
+            Mover::Flyer { .. } | Mover::Skimmer { .. } => true,
+            Mover::Vehicle(motive, _) => motive.slides() == crate::unit_kind::Slide::Sideslip,
+            Mover::Mech | Mover::Foot(..) | Mover::Diver { .. } => false,
+        }
     }
 }
 
 /// Most levels ground movement may climb or drop per hex (pp.46-47).
 pub fn max_level_change(hip_destroyed: bool, superheavy: bool) -> GroundLimit {
-    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default(), mover: Mover::Mech, paved_only: false, first: 0, slips: None }
+    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default(), mover: Mover::Mech, paved_only: false, first: 0, behind: 0, slips: None }
 }
 
 /// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A roof is a legal landing, the same as for a

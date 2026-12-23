@@ -217,10 +217,7 @@ fn start_label(x: i64, y: i64) -> Result<String, String> {
 
 /// A search state's "last move" for a vehicle that has made a risky turn (`vehicle_move::turn_risks`) since it last entered a hex: entering the next one
 /// asks for a Driving Skill Roll if it is at Flank speed (TW pp.62, 67).
-const TURNED_AT_SPEED: i64 = 2;
-/// The same, where only the hexes behind the move make the turn a risky one (it goes on after a slip, or comes onto the map): the search does not count a
-/// roll for it, but the walk asks for one if it asks for any, so it has its price (slips.rs).
-const TURNED_ON_THE_WAY: i64 = 3;
+pub(crate) const TURNED_AT_SPEED: i64 = 2;
 
 /// A lateral shift costs this much more than a step ahead into the same hex (Core p.236, p.238).
 pub const LATERAL_SHIFT_EXTRA_MP: i64 = 1;
@@ -256,7 +253,7 @@ struct Node {
     fc: i32,
     always: i16,
     run_only: i16,
-    /// the last move: 0 none, 1 forward, -1 backward, `TURNED_AT_SPEED`, `TURNED_ON_THE_WAY`; an AirMech counts the hexes since its last turn in the tens, up to its turn mode (airmech.rs)
+    /// the last move: 0 none, 1 forward, -1 backward, `TURNED_AT_SPEED`; an AirMech counts the hexes since its last turn in the tens, up to its turn mode (airmech.rs)
     last: i16,
     facing: u8,
     used_back: bool,
@@ -627,19 +624,16 @@ impl<'a> Search<'a> {
                 // 3. / 4. Turning (a tripod turns any number of hexsides for the same 1 MP, Core p.237; mud: a PSR if running, p.124)
                 if mp < budget && jets.is_none_or(|(mode, tight)| last / 10 >= mode || (tight && node.fc == 0)) {
                     let here = board.info_xy(x, y).unwrap();
-                    let (a, r) = if vehicle || !psrs { (0, 0) } else { terrain_rules::turn_psrs(here) };
+                    // (an AirMech short of its turn mode rolls for the turn itself, TO:AR p.23)
+                    let (a, r) = if vehicle || !psrs { (i64::from(jets.is_some_and(|(mode, _)| last / 10 < mode)), 0) } else { terrain_rules::turn_psrs(here) };
                     let before = last;
-                    let mut last = if vehicle && last >= 0 && crate::vehicle_move::turn_risks(limit, here, node.fc as i64) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
+                    let moved = limit.behind + node.fc as i64;
+                    // (a move with a step back in it is no Flank move)
+                    let last = if vehicle && !node.used_back && crate::vehicle_move::turn_risks(limit, here, moved) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
                     let mut slip = node.slip;
-                    if let Some(risk) = limit.slips.filter(|_| before >= 0) {
-                        let moved = risk.behind + node.fc as i64;
-                        if last != TURNED_AT_SPEED && crate::vehicle_move::turn_risks(limit, here, moved) {
-                            last = TURNED_ON_THE_WAY;
-                        }
-                        // (the roll is for the way it was heading before its first turn in this hex)
-                        if last >= TURNED_AT_SPEED && !matches!(before % 10, TURNED_AT_SPEED | TURNED_ON_THE_WAY) {
-                            slip.1 = crate::slips::price(board, &limit, &risk, (x, y), facing, moved);
-                        }
+                    // (the roll is for the way it was heading before its first turn in this hex)
+                    if let Some(risk) = limit.slips.filter(|_| last == TURNED_AT_SPEED && before % 10 != TURNED_AT_SPEED) {
+                        slip.1 = crate::slips::price(board, &limit, &risk, (x, y), facing, moved);
                     }
                     let turned = Node {
                         slip, always: node.always + a as i16, run_only: node.run_only + r as i16, last: last as i16, prev: i as u32, prev_mp: mp as i32, step: TURN, ..*node };

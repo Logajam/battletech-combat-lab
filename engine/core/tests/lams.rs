@@ -261,3 +261,19 @@ fn a_saved_lam_comes_back_whole() {
     let s = b.units[0].shift.clone().unwrap();
     assert_eq!(Shift::from_json(&s.to_json()), *s);
 }
+
+/// With no room ahead its first turn comes before its turn mode is done, and is a roll (TO:AR p.23): the search counts it, or the walk would be skipped.
+#[test]
+fn a_turn_with_no_room_ahead_is_a_roll_the_search_counts() {
+    let mut b = in_the_air(load(PHOENIX, "Red", "0519"), vec![]);
+    b.units[0].shift.as_mut().unwrap().wing.as_mut().unwrap().boxed_in = true;
+    let m = &b.units[0];
+    let (x, y, f) = state_from_label("0519", "S").unwrap();
+    let t = build_movement_table(x, y, f, compute_running_mp(m), Some(&b.board), None, ground_limit(m), false, &Default::default()).unwrap();
+    let mut turned = 0;
+    for ((_, _, facing), col) in t.iter().filter(|(s, _)| s.2 != f) {
+        turned += col.len();
+        assert!(col.iter().all(|e| e.always >= 1), "facing {facing}");
+    }
+    assert!(turned > 0);
+}

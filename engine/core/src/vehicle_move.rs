@@ -92,7 +92,7 @@ pub fn step_cost(from: Option<&Hex>, to: &Hex, limit: GroundLimit, motive: Motiv
 }
 
 /// The road bonus (TW p.61): the limit of a move that keeps to pavement, which has 1 MP more, for a vehicle that starts on pavement and can move.
-pub fn paved_limit(m: &Mech, start: Option<&Hex>) -> Option<GroundLimit> {
+pub fn paved_limit(m: &Mech, start: Option<&Hex>, own: GroundLimit) -> Option<GroundLimit> {
     let limit = match m.vehicle() {
         Some(v) if !v.motive.flies() => ground_limit(v),
         Some(_) => return None,
@@ -103,7 +103,7 @@ pub fn paved_limit(m: &Mech, start: Option<&Hex>) -> Option<GroundLimit> {
     if compute_walk_mp(m) < 1 || !start.is_some_and(is_paved) {
         return None;
     }
-    Some(GroundLimit { paved_only: true, ..limit })
+    Some(GroundLimit { paved_only: true, behind: own.behind, slips: own.slips, ..limit })
 }
 
 /// Skidding on pavement is left out (the owner, 2026-12-22: "leave out skidding on roads. Side slips for hovercraft, wige's and vtols is ok."). The book's
@@ -128,6 +128,25 @@ pub fn turn_risks(limit: GroundLimit, here: &Hex, moved: i64) -> bool {
             Slide::Sideslip => moved >= 2,
         },
     }
+}
+
+/// The Driving Skill Rolls a route at Flank speed asks for: one before each hex entered after a turn that risks a slip or a skid. Worked out from the
+/// route alone, to hold the counts of the searches against (tests/slips.rs; the walk itself with BTSIM_CHECK_CACHES set).
+pub fn rolls_on(board: &crate::board_parser::Board, limit: GroundLimit, start: Option<hex_geometry::State>, path: &[(&'static str, hex_geometry::State, i64)]) -> i64 {
+    let (mut at, mut moved, mut turned, mut rolls) = (start, limit.behind, false, 0);
+    for (step, state, _) in path {
+        if *step == "backward" {
+            return rolls; // from there on it is no Flank move
+        }
+        if *step == "turn" {
+            turned |= at.and_then(|(x, y, _)| board.info_xy(x, y)).is_some_and(|h| turn_risks(limit, h, moved));
+        } else {
+            rolls += i64::from(std::mem::take(&mut turned));
+            moved += 1;
+        }
+        at = Some(*state);
+    }
+    rolls
 }
 
 /// The driving modifier for the hexes moved so far this turn (TW p.63).
