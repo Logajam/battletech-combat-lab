@@ -103,7 +103,7 @@ function drawMap() {
   if (r && r.kind === "declaration") { drawAim(gDyn); drawShotLine(gTop, r.unit, r.target, r.distance); }
   if (r && r.kind === "target" && S.fire && S.fire.tcur != null) { const me = unit(r.unit), th = hexOfKey(S.fire.tcur); drawAim(gDyn); drawShotLine(gTop, r.unit, S.fire.tcur, th ? (me && me.hex ? dist(me.hex, th) : null) : (r.enemies.find((e) => e.id === S.fire.tcur) || {}).distance); }
   if (typeof TT !== "undefined") TT.draw(gDyn, gTop);   // REC layer: the mover's path and the attack arrows of the step being looked at
-  if (r && r.kind === "physical" && physTarget() != null) { const t = unit(physTarget()), me = unit(r.unit); if (t && me && t.hex && me.hex) drawShotLine(gTop, r.unit, t.id, dist(me.hex, t.hex)); }
+  if (r && r.kind === "physical" && physTarget() != null) { const t = tgtOf(physTarget()), me = unit(r.unit); if (t && me && t.hex && me.hex) drawShotLine(gTop, r.unit, t.id, dist(me.hex, t.hex)); }
   drawPbLine(gTop);   // spectator playback: the attack line being shown (play_playback.js)
   drawPbBlasts(gTop);   // and the explosions of area-effect weapons (play_playback.js)
 }
@@ -946,7 +946,7 @@ function undo() {
 // DROP TO THE GROUND (Core p.51; engine pass 2026-11-24): after a ground move with 1 MP to spare, not a jump; it ends prone, same facing.
 // A toggle in the move sheet (also with nothing chosen: drop where it stands); it goes with the answer as "prone": true.
 function dropOk(o) { const v = S.mv; if (!v || standing() || v.standup_mp != null || v.entry) return false; const mode = o ? o.mode : "Stand Still", mp = o ? o.mp : 0; return mode !== "Jump" && mp + 1 <= v.run; }
-function commitMove(answer) { if (S.mv) UI.done.add(S.mv.unit); if (S.drop && (answer.stay || answer.hex) && dropOk(answer.stay ? null : optNow())) answer = { ...answer, prone: true }; if (standing()) send({ stand: true, mode: standDecl(), plan: answer }); else if (S.order) send({ unit: S.mv.unit, plan: answer }); else send(answer); }
+function commitMove(answer) { answer = PT.withFloor(answer); if (S.mv) UI.done.add(S.mv.unit); if (S.drop && (answer.stay || answer.hex) && dropOk(answer.stay ? null : optNow())) answer = { ...answer, prone: true }; if (standing()) send({ stand: true, mode: standDecl(), plan: answer }); else if (S.order) send({ unit: S.mv.unit, plan: answer }); else send(answer); }
 // a tap on a unit while moving: the mover's own hex turns it in place; another unit to choose from becomes the mover; an enemy goes to the Last
 // line, and when a charge or death from above can reach it the buttons for them stand beside it (Section 14, G4)
 function onUnitTap(id) {
@@ -1544,8 +1544,8 @@ async function setWeapons(extra) {
 function setAim(hex) { const D = S.decl; if (!D || !D.aimFor) return; D.aim[D.aimFor] = hex; D.aimFor = null; setWeapons({}); }
 
 HANDLERS.physical = (r) => {
-  S.sel = r.unit; physOpts(); UI.last = { kind: "unit", id: r.target };
-  const t = unit(r.target); if (t && t.hex) MV.centreOn(t.hex);
+  S.sel = r.unit; physOpts(); const id = physTarget(), t = tgtOf(id); UI.last = t && t.isHex ? { kind: "hex", l: t.hex } : { kind: "unit", id };
+  if (t && t.hex) MV.centreOn(t.hex);
 };
 
 // ---- end phase (switches that matter for the expected heat)

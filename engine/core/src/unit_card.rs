@@ -60,6 +60,9 @@ pub fn state(b: &Battle, u: UnitId) -> Option<Value> {
     if let Some(l) = level(b, m) {
         out["level"] = json!(l);
     }
+    if m.indoors && crate::hybrid_buildings::climbs(m) && m.hex.as_deref().is_some_and(crate::hex_geometry::is_inside_label) {
+        out["floor"] = json!(m.floor);
+    }
     if let Some(v) = m.vehicle() {
         let turn = m.turn_number;
         if v.crew_killed {

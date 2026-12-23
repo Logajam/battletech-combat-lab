@@ -11,6 +11,8 @@ use serde_json::{json, Value};
 pub struct TypeChoice {
     /// the elevation it flies at, or minus the depth it swims at
     pub level: Option<i64>,
+    /// the floor of the building its move ends in (its levels: the roof), for infantry and ProtoMechs (`hybrid_buildings::climb`)
+    pub floor: Option<i64>,
     /// a VTOL sets down where its move ends
     pub land: bool,
     /// one of `offer`'s forms: "mech" / "vehicle" / "air" (a LAM on its jets) / "walk" (a LAM's AirMech on its legs) / "swim" / "shore"
@@ -218,6 +220,10 @@ fn offer(b: &Battle, u: UnitId) -> Value {
             let want = c.form.as_deref().filter(|id| f.iter().any(|x| x.0 == *id));
             o.insert("forms".into(), json!(f.iter().map(|x| json!({"id": x.0, "label": x.1, "mp": x.2, "now": x.3, "on": want.map_or(x.3, |w| w == x.0)})).collect::<Vec<_>>()));
         }
+        let floors = crate::hybrid_buildings::on_offer(b, u);
+        if !floors.is_null() {
+            o.insert("floors".into(), floors);
+        }
         if crate::anti_mech::may_shake(b, u) {
             o.insert("shake".into(), json!(c.shake));
         }
@@ -272,6 +278,23 @@ pub fn set(b: &mut Battle, u: UnitId, v: &Value) {
     if let Some(x) = v.get("board").and_then(|x| x.as_array()) {
         t.board = x.iter().filter_map(id).collect();
     }
+}
+
+/// The floor a person's infantry or ProtoMech goes to at the end of its move.
+pub fn floor(b: &Battle, u: UnitId) -> Option<i64> {
+    choice(b, u).floor
+}
+
+/// "floor" in the answer to a movement question: checked against the move it comes with, and kept for the end of it.
+pub fn set_floor(b: &mut Battle, u: UnitId, want: Option<i64>, hex: &str, mode: &str, spent: i64) -> Result<(), String> {
+    if let Some(f) = want {
+        if !crate::hybrid_buildings::floors(b, u, hex, mode, spent).is_some_and(|x| x.1.iter().any(|y| y.0 == f)) {
+            return Err(format!("it cannot get to floor {} there with the MP it has left", f));
+        }
+    }
+    let side = b.units[u].side_name.clone().unwrap_or_default();
+    b.player.unit_mut(&side).types.floor = want;
+    Ok(())
 }
 
 /// Does it mean to land?

@@ -270,10 +270,34 @@ class Watch:
 
     def open_ground(self, f):
         """Ground that gives no to-hit modifier (p.216)."""
+        if (f.hex or "").endswith("i"):
+            return False  # inside a building (HYBRID_BUILDINGS)
         return bool(f.fly) or f.hex not in self.smoke and not HARD.search(self.terrain(self.setup, f.hex) if f.hex else "")
 
     def line(self, i, line, lines, turn):
         feet, bad, seen = self.feet, self.bad, self.seen
+        # a building's walls (HYBRID_BUILDINGS; TW p.172 from outside, p.175 from inside it), halves up
+        if m := re.match(r"\s*(.+?) is inside a building: (\d+)% of the damage gets through \(TW p.(\d+)\)", line):
+            self.share = int(m[2]) / 100
+            if self.share not in ((.75, .5, .25, 0) if m[3] == "172" else (1, .75, .5)):
+                bad("no such share for a building's walls", line)
+            return
+        if (m := re.match(r"\s*\[Movement\] (.+?) goes (?:up|down) to (.+?) of the .+? in (\d{4}) ", line)) and m[1] in feet:
+            feet[m[1]].hex = m[3] + ("" if m[2] == "the roof" else "i")
+            seen["floors changed"] += 1
+        if m := re.match(r"\s*(\d+)(?: of (\d+))? gets through the walls", line):
+            whole = int(m[2] or re.findall(r"(?:troopers hit|one infantry weapon) for (\d+)", lines[i - 1])[-1])
+            seen["shares through a wall"] += 1
+            if int(m[1]) != math.floor(whole * self.share + .5):
+                bad(f"{whole} x {self.share} through the walls", line)
+            self.walled = int(m[1])
+            lines[i] = lines[i - 1]  # what caused the loss stays the line before it
+            return
+        if m := re.match(r"\s*(\d+) damage in all, (\d+) through the walls", line):
+            seen["shares through a wall"] += 1
+            if int(m[2]) != math.floor(int(m[1]) * self.share + .5):
+                bad(f"{m[1]} x {self.share} through the walls", line)
+            return
         if m := re.match(r"\s*Pain shunts: half of (\d+), rounded down \(IO p.77\)", line):
             self.numb = int(m[1])
             seen["pain shunts"] += 1
@@ -445,6 +469,7 @@ class Watch:
                 if c := re.match(r"(?:(\d+) x )?(\d+) damage / (\d+)(?: \+ (\d))?$", said):
                     times, d, by, more = int(c[1] or 1), int(c[2]), int(c[3]), int(c[4] or 0)
                     n = (math.ceil(d / by) + more) * times
+                    self.walled = None
                     self.kind_of_weapon(by, more, d, lines[i - 1], line)
                 elif c := re.match(r"(\d+) area-effect damage x 2", said):
                     n = 2 * int(c[1])
@@ -459,6 +484,8 @@ class Watch:
                 elif said == "infantry fire":
                     back = " ".join(lines[i - 3:i])
                     n = int(re.findall(r"(?:troopers hit|one infantry weapon) for (\d+)", back)[-1]) + int((re.search(r"1D6 (\d) more", lines[i - 1]) or [0, 0])[1]) + int((re.search(r" add \d+D6: (\d+) \(TO:AUE p.108", back) or [0, 0])[1])
+                    if (w := getattr(self, "walled", None)) is not None:
+                        n, self.walled = w + int((re.search(r"1D6 (\d) more", lines[i - 1]) or [0, 0])[1]), None
                 elif c := re.match(r"(\d+) damage(?:, as from infantry| of a frenzy| of a thrash)$", said):
                     n = int(c[1])
                 elif said == "a taser kills one trooper":

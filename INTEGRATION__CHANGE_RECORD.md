@@ -1,3 +1,29 @@
+### 2026-12-23 (CR-BUILDINGS-HYBRID) - Buildings for every unit: the Core/Total Warfare hybrid, a house rule, off (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Core/TW hybrid in the house rule section.  Turning on one turns off the other." His last three rulings, 2026-12-23: a civilian building and infantry fire, "Let it be flattened, just to be consistent with rules."; a platoon's shots at a building, "Let them hit.  We'll just follow core rules cluster damage."; a blast on infantry inside, "Give it all to them.  But not doubled."
+NEW: option `HYBRID_BUILDINGS` (House rules; turning it or Core buildings on turns the other off), `engine/core/src/hybrid_buildings.rs`. It keeps every rule of the Core option for 'Mechs and adds:
+- tracked, wheeled and hover vehicles force their way in as far as their weight class goes; a failure is motive damage and a Destroy Check; a skid at a building ends inside it; a WiGE crosses roofs up to a level above it;
+- infantry and ProtoMechs walk in (1 MP; mechanized infantry and ProtoMechs 2), take a floor with the MP left, jump in at one; infantry inside is shot at like anyone, at +2, the walls keep TW's share out; nobody but infantry fires into its own hex, any floor of a building included; kicks reach the ground floor only;
+- a person picks the floor with the up and down arrows beside the hex the move ends in (the vehicle branch's own, CR-UNIT-TYPES-PAGE); F0 is the ground floor, the last step the roof; the map says FLOOR 2 where INSIDE stood;
+- (both options) a person's 'Mech can punch, kick or club the building beside it: always a hit, against the Threshold (`physical.rs` `building_options`; plan Section 8, 14 and 15);
+- a collapse hurts infantry by the levels above its floor and the fall; a roof counts the weight classes of everybody on it; infantry ending its move in a burning building needs an 8.
+FOUND AND FIXED for the Core option too: the bots worked out what landing on a roof too weak for them would cost and then did not count it (`move_select.rs` `spot_hazard`).
+CHECKED:
+| What | Result |
+|---|---|
+| Reference battles, the option off | 60 of 62 byte for byte the same; the other two are `ev_core_buildings_a` and `_c`, by the bots' fix above, and saved anew |
+| `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 26 of 26 (new), 31 of 31 |
+| 60 more mixed city battles on the joined `main`, logs read | found and fixed: a platoon inside fired its field gun at the men on its own roof (TO:AUE p.123 bars the own hex, roof and floors included) |
+| A person's floors and blows through the play calls (`tests/check_play_types.py` floors, blows) | what was chosen is what the log says, a floor out of reach is refused, the order list plays the same again |
+| Joined with the vehicle website branch: engine and website checks, here and on the public repository's branch | all passed; the website half first found the Commit button not naming the floor (fixed) |
+| 32 of the city battles below played again after the floors and blows went in | byte for byte the same: the bots play as before |
+| 82 city battles by a script that picks moves, floors and blows at random | 114 floors, 12 blows, none refused or lost |
+| Mixed battles in cities, the option on, four sets of bots, 52 city maps to draw from | 791 played, no crash |
+| Their logs, by a script of their own | no vehicle in a building too strong for it, in a wall or in a standing civilian one, no WiGE or VTOL inside, no shot by anything but infantry into its own hex |
+| `tools/vehicle_log_audit.py` on 320 of them, taught the walls' shares and the floors | what is left is the checker's reading: fortified hexes, water under pavement, a move cut short by a collapse, blasts that spill onto a ProtoMech |
+RULES CERTIFICATION: `tools/rules_cert.py --mine` lists 117 rules to recheck, because the shared functions changed. Not stamped: with the option off every battle of 'Mechs plays the same, and they can be renewed on that when this is merged.
+RULE CERTIFICATIONS: renewed CR-CMB2-HIT-LOCATION-BUILDINGS, CR-URB-BUILDING-CLASSES and CR-URB-BUILDING-SUBTYPES (a building now keeps its map type for the hybrid, and infantry's damage is counted by the hybrid; the Core option plays them as before). The other rules `--mine` rechecks were due before this change and are left due.
+Not in yet: `INTEGRATION__BUILDINGS_PLAN.md` Section 10.
+
 ### 2026-12-23 (CR-PRIVATE-MODEL-SCRIPTS) - The art side project is private, scripts and all (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Keep scripts private." `reference_art/` was kept out of the public copy, but `tools/lowpoly_*` was not, and a script holds every measurement of the model it builds. CAUSE: only the folder was on the list, not what makes its contents. `publish_public.py` `PRIVATE_PATHS` now names the scripts and their test (which also checks the list), and CLAUDE.md points at that list for copies made by hand.
 THEN THE REST OF THE ART: "technically the models themselves or any art should not be public yet. The entire art department is a side project that hopefully might be merged with the real problem someday." The earlier token and shell generator (`INTEGRATION__token*`, `INTEGRATION__shell*`, `data/token_*`, its tools, tests and two specs) is on the list too. Nothing in the engine or the website uses it. Public still, because the site shows them: the logo and icons, and MegaMek's sprites.
