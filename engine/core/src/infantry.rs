@@ -1331,7 +1331,7 @@ pub fn step_cost(from: Option<&Hex>, to: &Hex, limit: GroundLimit, vehicles: Opt
     if change > limit.value {
         return None;
     }
-    let paved = from.is_some_and(terrain_rules::is_paved) && terrain_rules::is_paved(to);
+    let paved = from.is_some_and(terrain_rules::is_paved) && terrain_rules::is_paved(to) || to.interior; // (TW p.168: 1 MP into any building)
     Some(1 + if paved { 0 } else { ground_cost(to)? } + crate::vehicle_move::LEVEL_COST * change)
 }
 

@@ -42,7 +42,8 @@ def setup(red, blue, board=GRASS, turns=4, **options):
 class Game:
     """A battle played by the script: `moves` answers a movement question (it may change its mind first), `picks` a choice out of a list."""
 
-    def __init__(self, lab, the_setup, moves, picks=lambda r: len(r["options"]) - 1, resume=None):
+    def __init__(self, lab, the_setup, moves, picks=lambda r: len(r["options"]) - 1, resume=None, fire=None, blow=None):
+        self.fire, self.blow = fire, blow
         self.lab, self.moves, self.picks, self.asked, self.log, self.errors = lab, moves, picks, [], [], []
         self.gid = lab.api("play_start", {"setup": the_setup, "seed": the_setup["seed"], **({"resume": resume} if resume else {})})["game"]
         self.run()
@@ -65,6 +66,8 @@ class Game:
                 self.log += p["end"].get("log") or []
                 return
             r, self.seq = p["request"], p["seq"]
+            if r.get("board"):
+                FIRM[:] = [h for h, x in r["board"]["hexes"].items() if x.get("core") and not x["core"]["wall"] and x["core"]["class"] != "civilian"]
             self.log += r.get("log") or []
             if r.get("error"):
                 self.errors.append(r["error"])
@@ -84,6 +87,13 @@ class Game:
                 self.answer({"use": False})
             elif k == "end_phase":
                 self.answer({})
+            elif k == "target" and self.fire and not r.get("secondary"):
+                h = self.fire(r)
+                self.answer({"target": "hex:" + h if h else None})
+            elif k == "declaration" and self.fire:
+                self.answer({"weapons": [w["id"] for w in r["weapons"] if w["in_range"]][:1]})
+            elif k == "physical" and self.blow:
+                self.answer({"attacks": self.blow(r)})
             elif k == "declaration":
                 self.answer({"weapons": []})
             else:
@@ -95,7 +105,7 @@ class Game:
 
 
 def same_again(lab, g, the_setup, name):
-    again = Game(lab, the_setup, g.moves, resume=g.end["orders"])
+    again = Game(lab, the_setup, g.moves, resume=g.end["orders"], fire=g.fire, blow=g.blow)
     same = [json.dumps(again.end[k], sort_keys=True) == json.dumps(g.end[k], sort_keys=True) for k in ("winner", "turns", "units", "replay")]
     check("%s: the order list plays the same battle" % name, all(same), str(same))
 
@@ -243,6 +253,83 @@ def close(lab):
     same_again(lab, g, s, "close quarters")
 
 
+CITY = "maps/buildingsnobasement/citydowntown.board"
+
+
+def floors(lab):
+    """HYBRID_BUILDINGS: a foot platoon walks into a building and goes up and down in it, a jump platoon jumps to an upper floor."""
+    s = setup([(FOOT, {}), (JUMP, {})], [("Griffin GRF-1N.mtf", {})], board=CITY, turns=10, HYBRID_BUILDINGS=True)
+    seen = {"up": False, "down": False, "bad": 0, "jump": None}
+
+    def moves(g, r):
+        fl = (r.get("types") or {}).get("floors") or {}
+        me = next(u for u in r["units"] if u["id"] == r["unit"])
+        here = fl.get("at", {}).get(me["hex"])
+        if r["name"] == "Red 2":
+            want = [o for o in r["options"] if o["mode"] == "Jump" and len(fl.get("jump", {}).get(o["hex"], [])) > 1]
+            if want and not seen["jump"]:
+                seen["jump"] = [want[0]["hex"], fl["jump"][want[0]["hex"]][-1]]
+                return go(want[0], floor=seen["jump"][1])
+        elif here and me["hex"].endswith("i"):
+            top = here[1]
+            seen.setdefault("offer", [fl, me["ut"].get("floor")])
+            if not seen["bad"]:
+                seen["bad"] = 1
+                return {"stay": True, "floor": 9}
+            if not seen["up"] and top >= 1:
+                seen["up"] = True
+                return {"stay": True, "floor": 1}
+            if seen["up"] and not seen["down"]:
+                seen["down"], seen["on"] = True, me["ut"].get("floor")
+                return {"stay": True, "floor": 0}
+            return {"stay": True}
+        ground = [o for o in r["options"] if o["mode"] in ("Walk", "Run")]
+        inside = [o for o in ground if o["hex"].endswith("i") and fl.get("at", {}).get(o["hex"], [0, 0])[1] >= 1]
+        return go(inside[0] if inside else min(ground, key=lambda o: min(dist(o["hex"], h) for h in FIRM), default=None))
+
+    g = Game(lab, s, moves)
+    check("floors: the page is told which floors are open", bool(seen.get("offer")) and seen["offer"][0]["per"] == 1 and seen["offer"][1] == 0, json.dumps(seen.get("offer"))[:300])
+    check("floors: a floor out of reach is refused", any("cannot get to floor 9" in e for e in g.errors), str(g.errors))
+    check("floors: the platoon goes up and down where it is told", g.said("goes up to floor 1", "1 MP") and g.said("goes down to floor 0", "1 MP") and seen.get("on") == 1, str(seen)[:300])
+    check("floors: a jump ends on the floor chosen", bool(seen["jump"]) and g.said("jumps in at floor %s " % (seen["jump"] or [0, 0])[1]), str(seen["jump"]))
+    same_again(lab, g, s, "floors")
+
+
+def blows(lab):
+    """CORE_BUILDINGS: a 'Mech shoots at the building beside it, and is then asked for a blow at it, with nobody else in reach."""
+    s = setup([("Atlas AS7-K.mtf", {})], [("Griffin GRF-1N.mtf", {})], board=CITY, turns=6, CORE_BUILDINGS=True)
+    seen = []
+
+    def front(r):
+        me = next(u for u in r["units"] if u["id"] == r["unit"])
+        h = ahead(me["hex"], me["facing"])
+        return h if h in FIRM and not me["hex"].endswith("i") else None
+
+    def moves(g, r):
+        if front(r):
+            return {"stay": True}
+        o = [x for x in r["options"] if x["mode"] == "Walk" and not x["hex"].endswith("i") and x["hex"] not in FIRM]
+        want = [x for x in o if ahead(x["hex"], x["facing"]) in FIRM]
+        return go(want[0] if want else min(o, key=lambda x: min(dist(x["hex"], h) for h in FIRM), default=None))
+
+    def blow(r):
+        seen.append(r["attacks"])
+        return [{k: a[k] for k in ("kind", "name", "target")} for a in r["attacks"] if a["kind"] == "kick" and isinstance(a["target"], str)][:1]
+
+    g = Game(lab, s, moves, fire=front, blow=blow)
+    kinds = {a["kind"] for r in seen for a in r if isinstance(a["target"], str)}
+    check("blows: the 'Mech is asked for a blow at the building it shot at", "kick" in kinds and "push" not in kinds, str(kinds))
+    check("blows: the kick hits by itself and counts against the Threshold", g.said("hits by itself", "kick") and g.said("[Building]", "Red did 20 damage"), str(g.errors))
+    same_again(lab, g, s, "blows")
+
+
+def ahead(h, facing):
+    x, y = int(h[:2]), int(h[2:4])
+    even = x % 2 == 0
+    dx, dy = {"N": (0, -1), "S": (0, 1), "NE": (1, 0 if even else -1), "SE": (1, 1 if even else 0), "NW": (-1, 0 if even else -1), "SW": (-1, 1 if even else 0)}[facing]
+    return "%02d%02d" % (x + dx, y + dy)
+
+
 def dist(a, b):
     def cube(h):
         x, y = int(h[:2]), int(h[2:4])
@@ -251,6 +338,8 @@ def dist(a, b):
     return max(abs(p - q) for p, q in zip(cube(a), cube(b)))
 
 
+JUMP = "units/infantry/AFFS/Jump Platoon (AFFS) (Laser 3067+).blk"
+FIRM = []      # the buildings of the map in play that stand a shot (one battle of the two on the city map fills it, the other finds the same)
 WATER = GRASS
 LAM = VEE = None
 
@@ -272,7 +361,7 @@ def main():
         VEE = next(n for n in names if "Boreas A.mtf" in n)
         WATER = next(b["id"] for b in lab.api("list_boards")["boards"] if "IshiyamaNESW16" in b["id"])
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            jobs = [pool.submit(f, lab) for f in ([globals()[a] for a in sys.argv[1:]] or [vtol, submarine, carrier, forms, close])]
+            jobs = [pool.submit(f, lab) for f in ([globals()[a] for a in sys.argv[1:]] or [vtol, submarine, carrier, forms, close, floors, blows])]
             for j in jobs:
                 if j.exception():
                     traceback.print_exception(j.exception())

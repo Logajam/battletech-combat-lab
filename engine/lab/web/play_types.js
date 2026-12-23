@@ -25,6 +25,7 @@ const PT = (() => {
   const flags = (u) => {
     if (!u.kind) return [];
     const out = (ut(u).tags || []).map((t) => [t, t === "STUNNED" ? "#ffd400" : "#e07468", 1, { IMMOBILE: "it cannot move for the rest of the battle", STUNNED: "its crew is stunned", "CREW KILLED": "its crew is dead" }[t] || t]);
+    if (ut(u).floor > 0) out.unshift([`FLOOR ${ut(u).floor}`, "#9fd3ff", 1, "the floor of the building it is on; the ground floor is 0"]);
     const l = levelText(u); if (l) out.unshift([l, "#9fd3ff", 1, ut(u).level > 0 ? "levels above the ground here" : "levels under water"]);
     if (ut(u).form && ut(u).form !== "'Mech") out.push([ut(u).form === "AirMech" ? "AIRMECH" : "VEHICLE", "#9fd3ff", 1, "the mode it is in"]);
     const c = cargo(u), foe = c.filter((x) => x.ut.host[1] === "swarm" && x.team !== u.team), own = c.length - foe.length;
@@ -57,10 +58,10 @@ const PT = (() => {
   // {dx, dy: from the hex's centre in hex radii; r: the base's radius in hex radii, null = the size it has alone; lv: levels tall; up: levels its foot is above the ground}
   const SMALL = [[2 / 3, 0], [1 / 3, -Math.sqrt(3) / 3], [1 / 3, Math.sqrt(3) / 3]], HALF = [[0.5, 0], [-0.25, -Math.sqrt(3) / 4], [-0.25, Math.sqrt(3) / 4]], DRAWN = 0.94;
   const tall = (u) => (!u.kind ? 2 : fam(u) === "mech" ? (ut(u).form === "'Mech" ? 2 : 1) : u.kind.large ? 2 : 1);
-  const alone = (u) => ({ dx: 0, dy: 0, r: fam(u) === "proto" || fam(u) === "infantry" || fam(u) === "armor" ? 0.5 : null, lv: tall(u), up: Math.max(0, ut(u).level || 0) });
+  const alone = (u) => ({ dx: 0, dy: 0, r: fam(u) === "proto" || fam(u) === "infantry" || fam(u) === "armor" ? 0.5 : null, lv: tall(u), up: Math.max(0, ut(u).level || ut(u).floor || 0) });
   let memo = { key: null, map: new Map() };
   function places() {
-    const list = S.units.filter(onMap), key = list.map((u) => `${u.id},${u.hex},${ut(u).level || 0},${ut(u).form || ""}`).join(";");
+    const list = S.units.filter(onMap), key = list.map((u) => `${u.id},${u.hex},${ut(u).level || 0},${ut(u).floor || 0},${ut(u).form || ""}`).join(";");
     if (key === memo.key) return memo.map;
     const by = new Map(), out = new Map();
     for (const u of list) { if (!by.has(u.hex)) by.set(u.hex, []); by.get(u.hex).push(u); }
@@ -168,7 +169,21 @@ const PT = (() => {
   async function resume() { const h = held; held = null; if (h && S.mv && S.mv.unit === h.id && h.way.length) await setWay(h.way); }
   // THE UP AND DOWN ARROWS (plan Section 8): on the right corner of the hex the unit moves to, in the turn arrows' style; blue for a level Cruise pays for,
   // yellow for Flank, grey for none. A press is one level; held, half a second's pause and then three a second.
-  const level = () => { const l = offers() && offers().level; return l ? { ...l, plan: press ? press.at : l.plan } : null; };
+  const level = () => { const l = (offers() && offers().level) || floorNow(); return l ? { ...l, plan: press ? press.at : l.plan } : null; };
+  // THE FLOORS OF A BUILDING, on the same arrows (HYBRID_BUILDINGS; hybrid_buildings.rs `on_offer`): where infantry or a ProtoMech ends its move inside one or on its
+  // roof. The choice goes with the move's answer, for it costs what the move leaves: S.mv.types.floors = {per: MP a floor, walk, at: {hex: [the floor it comes to,
+  // the top one]}, jump: {hex: [floors a jump reaches]}}; the building's levels = its roof
+  let floorPlan = null;
+  function floorNow() {
+    const f = offers() && offers().floors, u = f && unit(S.mv.unit); if (!u || S.attackSel || standing()) return null;
+    const hex = S.dest || u.hex, o = S.dest ? optNow() : null, jump = !!o && o.mode === "Jump"; if (S.dest && !o) return null;
+    const j = jump ? f.jump[hex] : null, a = jump ? null : f.at[hex]; if (!j && !a) return null;
+    const now = j ? j[0] : a[0], left = f.walk - (o ? o.mp : 0), list = j ? j.map((x) => [x, 0]) : Array.from({ length: a[1] + 1 }, (_, i) => [i, Math.abs(i - now) * f.per]).filter((x) => x[0] === now || x[1] <= left);
+    const key = [S.seq, u.id, hex, jump].join(), roof = ((S.board.hexes[gnd(hex)] || {}).core || {}).levels;
+    return list.length < 2 ? null : { word: "Floor", now, list, key, roof, plan: floorPlan && floorPlan.key === key && list.some((x) => x[0] === floorPlan.at) ? floorPlan.at : now };
+  }
+  const withFloor = (ans) => { const l = floorNow(); return l && l.plan !== l.now && (ans.stay || ans.hex) ? { ...ans, floor: l.plan } : ans; };
+  const floorMp = () => { const l = floorNow(); return l ? l.list.find((x) => x[0] === l.plan)[1] : 0; };
   function step(d) { const l = level(); if (!l) return null; const at = l.list.map((x) => x[0]).sort((a, b) => a - b), i = at.indexOf(l.plan) + d; return at[i] ?? null; }
   const walkOf = () => (S.mv && S.mv.walk) || 0;
   function levelCol(d) { const l = level(), n = step(d); if (n == null) return "#555d66"; const mp = l.list.find((x) => x[0] === n)[1]; return mp <= walkOf() ? "#00e5ff" : "#ffd400"; }
@@ -185,16 +200,17 @@ const PT = (() => {
       w.addEventListener("click", (e) => e.stopPropagation());
     }
   }
-  const shown = (l) => (l.word === "Depth" ? (l.plan ? `D${-l.plan}` : "0") : String(l.plan));
+  const shown = (l) => (l.word === "Floor" ? (l.plan === l.roof ? "Roof" : `F${l.plan}`) : l.word === "Depth" ? (l.plan ? `D${-l.plan}` : "0") : String(l.plan));
   function hold(d, show) {
     const l = level(); if (!l || press) return;
     const from = l.plan, t0 = performance.now(); press = { at: from };
     const go = () => { const n = step(d); if (n == null) return; press.at = n; sndPlay("toggle_on"); show(); };
     go(); let done = 0;
     const timer = setInterval(() => { const n = Math.floor((performance.now() - t0 - 500) / 333); while (done <= n) { done++; go(); } }, 40);
-    const end = () => { clearInterval(timer); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); removeEventListener("keyup", end); const at = press.at; if (at !== from) choose({ level: at }).finally(() => { press = null; chrome(); }); else { press = null; } };
+    const end = () => { clearInterval(timer); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); removeEventListener("keyup", end); const at = press.at; if (at !== from) setLevel(l, at).finally(() => { press = null; chrome(); }); else { press = null; } };
     addEventListener("pointerup", end); addEventListener("pointercancel", end); addEventListener("keyup", end);
   }
+  function setLevel(l, at) { if (l.word !== "Floor") return choose({ level: at }); floorPlan = { key: l.key, at }; redraw(); return Promise.resolve(); }
   document.addEventListener("keydown", (e) => { const d = e.key === "PageUp" ? 1 : e.key === "PageDown" ? -1 : 0; if (!d || !level() || !moving()) return; e.preventDefault(); if (!e.repeat) hold(d, () => redraw()); });
   // the buttons: the form, landing, shaking a swarm off, who gets off and on
   function buttons(all) {
@@ -212,8 +228,8 @@ const PT = (() => {
   // the Commit button's words for them
   function commitWords(c) {
     const t = offers(); if (!t || standing()) return c;
-    const l = t.level, f = (t.forms || []).find((x) => x.on && !x.now), still = !S.dest && !S.attackSel, sub = [];
-    if (l && l.plan !== l.now) { const mp = (l.list.find((x) => x[0] === l.plan) || [0, 0])[1], w = l.word === "Depth" ? (l.plan > l.now ? "Rise" : "Dive") : l.plan > l.now ? "Climb" : "Come down"; if (still) c = { ...c, lab: w, sub: `${mp} MP`, col: mp <= walkOf() ? "#00e5ff" : "#ffd400" }; else sub.push(`${l.word.toLowerCase()} ${shown(l)}`); }
+    const l = level(), f = (t.forms || []).find((x) => x.on && !x.now), still = !S.dest && !S.attackSel, sub = [];
+    if (l && l.plan !== l.now) { const mp = (l.list.find((x) => x[0] === l.plan) || [0, 0])[1], w = l.word === "Floor" ? (l.plan > l.now ? "Go up" : "Go down") : l.word === "Depth" ? (l.plan > l.now ? "Rise" : "Dive") : l.plan > l.now ? "Climb" : "Come down"; if (still) c = { ...c, lab: w, sub: `${mp} MP`, col: mp <= walkOf() ? "#00e5ff" : "#ffd400" }; else sub.push(l.word === "Floor" ? (l.plan === l.roof ? "roof" : `floor ${l.plan}`) : `${l.word.toLowerCase()} ${shown(l)}`); }
     if (f) c = { ...c, lab: f.id === "walk" || f.id === "swim" || f.id === "shore" ? c.lab : still && c.lab === "Stand still" ? "Convert" : `Convert + ${c.lab}` };
     if (t.shake) sub.push("shake off"); if (t.land) sub.push("land");
     if ((t.waiting || []).some((x) => x.on)) sub.push("load"); if ((t.aboard || []).some((x) => x.on)) sub.push("unload");
@@ -225,5 +241,5 @@ const PT = (() => {
 
   const climbs = () => !!level();
 
-  return { climbs, climbing, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, levelText, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
+  return { climbs, climbing, withFloor, floorMp, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, levelText, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
 })();

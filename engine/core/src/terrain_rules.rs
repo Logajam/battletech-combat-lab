@@ -163,6 +163,12 @@ pub enum Mover {
     Diver { depth: i64, climb: i64 },
 }
 
+impl Mover {
+    pub fn flies(&self) -> bool {
+        matches!(self, Mover::Flyer { .. } | Mover::Skimmer { .. } | Mover::Diver { .. })
+    }
+}
+
 /// A mover's level limit that also says whether the mover is a superheavy (Python's GroundLimit(int)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GroundLimit {
@@ -209,8 +215,8 @@ pub fn walk_on_cost(info: &Hex, level_limit: GroundLimit, backward: bool) -> Opt
 /// MP for a ground step from `from_info`'s hex into `to_info`'s, or None if not allowed. from None = entering the
 /// board from off it (deployment, p.37).
 pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimit, backward: bool) -> Option<i64> {
-    if to_info.interior && level_limit.mover != Mover::Mech {
-        return None; // the inside of a building is for 'Mechs (buildings.rs `goes_in`)
+    if to_info.interior && level_limit.mover != Mover::Mech && !to_info.bld.is_some_and(|bl| bl.can_be_forced(level_limit.buildings.entry)) {
+        return None; // the inside of a building is for whoever goes in there (buildings.rs `goes_in`)
     }
     if let Mover::Vehicle(motive, chassis) = level_limit.mover {
         return crate::vehicle_move::step_cost(from_info, to_info, level_limit, motive, chassis, backward);
@@ -225,7 +231,7 @@ pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimi
         return crate::dive::step_cost(from_info, to_info, depth);
     }
     if let Mover::Skimmer { .. } = level_limit.mover {
-        return crate::flight::skim_cost(from_info, to_info, backward);
+        return crate::flight::skim_cost(from_info, to_info, backward, level_limit.buildings.over);
     }
     if to_info.impassable {
         return None;
@@ -496,7 +502,7 @@ impl GroundLimit {
     pub fn level_flight(mut self) -> (GroundLimit, i64) {
         let paid = match &mut self.mover {
             Mover::Flyer { climb, .. } | Mover::Skimmer { climb, .. } | Mover::Diver { climb, .. } => std::mem::take(climb),
-            Mover::Mech | Mover::Vehicle(..) | Mover::Foot(..) => std::mem::take(&mut self.first),
+            Mover::Mech | Mover::Vehicle(..) | Mover::Foot(..) => std::mem::take(&mut self.first) + std::mem::take(&mut self.buildings.down),
         };
         (self, paid)
     }
