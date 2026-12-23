@@ -4,7 +4,7 @@ the vtol)", "Or below the placard in 2D mode", "Mouse control for moving the cam
 
     python tests/check_web_flyers.py
 
-A person with a VTOL and a 'Mech against a bot with two VTOLs, over the tallest city map (they fly at level 31), on the real play page, in a phone window and a desktop one:
+A person with a VTOL and a 'Mech against a bot with two VTOLs, over the tallest city map (they fly at level 32), on the real play page, in a phone window and a desktop one:
   1. every VTOL carries its level, on the map's own scale (hex + height over it): in 3D right under its base, big enough to read, in the flat map under its placard;
   2. it flies level while a move is played back: the marker keeps its number over every hex it passes;
   3. a tap on a VTOL brings the VTOL into the clear part of the picture, not only the hex far below it;
@@ -60,6 +60,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
         let p = await plates(); ok(p.length >= 2 && p.every((x) => x.seen), 'the whole view holds every VTOL: ' + JSON.stringify(p.map((x) => [x.text, x.seen])));
         ok(p.every((x) => x.text === x.want && !x.flags.some((f) => /^[+]/.test(f))), '3D: every VTOL says its level, once: ' + JSON.stringify(p.map((x) => [x.text, x.want, x.flags])));
         ok(p.every((x) => x.plate && x.plate.t >= x.base.t && x.plate.t - x.base.b < 60 && x.plate.l < (x.base.l + x.base.r) / 2 && x.plate.r > (x.base.l + x.base.r) / 2 && x.plate.h >= 11), '3D: the marker is right under the base and can be read: ' + JSON.stringify(p.map((x) => x.plate && [Math.round(x.plate.t - x.base.b), Math.round(x.plate.w), Math.round(x.plate.h)])));
+        ok(p.every((x) => x.card && Math.hypot((x.card.l + x.card.r - x.base.l - x.base.r) / 2, (x.card.t + x.card.b - x.base.t - x.base.b) / 2) < 170), '3D: the placard is beside the VTOL, not on the ground under it: ' + JSON.stringify(p.map((x) => x.card && [Math.round(x.card.l - x.base.l), Math.round(x.card.t - x.base.t)])));
         // close in, a tap on a VTOL
         await page.evaluate(() => { MV.tabletop().camera.dist = 620; const u = S.units.find((x) => x.team !== S.myTeam && x.hex && x.ut && x.ut.level != null); window.__t = u.id; unitTap(u.id); }); await page.waitForTimeout(900); await shot('3d_tap');
         const id = await page.evaluate(() => __t), hit = (await plates()).find((x) => x.id === id); ok(hit && hit.seen, 'close in, a tap on a VTOL shows the VTOL: ' + JSON.stringify(hit && [hit.text, hit.base]));

@@ -139,7 +139,7 @@
     const clampT = () => { const c = V.cam; if (!V.M) return; c.tx = Math.max(-R, Math.min(V.M.BW + R, c.tx)); c.tz = Math.max(-R, Math.min(V.M.BH + R, c.tz)); c.tilt = Math.max(0, Math.min(70, c.tilt)); c.dist = Math.max(R * 5, Math.min(Math.max(V.M.BW, V.M.BH, V.flyTop()) * 4, c.dist)); c.ty = Math.max(0, Math.min(V.tyMax(), c.ty)); };
 
     // ---- THE FLYERS (the owner, 2026-12-23: "The bot decided to fly it's vtols higher then i can see easily"). The camera could only look at the table itself: a tap,
-    // a pick and the playback turned it to the hex UNDER a unit, so a VTOL clear of a city's roofs (level 31 on the skyscraper maps) was above the picture, and
+    // a pick and the playback turned it to the hex UNDER a unit, so a VTOL clear of a city's roofs (level 32 on the skyscraper maps) was above the picture, and
     // nothing could lift the camera to it. It now looks at the flyer, and can rise (`ty`). With nothing in the air all of it is as it was.
     // flyers(): the units in the air: {hex, x, z, y: the middle of the base, top}
     V.flyers = () => { if (V.flyKey === V.unitList && V.flyM === V.M && V.flyH === V.baseH) return V.flyL; V.flyKey = V.unitList; V.flyM = V.M; V.flyH = V.baseH; const lv = V.baseH / 2; V.flyL = [];
@@ -515,8 +515,8 @@
       panBy(dx, dy, x, y) { V.stopAnim(); V.applyCam(); const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
       // right-drag: turn and tilt
       orbitBy(dx, dy) { V.stopAnim(); V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; clampT(); V.request(); },
-      // both buttons held: the camera goes straight up as the mouse goes up, and down with it; what it looks at keeps to the hand's pace on the screen
-      riseBy(dy) { V.stopAnim(); const c = V.cam; c.ty -= dy * 2 * c.dist * Math.tan(fovOf(c.persp) * D2R / 2) / V.h / Math.max(0.4, Math.sin(c.tilt * D2R)); clampT(); V.handTy = c.ty; V.request(); },
+      // both buttons held: the camera goes straight up as the mouse goes up, and down with it, at twice the hand's pace on the screen (a sweep of the mouse reaches the highest flyer)
+      riseBy(dy) { V.stopAnim(); const c = V.cam; c.ty -= dy * 4 * c.dist * Math.tan(fovOf(c.persp) * D2R / 2) / V.h / Math.max(0.4, Math.sin(c.tilt * D2R)); clampT(); V.handTy = c.ty; V.request(); },
       // two fingers at client points a and b (called on every move): pinch, twist and pan together with the ground held under the fingers; two
       // fingers moving up or down together tilt. The first call pins the ground under the fingers; the kind of gesture is decided once both have moved.
       pinch(a, b) {
