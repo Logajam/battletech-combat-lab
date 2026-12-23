@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-WATCH-CARDS-2) - A replay's unit cards have the pilot and the MP (REVIEW PENDING (higher-level model))
+Found in a last look at CR-WATCH-CARDS: in a replay the cards read "Pilot ? / ?, Move 0/0", as the Status tab there always had. CAUSE: the battle's record never held them. Now its unit list has gunnery and piloting, and every step each unit's MP as it stood then (`mp`, `history.rs`); the page reads them for a replay and
+for a past step of REC, where the MP shown was the present one (`tt_layer.js` `stateOf`). A replay recorded before today shows "?" for both. Battles unchanged. Check: `tests/check_web_watch.py`.
+
 ### 2026-12-23 (CR-MEKBAY-FORCES) - Old unit names in the search, and MekBay forces with every kind of unit (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Still need a way to accept searches for the old names, and to interface with Mekbay force lists."
 OLD NAMES: a search is held against each of a unit's names on its own (`nameHit`, `lab.js`), with or without the squad's size as the old names had it ("(Sqd5)"), and the row says "was ...". Before, the words were looked for in all the old names run together. The Library list and the "All" list use the same test.
