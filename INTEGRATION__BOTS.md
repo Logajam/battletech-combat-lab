@@ -58,13 +58,28 @@ objective (Daniel, 2026-10-20):
 That is "damage I deal now plus damage I'll deal in the rest of my life". HP
 counts structure double (`MOVEMENT_STRUCTURE_WEIGHT`), damage on a side is
 weighted by how thin the armor there is (exposure), and a run or jump that
-forces a piloting roll pays its expected fall damage. The rates come from
+forces a piloting roll pays its expected fall damage. A VTOL, WiGE or hovercraft
+that turns at Flank speed pays for the sideslip it risks (2026-12-23, `slips.rs`,
+below). The rates come from
 `future_damage` (heat-limited expected damage, target at its best TMM) blended
 with what has actually happened so far in the battle.
 
 Which spots get scored: the Short Grid search (a 1-in-7 net of hexes, then
 uphill from the best). The unit that moves first scores each spot by the reply
 the enemy would actually make to it (two-ply).
+
+**Sideslips (2026-12-23, `slips.rs`, setting `BOTS_COUNT_SLIPS`).** The owner: "Skid would be handled like standing on the edge of the map in
+pushing distnace. Odds of instantly losing all of its hit points worth of damage to move that way in that hex.", and full price for "A skid that
+destroys the unit. since running into things also does that, as does going off the map." So each turn at Flank speed costs the odds of slipping as far
+as what ends the unit, times all it has left; a knock it lives through costs its damage; a slip over open ground costs nothing, and its hexes count
+for the TMM when the unit plans the rest of its move. The price is asked in the route search, which so goes round the risk where it can.
+
+| Bot | What a sideslip is to it |
+|---|---|
+| Gladiator | the price above |
+| Hydra | nothing yet (it reads the same score; its turn comes next) |
+| Princess, CASPAR | MegaMek's way: the chance of any failed roll times the "fall shame", wherever it is, and no move with less than a 75% chance of passing all its rolls. They hardly ever turn at Flank speed |
+| BTTT, Duke | nothing |
 
 **Legate (on by default in team battles).** At the start of each Movement
 Phase it runs an IF/THEN estimate of where every unit on both sides will move

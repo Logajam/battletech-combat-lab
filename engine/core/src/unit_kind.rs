@@ -766,7 +766,7 @@ pub fn toughness(m: &Mech, side: &str) -> f64 {
 
 /// What the bots' "life" (armor + weight x structure, all over) makes of a 'Mech beside the damage that really destroys it: 2.6 to 1, the average of
 /// a Locust, a Hunchback and an Atlas (same measurement). A vehicle's life is priced in the same coin, or it would look 2.6 times too frail.
-const LIFE_PER_DAMAGE: f64 = 2.6;
+pub(crate) const LIFE_PER_DAMAGE: f64 = 2.6;
 /// Its critical boxes and its pilot end a ProtoMech before its torso is shot away.
 const PROTO_FRAILTY: f64 = 0.8;
 
