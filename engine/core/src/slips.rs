@@ -34,9 +34,9 @@ pub struct Risk {
 const STUCK: f64 = 0.5;
 
 /// The bots that count slips. Duke stays as its author wrote it; Princess and CASPAR have MegaMek's own way (a roll that may fail is a fall that may
-/// happen, wherever it is); Hydra waits for its own turn.
+/// happen, wherever it is).
 fn counts(bot: &str) -> bool {
-    bot == "gladiator"
+    matches!(bot, "gladiator" | "hydra")
 }
 
 /// `mech_state::ground_limit`, with what a slip would cost this unit where its bot counts that.

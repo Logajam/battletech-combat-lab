@@ -854,6 +854,28 @@ No lance loses to any of them; the closest is still the capacitor lance v CASPAR
 **Lesson.** Judge a change that touches prices again if it was measured before this one. The calibration of S6 asked how well the Forecast calls the winner, and a
 whole step more or less hardly shows there; nobody had asked whether a price stays put. `a_scratch_does_not_turn_the_prices_over` (hydra.rs) asks now.
 
+### Sideslips (2026-12-23): built, on with the setting `BOTS_COUNT_SLIPS`
+
+The owner: "you can teach hydra however you'd like." Hydra already priced being pushed off the map by somebody else (the map edge, above), and nothing for flying off it itself:
+its risk read the same expected cost of a move's rolls as Gladiator, and that was nothing for whatever is no 'Mech. It lost about four craft in every ten battles that way.
+
+**What it does.** The price in `slips.rs` (`INTEGRATION__BOTS.md`, "Sideslips") goes into the spot's risk: the odds of a slip that ends the unit, times all it has left, times what a
+point of its life is worth in this battle (PRICES). That is the edge risk's own currency, so "I may be charged off from here" and "I may slip off on the way" are weighed alike, and the route
+search goes round either where it can. A slip over open ground costs nothing, and its hexes count for the TMM of what is left of the move.
+
+**Why this and not another way.** Four were possible. (1) Never turn at Flank near an edge: wrong wherever the trade is worth it, and blind to how far the slip carries and in which
+direction. (2) MegaMek's way, a penalty on any roll that may fail: it punishes the slips over open ground, which do no harm (Princess hardly turns at Flank for that reason).
+(3) The price with another weight, more careful or bolder than the odds. (4) The price as it is. (3) was measured against (4), each against the Hydra of before on the same dice, 288 battles each:
+
+| Weight on the price | Won - lost | Score |
+|---|---|---|
+| half | 174 - 107 | 62% (+-6) |
+| **as the odds say** | 176 - 102 | 63% (+-6) |
+| double | 176 - 100 | 63% (+-6) |
+
+Level, so there is nothing to tune, and the true odds stay. It is not made for an opponent: it reads the map and the dice, and nothing of what the enemy's bot does. Numbers against
+Gladiator and Princess: Change Record, CR-HYDRA-SLIPS.
+
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -878,6 +900,7 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | S6 calibration | done, two passes: `btsim --ledger`, `tools/hydra_calibrate.py` (fit, fit2); FOCUS 0 by default; structure weight tested, kept at 2 |
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
 | Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
+| Sideslips (2026-12-23) | built, setting `BOTS_COUNT_SLIPS` (all bots that count them), ON by default |
 | Fire from out of sight, artillery (2026-12-22) | built, switch `HYDRA_LOBBED`, ON by default |
 | Prices that hold still, waits played out (2026-12-22) | built, switches `HYDRA_FORECAST_EXACT` / `HYDRA_HOLDS`, ON by default |
 | Gear: stealth, shields, capacitors, mines (2026-12-22) | built, `hydra_gear.rs`, switches `HYDRA_STEALTH` / `HYDRA_SHIELD` / `HYDRA_CAPACITOR`, ON by default |
