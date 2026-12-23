@@ -1497,19 +1497,16 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
     // The options of every start, merged: one entry per (hex, facing, mode), the cheapest start's (the first on a tie). An entering unit
     // has several starts that can make the route (the owner, 2026-12-21: two edge hexes reach one hill hex and differ in the final facing).
     let mut reach: Vec<Value> = Vec::new();
-    let mut at: std::collections::HashMap<(String, String, String), usize> = Default::default();
+    let mut at: crate::fasthash::HashMap<(i64, i64, i64, &'static str), usize> = Default::default();
+    let mut onward = crate::drawn_route::Onward::after(b, &chains, back_reach);
     for (uw, chain) in &chains {
         let entered = uw.entered.is_some() as i64;
         let entry_gate = uw.entry_gate(b);
-        for e in crate::drawn_route::reach_back(b, uw, chain, back_reach) {
+        let cheaper = |(x, y, f): (i64, i64, i64), mode: &'static str, mp: i64| !at.get(&(x, y, f, mode)).is_some_and(|i| reach[*i]["mp"].as_i64().is_some_and(|m| m <= mp));
+        for e in onward.ends(b, uw, chain, &cheaper) {
             let (x, y, f) = e.state;
             let run = e.mode == "Run";
-            let key = (e.hex.to_string(), e.facing.to_string(), e.mode.to_string());
-            if let Some(&i) = at.get(&key) {
-                if reach[i]["mp"].as_i64().is_some_and(|m| m <= e.mp) {
-                    continue;
-                }
-            }
+            let key = (x, y, f, e.mode);
             let Some(opt) = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count + entered, e.mode, e.mp)]).into_iter().next() else { continue };
             let mut o = json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count + entered, "tmm": opt.tmm, "heat": opt.move_heat,
                         "psrs": e.walked.always_psrs + entry_gate.0 + if run { e.walked.run_psrs + entry_gate.1 } else { 0 }, "hazard": e.walked.hazard + entry_gate.2});

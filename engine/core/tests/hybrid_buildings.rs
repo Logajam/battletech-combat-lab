@@ -427,3 +427,17 @@ fn infernos_through_a_wall() {
     let b = duel((GRIFFIN, "0508"), (SUITS, "0504i"), board(&[("0504", MEDIUM, 2)]), &[]);
     assert_eq!(hybrid::walls(&b, 0, 1).map(|(s, inside)| (hybrid::through(6.0, s), inside)), Some((3, false)));
 }
+
+#[test]
+fn a_kept_reach_minds_the_men_who_have_since_gone_into_a_building() {
+    // the bots' guess at where a waiting tank could go is kept (`move_options::possible_ends`); the civilian building its own platoon enters meanwhile
+    // closes to it at once
+    let mut b = duel((TANK, "0605"), (PLATOON, "0101"), board(&[("0603", CIVILIAN, 1)]), &[]);
+    b.units[1].team = b.units[0].team.clone();
+    let there = parse_hex_label("0603").unwrap();
+    let goes = |b: &Battle| btsim_core::move_options::possible_ends(b, 0).0.iter().any(|s| btsim_core::hex_geometry::ground((s.0, s.1)) == there);
+    assert!(goes(&b), "a tank may drive into an empty one");
+    b.units[1].hex = Some(btsim_core::hex_geometry::inside_label("0603"));
+    assert!(!hybrid::own_men_inside(&b, 0).is_empty(), "the platoon is in it");
+    assert!(!goes(&b), "but not onto its own men");
+}
