@@ -1,0 +1,6 @@
+OLD
+STRESS 45 drags, opened wrongly 3, page busy only after a real half second 0: [{"down":0,"busy":2,"open":907},{"down":0,"busy":2,"open":904},{"down":0,"busy":4,"open":4139}]
+STRESS 45 drags, opened wrongly 0, page busy only after a real half second 0: []
+NEW
+STRESS 45 drags, opened wrongly 0, page busy only after a real half second 0: []
+STRESS 45 drags, opened wrongly 0, page busy only after a real half second 0: []
