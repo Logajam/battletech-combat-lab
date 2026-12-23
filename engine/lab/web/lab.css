@@ -226,11 +226,9 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 .branch .twig:hover .note { color: inherit; }
 .branch .sign { display: inline-block; width: 12px; text-align: center; font-family: var(--mono); }
 .branch .kids { margin-left: 18px; border-left: 1px dotted var(--shadow); padding-left: 4px; }
-/* the unit picker's type buttons (lab_types.js) */
-.ut-bar { flex: none; display: flex; flex-direction: column; gap: 4px; }
-.ut-types { display: flex; flex-wrap: wrap; gap: 2px; }
-.ut-type { flex: 1 1 auto; padding: 4px 6px; font: inherit; font-size: 12px; white-space: nowrap; background: var(--face); cursor: pointer; border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); }
-.ut-type[aria-selected="true"] { font-weight: bold; border-color: var(--dark) var(--light) var(--light) var(--dark); background: #d8d8d8; }
+/* the unit picker's Type menu and a vehicle's two filters stand in the row of the other filters (lab_types.js) */
+.ut-bar { display: contents; }
+.ut-bar[hidden], .ut-bar label[hidden] { display: none; }
 table.leaves { width: 100%; border-collapse: collapse; }
 table.leaves th { font-weight: normal; text-align: left; padding: 1px 4px; border-bottom: 1px solid var(--shadow); }
 table.leaves td { padding: 1px 4px; white-space: nowrap; }

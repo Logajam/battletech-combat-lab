@@ -4,8 +4,9 @@
 // idea"). `lab.vehicles` says that it is on; the units themselves are fetched the first time it is. A list entry with a `kind` is such a unit; `family` (vehicle, infantry, armor, proto) is missing for QuadVees and Land-Air 'Mechs,
 // which stand among the 'Mechs. INTEGRATION__UNIT_TYPES_SPEC_1.md, Tb.
 const UT = (() => {
-  // the type buttons, in the order of the list; `line` is a small drawing of the type for the list's first column
+  // the Type menu's choices, in the order of the list; `line` is a small drawing of the type for the list's first column
   const FAMILIES = [
+    { key: "", label: "All types" },
     { key: "mek", label: "'Mechs" },
     { key: "vehicle", label: "Vehicles", line: '<rect x="2" y="9" width="16" height="6" rx="2"/><rect x="6" y="5" width="8" height="4"/><rect x="13" y="6" width="6" height="1.6"/>' },
     { key: "infantry", label: "Infantry", line: '<circle cx="5" cy="6" r="1.8"/><rect x="3.6" y="8.4" width="2.8" height="7"/><circle cx="10" cy="6" r="1.8"/><rect x="8.6" y="8.4" width="2.8" height="7"/><circle cx="15" cy="6" r="1.8"/><rect x="13.6" y="8.4" width="2.8" height="7"/>' },
@@ -14,7 +15,15 @@ const UT = (() => {
   ];
   const MOTIVES = [["", "Any"], ["tracked", "Tracked"], ["wheeled", "Wheeled"], ["hover", "Hover"], ["VTOL", "VTOL"], ["WiGE", "WiGE"], ["naval", "Naval"], ["hydrofoil", "Hydrofoil"], ["submarine", "Submarine"]];
   const HULLS = [["", "Any"], ["combat", "Combat vehicles"], ["support", "Support vehicles"], ["trailer", "Trailers"]];
-  const pick = { family: "mek", motive: "", hull: "" };      // what the list shows; it opens on 'Mechs
+  const pick = { family: "mek", motive: "", hull: "", own: false };      // what the list shows; it opens on 'Mechs ("" = every type)
+  // the picker's Source changed (custom_units.js). A player's own units (`own`: an account alone, without the library) open on every type, so that none
+  // is missing from a short list; back at the library its own choice returns
+  let atLibrary = "mek";
+  function source(own) {
+    if (own === pick.own) return;
+    if (own) { atLibrary = pick.family; pick.family = ""; } else pick.family = atLibrary;
+    pick.own = own;
+  }
 
   // ---- Combined Arms on or off
   let others = null;         // the units it adds, once fetched
@@ -41,7 +50,7 @@ const UT = (() => {
     lab.teams.forEach((t) => { for (let i = t.units.length - 1; i >= 0; i--) if (entry(t.units[i]).kind) { t.units.splice(i, 1); removed(t, i); } });
     others = others || lab.units.filter((u) => u.kind); lab.units = lab.units.filter((u) => !u.kind);
     [...lab.byId].forEach(([id, u]) => { if (u.kind) lab.byId.delete(id); });
-    pick.family = "mek"; redraw();
+    atLibrary = "mek"; pick.family = pick.own ? "" : "mek"; redraw();
   }
   function list(units) {
     units.forEach((u) => { if (!lab.byId.has(u.id)) { lab.units.push(u); lab.byId.set(u.id, u); } });
@@ -73,7 +82,7 @@ const UT = (() => {
   function facts(text) {
     const type = tag(text, "UnitType").toLowerCase(), motion = tag(text, "motion_type"), f = type === "infantry" ? "infantry" : type === "battlearmor" ? "armor" : /^proto/.test(type) ? "proto" : "vehicle";
     const word = MOTIVES.map((m) => m[0]).find((m) => m && m.toLowerCase() === motion.toLowerCase());
-    return { family: f, kind: f === "vehicle" ? word || "tracked" : { infantry: "infantry", armor: "battle armor", proto: "protomech" }[f], hull: /<trailer>/i.test(text) ? "trailer" : "", chassis: tag(text, "Name"), model: tag(text, "Model"), tons: f === "vehicle" || f === "proto" ? +tag(text, "tonnage") || null : null };
+    return { family: f, kind: f === "vehicle" ? word || "tracked" : { infantry: "infantry", armor: "battle armor", proto: "protomech" }[f], hull: f !== "vehicle" ? "" : /<trailer>/i.test(text) ? "trailer" : type.includes("support") ? "support" : "combat", chassis: tag(text, "Name"), model: tag(text, "Model"), tons: f === "vehicle" || f === "proto" ? +tag(text, "tonnage") || null : null };
   }
 
   // the second skill's name: TW's Driving for a vehicle, Anti-'Mech for infantry; null where it has none to use
@@ -96,24 +105,38 @@ const UT = (() => {
     return `<span class="grip">&#8942;&#8942;</span><svg class="cls cls-${c}" viewBox="0 0 20 20" role="img" aria-label="${esc(what)}"><title>${esc(what)}</title>${f.line}</svg>`;
   }
 
-  // ---- the picker: the type buttons over the one list, and a vehicle's two filters
+  // ---- the picker: the Type menu beside Name and Source (the owner, 2026-12-23: "would probably fit better as a drop down menu"), and a vehicle's two filters. Each choice says how many units of the Source it holds, and one that
+  // could match nothing is greyed out
+  const fits = (u, f, motive, hull) => { const e = entry(u); return !f || (family(u) === f && (f !== "vehicle" || ((!motive || e.kind === motive) && (!hull || e.hull === hull)))); };
+  const shown = (u) => !lab.vehicles || fits(u, pick.family, pick.motive, pick.hull);
+  // a vehicle of which only the list is known (Mordel.Net's does not say how it moves): its file must be read before these filters can judge it
+  const unread = (u) => family(u) === "vehicle" && entry(u).kind === undefined && !u.bad;
+  const needsRead = () => lab.vehicles && pick.family === "vehicle" && !!(pick.motive || pick.hull);
   function drawBar() {
     let bar = $("ut-bar");
     if (!lab.vehicles) { if (bar) bar.remove(); return; }
     if (!bar) {
-      bar = document.createElement("div"); bar.id = "ut-bar"; bar.className = "ut-bar";
-      $("browser").prepend(bar);
-      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-family]"); if (!b) return; pick.family = b.dataset.family; lab.picked.clear(); $("ub-class").value = ""; pickedChanged(); });
-      bar.addEventListener("change", (e) => { if (e.target.dataset.utf) { pick[e.target.dataset.utf] = e.target.value; drawBrowser(); } });
+      const sel = (key, label, list) => `<label>${label} <select data-utf="${key}">${list.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>`;
+      bar = document.createElement("span"); bar.id = "ut-bar"; bar.className = "ut-bar";
+      bar.innerHTML = sel("family", "Type", FAMILIES.map((f) => [f.key, f.label])) + sel("motive", "Moves as", MOTIVES) + sel("hull", "Kind", HULLS);
+      $("ub-class").closest("label").before(bar);
+      bar.addEventListener("change", (e) => { const s = e.target; if (s.dataset.utf === "family") choose(s.value); else { pick[s.dataset.utf] = s.value; drawBrowser(); } });
     }
-    const sel = (key, label, list) => `<label>${label} <select data-utf="${key}">${list.map(([v, l]) => `<option value="${v}"${v === pick[key] ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
-    const html = `<div class="ut-types" role="tablist" aria-label="Unit type">${FAMILIES.map((f) => `<button type="button" class="ut-type" role="tab" data-family="${f.key}" aria-selected="${f.key === pick.family}">${f.label}</button>`).join("")}</div>` +
-      (pick.family === "vehicle" ? `<div class="filters">${sel("motive", "Moves as", MOTIVES)}${sel("hull", "Kind", HULLS)}</div>` : "");
-    if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
+    const CU = window.CU, units = CU && CU.active() ? CU.pool() : lab.units, n = { "": units.length }, unsure = units.some(unread);
+    bar.hidden = !!(CU && CU.active() && CU.forces());                       // a list of saved forces has no types
+    for (const u of units) n[family(u)] = (n[family(u)] || 0) + 1;
+    const at = (key) => bar.querySelector(`[data-utf="${key}"]`);
+    for (const o of at("family").options) { const f = FAMILIES.find((x) => x.key === o.value), text = `${f.label} (${n[f.key] || 0})`;
+      if (o.textContent !== text) o.textContent = text;       // (written only when it changed: an account that is loading redraws this once a second)
+      o.disabled = !n[f.key] && f.key !== pick.family; }
+    at("family").value = pick.family;
+    const vehicles = pick.family === "vehicle" ? units.filter((u) => family(u) === "vehicle") : [];
+    for (const key of ["motive", "hull"]) { const s = at(key); s.value = pick[key]; s.closest("label").hidden = pick.family !== "vehicle";
+      for (const o of s.options) o.disabled = !unsure && !!o.value && o.value !== pick[key] && !vehicles.some((u) => (key === "motive" ? fits(u, "vehicle", o.value, pick.hull) : fits(u, "vehicle", pick.motive, o.value))); }
     // weight classes are a 'Mech's and a vehicle's
-    $("ub-class").closest("label").hidden = !["mek", "vehicle"].includes(pick.family);
+    $("ub-class").closest("label").hidden = !["", "mek", "vehicle"].includes(pick.family);
   }
-  const shown = (u) => !lab.vehicles || (family(u) === pick.family && (pick.family !== "vehicle" || ((!pick.motive || u.kind === pick.motive) && (!pick.hull || u.hull === pick.hull))));
+  function choose(f) { pick.family = f; lab.picked.clear(); if (window.CU) window.CU.untick(); $("ub-class").value = ""; pickedChanged(); }
   // how it moves, for the list's Move column and the record sheet: a vehicle's Cruise and Flank are a 'Mech's Walk and Run
   const move = (u) => (family(u) === "vehicle" ? `${u.walk ?? ""}/${u.walk != null ? Math.ceil(u.walk * 1.5) : ""}${u.jump ? `/${u.jump}` : ""}` : family(u) === "mek" || family(u) === "proto" ? `${u.walk ?? ""}/${u.walk != null ? Math.ceil(u.walk * 1.5) : ""}/${u.jump ?? ""}` : `${u.walk ?? ""}/${u.jump ?? ""}`);
 
@@ -178,5 +201,5 @@ const UT = (() => {
       ${(e.warnings || []).map((w) => `<p class="note">${esc(w.replace(/^NOTE: /, ""))}</p>`).join("")}`;
   }
 
-  return { atStart, sync, mayChange, turnOn, newcomer, suits, bv, suitRow, suitsOut, entry, family, isBlk, facts, skill2, weight, icon, drawBar, shown, move, aboardOut, aboardIn, removed, berthRows, teamRows, sheet, pick };
+  return { atStart, sync, mayChange, turnOn, newcomer, suits, bv, suitRow, suitsOut, entry, family, isBlk, facts, skill2, weight, icon, drawBar, shown, move, aboardOut, aboardIn, removed, berthRows, teamRows, sheet, pick, source, unread, needsRead };
 })();

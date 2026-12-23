@@ -111,3 +111,13 @@ fn a_vehicle_save_round_trips_and_a_mech_save_has_no_new_field() {
 fn an_unknown_side_is_loud() {
     btsim_core::hit_location::table_for("above");
 }
+
+/// MegaMek still reads the older words for a tank and a ProtoMech (MekFileParser.java), so a file from another program that says them is read too.
+#[test]
+fn the_older_words_for_a_type_are_read() {
+    let tank = include_str!("vehicles/vedette.blk");
+    assert_eq!(load(&tank.replace("Tank", "Surface")).mass, load(tank).mass);
+    let proto = include_str!("vehicles/centaur.blk");
+    assert!(proto.contains("ProtoMek"));
+    assert!(load(&proto.replace("ProtoMek", "ProtoMech")).proto().is_some());
+}

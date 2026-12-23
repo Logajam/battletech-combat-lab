@@ -14,7 +14,7 @@
 // mekbay_units.json (tools/make_mekbay_units.py, from MekBay's public catalog) turns into names that are matched against the Lab's own
 // unit list; its custom designs travel inside the force record (deflated JSON); a pilot is crew[0] ({g, p}, defaults 4 and 5).
 // Mordel's limits: 120 points a minute per key, a unit list page or a unit file costs 1; a 429 answer says how long to wait.
-// The API has no name search, so only the player's OWN mechs are listed (type=bm,im&owner=me, one or two pages) and searched here; searching all of
+// The API has no name search, so only the player's OWN units are listed (type=bm,im,cv,pm&owner=me, one or two pages) and searched here; searching all of
 // Mordel.Net is switched off (Daniel, 2026-12-02: input and token overload) and a single unit is added by its id or its web address instead.
 // ACCOUNTS (Daniel, 2026-12-02): Mordel.Net and MekBay are two sections, both active at once; both lists load by themselves when the page opens
 // (at most once a day each; "Refresh now" per account) and appear in the Add units picker under its Source choice.
@@ -71,18 +71,27 @@
       return asText ? r.text() : r.json();
     }
   }
-  // every mechs' summary (BattleMechs and IndustrialMechs), a page of up to 1000 at a time; scope "mine" = the key owner's own units
-  // at every privacy level. Combat vehicles and ProtoMechs come as .blk files, which the engine does not play yet.
+  // every unit's summary, a page of up to 1000 at a time; scope "mine" = the key owner's own units at every privacy level. All four types that Mordel.Net has:
+  // BattleMechs and IndustrialMechs (.mtf files), combat vehicles and ProtoMechs (.blk files). Those two are always asked for and kept, and shown only with
+  // Combined Arms on (`moUnits`), so that the page can say how many it leaves out (until 2026-12-23 it asked for 'Mechs alone and said nothing).
+  const MORDEL_TYPES = { bm: "'Mech", im: "'Mech", cv: "vehicle", pm: "ProtoMech" };
+  const MORDEL_FAMILY = { cv: "vehicle", pm: "proto" };
   async function mordelList(scope, key, progress) {      // scope is always "mine" now (see the header)
     let cursor = null; const out = [];
     do {
-      const d = await mordelGet(`/units?type=bm,im&limit=1000${scope === "mine" ? "&owner=me" : ""}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, key);
-      for (const u of d.units) out.push({ t: u.unit_type_short, id: u.id, name: u.name, tons: u.tons, bv: u.battle_value, by: u.designer, priv: u.privacy, canon: u.canon, upd: u.updated || u.created });
+      const d = await mordelGet(`/units?type=${Object.keys(MORDEL_TYPES).join(",")}&limit=1000${scope === "mine" ? "&owner=me" : ""}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, key);
+      for (const u of d.units) out.push({ t: u.unit_type_short, ...(MORDEL_FAMILY[u.unit_type_short] ? { family: MORDEL_FAMILY[u.unit_type_short], blk: true } : {}), id: u.id, name: u.name, tons: u.tons, bv: u.battle_value, by: u.designer, priv: u.privacy, canon: u.canon, upd: u.updated || u.created });
       cursor = d.next_cursor; progress(out.length);
     } while (cursor);
     return out;
   }
-  // a unit's .mtf text (cached by the unit's update time, so a unit is fetched once until its designer changes it)
+  // what is shown of the account: all of it with Combined Arms on, the 'Mechs alone with it off; and a list's units in words ("40 'Mechs, 17 vehicles")
+  const moUnits = () => A.mordel.rows.filter((u) => !u.blk || lab.vehicles);
+  function inWords(rows) {
+    const n = {}; for (const u of rows) { const w = MORDEL_TYPES[u.t] || "unit"; n[w] = (n[w] || 0) + 1; }
+    return Object.entries(n).map(([w, k]) => `${k} ${w}${k === 1 ? "" : "s"}`).join(", ") || "no units";
+  }
+  // a unit's file text, .mtf or .blk (cached by the unit's update time, so a unit is fetched once until its designer changes it)
   async function mordelFile(u, key) {
     const ck = `mordel:${u.t}:${u.id}:${u.upd}`;
     const hit = await kvGet(ck);
@@ -325,7 +334,7 @@
     if (!u || !u.ok) return { error: (u && u.why) || (r && r.error) || "the engine could not read this unit" };
     const name = (u.name || "").trim() || src;
     const id = `custom:${src}`;
-    if (UT.isBlk(text)) { if (!lab.vehicles) return { error: "only 'Mech files (.mtf) can be added" }; return { entry: { ...modifiedEntry(text, id, 4, 5, { bv: u.bv, custom: true, src }), ...(u.men != null ? { men: u.men, bvs: u.bvs } : {}), anti_mech: u.anti_mech }, warnings: u.warnings || [] }; }
+    if (UT.isBlk(text)) { if (!lab.vehicles) return { error: "it is not a 'Mech, and Combined Arms is off" }; return { entry: { ...modifiedEntry(text, id, 4, 5, { bv: u.bv, custom: true, src }), ...(u.men != null ? { men: u.men, bvs: u.bvs } : {}), anti_mech: u.anti_mech }, warnings: u.warnings || [] }; }
     return { entry: { id, base: id, name, tons: u.tons, bv: u.bv, gunnery: 4, piloting: 5, mtf: text, custom: true, src }, warnings: u.warnings || [] };
   };
 
@@ -338,8 +347,17 @@
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
   // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
-  const libRows = () => (lab.units || []).filter((u) => u.ok && UT.shown(u)).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, also: u.also, canon: true, priv: "public" }));
-  const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...mbUnits(), ...libRows()].filter(UT.shown) : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? mbUnits() : S.src === "mekbay-forces" ? A.mekbay.forces : []);
+  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, also: u.also, canon: true, priv: "public" }));
+  // `pool`: every unit of the Source; `rowsOf`: those of the type chosen (lab_types.js). A Mordel.Net row is judged with what its file said, once read (`factsOf`)
+  const pool = () => (S.src === "all" ? [...moUnits(), ...mbUnits(), ...libRows()] : S.src === "mordel" ? moUnits() : S.src === "mekbay-units" ? mbUnits() : S.src === "mekbay-forces" ? A.mekbay.forces : []);
+  const known = (u) => (u.blk && u.kind === undefined && factsOf(u) ? { ...factsOf(u), ...u } : u);
+  const rowsOf = () => (S.src === "mekbay-forces" ? pool() : pool().filter((u) => UT.shown(known(u))));
+  // the units a Source has that only Combined Arms brings, in words ("" = none)
+  function hiddenWords(src) {
+    if (lab.vehicles) return "";
+    const mo = src === "all" || src === "mordel" ? A.mordel.rows.filter((u) => u.blk) : [], mb = src === "all" || src === "mekbay-units" ? A.mekbay.units.filter((u) => u.blk).length : 0;
+    return [mo.length ? `${inWords(mo)} from Mordel.Net` : "", mb ? `${mb} custom unit${mb === 1 ? "" : "s"} from MekBay` : ""].filter(Boolean).join(", ");
+  }
 
   // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
   // not only the status line inside the accounts dialog (which is closed). It stays until a load works or Refresh is pressed.
@@ -350,22 +368,23 @@
   async function loadMordel(force) {
     const key = keyMo(), a = A.mordel;
     if (!key) { a.rows = []; a.at = 0; a.err = ""; changed(); return; }
+    // (`all`: the list was asked for with the vehicles and ProtoMechs in it. One kept from before that is shown, and asked for again at once)
     const c = await kvGet("mordel-list:mine");
-    const mine = c && c.rows && c.key === key;
+    const mine = c && c.rows && c.key === key, whole = mine && c.all;
     if (mine && !a.rows.length) { a.rows = c.rows; a.at = c.at; changed(); }
     if (a.busy) return;                                   // one load at a time
     // ONCE A DAY (Daniel, 2026-12-04: "only update their unit lists once a day when the website is accessed ... no continuous checks"): the day
     // counts from the last ATTEMPT, a failed one too (a failed load used to be tried again at every visit); Refresh forces a new one
     const tried = await kvGet("mordel-try");
     if (window.LOG) window.LOG("load", `mordel force=${!!force} lastTry=${tried ? Math.round((Date.now() - tried.at) / 60000) + " min ago" : "never"} cached=${!!mine}`);
-    if (!force && tried && tried.key === key && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("Mordel.Net", tried.err); changed(); } return; }
-    if (!force && mine && Date.now() - c.at < DAY) return;
-    await kvSet("mordel-try", { at: Date.now(), key });
+    if (!force && tried && tried.all && tried.key === key && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("Mordel.Net", tried.err); changed(); } return; }
+    if (!force && whole && Date.now() - c.at < DAY) return;
+    await kvSet("mordel-try", { at: Date.now(), key, all: true });
     a.busy = true; a.err = ""; quiet("Mordel.Net"); changed();
     try {
-      const rows = await mordelList("mine", key, (n) => { a.msg = `${n} mechs so far`; changed(); });
-      a.rows = rows; a.at = Date.now(); await kvSet("mordel-list:mine", { at: a.at, rows, key });
-    } catch (e) { a.err = e.message; loud("Mordel.Net", e.message); await kvSet("mordel-try", { at: Date.now(), key, err: e.message }); } finally { a.busy = false; a.msg = ""; changed(); }
+      const rows = await mordelList("mine", key, (n) => { a.msg = `${n} units so far`; changed(); });
+      a.rows = rows; a.at = Date.now(); await kvSet("mordel-list:mine", { at: a.at, rows, key, all: true });
+    } catch (e) { a.err = e.message; loud("Mordel.Net", e.message); await kvSet("mordel-try", { at: Date.now(), key, all: true, err: e.message }); } finally { a.busy = false; a.msg = ""; changed(); }
   }
   async function loadMekbay(force) {
     const id = idMb(), a = A.mekbay;
@@ -396,22 +415,22 @@
   function changed() {
     const mo = A.mordel, mb = A.mekbay;
     if (window.LOG) window.LOG("changed", `mordel busy=${mo.busy} rows=${mo.rows.length} | mekbay busy=${mb.busy} units=${mb.units.length} | ${mb.msg || mo.msg || ""}`);
-    el("mo-status").textContent = !keyMo() ? "Not linked." : mo.busy ? `Linked. Loading your mechs (${mo.msg || "asking Mordel.Net"})...` : mo.err ? `Linked. ${mo.err}` : `Linked: ${mo.rows.length} of your mechs, ${when(mo.at)}.`;
+    el("mo-status").textContent = !keyMo() ? "Not linked." : mo.busy ? `Linked. Loading your units (${mo.msg || "asking Mordel.Net"})...` : mo.err ? `Linked. ${mo.err}` : `Linked: ${inWords(moUnits())}, ${when(mo.at)}.`;
     el("mb-status").textContent = !idMb() ? "Not linked." : mb.busy ? `Linked. Checking MekBay (${mb.msg || "connecting"})...` : mb.err ? `Linked. ${mb.err}` : `Linked: ${mbUnits().length} custom ${lab.vehicles ? "units" : "mechs"} and ${mb.forces.length} saved forces, ${when(mb.at)}.`;
     el("mo-refresh").disabled = !keyMo() || mo.busy; el("mb-refresh").disabled = !idMb() || mb.busy;
     el("mo-forget").disabled = !keyMo(); el("mb-forget").disabled = !idMb();
     el("mo-add").disabled = !keyMo();
-    el("cu-notes").textContent = [...mb.skipped, ...(mbUnits().length < mb.units.length ? [`${mb.units.length - mbUnits().length} custom design${mb.units.length - mbUnits().length === 1 ? "" : "s"} (.blk) not shown: not a 'Mech, and Combined Arms is off.`] : []), ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
+    el("cu-notes").textContent = [...mb.skipped, ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
     // the picker's Source choice: the Library, and each account that is linked
     const opts = [["library", "Library"]];
     if (keyMo() || idMb()) opts.unshift(["all", "All (Library and my accounts)"]);
-    if (keyMo()) opts.push(["mordel", `Mordel.Net: my mechs (${mo.rows.length})`]);
+    if (keyMo()) opts.push(["mordel", `Mordel.Net: my units (${moUnits().length})`]);
     if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mbUnits().length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
     const sel = el("ub-source");
     // `changed` runs on every progress tick of an account's load (about once a second): the Source list is rebuilt only when its text changed, and
     // never while it is open (a rebuild closes an open drop-down, so the player could not pick a source), and the list below keeps its scroll
     const html = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
-    if (html === S.optHtml) { if (S.src !== "library") draw(); return; }
+    if (html === S.optHtml) { draw(); return; }
     if (document.activeElement === sel) return;       // its blur runs `changed` again
     S.optHtml = html; sel.innerHTML = html;
     if (!opts.some(([v]) => v === S.src)) S.src = "library";   // "All" only exists while an account is linked
@@ -420,9 +439,10 @@
   }
   function showSource() {
     const lib = S.src === "library";
+    UT.source(!lib && S.src !== "all");
     el("ub-lib").hidden = !lib; el("cu-wrap").hidden = lib;
     el("cu-count").textContent = ""; el("cu-status").textContent = lib ? "" : el("cu-status").textContent;
-    if (!lib) draw();
+    if (!lib) draw(); else if (lab.vehicles && lab.teams.length) drawBrowser();     // (the library's list may be another type's again)
     if (typeof drawAddTo === "function") drawAddTo();
   }
   // ---- what the engine reads from a linked unit's file, for the advanced search (kept by the file's update stamp, so a changed design is read again)
@@ -464,7 +484,9 @@
     return f.chassis ? { unit: f.chassis, model: f.model || "" } : { unit: u.name, model: "" };
   };
   function draw() {
+    more();
     if (S.src === "library") return;
+    UT.drawBar();
     const forces = S.src === "mekbay-forces", all = rowsOf();
     const words = nameWords(el("ub-name").value), cls = el("ub-class").value;
     ["Type", forces ? "Force" : "Unit", forces ? "" : "Model", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
@@ -476,7 +498,9 @@
     const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
     const named = all.filter((u) => nameHit(u, words) !== null && (!cls || forces || classOf(u.tons) === cls));
     const hit = named.filter(advOk);
-    if (!forces && typeof advNeedsFacts === "function" && advNeedsFacts()) wantFacts(named.filter((u) => u.t !== "lib" && !factsOf(u)));
+    // files to read: for the advanced search, and for a vehicle's Moves as and Kind, which Mordel.Net's list does not give
+    if (!forces) wantFacts([...(typeof advNeedsFacts === "function" && advNeedsFacts() ? named.filter((u) => u.t !== "lib" && !factsOf(u)) : []),
+      ...(UT.needsRead() ? pool().filter((u) => !factsOf(u) && UT.unread(u) && nameHit(u, words) !== null) : [])]);
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
     const wrap = el("cu-wrap"), top = wrap.scrollTop;      // the list keeps its place when it is redrawn (a load's progress, a row picked)
     // the same rows as the last draw (a load's progress tick changes only the status line): leave the table alone, so it can be scrolled
@@ -513,7 +537,11 @@
     }
     wrap.scrollTop = top;
     }
-    el("cu-count").textContent = all.length ? `${hit.length} of ${all.length} ${forces ? "forces" : "mechs"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : (forces ? "No saved forces." : "Nothing loaded for this source yet.");
+    el("cu-count").textContent = all.length ? `${hit.length} of ${all.length} ${forces ? "forces" : "units"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : (forces ? "No saved forces." : pool().length ? `0 of ${pool().length} units` : "Nothing loaded for this source yet.");
+  }
+  // the line and the button for the units that only Combined Arms brings: under the picker's list and in the accounts window
+  function more() {
+    for (const [id, src] of [["cu-more", S.src], ["cu-more2", "all"]]) { const w = hiddenWords(src), box = el(id); box.hidden = !w; box.firstElementChild.textContent = `Not shown, because Combined Arms is off: ${w}.`; }
   }
 
   // ---- adding rows to the team the picker is open for
@@ -574,7 +602,7 @@
   }
   async function addSelected() {
     const team = lab.teams[lab.addTo]; if (!team || S.busy) return;
-    const picks = rowsOf().filter((u) => S.sel.has(rowKey(u)));
+    const picks = pool().filter((u) => S.sel.has(rowKey(u)));      // ticked rows count whatever the filters show now
     S.busy = true;
     let r;
     try {
@@ -596,7 +624,8 @@
     const team = lab.teams[lab.addTo], p = parseMordelUnit(el("mo-one").value);
     if (!team) return;
     if (!p) { el("cu-notes").textContent = "That is not a Mordel.Net unit id or address (a number, or an address with ut= and id=)."; return; }
-    if (p.ut !== "bm" && p.ut !== "im") { el("cu-notes").textContent = "Only BattleMechs (bm) and IndustrialMechs (im) can be added here; vehicles and ProtoMechs are not played yet."; return; }
+    if (!MORDEL_TYPES[p.ut]) { el("cu-notes").textContent = `Mordel.Net has no unit type "${p.ut}" (bm, im, cv or pm).`; return; }
+    if (MORDEL_FAMILY[p.ut] && !lab.vehicles && !(confirm(`That is a ${MORDEL_TYPES[p.ut]}, not a 'Mech. Switch Combined Arms on (Options tab) and add it?`) && await UT.turnOn())) { el("cu-notes").textContent = "Not added: Combined Arms is off."; return; }
     el("mo-add").disabled = true; el("cu-notes").textContent = "Fetching the unit from Mordel.Net...";
     try {
       const text = await mordelGet(`/units/${p.ut}/${p.id}/files/megamek`, keyMo(), true);
@@ -634,12 +663,13 @@
     el("mb-add").addEventListener("click", addLink);
     el("mb-one").addEventListener("keydown", (e) => { if (e.key === "Enter") addLink(); });
     el("mb-forget").addEventListener("click", () => { setKey("", KEY_MB); el("mb-id").value = ""; Object.assign(A.mekbay, { units: [], forces: [], skipped: [], as: 0, at: 0, err: "" }); changed(); el("cu-notes").textContent = "The user id is forgotten here."; });
+    for (const id of ["cu-more", "cu-more2"]) el(id).querySelector("button").addEventListener("click", () => UT.turnOn());
     // the picker
     el("ub-source").addEventListener("change", () => { S.src = el("ub-source").value; S.sel.clear(); showSource(); });
     el("ub-source").addEventListener("blur", () => changed());       // a rebuild held back while the list was open
     el("ub-name").addEventListener("input", draw);
     el("ub-class").addEventListener("change", draw);
-    window.CU = { weaponNames: () => [...FACTS.values()].flatMap((f) => (f.weapons || []).map((w) => w[0])), redraw: draw, refresh: changed, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
+    window.CU = { weaponNames: () => [...FACTS.values()].flatMap((f) => (f.weapons || []).map((w) => w[0])), redraw: draw, refresh: changed, active: () => S.src !== "library", forces: () => S.src === "mekbay-forces", pool: () => pool().map(known), untick: () => S.sel.clear(), count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
     changed();
     // BOTH accounts load by themselves when the page opens, at most once a day each (the saved list is shown at once); not in the demo
     if (!window.LAB_DEMO) { loadMordel(false); loadMekbay(false); }

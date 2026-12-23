@@ -163,11 +163,12 @@ fn fire_control_of(key: &str) -> Option<i64> {
 pub fn parse_blk(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, String> {
     let unit_type = first(text, "UnitType").ok_or("no <UnitType> in the file")?;
     let support = match unit_type.as_str() {
-        "Tank" | "VTOL" => false,
+        // (MegaMek reads the older words for a tank and a ProtoMech too, MekFileParser.java: other programs' files may still say them)
+        "Tank" | "VTOL" | "Naval" | "Surface" | "Hydrofoil" => false,
         "SupportTank" | "SupportVTOL" | "LargeSupportTank" => true,
         "Infantry" => return crate::infantry::parse_platoon(db, text, out),
         "BattleArmor" => return crate::infantry::parse_suits(text, out),
-        "ProtoMek" => return crate::proto::parse(db, text, out),
+        "ProtoMek" | "ProtoMech" => return crate::proto::parse(db, text, out),
         other => return Err(format!("units of type {} are not modelled yet", other)),
     };
     let motion = first(text, "motion_type").ok_or("no <motion_type> in the file")?;

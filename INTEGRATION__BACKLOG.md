@@ -618,6 +618,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-mordel-vehicles) MORDEL VEHICLES, PICKER FILTERS 2026-12-23**: `custom_units.js` `pool` / `known` / `hiddenWords`, `lab_types.js` `drawBar` / `source` (does any Source still leave units out without a word?); Change Record CR-MORDEL-VEHICLES, CR-TYPE-MENU.
 - **(cr-tro-hd-models-2) WHITWORTH, SPIDER, STALKER, URBANMECH HD 2026-12-23**: `tools/lowpoly_hd_tro2.py`; `lowpoly_articulate.py` `overlaps` (does testing only pairs that move apart miss anything?); Change Record CR-TRO-HD-MODELS-2.
 - **(cr-modify) MODIFY, AND CHANGING YOUR MIND 2026-12-23**: `tt_layer.js` `origin` / `makeBranch` / `abandon` / `backToEnd` (is there a way out of a new timeline that loses part of the battle, or a saved game?), `play.js` `api` (every query queued); Change Record CR-MODIFY.
 - **(cr-private-model-scripts) MODEL SCRIPTS PRIVATE 2026-12-23**: `tools/publish_public.py` `PRIVATE_PATHS`; Change Record CR-PRIVATE-MODEL-SCRIPTS.
@@ -942,6 +943,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-23, CR-MORDEL-VEHICLES; needs the site published) Try: Combined Arms on, your real Mordel.Net account, Refresh now: are all your tanks there, and does each go into a team? Any note on a Battle Value that differs from Mordel's, or an item the engine does not know, is worth reporting. The Type menu on a phone.
 - (2026-12-23, CR-MEKBAY-FORCES; needs the site published) Try: a MekBay force of yours with vehicles, infantry or battle armor in it; a MekBay share link pasted into the MekBay box (Menu, custom units); a search for a unit's old name.
 - (2026-12-23, CR-COMBINED-ARMS; needs the site published) Try: Combined Arms on and off again; look through the Infantry and Battle Armor lists for names that still say the same thing twice, or a unit you miss (its old name still finds the one that stands for it); a squad of 1 and of 6 suits in the Configure window.
 - (2026-12-23, CR-UNIT-TYPES-PAGE; needs the site published, then Options, Combined Arms on) Try: a tank, a helicopter, a transport with a platoon aboard, battle armor and a ProtoMech; the up / down arrows by a helicopter (tap = 1, hold = runs), Land there, Unload; the pictures' size and look; three units in one hex.
