@@ -66,7 +66,7 @@ function syncTabletop() {
   const live = S.units.filter(PT.onMap);
   const gs = ghostSpot();
   MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: PT.stands(u) ? u.facing : torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id, ...PT.piece(u) }))
-    .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true, ...PT.ghost(gs.u) }] : []));
+    .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true, ...PT.ghost(gs.u, gs.hex) }] : []));
   MV.setOccupied(live.map((u) => u.hex));
   const f = live.map((u) => ({ label: u.hex, up: 24 })); if (S.path) for (const st of S.path) f.push({ label: st.hex, up: 12 }); if (S.dest) f.push({ label: S.dest, up: 12 });
   MV.setFocus(f);
