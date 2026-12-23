@@ -151,6 +151,11 @@ pub type Yielded = (StateKey, i64, f64);
 
 pub fn movement_options_snap(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, backward: bool, notes: &mut PathNotes) -> Vec<Yielded> {
     let mut states = movement_options_all(b, u, standup_mp, entry_edge, backward, notes);
+    let men = crate::hybrid_buildings::own_men_inside(b, u);
+    if !men.is_empty() {
+        let here = b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok());
+        states.retain(|st| Some((st.0 .0, st.0 .1)) == here || !men.contains(&(st.0 .0, st.0 .1)));
+    }
     if entry_edge.is_none() && standup_mp.is_none() && crate::withdrawal::on(b) {
         let m = &b.units[u];
         states = crate::withdrawal::allowed(b, u, states, compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u));
@@ -274,6 +279,11 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
             let k = (x, y, facing, fc, "Jump", jump_mp);
             note_landing(b, &k, &level_limit, notes);
             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+        }
+        for ((x, y), fc) in crate::hybrid_buildings::jump_ins(b, u, (sx, sy), jump_mp) {
+            let k = (x, y, start_facing, fc, "Jump", jump_mp); // (infantry has no facing)
+            notes.hazard.insert(k, crate::hybrid_buildings::jump_in_hazard(b, u, (x, y)));
+            out.push((k, 0, notes.hazard[&k]));
         }
         for facing in (0..6).filter(|f| !afoot && (!boosters || *f == start_facing)) {
             let k = (sx, sy, facing, 0, "Jump", 1);

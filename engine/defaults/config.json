@@ -118,6 +118,7 @@
  "SIMULTANEOUS_ATTACKS": false,
  "PASSIVE_BUILDINGS": true,
  "CORE_BUILDINGS": false,
+ "HYBRID_BUILDINGS": false,
  "BUILDING_CLASSES": "strength",
  "LEVEL_1_FOLIAGE": true,
  "INITIATIVE_DIE": false,

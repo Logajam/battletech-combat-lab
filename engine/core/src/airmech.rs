@@ -248,7 +248,7 @@ fn boxed_in(b: &Battle, u: UnitId) -> bool {
     for _ in 0..turn_mode(m, ms::compute_running_mp(m)).max(1) {
         let Some(next) = ma::neighbour(&at, dir) else { return true };
         let Some(to) = b.board.hexes.get(&next) else { return true };
-        if taken(&next) || crate::flight::skim_cost(b.board.hexes.get(&at), to, false).is_none() {
+        if taken(&next) || crate::flight::skim_cost(b.board.hexes.get(&at), to, false, false).is_none() {
             return true;
         }
         at = next;

@@ -109,7 +109,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     const L = svg.querySelectorAll('g')[1]; return { kids: MV.layers.fx.children.length, anims: MV.layers.fx.querySelectorAll('animate,animateTransform').length, text: MV.layers.fx.textContent }; });
   ok(sp.kids === 3 && sp.anims > 20, 'three sprites with animation on the flat map: ' + JSON.stringify(sp));
   ok(/15/.test(sp.text), 'the minefield shows its damage box (3 clusters x 5 = 15)');
-  const zs = await page.evaluate(() => { const vis = (c) => [...MV.layers.fx.querySelectorAll(c)].some((e) => e.style.display !== 'none'); MV.setDetail(); const a = [vis('.mine-det'), vis('.mine-sym')]; return { a, k: MV.k() }; });
+  const zs = await page.evaluate(() => { const vis = (c) => [...MV.layers.fx.querySelectorAll(c)].some((e) => e.style.display !== 'none'); MV.setEffects({ mines: [[Object.keys(S.board.hexes)[41], 3]] }); MV.setDetail(); const a = [vis('.mine-det'), vis('.mine-sym')]; return { a, k: MV.k() }; });
   ok(zs.a[0] !== zs.a[1], 'a minefield shows either its detail or its hazard symbol, never both: ' + JSON.stringify(zs));
   await page.evaluate(() => MV.setEffects({ fires: [], mines: [], smoke: [] }));
   ok((await page.evaluate(() => MV.layers.fx.children.length)) === 0, 'the sprites go when the effects do');
