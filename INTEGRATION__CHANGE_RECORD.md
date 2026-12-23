@@ -1,3 +1,13 @@
+### 2026-12-23 (CR-WATCH-CARDS) - Watching a battle, the wings show both teams' unit cards (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Spectating mode. Need a way to show expanded team unit sumaries in the wings or the inspector. (They're very blank naturally, may as well fill them up with expanded placards.)"; 2026-12-20: "a way to for the observer to keep track of 2 teams at once (And they can rotate through if there are additional teams.)"
+WHY THEY WERE BLANK: the wings show "mine" or "selected", and a person who only watches has neither.
+- A sixth tab, Team, first in the wings and the inspector, only while watching (a battle of bots, an online game watched, a replay: `noSeat`). Each wing holds one team's cards; the inspector both teams' side by side, and with nothing selected Inspect opens on it (the way to it upright, where the wings start shut).
+- The cards are the expanded placard of the selected unit: `drawSelCard`'s lines are now `cardLines`, used by both. A tap or a long press on one is a tap or a long press on that unit's chip. With more than two teams, arrows by the team's name go round the ones the other wing does not show.
+- A list too tall for its place closes its cards up in steps (`fitTeamCards`); the selected unit's card stays whole. Eight a side fit at 1920x950 whole, at 1366x650 as name and bars.
+- Watching keeps its own choice of tabs (`p38w_watchL` / `R`). Before, a tab picked while watching changed the one shown in the Movement phase of a person's own games.
+- REC's panel lies in the map area, not in the wings: the cards stay beside it and follow its sliders.
+MEASURED (Chromium on GitHub, eight against eight with vehicles and infantry): 60 frames a second before and after, a redraw of the panels 1 ms before and after. A normal game: 25 states of the panels, wings, card and inspector, the same markup as before in all. New checks in `tests/check_web_watch.py`.
+
 ### 2026-12-23 (CR-REPORT-REOPENS) - The report opens again after a battle (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Battle over. Report opens anyways. Show the report button closes it.  Then doesnt reopen it." CAUSE: the page's controls act when the finger lifts, and the browser sends the click after that. The rule of 2026-12-20 (a click outside an open
 report closes it) saw a report the same press had just opened, and closed it. SAME CAUSE, also put right: the Menu's Report item; Go back in time after a battle came up without its panel; a press on the REC strip shut the panel, or shrank it from full height. FIX (`play_report.js`): a press closes the
