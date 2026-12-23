@@ -20,6 +20,7 @@ CHECKED:
 | Their logs, by a script of their own | no vehicle in a building too strong for it, in a wall or in a standing civilian one, no WiGE or VTOL inside, no shot by anything but infantry into its own hex |
 | `tools/vehicle_log_audit.py` on 320 of them, taught the walls' shares and the floors | what is left is the checker's reading: fortified hexes, water under pavement, a move cut short by a collapse, blasts that spill onto a ProtoMech |
 RULES CERTIFICATION: `tools/rules_cert.py --mine` lists 117 rules to recheck, because the shared functions changed. Not stamped: with the option off every battle of 'Mechs plays the same, and they can be renewed on that when this is merged.
+RULE CERTIFICATIONS: renewed CR-CMB2-HIT-LOCATION-BUILDINGS, CR-URB-BUILDING-CLASSES and CR-URB-BUILDING-SUBTYPES (a building now keeps its map type for the hybrid, and infantry's damage is counted by the hybrid; the Core option plays them as before). The other rules `--mine` rechecks were due before this change and are left due.
 Not in yet: `INTEGRATION__BUILDINGS_PLAN.md` Section 10.
 
 ### 2026-12-23 (CR-MEKBAY-FORCES) - Old unit names in the search, and MekBay forces with every kind of unit (REVIEW PENDING (higher-level model))

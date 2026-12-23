@@ -237,8 +237,7 @@ only where it plainly means something: an enemy in or on that building, or the '
 
 Needs hex sharing (spec S1-S6) and at least one other unit type: **both are in the vehicle code now.**
 
-**Finished on its branch, not merged** (the owner, 2026-12-23 11:54 UTC: "it can complete work on its branch.  just can't merge until the vehicle side merges its updates."). `claude/buildings-hybrid` is joined with the vehicle session's website branch, because the floors use that branch's up and down arrows: one set for heights, depths and floors.
-Before the merge: the vehicle session's own merge to `main`, then join `main`, run everything again, and the rule certifications (Change Record CR-BUILDINGS-HYBRID).
+**On `main` since 2026-12-23**, after the vehicle session's website branch (the owner: "just can't merge until the vehicle side merges its updates."), whose up and down arrows the floors use: one set for heights, depths and floors.
 
 **Built 2026-12-23**, H1 to H4 but for what Section 10 lists; the Change Record's CR-BUILDINGS-HYBRID says how it was checked.
 
