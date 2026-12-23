@@ -85,6 +85,9 @@ const { chromium } = require('playwright');
     mk('pointerup', 11, 0, 0); mk('pointerup', 12, 0, 0); }, kind);
   await two('twist'); await page.waitForTimeout(200); const c4 = await cam(); out.twist = [c3.yaw, c4.yaw];
   await two('tilt'); await page.waitForTimeout(200); const c5 = await cam(); out.tilt = [c4.tilt, c5.tilt];
+  // a drag whose moves reach a page that is busy for longer than a long press (a slow 3D frame) is still a drag: it opened the inspector (CR-SLOW-DRAG)
+  await page.mouse.move(cx, cy); await page.mouse.down(); const busy = page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 900); }); await page.mouse.move(cx + 60, cy + 20, { steps: 3 }); await busy; await page.waitForTimeout(700);
+  out.slowDrag = await page.evaluate(() => ({ opened: document.getElementById('insp').classList.contains('open') })); await page.mouse.up(); if (out.slowDrag.opened) await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.locator('#ztilt').click(); await page.waitForTimeout(150); const c6 = await cam(); out.tiltBtn = [c5.tilt, c6.tilt];
   await page.locator('#zfit').click(); await page.waitForTimeout(300); out.fit = await cam();
   out.hexAt = await page.evaluate(([x, y]) => MV.hexAt(x, y), [cx, cy]);
@@ -201,6 +204,7 @@ def main():
     ck(abs(o["twist"][1] - o["twist"][0]) > 5, f"two fingers twist {o['twist']}")
     ck(o["tilt"][1] != o["tilt"][0], f"two fingers together tilt {o['tilt']}")
     ck(o["tiltBtn"][1] != o["tiltBtn"][0], f"the tilt button cycles {o['tiltBtn']}")
+    ck(not o["slowDrag"]["opened"], f"a drag that reaches a busy page late is a drag, not a long press ({o['slowDrag']})")
     ck(o["fit"]["dist"] > 100, f"the fit button fits ({o['fit']['dist']:.0f})")
     ck(o["hexAt"] is not None and o["card"] and o["card"].startswith("Hex "), f"the view finds the hex under a point and a long press opens the inspector on it ({o['hexAt']}, {o['card']})")
     bl = o["bld"]
