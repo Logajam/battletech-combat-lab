@@ -36,6 +36,9 @@ pub fn engageable(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     if weapon_rules::canonical_name(b, u, w).contains("MORTAR") {
         return false;
     }
+    if b.units[u].is_platoon() {
+        return false; // a platoon's volley is no flight of missiles to shoot down (MegaMek)
+    }
     let it = &b.units[u].items[w];
     it.damage_type.as_deref() == Some("Missile") && it.damage_per_shot.unwrap_or(0) > 0
 }

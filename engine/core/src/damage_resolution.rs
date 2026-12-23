@@ -121,6 +121,11 @@ pub fn is_autocannon(mech: &Mech, id: ItemId) -> bool {
     false
 }
 
+/// `transfer_map` for this unit: a ProtoMech's damage always goes on to its torso (TW p.185).
+pub fn transfer_of(m: &crate::mech_state::Mech, loc: &str) -> Option<&'static str> {
+    if m.proto().is_some() { crate::proto::transfer(loc) } else { transfer_map(loc) }
+}
+
 pub fn transfer_map(loc: &str) -> Option<&'static str> {
     Some(match loc {
         "Left Arm" => "Left Torso",
@@ -342,7 +347,7 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
     while remaining > Num::I(0) && current.is_some() {
         let cur = current.clone().unwrap();
         if b.units[u].locations[cur.as_str()].destroyed {
-            let nxt = transfer_map(&cur);
+            let nxt = transfer_of(&b.units[u], &cur);
             b.log(format!("  {} already destroyed - damage transfers to {}.", cur, nxt.unwrap_or("nowhere (attack finished)")));
             current = nxt.map(|s| s.to_string());
             keep_rear_on_transfer(&mut current_armor_field);
@@ -429,6 +434,14 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
             }
             b.log(format!("  {} DESTROYED!", cur));
             mark_all_crits_destroyed(b, u, &cur);
+            if b.units[u].proto().is_some() {
+                crate::proto::location_lost(b, u, &cur);
+            }
+            if !b.units[u].damage_transfers() {
+                b.log("  The vehicle is destroyed: damage does not transfer (TW p.128).");
+                b.is_destroyed(u);
+                return;
+            }
             if let Some(child) = b.units[u].side_torso_child.get(&cur).cloned() {
                 {
                     crate::piloting_rolls::note_lost_without_damage(&mut b.units[u], child.as_str());
@@ -440,7 +453,7 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
                 b.units[u].severed_limbs.get_or_insert_with(Vec::new).push(child.clone());
                 mark_all_crits_destroyed(b, u, &child);
             }
-            let nxt = transfer_map(&cur);
+            let nxt = transfer_of(&b.units[u], &cur);
             b.log(format!("  {} damage remains, transfers to {}.", remaining.py_str(), nxt.unwrap_or("nowhere (attack finished)")));
             current = nxt.map(|s| s.to_string());
             keep_rear_on_transfer(&mut current_armor_field);
@@ -453,6 +466,20 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
 
 /// Check for a possible critical hit after structure damage. `modifier`: Hardened / Ablation / Reinforced.
 pub fn check_critical(b: &mut Battle, u: UnitId, location: &str, location_destroyed: bool, modifier: i64) {
+    if b.units[u].vehicle().is_some() {
+        // a vehicle has its own table, and a location without structure has destroyed it already (TW pp.128, 193)
+        if !location_destroyed {
+            crate::vehicle_crits::critical_roll(b, u, location, modifier, "structure damage");
+        }
+        return;
+    }
+    if b.units[u].proto().is_some() {
+        // a lost location crosses off its boxes by itself (`apply_damage`)
+        if !location_destroyed {
+            crate::proto::critical_roll(b, u, location, modifier);
+        }
+        return;
+    }
     if location_destroyed {
         let any = b.units[u].crits[location].iter().any(|s| matches!(s, Slot::Item(id) if b.units[u].items[*id].is_explosive && !b.units[u].items[*id].exploded));
         if !any {
@@ -650,7 +677,7 @@ pub fn resolve_critical(b: &mut Battle, u: UnitId, location: &str, explosive_onl
         b.log(format!("    {}/{} Criticals: {} critical slots exhausted during this round - discarded (no transfer).", idx, total, location));
         return;
     }
-    let nxt = transfer_map(location);
+    let nxt = transfer_of(&b.units[u], location);
     b.log(format!("    {}/{} Criticals: {} was already fully cratered at the start of this round - transfers to {}.", idx, total, location, nxt.unwrap_or("nowhere")));
     if let Some(n) = nxt {
         resolve_critical(b, u, n, false, idx, total);
@@ -780,6 +807,8 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
                     b.units[u].console_lost = Some(true);
                     b.log("      Command console destroyed - no second warrior any more (p.203).");
                 }
+            } else if n == "Cockpit" && crate::convert::two_crew(&b.units[u]) && !crate::convert::cockpit_slot_hit(b, u, slot_idx) {
+                // the other warrior carries on (IO p.134)
             } else if n == "Cockpit" {
                 b.units[u].cockpit_hit = true;
                 b.log("      Cockpit hit - instant kill condition set.");
@@ -859,6 +888,11 @@ fn case_is_cap(tier: &str) -> i64 {
 
 /// Internal explosion (Core pp.95-96).
 pub fn apply_explosion(b: &mut Battle, u: UnitId, component: ItemId, location: &str) {
+    if b.units[u].vehicle().is_some() {
+        let damage = b.units[u].items[component].explosion_damage;
+        crate::vehicle_crits::explode(b, u, location, damage);
+        return;
+    }
     b.units[u].explosions += 1;
     b.units[u].pilot_hits += 1;
     b.pilot_hit_ev(u, "explosion");
@@ -903,7 +937,7 @@ pub fn apply_explosion(b: &mut Battle, u: UnitId, component: ItemId, location: &
     while remaining > Num::I(0) && current.is_some() {
         let cur = current.clone().unwrap();
         if b.units[u].locations[cur.as_str()].destroyed {
-            let nxt = transfer_map(&cur);
+            let nxt = transfer_of(&b.units[u], &cur);
             b.log(format!("    {} already destroyed - explosion transfers to {}.", cur, nxt.unwrap_or("nowhere")));
             current = nxt.map(|s| s.to_string());
             continue;
@@ -925,7 +959,7 @@ pub fn apply_explosion(b: &mut Battle, u: UnitId, component: ItemId, location: &
             return;
         }
         if remaining > Num::I(0) && destroyed_this_hit {
-            let nxt = transfer_map(&cur);
+            let nxt = transfer_of(&b.units[u], &cur);
             b.log(format!("    {} explosion damage remains, transfers to {}.", remaining.py_str(), nxt.unwrap_or("nowhere")));
             current = nxt.map(|s| s.to_string());
         }

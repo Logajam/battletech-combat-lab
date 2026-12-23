@@ -103,19 +103,17 @@ pub fn determine_mech_type(config_str: &str, cockpit_str: &str) -> Result<&'stat
     let cfg = py_strip(config_str).to_lowercase();
     let cockpit = py_strip(cockpit_str).to_lowercase();
     if cfg.contains("quad") {
-        // QUADVEES ARE LEFT OUT FOR NOW (the owner, 2026-12-18: "Lets leave quadvee's out for the moment"): they loaded as `quadvee` and played as
-        // plain quads with no way to change mode, so the file is refused like a LAM's. The `quadvee` branches elsewhere stay for the day they return.
         if cockpit.contains("quadvee") || cfg.contains("quadvee") {
-            return Err(format!("Config '{}' is not yet supported by this simulator (QuadVees are left out for now: the owner, 2026-12-18).", config_str));
+            return Ok("quadvee");
         }
         Ok("quad")
     } else if cfg.contains("tripod") {
         Ok("tripod")
-    } else if cfg.contains("biped") {
+    } else if cfg.contains("biped") || cfg == "lam" {
         Ok("biped")
     } else {
         Err(format!(
-            "Config '{}' is not yet supported by this simulator (only Biped, Tripod and Quad are implemented - LAM, QuadVee, etc. still on the backlog).",
+            "Config '{}' is not yet supported by this simulator (only Biped, Tripod, Quad, QuadVee and LAM are known).",
             config_str
         ))
     }
@@ -552,6 +550,18 @@ fn universal_lines(text: &str) -> Vec<String> {
 /// Parse a .mtf file's text into a Mech. Err = the ValueError text; `out` receives the prints and log lines.
 /// The Mech is the frozen Python's unit; it also carries the Battle Value's reading of the same file (`Mech::bv_view`).
 pub fn parse_mtf(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, String> {
+    let mech = parse_mtf_any(db, text, out)?;
+    match &mech.shift {
+        Some(s) if s.wing.is_some() => Err("a Land-Air 'Mech is not yet supported by this simulator (it plays only where the VEHICLES setting takes it).".to_string()),
+        // QUADVEES ARE LEFT OUT where only 'Mechs are asked for: the unit lists of the Lab and the website (the owner, 2026-12-18: "Lets leave
+        // quadvee's out for the moment"). A battle reads its units with `unit_kind::parse_unit`, and the VEHICLES setting says who may play.
+        Some(_) => Err("a QuadVee is not yet supported by this simulator (QuadVees are left out for now: the owner, 2026-12-18).".to_string()),
+        None => Ok(mech),
+    }
+}
+
+/// `parse_mtf`, the 'Mechs that change form among them (convert.rs).
+pub fn parse_mtf_any(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, String> {
     let mut mech = parse_mtf_as_python(db, text, out)?;
     if let Ok(bv) = parse_mtf_for_bv(db, text) {
         mech.bv_view = Some(std::sync::Arc::new(crate::mech_state::BvView { crits: bv.crits, items: bv.items, armored_slots: bv.armored_slots }));
@@ -819,11 +829,20 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
     mech.mass = Some(mass);
     mech.engine_desc = Some(engine_line);
     mech.myomer = myomer_line;
+    if mech_type == "quadvee" {
+        let wheels = raw_lines.iter().any(|l| l.trim().to_lowercase().starts_with("motive:wheel"));
+        mech.shift = Some(Box::new(crate::convert::Shift::quadvee(wheels)));
+    }
+    if py_strip(&config_str).eq_ignore_ascii_case("lam") {
+        let bimodal = raw_lines.iter().any(|l| l.trim().to_lowercase().starts_with("lam:bimodal"));
+        mech.shift = Some(Box::new(crate::convert::Shift::lam(bimodal)));
+    }
     mech.cockpit_type = Some(cockpit_str);
     mech.gyro_type = Some(gyro_str);
     mech.armor_desc = Some(global_armor_text.clone().unwrap_or_default());
     mech.structure_type = structure_type;
     mech.is_industrial = Some(structure_text.clone().unwrap_or_default().to_uppercase().contains("INDUSTRIAL"));
+    mech.omni = config_str.to_lowercase().contains("omni");
     mech.structure_desc = Some(structure_text.clone().unwrap_or_default());
     mech.tech_base = Some(tech_base_line.clone());
 

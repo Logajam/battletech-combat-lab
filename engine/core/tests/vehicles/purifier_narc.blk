@@ -1,0 +1,159 @@
+# MegaMek Data (C) 2025-2026 by The MegaMek Team is licensed under CC BY-NC-SA 4.0.
+# To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+#
+# NOTICE: The MegaMek organization is a non-profit group of volunteers
+# creating free software for the BattleTech community.
+#
+# MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+# of The Topps Company, Inc. All Rights Reserved.
+#
+# Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+# InMediaRes Productions, LLC.
+#
+# MechWarrior Copyright Microsoft Corporation. MegaMek Data was created under
+# Microsoft's "Game Content Usage Rules"
+# <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+# affiliated with Microsoft.
+
+#Saved from version 0.51.01 on 2026-07-12
+<UUID>
+019f583e-a2fe-7575-80d8-76f989806a79
+</UUID>
+
+<UnitType>
+BattleArmor
+</UnitType>
+
+<Name>
+Purifier Adaptive Battle Armor
+</Name>
+
+<Model>
+[Narc](Sqd4)
+</Model>
+
+<mul id:>
+2604
+</mul id:>
+
+<mul2_id>
+3VA3M8MM8K
+</mul2_id>
+
+<year>
+3062
+</year>
+
+<type>
+IS Level 2
+</type>
+
+<role>
+Ambusher
+</role>
+
+<motion_type>
+Jump
+</motion_type>
+
+<cruiseMP>
+1
+</cruiseMP>
+
+<armor_type>
+36
+</armor_type>
+
+<armor_tech>
+1
+</armor_tech>
+
+<Squad Equipment>
+IS BA Mimetic:RA
+IS BA Mimetic:Body
+IS BA Mimetic:Body
+IS BA Mimetic:LA
+IS BA Mimetic:Body
+IS BA Mimetic:Body
+IS BA Mimetic:RA
+BABattleClaw:RA
+</Squad Equipment>
+
+<Trooper 1 Equipment>
+CLBACompactNarc:LA
+BA-Compact Narc Ammo:LA:Shots2#
+</Trooper 1 Equipment>
+
+<Trooper 2 Equipment>
+CLBACompactNarc:LA
+BA-Compact Narc Ammo:LA:Shots2#
+</Trooper 2 Equipment>
+
+<Trooper 3 Equipment>
+CLBACompactNarc:LA
+BA-Compact Narc Ammo:LA:Shots2#
+</Trooper 3 Equipment>
+
+<Trooper 4 Equipment>
+CLBACompactNarc:LA
+BA-Compact Narc Ammo:LA:Shots2#
+</Trooper 4 Equipment>
+
+<slotless_equipment>
+BAJumpJet
+</slotless_equipment>
+
+<manufacturer>
+Krupp Armament Works|HDF Manufacturing
+</manufacturer>
+
+<primaryFactory>
+Terra|Falsterbo
+</primaryFactory>
+
+<systemManufacturers>
+CHASSIS:Unknown
+ENGINE:Unknown
+ARMOR:Unknown
+JUMP_JET:Unknown
+COMMUNICATIONS:Unknown
+TARGETING:Unknown
+</systemManufacturers>
+
+<systemModels>
+CHASSIS:Unknown
+ENGINE:Unknown
+ARMOR:Unknown
+JUMP_JET:Unknown
+COMMUNICATIONS:Unknown
+TARGETING:Unknown
+</systemModels>
+
+<source>
+TR:3058U
+</source>
+
+<published>
+RS:3058Uu-C
+</published>
+
+<chassis>
+biped
+</chassis>
+
+<jumpingMP>
+3
+</jumpingMP>
+
+<armor>
+6
+</armor>
+
+<Trooper Count>
+4
+</Trooper Count>
+
+<weightclass>
+2
+</weightclass>
+

@@ -486,6 +486,13 @@ impl Board {
         }
         to
     }
+
+    /// `step_xy` for whoever moves by these limits: only a 'Mech's rules know a building's inside. Everybody else steps (or flies) to the hex itself, whose
+    /// level is the roof's, and its own rules say whether it may.
+    #[inline]
+    pub fn step_for(&self, limit: &crate::terrain_rules::GroundLimit, from: (i64, i64), to: (i64, i64)) -> (i64, i64) {
+        if limit.mover == crate::terrain_rules::Mover::Mech { self.step_xy(from, to) } else { crate::hex_geometry::ground(to) }
+    }
 }
 
 impl Hex {

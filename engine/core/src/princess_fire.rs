@@ -143,8 +143,35 @@ pub struct Struck {
     kills: bool,
 }
 
+/// A vehicle's locations a hit from `side` can strike, with the chance of each, in table order (two turrets share the turret's chance).
+fn vehicle_spots(target: &Mech, side: &str) -> Vec<(f64, &'static str)> {
+    let mut out: Vec<(f64, &'static str)> = Vec::new();
+    for (l, p) in crate::vehicle_tables::spread(target.vehicle().unwrap(), if side.is_empty() { "front" } else { side }) {
+        match out.iter_mut().find(|(_, x)| *x == l) {
+            Some(row) => row.0 += p,
+            None => out.push((p, l)),
+        }
+    }
+    out
+}
+
 /// Where a shot at `side` of `target` can land as it stands now (`odds` = another table than the standard one).
 pub fn struck(target: &Mech, side: &str, odds: Option<[f64; 8]>) -> Vec<Struck> {
+    if target.vehicle().is_some() {
+        // MegaMek's odds table is for 'Mechs; a vehicle's own table (TW p.193), where the loss of any location is the loss of the vehicle
+        return vehicle_spots(target, side).into_iter().map(|(p, l)| Struck { p, armor: armor_of(target, l, false), structure: target.locations[l].structure.f().max(0.0), kills: true }).collect();
+    }
+    if target.infantry().is_some() {
+        let all = crate::infantry::alive(target) == 1 || target.is_platoon();
+        return crate::infantry_fire::spread(target).into_iter().map(|(p, l)| Struck { p, armor: armor_of(target, l, false), structure: target.locations[l].structure.f().max(0.0), kills: all }).collect();
+    }
+    if target.proto().is_some() {
+        // its own table without the near misses (TW p.185); a lost location's hits go on to the torso
+        return crate::proto::spread(target).into_iter().map(|(p, l)| {
+            let l = if target.locations[l].destroyed { crate::proto::TORSO } else { l };
+            Struck { p, armor: armor_of(target, l, false), structure: target.locations[l].structure.f().max(0.0), kills: l == crate::proto::TORSO }
+        }).collect();
+    }
     let odds = odds.unwrap_or_else(|| hit_odds(if side.is_empty() { "front" } else { side }));
     let rear = side == "rear";
     let mut rows = Vec::with_capacity(8);
@@ -411,6 +438,9 @@ pub fn punch_through_mod(target: &Mech, table: &str, side: &str, damage: f64, gr
     let a = |n: &str, rear: bool| armor_named(target, n, rear);
     let rear = side != "front";
     let values: Vec<f64> = match table {
+        _ if target.infantry().is_some() => crate::infantry_fire::spread(target).into_iter().map(|(_, l)| armor_of(target, l, false)).collect(),
+        _ if target.proto().is_some() => crate::proto::spread(target).into_iter().map(|(_, l)| armor_of(target, l, false)).collect(),
+        _ if target.vehicle().is_some() => vehicle_spots(target, side).into_iter().map(|(_, l)| armor_of(target, l, false)).collect(),
         "standard" => vec![a("Head", false), a("Center Torso", rear), a("Right Torso", rear), a("Left Torso", rear), a("Right Arm", false), a("Left Arm", false), a("Right Leg", false), a("Right Leg", false)],
         "punch" => match side {
             "right" => vec![a("Head", false), a("Center Torso", false), a("Right Torso", false), a("Right Arm", false)],
@@ -474,7 +504,7 @@ fn push_worth(b: &Battle, attacker: UnitId, target: UnitId, p: f64) -> f64 {
 
 /// getBestPhysicalAttack: (base TN, [options], arc action) of the attack with the most expected worth, or None.
 pub fn choose_physical(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<crate::physical::PhysOption>, ArcAction)> {
-    if b.is_destroyed(attacker) || b.is_destroyed(target) || b.units[attacker].hex == b.units[target].hex {
+    if b.is_destroyed(attacker) || b.is_destroyed(target) || crate::hex_share::too_close(b, attacker, target) {
         return None;
     }
     let options = crate::physical::attack_options(b, attacker, target, None);

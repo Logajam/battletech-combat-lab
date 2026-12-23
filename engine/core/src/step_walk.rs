@@ -205,7 +205,7 @@ impl<'a> Walker<'a> {
                     None if backward => (st.x - dx, st.y - dy),
                     None => (st.x + dx, st.y + dy),
                 };
-                let (tx, ty) = self.board.step_xy((st.x, st.y), (tx, ty));
+                let (tx, ty) = self.board.step_for(&self.level_limit, (st.x, st.y), (tx, ty));
                 let there = self.open(tx, ty).ok_or(StepError::Blocked)?;
                 let here = self.board.info_xy(st.x, st.y);
                 let cost = terrain_rules::step_cost(here, there, self.level_limit, backward).ok_or(StepError::NotAllowed)? + if lateral.is_some() { crate::pathfinder::LATERAL_SHIFT_EXTRA_MP } else { 0 };

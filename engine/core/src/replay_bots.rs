@@ -281,6 +281,7 @@ impl BotSet for ReplayBots {
                 route: None,
                 entry: None,
         stand: None,
+        on: None,
             })
         };
         if self.check_princess && b.units[mover].bot == "princess" {

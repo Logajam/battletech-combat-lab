@@ -21,6 +21,11 @@ pub fn mode_to_amm(mode: &str) -> i64 {
     }
 }
 
+/// The attacker movement modifier of THIS unit's move: infantry has none (TW p.214).
+pub fn amm_of(m: &crate::mech_state::Mech, mode: &str) -> i64 {
+    if m.infantry().is_some() { 0 } else { crate::airmech::attacker_modifier(m, mode).unwrap_or_else(|| mode_to_amm(mode)) }
+}
+
 /// P(2d6 roll >= tn). tn<=2 always hits; tn>12 is an automatic miss.
 pub fn hit_probability(tn: i64) -> f64 {
     if tn <= 2 {

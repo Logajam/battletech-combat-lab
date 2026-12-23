@@ -150,7 +150,10 @@ impl BotSet for GladiatorBots {
         // this unit's team settings while it decides (team_settings.rs)
         crate::team_settings::with_unit(b, mover, |b| {
             let mut ties = Ties { recorded: None, missed: false };
-            let (pick, note) = if b.units[mover].bot == "hydra" {
+            let close = if b.units[mover].infantry().is_some() { crate::infantry_fire::stands_to_fire(b, mover).or_else(|| crate::anti_mech::approach(b, mover, standup_mp, entry_edge)) } else { None };
+            let (pick, note) = if let Some((p, why)) = close {
+                (Some(p), why)
+            } else if b.units[mover].bot == "hydra" {
                 crate::hydra::choose_movement(b, mover, other, moves_first, standup_mp, entry_edge)
             } else if crate::duke::is_duke(b, mover) {
                 crate::duke::choose_movement(b, mover, other, moves_first, standup_mp, entry_edge, &mut ties)

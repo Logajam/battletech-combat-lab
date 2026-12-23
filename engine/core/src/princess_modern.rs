@@ -393,7 +393,7 @@ fn heat_sink_boost(b: &mut Battle, u: UnitId, o: &Opt, dist: i64) -> f64 {
     }
     let rng = dist.max(1);
     let dry_capacity = compute_heat_dissipation(&b.units[u]);
-    let state = crate::water::state_at(&b.board, Some(&o.label), b.units[u].prone, is_superheavy(&b.units[u]));
+    let state = crate::water::state_in(b, u, &o.label, b.units[u].prone);
     let wet_capacity = dry_capacity + crate::water::dissipation_bonus(b, u, Some(state));
     let dry = sustained_damage(b, u, rng, dry_capacity);
     let wet = sustained_damage(b, u, rng, wet_capacity);
@@ -465,14 +465,14 @@ type Opts = crate::fasthash::IndexMap<&'static str, Vec<PhysOption>>;
 
 #[allow(clippy::too_many_arguments)]
 fn physical_options(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_label: &str, a_facing: i64, a_amm: i64, target: UnitId, t_xy: (i64, i64), t_label: &str, t_facing: i64, target_tmm: i64, target_prone: bool) -> Option<(i64, Opts, &'static str)> {
-    let (a_level, t_level) = (b.board.hexes[a_label].level, b.board.hexes[t_label].level);
+    let (a_level, t_level) = (b.level_at(attacker, a_label), b.level_at(target, t_label));
     let action = crate::arcs::current_action(&b.units[attacker]);
-    let sup = is_superheavy(&b.units[target]);
-    let opts = physical::options_at(b, attacker, a_xy, a_facing, a_level, t_xy, t_level, target_prone, &crate::fasthash::HashSet::default(), &action, sup);
+    let sup = physical::frame_of(&b.units[target]);
+    let opts = physical::options_at(b, attacker, a_xy, a_facing, a_level, t_xy, t_level, target_prone || b.units[target].lies_low(), &crate::fasthash::HashSet::default(), &action, sup);
     if opts.is_empty() {
         return None;
     }
-    let los_mod = crate::move_eval::pair_info(b, a_xy, t_xy, crate::los::mech_height(false, false), crate::los::mech_height(target_prone, false)).unwrap().los.modifier;
+    let los_mod = crate::move_eval::pair_info(b, a_xy, t_xy, if crate::convert::driven(&b.units[attacker]) { b.units[attacker].height() } else { crate::los::mech_height(false, false) }, if crate::convert::driven(&b.units[target]) { b.units[target].height() } else { crate::los::mech_height(target_prone, false) }).unwrap().los.modifier;
     let base = physical::base_tn(&b.units[attacker], a_amm, target_tmm, los_mod, if target_prone { ar::prone_target_modifier(&b.units[target], 1) } else { 0 });
     let h = ar::standing();
     let side = ar::attack_side(b, a_xy, t_xy, t_facing, h, h);
@@ -550,7 +550,7 @@ fn moved_estimates(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt
     let enemy_xy = hex_geometry::parse_hex_label(&olabel).unwrap();
     let other_facing = hex_geometry::compass_to_facing(&ofacing).unwrap();
     let other_tmm = ar::target_tmm(&b.units[other]);
-    let other_amm = crate::combat::mode_to_amm(&omode);
+    let other_amm = crate::combat::amm_of(&b.units[other], &omode);
     let attacks_back = !(b.units[other].shutdown || b.units[other].prone || is_immobile(&b.units[other]));
     let can_attack = !(b.units[mover].shutdown || is_immobile(&b.units[mover]));
     let other_prone = b.units[other].prone;

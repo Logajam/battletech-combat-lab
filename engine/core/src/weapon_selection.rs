@@ -20,13 +20,21 @@ pub fn min_range_penalty(minimum: i64, distance: i64) -> i64 {
 
 /// "short" / "medium" / "long" for firing `weapon` at `distance`, or None if out of range.
 pub fn range_bracket(b: &Battle, u: UnitId, w: ItemId, distance: i64) -> Option<&'static str> {
+    if b.units[u].kind_data.is_some() {
+        if let Some(got) = crate::dive::bracket(&b.units[u], w, distance) {
+            return got.map(|x| x.0);
+        }
+        if let Some(got) = crate::infantry_fire::bracket(&b.units[u], w, distance) {
+            return got;
+        }
+    }
     let wr = b.units[u].items[w].weapon_range.as_ref()?;
     if distance <= wr.short {
         Some("short")
     } else if distance <= wr.medium {
         Some("medium")
     } else if distance <= wr.long {
-        Some("long")
+        (!crate::proto::blind_at(&b.units[u], Some("long"))).then_some("long")
     } else {
         None
     }
@@ -34,12 +42,20 @@ pub fn range_bracket(b: &Battle, u: UnitId, w: ItemId, distance: i64) -> Option<
 
 /// Range TN modifier for firing `weapon` at `distance`, or None if out of range.
 pub fn weapon_range_mod(b: &Battle, u: UnitId, w: ItemId, distance: i64) -> Option<i64> {
+    if b.units[u].kind_data.is_some() {
+        if let Some(got) = crate::dive::bracket(&b.units[u], w, distance) {
+            return got.map(|x| x.1);
+        }
+        if let Some(got) = crate::infantry_fire::range_mod(&b.units[u], w, distance) {
+            return got;
+        }
+    }
     let wr = b.units[u].items[w].weapon_range.as_ref()?;
     let bracket = if distance <= wr.short {
         RANGE_MOD_SHORT
     } else if distance <= wr.medium {
         RANGE_MOD_MEDIUM
-    } else if distance <= wr.long {
+    } else if distance <= wr.long && !crate::proto::blind_at(&b.units[u], Some("long")) {
         RANGE_MOD_LONG
     } else {
         return None;
@@ -165,17 +181,20 @@ pub fn best_subset_python(values: &[f64], heats: &[i64], heat_budget: i64) -> (f
 #[allow(clippy::too_many_arguments)]
 pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: i64, tn_adjust: Option<&dyn TnAdjust>, unavailable: &HashSet<ItemId>, value_scale: Option<&HashMap<ItemId, f64>>, weapons: &[ItemId], mut planner: Option<&mut Planner>) -> Vec<Candidate> {
     let mut candidates = Vec::new();
+    // what a hit is worth against infantry goes by the kind of weapon (a caller with a scale of its own has that in it)
+    let foe = planner.as_ref().map(|p| p.target).filter(|t| value_scale.is_none() && b.units[*t].infantry().is_some());
     for &w in weapons {
         if unavailable.contains(&w) {
             continue;
         }
+        let worth = foe.map_or(1.0, |t| crate::infantry_fire::worth(b, attacker, w, t));
         if planner.is_some() && fire_modes::special(b, attacker, w) {
             if b.units[attacker].items[w].heat.is_none() && !fire_modes::has_profile(b, attacker, w) {
                 continue;
             }
             let Some((value, heat_cost, _)) = planner.as_deref_mut().unwrap().price_for(b, w, distance, pre_tn) else { continue };
             let v = match value_scale {
-                None => value,
+                None => value * worth,
                 Some(s) => value * s.get(&w).copied().unwrap_or(1.0),
             };
             candidates.push(Candidate { w, value: v, heat: heat_cost });
@@ -183,7 +202,7 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
         }
         let Some((row, heat, _)) = ordinary_shot(b, attacker, w, distance, pre_tn, tn_adjust, planner.as_deref_mut()) else { continue };
         let v = match value_scale {
-            None => row,
+            None => row * worth,
             Some(s) => row * s.get(&w).copied().unwrap_or(1.0),
         };
         candidates.push(Candidate { w, value: v, heat });

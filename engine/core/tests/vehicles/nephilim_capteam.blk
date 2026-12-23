@@ -1,0 +1,155 @@
+# MegaMek Data (C) 2025-2026 by The MegaMek Team is licensed under CC BY-NC-SA 4.0.
+# To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+#
+# NOTICE: The MegaMek organization is a non-profit group of volunteers
+# creating free software for the BattleTech community.
+#
+# MechWarrior, BattleMech, `Mech and AeroTech are registered trademarks
+# of The Topps Company, Inc. All Rights Reserved.
+#
+# Catalyst Game Labs and the Catalyst Game Labs logo are trademarks of
+# InMediaRes Productions, LLC.
+#
+# MechWarrior Copyright Microsoft Corporation. MegaMek Data was created under
+# Microsoft's "Game Content Usage Rules"
+# <https://www.xbox.com/en-US/developers/rules> and it is not endorsed by or
+# affiliated with Microsoft.
+
+#Saved from version 0.51.01 on 2026-07-12
+<UUID>
+019f583e-a415-7f5b-b628-acba20a6f45a
+</UUID>
+
+<UnitType>
+BattleArmor
+</UnitType>
+
+<Name>
+Nephilim Assault Battle Armor
+</Name>
+
+<Model>
+(Capture Team)[HMG](Sqd4)
+</Model>
+
+<mul id:>
+4700
+</mul id:>
+
+<mul2_id>
+TCN9AWH88H
+</mul2_id>
+
+<year>
+3075
+</year>
+
+<type>
+IS Level 3
+</type>
+
+<role>
+Juggernaut
+</role>
+
+<motion_type>
+Leg
+</motion_type>
+
+<cruiseMP>
+2
+</cruiseMP>
+
+<armor_type>
+36
+</armor_type>
+
+<armor_tech>
+1
+</armor_tech>
+
+<Squad Equipment>
+ISBAHeavyMachineGun:RA
+ISBALRM2OS:Body
+BAHeavyBattleClaw:LA
+IS BA Mimetic:Body
+IS BA Mimetic:LA
+IS BA Mimetic:LA
+IS BA Mimetic:RA
+IS BA Mimetic:RA
+IS BA Mimetic:RA
+IS BA Mimetic:LA
+</Squad Equipment>
+
+<Trooper 1 Equipment>
+ISDetachableWeaponPack:Body
+ISBATaser:DWP
+</Trooper 1 Equipment>
+
+<Trooper 2 Equipment>
+ISDetachableWeaponPack:Body
+ISBATaser:DWP
+</Trooper 2 Equipment>
+
+<Trooper 3 Equipment>
+ISDetachableWeaponPack:Body
+ISBATaser:DWP
+</Trooper 3 Equipment>
+
+<Trooper 4 Equipment>
+ISDetachableWeaponPack:Body
+ISBATaser:DWP
+</Trooper 4 Equipment>
+
+<manufacturer>
+Gibson Federated BattleMechs
+</manufacturer>
+
+<primaryFactory>
+Gibson
+</primaryFactory>
+
+<systemManufacturers>
+CHASSIS:Unknown
+ENGINE:Unknown
+ARMOR:Unknown
+COMMUNICATIONS:Unknown
+TARGETING:Unknown
+</systemManufacturers>
+
+<systemModels>
+CHASSIS:Unknown
+ENGINE:Unknown
+ARMOR:Unknown
+COMMUNICATIONS:Unknown
+TARGETING:Unknown
+</systemModels>
+
+<source>
+TR:3075
+</source>
+
+<published>
+RS:3075u-CE
+</published>
+
+<chassis>
+biped
+</chassis>
+
+<jumpingMP>
+0
+</jumpingMP>
+
+<armor>
+16
+</armor>
+
+<Trooper Count>
+4
+</Trooper Count>
+
+<weightclass>
+4
+</weightclass>
+

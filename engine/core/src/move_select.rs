@@ -135,7 +135,7 @@ struct RangedFor {
 impl RangedFor {
     fn new(b: &mut Battle, attacker: UnitId, target: UnitId, extra_tn: i64) -> RangedFor {
         let mode = b.cfg.s("MOVEMENT_LIFETIME_ATTACKER_MODE").to_string();
-        let amm = crate::combat::mode_to_amm(&mode);
+        let amm = crate::combat::amm_of(&b.units[attacker], &mode);
         let move_heat = crate::heat::movement_heat(&b.units[attacker], &mode, 1);
         let tmm = best_tmm(b, target);
         let legs = arcs::leg_offsets(&b.units[attacker]);
@@ -248,6 +248,19 @@ pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
             if e.shots_left.is_some() || e.jammed.is_some() || e.charged.is_some() || e.fired_once.is_some() || e.pod_used.is_some() || e.shield_dc.is_some() || e.modular_points.is_some() || e.tsemp_recharge_until.is_some() {
                 (e.shots_left, e.jammed, e.exploded, e.charged, e.fired_once, e.pod_used, e.shield_dc, e.shield_da, e.modular_points, e.tsemp_recharge_until).hash(&mut h);
             }
+        }
+        // a vehicle's own state (its MP, crew, turrets and malfunctions)
+        if let Some(v) = m.vehicle() {
+            (v.cruise_mp, v.motive_minor, v.motive_moderate, v.motive_heavy, v.motive_gone, v.driver_hit, v.commander_hit, v.crew_killed).hash(&mut h);
+            (v.stunned_through, v.stunned_since, v.engine_hit, v.sensor_hits, &v.stabilizers, &v.malfunctions, v.clearing, v.skidded_turn, v.erratic).hash(&mut h);
+            v.turrets.iter().for_each(|t| (t.jammed, t.locked, t.pointing).hash(&mut h));
+        }
+        if let Some(d) = m.proto() {
+            (d.boxes, d.burning, d.point).hash(&mut h);
+        }
+        if let Some(d) = m.infantry() {
+            (d.dented, d.burning, &d.struck).hash(&mut h);
+            d.guns.iter().for_each(|g| (g.shots, g.salvo).hash(&mut h));
         }
         for (k, l) in &m.locations {
             (k, l.destroyed, l.armor.f().to_bits(), l.rear_armor.map(|r| r.f().to_bits()), l.structure.f().to_bits()).hash(&mut h);
@@ -438,6 +451,7 @@ pub struct Side {
 
 impl Side {
     pub fn new(b: &Battle, u: UnitId, psr_applies: bool) -> Side {
+        let psr_applies = psr_applies && !crate::convert::driven(&b.units[u]); // only 'Mechs fall
         let (psr_run, psr_jump) = if psr_applies { psr_costs(b, u) } else { (0.0, 0.0) };
         let terrain = if psr_applies { terrain_psr_odds(b, u) } else { None };
         let psr_terrain = crate::terrain_rules::has_psr_terrain(&b.board);
@@ -455,7 +469,7 @@ impl Side {
             return 0.0;
         }
         let Some(info) = b.board.hexes.get(label) else { return 0.0 };
-        let legs = b.units[self.unit].leg_locations.len() as i64;
+        let legs = b.units[self.unit].leg_locations.len().max(1) as i64;
         let mut out = crate::terrain_rules::step_hazard(info, legs);
         if mode == "Jump" {
             out += crate::terrain_rules::step_hazard(info, legs);
@@ -530,6 +544,9 @@ impl Side {
 }
 
 pub fn effective_hp(b: &Battle, u: UnitId) -> f64 {
+    if b.units[u].kind_data.is_some() {
+        return crate::unit_kind::life(&b.units[u]);
+    }
     let k = b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT");
     // Python: sum(...) of floats
     crate::pyfmt::py_sum(b.units[u].locations.values().filter(|v| !v.destroyed).map(|v| v.armor.f() + v.rear_armor.map_or(0.0, |r| r.f()) + k * v.structure.f()))
@@ -713,7 +730,7 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
     // the hex nearest the mover, at this range or longer, that sees the enemy (the board's first of equals). Its line is traced only when it is nearer
     // than the best so far: the farther ones cannot win whatever they see (speed, 2026-12-22: every hex's line was asked for, 4% of a battle)
     let mut seed: Option<((i64, i64), i64)> = None;
-    let (own, theirs) = (crate::los::mech_height(false, false), crate::los::mech_height(other_prone, false));
+    let (own, theirs) = (plain_height(b, mover, false), plain_height(b, other, other_prone));
     for (label, hex) in &b.board.hexes {
         if hex.impassable {
             continue;
@@ -1352,4 +1369,9 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
     let (p, n) = fallback_pick(b, mover, other, &me, &prepared1, enemy_xy, &dealt_for, &format!("no spot deals damage even before the reply (two-ply, {} spots)", prepared1.len()), ties);
     let ctx = NormalCtx { ev1, me, them, static_cands };
     (Some(p), n, None, Some(ctx))
+}
+
+/// The height the "move toward a line of sight" search uses: a normal 'Mech's for every 'Mech (as it always has), a vehicle's own.
+fn plain_height(b: &Battle, u: UnitId, prone: bool) -> crate::los::Height {
+    if crate::convert::driven(&b.units[u]) { b.units[u].height() } else { crate::los::mech_height(prone, false) }
 }

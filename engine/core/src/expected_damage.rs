@@ -23,6 +23,11 @@ pub fn expected_cluster_hits(b: &Battle, shots: i64, modifier: i64) -> Result<f6
 pub fn expected_damage_per_hit(b: &Battle, u: UnitId, w: ItemId, cluster_hit_modifier: i64) -> Result<crate::pyfmt::Num, String> {
     use crate::pyfmt::Num;
     let it = &b.units[u].items[w];
+    if b.units[u].kind_data.is_some() {
+        if let Some(n) = crate::infantry_fire::expected_damage(b, u, w) {
+            return Ok(Num::F(n));
+        }
+    }
     if it.category.as_deref() != Some("weapon") {
         return Err(format!("expected_damage_per_hit() called on a non-weapon: {}", crate::pyfmt::py_repr_str(&it.name)));
     }

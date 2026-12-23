@@ -155,7 +155,7 @@ Stacking counts by floor. Fighting between floors: +1 for each floor or hex betw
 *So that both use one:* the page asks the engine which levels the planned hex has, and gets a list of `{level, mp, allowed}`; the answer it sends carries `level`. The arrows know nothing of rotors or stairs. `level` is absolute, as the map counts its hexes and as `Flight::at` counts elevation;
 the page writes a floor as its number above the building's ground.
 
-*How far the vehicle work is (2026-12-23, branch `claude/friendly-sagan-afol1c`, not on `main`):* every unit type but submarines under water, LAMs and QuadVees fights in the engine; the page has not been touched, so **the arrows still do not exist**. A VTOL flies at one elevation the engine picks at the start
+*How far the vehicle work is (2026-12-23, branch `claude/friendly-sagan-afol1c`, not on `main`):* every unit type but LAMs and QuadVees fights in the engine, submarines under water included (`dive.rs`, whose depth the same arrows are to set); the page has not been touched, so **the arrows still do not exist**. A VTOL flies at one elevation the engine picks at the start
 (`flight.rs` `cruising_level`); "choosing their height by hand" is on its not-built list (backlog C6b). What is there to build the arrows on: `Flight::plan`, the elevation it means to fly at, which an answer's `level` would set, and `Flight::at`, where it is. Whichever comes first builds the arrows in the form above,
 in `play_questions.js` beside `arrowRing`; the other adds its list of levels.
 

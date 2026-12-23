@@ -38,6 +38,12 @@ fn standard_or_compact_fusion(b: &Battle, u: UnitId) -> bool {
 
 /// The Core p.228 test. Rolls the torso PSR the first time a side torso is lost (standard or compact fusion engine).
 fn crippled_core(b: &mut Battle, u: UnitId) -> bool {
+    if b.units[u].proto().is_some() {
+        return crate::proto::withdraws(b, u);
+    }
+    if b.units[u].kind_data.is_some() {
+        return crate::mech_state::is_crippled(&b.units[u]); // TW p.258
+    }
     if b.units[u].engine_hits >= 2 {
         return true;
     }
