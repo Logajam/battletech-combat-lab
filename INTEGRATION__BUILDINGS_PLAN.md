@@ -1,4 +1,4 @@
-# Buildings: the Core option (built) and the Core/TW hybrid (design), 2026-12-22, fitted to the vehicle code 2026-12-23
+# Buildings: the Core option (built) and the Core/TW hybrid (design), 2026-12-22, fitted to the vehicle code and checked rule by rule 2026-12-23
 
 The owner, 2026-12-22: "We'll go for 2 Options.  Core rule compliant, which works with mechs only, with other units not being able to enter buildings,  And Core/TW hybrid in the house rule section.  Turning on one turns off the other." Then: "Go ahead
 and code the core rules only buildings.  Option is default off.  The hybrid will build off of them anyways, it just needs to consider more interactions.  If something needs an answer that causes a hang up, build a switch and build around it."
@@ -7,7 +7,7 @@ and code the core rules only buildings.  Option is default off.  The hybrid will
 
 Pages: Core = Core Rulebook, TW = Total Warfare, TO:AR = Tactical Operations: Advanced Rules. All in our own words.
 
-Contents: 1 the short of it; 2 which class is which type; 3 the two options; 4 the Core option as built; 5 the hybrid, rule by rule; 6 what the hybrid does to each unit; 7 switches, and the questions he answered; 8 decided while building; 9 build order for the hybrid; 10 not in either.
+Contents: 1 the short of it; 2 which class is which type; 3 the two options; 4 the Core option as built; 5 the hybrid, rule by rule; 6 what the hybrid does to each unit; 7 switches, and the questions he answered; 8 decided while building; 9 build order for the hybrid; 10 not in either; 11 doubts, and what the hybrid does not settle yet.
 
 ## 1. The short of it
 
@@ -31,7 +31,7 @@ The owner's hint: match the classes to TW's classification and Construction Fact
 | Hardened | 16 / 11+ | an assault, 100 t | 8 = CF 80 |
 | Castle Brian | 20 / 13+ | anything | 10 = CF 100 |
 
-In TW the roof holds as many tons as the building has CF (p.176), and a collapse does a tenth of the CF for each level (p.177). So the roof and the collapse both turn a Core class into a CF, and they agree up to Heavy.
+In TW the roof holds as many tons as the building has CF (p.176), and a collapse does a tenth of the CF, and the same again for each level above the unit (p.176; Core counts only the levels above, and a standing 'Mech as two levels tall, so TW's collapse always does more). So the roof and the collapse both turn a Core class into a CF, and they agree up to Heavy.
 
 **TW's own types (p.166):** Light CF 1-15, Medium 16-40, Heavy 41-90, Hardened 91-150; the usual CF is 15, 40, 90 and 120.
 
@@ -83,21 +83,21 @@ His order of books holds: Core first; "Core rules only cover mechs. Rules for ot
 |---|---|---|---|---|
 | **Does damage add up?** | no: a volley under the Threshold does nothing, ever | yes: every point comes off the CF | **Core, for everyone** | The owner: "Use Core rules damage.  Infantry can be SOL." Threshold, Destroy Check, and a building that stands forgets the phase. Nothing is kept from turn to turn |
 | **When does it fall?** | Destroy Check | CF gone | **Core** | as in the Core option |
-| **Can infantry hurt it?** | no: attacks by its infantry cards do nothing to any building, a civilian one included (p.145) | yes, like anyone | **Core: no** | Read from "Infantry can be SOL". A full rifle platoon does up to 15 (TW p.216), which would be over a Light building's Threshold of 8, so it has to be said |
+| **Can infantry hurt it?** | no: attacks by its infantry cards do nothing to any building, a civilian one included (pp.135, 146) | yes, like anyone | **Core: no** | Read from "Infantry can be SOL". A full rifle platoon does up to 15 (TW p.216), which would be over a Light building's Threshold of 8, so it has to be said |
 | Class during play | fixed | the type is fixed, the CF falls | **fixed** | there is no CF to wear down |
 | 'Mech going in | +1 MP, roll at +1, its own class or less | +1 to +4 MP, roll 0 to +5, any building; damage to the 'Mech on a failure | **Core** | One cost to remember, and Core comes first for 'Mechs |
 | Shot at inside | +2 to hit | no modifier; the building takes CF/10 off each hit | **Core's +2, for 'Mechs, vehicles and ProtoMechs** | Both together would count the walls twice; and taking CF/10 off each hit makes a cluster weapon useless against a Hardened building |
 | **Infantry inside, shot at from outside** | - (cards only: a harder Destroy Check for the card) | nobody aims at them: they aim at the building, on the floor the infantry is on, and the infantry takes part of what the building takes (p.172) | **TW, whole; no +2 on top** | TW's per-unit rule, and it needs no ledger: the building's hit counts toward its Threshold, the infantry's share goes to the infantry. The figures: Section 5a |
-| Vehicle going in | garage only | any building, any weight, ground floor, a driving roll; damage and a motive roll on failure | **TW**, but with **Core's weight class limit**, the same table as for 'Mechs (Section 5b) | His third answer: "IIRC you needed to have a certain weight class to enter a building." TW has no such limit; Core's keeps one table for everybody with an engine |
-| VTOL, WiGE, ships | - | never inside | **TW** | A VTOL may land on a roof |
-| Infantry going in | 1 MP | 1 MP; mechanized 2, ProtoMech 2; no roll | **TW** | the same thing in both |
+| Vehicle going in | garage only | any building, any weight, ground floor, a driving roll; damage and a motive roll on failure | **Core's price and roll** (+1 MP, driving roll at +1), **Core's weight class limit** (Section 5b) and a Destroy Check on a failure; from **TW** that it may go in at all, ground floor only, and the motive roll | His third answer: "IIRC you needed to have a certain weight class to enter a building." TW has no such limit; Core's keeps one table for everybody with an engine |
+| VTOL, WiGE, ships | a VTOL card never lands (p.143) | never inside (p.167); a VTOL may land on a roof (p.54) | **TW** | TW's per-unit rule |
+| Infantry going in | 1 MP, no roll; motorized and mechanized stay outside, garages apart (p.143) | 1 MP; mechanized 2, ProtoMech 2; no roll (p.168) | **TW** | TW's per-unit rule: motorized and mechanized get in |
 | **Infantry on upper floors** | "inside", on no particular level (p.143) | a floor each, 1 MP a floor (p.169) | **TW: floors** | The owner: "Add floors, use the VTOL up down arrows". Section 5c |
 | Roof | Destroy Check by class | falls at once when the tons pass the CF | **Core**; several units on one roof count together, by tons | Tons matter only once two units share a hex |
 | Basements | none | a 2D6 table | **none** | Core dropped them; a hidden roll that swallows a 'Mech adds a table and a state to every building for a rare event |
-| Collapse damage | half the Threshold a level | CF/10 a level; three times for infantry, twice for battle armor and mechanized (p.177) | **Core for the class it had, TW's three and two times** | nearly the same numbers (Section 2); the multiples are TW's per-unit rule. Counted from the floor the infantry is on |
+| Collapse damage | half the Threshold for each level above; conventional infantry in the hex is destroyed outright, battle armor as a 'Mech one level tall (pp.137, 145) | CF/10, and again for each level above; three times for infantry, twice for battle armor and mechanized (p.176) | **Core for the class it had, TW's three and two times** | the multiples are TW's per-unit rule. Counted from the floor the infantry is on, so nothing but the fall on the top floor. A mix neither book has (Section 11) |
 | Fortress, Castle Brian | 20 / 13+ | TO:AR: capital scale | **Core's Castle Brian** and a CF counted twice | No capital scale in the game |
 
-**What changes play most:** (1) infantry in a Hardened building takes nothing from outside, and no siege wears the building down: go in after it, or bring the building down with a volley of 16 or more and an 11+ (easier by 1 for each 10 points past 20);
+**What changes play most:** (1) infantry in a Hardened building takes nothing from outside but blasts (5a), and no siege wears the building down: go in after it, or bring the building down with a volley of 16 or more and an 11+ (easier by 1 for each 10 points past 20);
 (2) tanks can drive into buildings of their weight; (3) infantry chooses its floor, and whoever shoots at a building chooses the floor to aim at.
 
 **A worked case.** A building with CF 40 on the map (TW Medium, Core Light) and a rifle platoon on its second floor. An LRM 20 aimed at that floor hits with all 20 (Core p.135). The platoon's share is 50%, 10 points, which TW's table for missiles turns into 2 troopers.
@@ -117,8 +117,9 @@ His order of books holds: Core first; "Core rules only cover mechs. Rules for ot
 - **Machine guns and flamers lose their edge:** from outside, a weapon that sprays counts as ordinary direct fire at its normal damage (pp.172, 216-217). From inside the same building it keeps its dice, halved (p.175).
 - **Battle armor** takes the share in groups of 5, each on a random trooper (p.172).
 - Double damage in the open (p.216) does not apply inside.
-- An attacker who cannot see the infantry's floor hurts the building only (p.172). A single-hex blast hits its own floor in full and the next floors up and down by half (p.173).
-- Checked against the rules library's summary of these pages, not against the printed book.
+- An attacker who cannot see the infantry's floor hurts the building only (p.172).
+- **Blasts take no share off** (p.173, read so; Section 11): everyone on the floor takes the whole blast, those on the next floors up and down half of it, in a Hardened building too.
+- Checked against the rules library's summary of these pages and the official errata sheet (v11.01), which confirms the 75% for Heavy and the halved dice from inside. Not against the printed pages.
 
 ### 5b. Who may force a way in
 
@@ -129,7 +130,7 @@ His order of books holds: Core first; "Core rules only cover mechs. Rules for ot
 | Heavy, 60-75 t | Light, Medium, Heavy | the same |
 | Assault, 80-100 t, and superheavy | Light to Hardened | the same |
 
-- Anybody may walk into a civilian building (it falls). Nobody forces a Castle Brian. Working triple-strength myomer counts as one class heavier (p.133).
+- Any 'Mech or vehicle may go into a civilian building (it falls). Infantry goes in and out without harming it (Core p.143). Nobody forces a Castle Brian. Working triple-strength myomer counts as one class heavier (p.133).
 - **Careful entry gets round the limit** (p.133): one hex straight ahead as the whole run, any class but a Castle Brian. A superheavy cannot.
 - **Built** for 'Mechs in the Core option (`buildings.rs` `limit_of`, `can_be_forced`, `careful_entry`). **Design only** for vehicles: the same table by tonnage, no careful entry (it is a 'Mech's rule). Vehicles under 20 tons count as Light.
 - Infantry and ProtoMechs: no weight limit in either book.
@@ -138,8 +139,8 @@ His order of books holds: Core first; "Core rules only cover mechs. Rules for ot
 ### 5c. Floors
 
 **The rules (TW pp.168-170).** Floor 0 is the ground, the roof is above the last. Foot, jump and motorized infantry and battle armor: 1 ground MP to go in and 1 for each floor; mechanized infantry and ProtoMechs 2. In and up in the same turn if the MP last. From a neighbouring hill or
-building, in at the level they stand on. Out without jumping: one level of difference at most. A battle armor squad that jumps may go in at any floor up to its Jumping MP above where it started; that ends its move and needs an Anti-'Mech roll. 'Mechs and vehicles stay on the ground floor.
-Stacking counts by floor. Fighting between floors: +1 for each floor or hex between, no sight past two (p.175). A floor holds what its roof holds (Section 2, tons as CF), and too much is Core's Destroy Check, like a roof.
+building, in at the level they stand on. Out without jumping: one level of difference at most. Battle armor and jump platoons that jump may go in at any floor above the ground up to their Jumping MP above where they started, if they saw that floor before moving; that ends their move and needs an Anti-'Mech roll (p.168). 'Mechs and vehicles stay on the ground floor.
+Stacking counts by floor. Fighting between floors: +1 for each floor or hex between and for the target's own, +3 at most, no sight past two between (pp.117, 175). A floor holds what its roof holds (Section 2, tons as CF), and too much is Core's Destroy Check, like a roof.
 
 **The control: the arrows designed for VTOLs and submarines** (`INTEGRATION__UNIT_TYPES_PLAN.md` Section 8), one control for all of them. The owner's design stands: on the right of the hex, like the facing arrows but larger, a number between them.
 
@@ -177,7 +178,7 @@ The place inside a building stays one ("0810i"). Whoever asks who stands there a
 | Unit | Goes in | Inside | When it falls |
 |---|---|---|---|
 | 'Mech | Core, as built | as built | as built |
-| Tracked, wheeled, hover | its weight class and lighter (5b): +1 MP and a driving roll at +1; a failure is a motive roll and a Destroy Check | ground floor, turret works, +2 to hit | collapse damage; on the roof, the fall as well (TW pp.176-177) |
+| Tracked, wheeled, hover | its weight class and lighter (5b): +1 MP and a driving roll at +1; a failure is a motive roll and a Destroy Check | ground floor, turret works, +2 to hit | collapse damage; on the roof, the fall only, as a 'Mech (Core p.137) |
 | Conventional infantry, battle armor | 1 MP (mechanized 2), no roll, any class; then 1 a floor | the shares in 5a; harms no building itself | three times the damage for the floors above it; battle armor and mechanized twice |
 | ProtoMech | 2 MP, no roll | +2 to hit | as a 'Mech, on its own hit table |
 | VTOL | roof only | - | falls |
@@ -228,3 +229,37 @@ Needs hex sharing (spec S1-S6) and at least one other unit type: **both are in t
 ## 10. In neither yet
 
 Starting a battle inside a building; a person punching or kicking a building itself; bridges, fuel tanks and elevators (20 maps with buildings are refused for these); garages and turrets (maps do not mark them); fire spreading from building to building.
+
+## 11. Doubts, and what the hybrid does not settle yet
+
+From reading TW's building chapter rule by rule beside Core (2026-12-23). The owner has not decided any of these; the right-hand column is a suggestion.
+
+**Readings of his words**
+
+| His words | Read as | Could also mean |
+|---|---|---|
+| "Infantry can be SOL" | infantry's attacks do nothing to buildings (Core pp.135, 146, for real platoons too) | infantry caught inside gets no mercy: a platoon dies with its building, as in Core (p.137) |
+| "you needed to have a certain weight class to enter a building" | tanks get the 'Mechs' limit too | 'Mechs only: neither book has it for tanks |
+
+**Not settled**
+
+| Question | Core | TW | Suggestion |
+|---|---|---|---|
+| More than half of a large building gone | the rest stands; the rule is for bridges (p.131) | the rest falls (pp.167, 176) | Core |
+| A tank drives onto a roof from a hill | no, for 'Mechs (p.134) | yes (p.167) | no |
+| A WiGE passes over | - | the building falls if a quarter of its tons is over the CF (p.168) | left out |
+| A tank rams a building, or skids into one | a 'Mech cannot charge one; pushed in, a Destroy Check (p.133) | it may (p.148); a skid hits like a charge (p.63) | no ramming; a skid as a push |
+| Punches and kicks at vehicles and infantry inside | allowed at 'Mechs (p.136) | not from outside (p.171) | vehicles as Core does 'Mechs, infantry from inside only |
+| A 'Mech attacks infantry in its own building | only with point-blank weapons (p.146) | yes (pp.172, 175) | TW, with the shares of 5a |
+| Infantry in a civilian building that falls | a platoon dies, battle armor takes 5 a level from 4 levels up (p.146) | - | Core; three times nothing (Section 5) would be nothing |
+| Where a shot from another floor lands | - | tables of their own (p.175) | the normal table |
+| Infernos and fire on infantry inside | 10 damage at the end of the turn in a burning building (p.148) | its share of the missiles (p.142) | TW's share; the fire is open |
+| Saws, bulldozers, plasma against a building | nothing extra found | extra damage (pp.129-143) | none |
+| A ProtoMech's 1 point to each hex and floor | - | yes (pp.168-169) | dropped: it only ever matters in a civilian building |
+
+**Unclear in the book, or in our summary of it**
+
+- Blasts against infantry: p.173 gives everyone the whole blast, p.172 gives infantry its share of any weapon's damage to the building. Read as the whole blast.
+- Blasts over seven hexes: the floors next to the target floor take full damage, not half (p.173).
+- Jumping in: the example adds +1 for the jump (p.169), the rule does not (p.168).
+- Infantry shot at from its own building's roof: the shares from outside or those from inside (pp.171, 175).
