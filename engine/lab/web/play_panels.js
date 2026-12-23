@@ -65,7 +65,7 @@ function mpwHtml() {
   }
   const v = S.mv;
   if (!v) return `<button class="mpw" data-act="mpw"><span class="big">${u.moved ? "Moved" : `MP ${u.run}`}</span><span class="sm">${u.kind ? esc(PT.moveText(u)) : `walk ${u.walk}${u.jump ? " · jump " + u.jump : ""}`}</span><span class="hint">hold: more</span></button>`;
-  const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : mvGround(), used = S.attackSel ? (S.drawnMp != null ? S.drawnMp : S.attackSel.mp) : o ? o.mp : 0, h = moveHeatParts();
+  const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : mvGround(), used = S.attackSel ? (S.drawnMp != null ? S.drawnMp : S.attackSel.mp) : o ? o.mp + PT.floorMp() : 0, h = moveHeatParts();
   const up = o || S.attackSel ? 0 : PT.climbing();
   const canJump = v.jump > 0 && !standing() && !(u.prone && !S.standOn);
   return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used - up)}<small>/${max}</small></span>${u.no_heat ? "" : `<span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat &nbsp;<br>${heatLine(h.cur, h.diss, h.end).replace(/ /g, "")}</span>`}<span class="sm">TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
@@ -155,7 +155,7 @@ function commitState() {
   if (standing() && !S.standOn) return { lab: "Stand still", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
   if (!o) return PT.commitWords({ lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : standing() ? standWord() : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand });
   const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" }[o.mode] || "#8795a5";
-  return PT.commitWords({ lab: stand ? "Stand + " + o.mode : isCareful() ? "Careful entry" : o.mode === "Stand Still" ? "Stand still" : PT.modeWord(u, o.mode), sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 });
+  return PT.commitWords({ lab: stand ? "Stand + " + o.mode : isCareful() ? "Careful entry" : o.mode === "Stand Still" ? "Stand still" : PT.modeWord(u, o.mode), sub: `${o.mp + PT.floorMp()} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 });
 }
 function commitHtml() {
   const c = commitState(); if (SAVE.candidate) c.lab = "Modify";   // the first answer held in a candidate timeline creates it (REC layer)
@@ -954,7 +954,7 @@ function tabPhys(u) {
   const r = S.req;
   if (r && r.kind === "physical" && r.unit === u.id && r.attacks) {
     // an attack the unit cannot make is greyed, with no reason given (Daniel, 2026-12-12: grey out illegal actions rather than explain them)
-    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), physDmg(x), ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", " dry"])];
+    const all = [...r.attacks.map((x) => [x.name + (typeof x.target === "string" ? ` (building ${x.target})` : ""), typeof x.target === "string" ? "hits" : tnText(x.tn), physDmg(x), ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", " dry"])];
     return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>TN</span><span>Dmg</span><span></span></div>${all.map(([n, tn, d, c]) => `<div class="w${c}"><div class="l1 ph"><b>${esc(n)}</b><span>${tn}</span><span>${d}</span><span></span></div></div>`).join("")}</div>`;
   }
   // outside the phase: the engine's own list against a made-up standing 'Mech in the hex ahead (query "phys_look", P38b): the unit's own numbers
@@ -1153,7 +1153,7 @@ function pageHtml(tab, ctx) {
       if (!T.n) return '<p class="msg">No weapon is on yet.</p>';
       return [...T.per].map(([t, v]) => { const req = (F.pvt.get(t) || {}).req || { weapons: [] }; return `<h4>${esc((unit(t) || {}).name || t)} &middot; range ${req.distance ?? "?"}${t === primaryOf() ? " &middot; primary" : " &middot; secondary (+1)"}</h4><table><tr><th>Weapon</th><th>TN</th><th>Heat</th></tr>${[...F.assign].filter(([wid, x]) => x === t && !(st && stanceOut(t, st).includes(wid))).map(([wid]) => { const w = req.weapons.find((x) => x.id === wid) || {}; return `<tr><td>${esc(w.name || wid)}</td><td class="n">${tnText(w.tn)}</td><td class="n">${w.heat ?? ""}</td></tr>`; }).join("")}</table><p class="note">about ${v.ev.toFixed(1)} damage</p>`; }).join("");
     }
-    if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${tnText(o.tn)}</td><td class="n">${physDmg(o)}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
+    if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc(physName(o.target))}</td><td class="n">${physTn(o)}</td><td class="n">${physDmg(o)}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
     return '<p class="msg">No attack.</p>';
   }
   if (tab === "Options") {
@@ -1195,14 +1195,16 @@ function tnPartsTable(parts, tn) {
 const PH_LOCS = { "Left Arm": "LA", "Right Arm": "RA", "Left Leg": "LL", "Right Leg": "RL", "Front Left Leg": "LA", "Front Right Leg": "RA", "Rear Left Leg": "LL", "Rear Right Leg": "RL" };
 const physDmg = (o) => o.effect || o.damage;   // a push does no damage of its own: where it sends the target
 const PH_SHORT = { punch: "Punch", kick: "Kick", push: "Push", club: "Club", claw: "Claw" };
+// a building beside the unit is a target as a hex is one for its weapons ("hex:0810"): a blow at it always hits (Core p.135)
+const physTn = (o) => (o.blocked ? "—" : o.sure ? "hits" : tnText(o.tn)), physName = (t) => { const x = tgtOf(t); return !x ? "" : x.isHex ? `building ${x.hex}` : x.name || ""; };
 function physOpts() {
   const r = S.req; if (!r || r.kind !== "physical") return [];
   if (S.phys && S.phys.seq === S.seq) return S.phys.list;
   let list = [];
-  if (r.attacks) list = r.attacks.map((a) => ({ ...a, key: `${a.kind}|${a.name}|${a.target}` }));
+  if (r.attacks) list = r.attacks.map((a) => (typeof a.target === "string" ? { ...a, target: "hex:" + a.target, sure: true } : a)).map((a) => ({ ...a, key: `${a.kind}|${a.name}|${a.target}` }));
   else for (const k of r.kinds || []) for (const o of k.options) { const m = /\(([^)]+)\)/.exec(o.name); list.push({ kind: k.kind, name: o.name, limb: m ? [m[1]] : k.kind === "push" ? ["Left Arm", "Right Arm"] : [], target: r.target, tn: o.tn, damage: o.damage, heat: o.heat, key: `${k.kind}|${o.name}|${r.target}` }); }
   for (const b of r.blocked || []) list.push({ ...b, blocked: true, key: `${b.kind}|${b.name}|${b.target}|x` });
-  S.phys = { seq: S.seq, list, on: new Set(), target: r.target };
+  S.phys = { seq: S.seq, list, on: new Set(), target: r.target ?? (list[0] || {}).target };
   return list;
 }
 const physTarget = () => (S.phys && S.phys.seq === S.seq ? S.phys.target : S.req && S.req.target);
@@ -1219,7 +1221,7 @@ function physBoxesFor() {
 function physBox(o, loc) {
   const on = S.phys.on.has(o.key), t = physTarget(), away = on && o.target !== t, anyOn = physOn();
   let st = o.blocked ? "blk" : away ? "else" : on ? "on" : anyOn.some((x) => x.kind !== o.kind || o.kind === "kick") ? "gry" : "rdy";
-  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? "" : ` · ${o.effect || o.damage + " damage"}`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : tnText(o.tn)}</span></div>`;
+  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? "" : ` · ${o.effect || o.damage + " damage"}`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(tgtOf(o.target)?.isHex ? "bldg" : short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : physTn(o)}</span></div>`;
 }
 function togglePhys(key) {
   physOpts(); const P = S.phys, o = P.list.find((x) => x.key === key); if (!o) return;
@@ -1234,17 +1236,17 @@ function togglePhys(key) {
   // selecting one punch activates both (Daniel, 2026-11-26), unless the other arm is busy elsewhere, blocked or cannot reach
   if (o.kind === "punch") { const other = P.list.find((x) => x.kind === "punch" && x.target === o.target && !x.blocked && x.key !== key && !limbsOf(x).some((l) => limbsOf(o).includes(l)));
     if (other && ![...P.on].some((k) => { const x = P.list.find((y) => y.key === k); return x && limbsOf(x).some((l) => limbsOf(other).includes(l)); })) P.on.add(other.key); }
-  const tu = unit(o.target); if (tu && tu.hex) MV.centreOn(tu.hex);
+  const tu = tgtOf(o.target); if (tu && tu.hex) MV.centreOn(tu.hex);
 }
-function physSetTarget(id) { physOpts(); if (!S.phys || !physOpts().some((o) => o.target === id)) return false; S.phys.target = id; UI.last = { kind: "unit", id }; const tu = unit(id), me = activeUnit(); if (tu && me && tu.hex && me.hex) look([me.hex, tu.hex], 3); return true; }
+function physSetTarget(id) { physOpts(); if (!S.phys || !physOpts().some((o) => o.target === id)) return false; S.phys.target = id; const tu = tgtOf(id); UI.last = tu && tu.isHex ? { kind: "hex", l: tu.hex } : { kind: "unit", id }; const me = activeUnit(); if (tu && me && tu.hex && me.hex) look([me.hex, tu.hex], 3); return true; }
 function physTnHtml() {
   const on = physOn(), list = on.length ? on : physOpts().filter((o) => o.target === physTarget());
-  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? "" : physDmg(o)}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
+  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc(physName(o.target))}</td><td class="n">${physTn(o)}</td><td class="n">${o.blocked ? "" : physDmg(o)}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
 }
 function physCommit() {
   const on = physOn(), r = S.req;
   const by = boobyJ();
   if (!on.length) { send({ kind: null, ...by }); return; }
-  if (r.attacks) { send({ attacks: on.map((o) => ({ kind: o.kind, name: o.name, target: o.target })), ...by }); return; }
+  if (r.attacks) { send({ attacks: on.map((o) => ({ kind: o.kind, name: o.name, target: isHexKey(o.target) ? hexOfKey(o.target) : o.target })), ...by }); return; }
   send({ kind: on[0].kind, ...by });
 }

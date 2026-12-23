@@ -196,7 +196,7 @@ pub fn may_leave(b: &mut Battle, carrier: UnitId) -> Vec<UnitId> {
     if c.destroyed || c.charging.is_some() || c.dfa.is_some() || c.airborne().is_some() && !c.aloft() {
         return Vec::new();
     }
-    if crate::hex_geometry::is_inside_label(&hex) {
+    if crate::hex_geometry::is_inside_label(&hex) && !c.indoors {
         return Vec::new(); // nobody but a 'Mech goes into a building (buildings.rs `goes_in`)
     }
     let flies = c.aloft();
