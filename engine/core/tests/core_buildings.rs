@@ -365,6 +365,57 @@ fn a_kick_at_legs_behind_a_wall() {
     assert!(b.board.hexes["0504"].building && used(&b) == 1);
 }
 
+/// p.135: a building beside a 'Mech can be punched and kicked, where the building stands at the height of the limb; never the one it is in, nor from the
+/// ground, and a push needs a unit.
+#[test]
+fn what_reaches_a_building() {
+    let kinds = |b: &mut Battle| -> Vec<(String, Vec<&'static str>)> { btsim_core::physical::building_options(b, 0).into_iter().map(|(l, o)| (l, o.keys().copied().collect())).collect() };
+    let row = |own: i64, next: i64, at: &str| {
+        let mut b = duel((ATLAS, at, "N"), (GRIFFIN, "0101", "N"), board(&[("0505", MEDIUM, own), ("0504", LIGHT, next)]), &[]);
+        kinds(&mut b)
+    };
+    let both = vec![("0504".to_string(), vec!["punch", "kick"])];
+    assert_eq!(row(1, 1, "0505i"), both, "from inside one building at the next");
+    assert_eq!(row(2, 3, "0505"), both, "from a roof of Level 2 at the top level of the next building");
+    assert_eq!(row(2, 2, "0505"), vec![], "from a roof no lower than the next one");
+    let mut b = duel((ATLAS, "0506", "S"), (GRIFFIN, "0101", "N"), board(&[("0505", LIGHT, 2)]), &[]);
+    assert_eq!(kinds(&mut b), vec![], "behind it");
+    b.units[0].facing = "N".into();
+    assert_eq!(kinds(&mut b).len(), 1);
+    b.units[0].prone = true;
+    assert_eq!(kinds(&mut b), vec![]);
+}
+
+/// Two punches at the building ahead, with nobody to hit.
+struct Puncher;
+impl PhysicalBot for Puncher {
+    fn target_of(&mut self, _: &mut Battle, _: usize) -> Option<usize> {
+        None
+    }
+    fn choose_physical(&mut self, _: &mut Battle, _: usize, _: usize) -> Option<(i64, Vec<PhysOption>, btsim_core::mech_state::ArcAction)> {
+        unreachable!()
+    }
+    fn strike_building(&mut self, b: &mut Battle, a: usize) -> Vec<PhysOption> {
+        btsim_core::physical::building_options(b, a).pop().map(|(_, mut o)| o.shift_remove("punch").unwrap()).unwrap_or_default()
+    }
+}
+
+/// p.135: blows at a building need no roll, and one unit's damage of the phase is added up against the Threshold: the Atlas's two punches of 10 against a
+/// medium building's 9, one Destroy Check (9) with no modifier (20 is not 21). A single punch would have been over it too; a light 'Mech's two of 3 are not.
+#[test]
+fn two_punches_at_a_building() {
+    for (unit, damage, rolls) in [(ATLAS, 10, vec![9]), (COMMANDO, 3, vec![])] {
+        let mut b = duel((unit, "0505", "N"), (GRIFFIN, "0101", "N"), board(&[("0504", MEDIUM, 2)]), &[]);
+        let mut reports = vec![SideReport::default(), SideReport::default()];
+        btsim_core::physical::run_physical_units(&mut b, &[0, 1], &mut reports, &mut Puncher);
+        assert_eq!(b.buildings.hits, vec![(0, "0504".to_string(), damage); 2], "{:?}", b.log.lines);
+        assert_eq!(used(&b), 0);
+        tape(&mut b, &rolls);
+        buildings::end_of_phase(&mut b);
+        assert_eq!((used(&b), b.board.hexes["0504"].building), (rolls.len(), rolls.is_empty()));
+    }
+}
+
 // ---- being thrown about ----------------------------------------------------------------------------------------------------
 
 /// p.133: a 'Mech displaced into a building is inside it (no roll to get in) and the building makes a Destroy Check at once.
