@@ -222,13 +222,13 @@ fn the_search_flies_straight_before_it_turns() {
     let (x, y, f) = state_from_label("0501", "S").unwrap();
     let t = build_movement_table(x, y, f, compute_running_mp(m), Some(&b.board), None, ground_limit(m), false, &Default::default()).unwrap();
     // facing S, Flank 23 MP: turn mode 4. The first turn is made in 0505, after four hexes, not before.
-    for ((x, y, facing), col) in &t.entries {
-        if *facing != f {
-            assert!(col.iter().all(|(_, hexes)| *hexes >= 4), "{} facing {facing}", hex_label(*x, *y).unwrap());
+    for ((x, y, facing), col) in t.iter() {
+        if facing != f {
+            assert!(col.iter().all(|e| e.fc >= 4), "{} facing {facing}", hex_label(x, y).unwrap());
         }
     }
-    let there = |hex: &str| t.entries.contains_key(&state_from_label(hex, "SE").unwrap()) || t.entries.contains_key(&state_from_label(hex, "S").unwrap());
-    assert!(t.entries.contains_key(&state_from_label("0505", "SE").unwrap()) && there("0511"));
+    let there = |hex: &str| t.get(&state_from_label(hex, "SE").unwrap()).is_some() || t.get(&state_from_label(hex, "S").unwrap()).is_some();
+    assert!(t.get(&state_from_label("0505", "SE").unwrap()).is_some() && there("0511"));
     assert!(!there("0512"), "the hill is more than one level up");
 }
 

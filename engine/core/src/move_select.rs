@@ -467,7 +467,7 @@ impl Side {
     fn noted(&self, mode: &str, fc: i64, label: &str, facing: &str, mp: i64) -> f64 {
         let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
         let f = hex_geometry::compass_to_facing(facing).unwrap();
-        self.notes.hazard.get(&(x, y, f, fc, move_options::mode_str(mode), mp)).copied().unwrap_or(0.0)
+        self.notes.hazard(&(x, y, f, fc, move_options::mode_str(mode), mp)).unwrap_or(0.0)
     }
 
     /// spot_hazard: expected damage from hazardous terrain.
@@ -510,7 +510,7 @@ impl Side {
         } else if mode == "Walk" || mode == "Run" {
             let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
             let f = hex_geometry::compass_to_facing(facing).unwrap();
-            let n = self.notes.psrs.get(&(x, y, f, fc, move_options::mode_str(mode), mp)).copied().unwrap_or(0);
+            let n = self.notes.psrs(&(x, y, f, fc, move_options::mode_str(mode), mp)).unwrap_or(0);
             if n != 0 {
                 cost += (1.0 - (1.0 - fail).powf(n as f64)) * fall;
             }

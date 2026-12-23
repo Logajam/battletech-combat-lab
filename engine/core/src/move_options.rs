@@ -17,32 +17,62 @@ use crate::terrain_rules;
 pub type StateKey = (i64, i64, i64, i64, &'static str, i64);
 
 /// The `mover.path_psrs` / `mover.path_hazard` tables of the Python: what the search noted for each state it yielded.
-#[derive(Default, Clone)]
+#[derive(Default, Clone, Debug, PartialEq)]
 pub struct PathNotes {
-    pub psrs: HashMap<StateKey, i64>,
-    pub hazard: HashMap<StateKey, f64>,
+    own: HashMap<StateNo, Note>,
+    /// notes shared with an answer that is kept (`settled`): what `own` does not say stands there
+    kept: Option<std::sync::Arc<HashMap<StateNo, Note>>>,
+}
+
+#[derive(Default, Clone, Copy, Debug, PartialEq)]
+struct Note {
+    psrs: Option<i32>,
+    hazard: Option<f64>,
 }
 
 impl PathNotes {
-    /// _note_psrs: the fewest terrain PSRs (run-only ones count for a Run) and the least hazard damage per state.
-    pub fn note(&mut self, key: StateKey, psrs: (i64, i64), hazard: f64) {
-        let n = psrs.0 + if key.4 == "Run" { psrs.1 } else { 0 };
-        match self.psrs.get(&key) {
-            Some(old) if *old <= n => {}
-            _ => {
-                self.psrs.insert(key, n);
-            }
+    /// _note_psrs: the fewest terrain PSRs (run-only ones count for a Run) and the least hazard damage per state. Returns both as they now stand.
+    pub fn note(&mut self, key: StateKey, psrs: (i64, i64), hazard: f64) -> (i64, f64) {
+        let n = (psrs.0 + if key.4 == "Run" { psrs.1 } else { 0 }) as i32;
+        let e = self.at(&key);
+        if e.psrs.is_none_or(|old| n < old) {
+            e.psrs = Some(n);
         }
         if hazard != 0.0 {
-            match self.hazard.get(&key) {
-                Some(old) if *old <= hazard => {}
-                _ => {
-                    self.hazard.insert(key, hazard);
-                }
+            if e.hazard.is_none_or(|old| hazard < old) {
+                e.hazard = Some(hazard);
             }
-        } else if self.hazard.contains_key(&key) {
-            self.hazard.insert(key, 0.0);
+        } else if e.hazard.is_some() {
+            e.hazard = Some(0.0);
         }
+        (e.psrs.unwrap() as i64, e.hazard.unwrap_or(0.0))
+    }
+    fn at(&mut self, key: &StateKey) -> &mut Note {
+        let no = state_no_xy(key);
+        let kept = &self.kept;
+        self.own.entry(no).or_insert_with(|| kept.as_ref().and_then(|k| k.get(&no)).copied().unwrap_or_default())
+    }
+    #[inline]
+    fn get(&self, key: &StateKey) -> Option<Note> {
+        let no = state_no_xy(key);
+        self.own.get(&no).or_else(|| self.kept.as_ref()?.get(&no)).copied()
+    }
+    pub fn psrs(&self, key: &StateKey) -> Option<i64> {
+        self.get(key)?.psrs.map(|n| n as i64)
+    }
+    pub fn hazard(&self, key: &StateKey) -> Option<f64> {
+        self.get(key)?.hazard
+    }
+    /// Both, 0 where nothing was noted.
+    fn both(&self, key: &StateKey) -> (i64, f64) {
+        self.get(key).map_or((0, 0.0), |e| (e.psrs.unwrap_or(0) as i64, e.hazard.unwrap_or(0.0)))
+    }
+    fn is_empty(&self) -> bool {
+        self.own.is_empty() && self.kept.is_none()
+    }
+    /// The same notes in a form whose copies share them.
+    fn settled(self) -> PathNotes {
+        if self.kept.is_some() || self.own.is_empty() { self } else { PathNotes { kept: Some(std::sync::Arc::new(self.own)), own: Default::default() } }
     }
 }
 
@@ -102,13 +132,15 @@ impl Opt {
 pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> {
     let m = &b.units[u];
     let mut out = Vec::with_capacity(options.len());
+    // each hex's name is made once and shared by all its states
+    let mut names: HashMap<Hex, Option<Label>> = HashMap::default();
     for &(x, y, facing, fc, mode, mp_spent) in options {
-        let Ok(label) = hex_geometry::hex_label(x, y) else { continue };
+        let Some(label) = names.entry((x, y)).or_insert_with(|| hex_geometry::hex_label(x, y).ok().map(Label::from)).clone() else { continue };
         out.push(Opt {
             x,
             y,
             facing,
-            label: label.into(),
+            label,
             facing_compass: hex_geometry::facing_to_compass(facing).unwrap(),
             fc,
             mode,
@@ -135,6 +167,12 @@ pub fn stand_mode(spent: i64, stand_walk: i64) -> &'static str {
     if spent <= stand_walk { "Walk" } else { "Run" }
 }
 
+/// A state with what stands noted for it now.
+fn yielded(key: StateKey, notes: &PathNotes) -> Yielded {
+    let (n, h) = notes.both(&key);
+    (key, n, h)
+}
+
 fn blocked_hexes(b: &Battle, u: UnitId) -> HashSet<Hex> {
     crate::ranged_combat::blocked_set(&b.units[u].blocked_hex)
 }
@@ -151,25 +189,36 @@ pub type Yielded = (StateKey, i64, f64);
 
 pub fn movement_options_snap(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, backward: bool, notes: &mut PathNotes) -> Vec<Yielded> {
     let mut states = movement_options_all(b, u, standup_mp, entry_edge, backward, notes);
+    if entry_edge.is_none() && standup_mp.is_none() && crate::withdrawal::on(b) && b.units[u].withdrawing {
+        keep_out_of_own_men(b, u, &mut states);
+        let m = &b.units[u];
+        states = crate::withdrawal::allowed(b, u, states, compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u));
+    }
+    only_open(b, u, &mut states);
+    states
+}
+
+/// No move ends in a civilian building the unit's own men are in.
+fn keep_out_of_own_men(b: &Battle, u: UnitId, states: &mut Vec<Yielded>) {
     let men = crate::hybrid_buildings::own_men_inside(b, u);
     if !men.is_empty() {
         let here = b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok());
         states.retain(|st| Some((st.0 .0, st.0 .1)) == here || !men.contains(&(st.0 .0, st.0 .1)));
     }
-    if entry_edge.is_none() && standup_mp.is_none() && crate::withdrawal::on(b) {
-        let m = &b.units[u];
-        states = crate::withdrawal::allowed(b, u, states, compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u));
-    }
+}
+
+/// Takes out the ends that are closed to `u` whatever its MP: a building with its own men in it, and all but a walk while it clears a jam.
+fn only_open(b: &Battle, u: UnitId, states: &mut Vec<Yielded>) {
+    keep_out_of_own_men(b, u, states);
     if crate::fire_modes::walk_only_for_unjam(&b.units[u]) {
-        return states.into_iter().filter(|st| st.0 .4 == "Stand Still" || st.0 .4 == "Walk").collect();
+        states.retain(|st| st.0 .4 == "Stand Still" || st.0 .4 == "Walk");
     }
-    states
 }
 
 fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, backward: bool, notes: &mut PathNotes) -> Vec<Yielded> {
     let m = &b.units[u];
     if let Some(edge) = entry_edge {
-        return entry_options(b, u, edge, notes);
+        return entry_options(b, u, edge, notes, &mut Vec::new());
     }
     let mut out: Vec<Yielded> = Vec::new();
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
@@ -210,16 +259,13 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
     }
     for f0 in &starts {
         let table = b.movement_table(sx, sy, *f0, run_budget, backward_mp, level_limit, &blocked);
-        for ((x, y, facing), col) in &table.entries {
-            let psrs = table.psrs.as_ref().and_then(|p| p.get(&(*x, *y, *facing)));
-            let hz = table.hazards.get(&(*x, *y, *facing));
-            for (mp_spent, fc) in col {
-                let key: StateKey = (*x, *y, *facing, *fc, mode_for(*mp_spent, mode_standup_flag), *mp_spent);
-                if let Some(p) = psrs {
-                    notes.note(key, p[mp_spent], hz.and_then(|h| h.get(mp_spent)).copied().unwrap_or(0.0));
-                }
+        for ((x, y, facing), col) in table.iter() {
+            for e in col {
+                let (mp_spent, fc) = (e.mp as i64, e.fc as i64);
+                let key: StateKey = (x, y, facing, fc, mode_for(mp_spent, mode_standup_flag), mp_spent);
+                let noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
                 if seen.insert(state_no_xy(&key)) {
-                    out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                    out.push((key, noted.0, noted.1));
                 }
             }
         }
@@ -227,16 +273,13 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
     // a vehicle that starts on pavement and keeps to it has 1 MP more (TW p.61)
     if let Some(paved) = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap())) {
         let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
-        for ((x, y, facing), col) in &table.entries {
-            let psrs = table.psrs.as_ref().and_then(|p| p.get(&(*x, *y, *facing)));
-            let hz = table.hazards.get(&(*x, *y, *facing));
-            for (mp_spent, fc) in col {
-                let key: StateKey = (*x, *y, *facing, *fc, classify_movement_mode(*mp_spent, walk + 1), *mp_spent);
-                if let Some(p) = psrs {
-                    notes.note(key, p[mp_spent], hz.and_then(|h| h.get(mp_spent)).copied().unwrap_or(0.0));
-                }
+        for ((x, y, facing), col) in table.iter() {
+            for e in col {
+                let (mp_spent, fc) = (e.mp as i64, e.fc as i64);
+                let key: StateKey = (x, y, facing, fc, classify_movement_mode(mp_spent, walk + 1), mp_spent);
+                let noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
                 if seen.insert(state_no_xy(&key)) {
-                    out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                    out.push((key, noted.0, noted.1));
                 }
             }
         }
@@ -251,13 +294,12 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
                 let info = &b.board.hexes[&label];
                 notes.note(key, terrain_rules::step_psrs(Some(here), info, false), terrain_rules::step_hazard(info, 2));
             }
-            out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+            out.push(yielded(key, notes));
         }
         // CAREFUL ENTRY into the building straight ahead (Core p.133): the whole move, no roll
         if m.jump_only != Some(true) {
             if let Some(key) = crate::buildings::careful_entry(b, u, (sx, sy), start_facing, run_budget) {
-                notes.psrs.insert(key, 0);
-                notes.hazard.remove(&key);
+                *notes.at(&key) = Note { psrs: Some(0), hazard: None };
                 if seen.insert(state_no_xy(&key)) {
                     out.push((key, 0, 0.0));
                 } else if let Some(o) = out.iter_mut().find(|o| o.0 == key) {
@@ -278,16 +320,17 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
             }
             let k = (x, y, facing, fc, "Jump", jump_mp);
             note_landing(b, &k, &level_limit, notes);
-            out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+            out.push(yielded(k, notes));
         }
         for ((x, y), fc) in crate::hybrid_buildings::jump_ins(b, u, (sx, sy), jump_mp) {
             let k = (x, y, start_facing, fc, "Jump", jump_mp); // (infantry has no facing)
-            notes.hazard.insert(k, crate::hybrid_buildings::jump_in_hazard(b, u, (x, y)));
-            out.push((k, 0, notes.hazard[&k]));
+            let hazard = crate::hybrid_buildings::jump_in_hazard(b, u, (x, y));
+            notes.at(&k).hazard = Some(hazard);
+            out.push((k, 0, hazard));
         }
         for facing in (0..6).filter(|f| !afoot && (!boosters || *f == start_facing)) {
             let k = (sx, sy, facing, 0, "Jump", 1);
-            out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+            out.push(yielded(k, notes));
         }
     }
     out
@@ -299,11 +342,15 @@ fn note_landing(b: &Battle, k: &StateKey, limit: &terrain_rules::GroundLimit, no
         return;
     }
     if let Some(h) = b.board.info_xy(k.0, k.1).map(|i| crate::buildings::roof_hazard(None, i, &limit.buildings)).filter(|h| *h > 0.0) {
-        notes.hazard.insert(*k, h);
+        notes.at(k).hazard = Some(h);
     }
 }
 
-fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) -> Vec<Yielded> {
+/// A way onto the board: the edge hex, the facing it is entered with, and the MP entering takes.
+pub type WayOn = (i64, i64, i64, i64);
+
+/// The ends of a move onto the board from any hex of `edge`. `ways`: each way on with how many ends had been found before it was tried.
+fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes, ways: &mut Vec<(usize, WayOn)>) -> Vec<Yielded> {
     let m = &b.units[u];
     let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
     let mut seen: HashSet<StateNo> = HashSet::default();
@@ -311,6 +358,8 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
     let blocked = blocked_hexes(b, u);
     let level_limit = crate::mech_state::ground_limit(m).on_board();
     let afoot = m.infantry().is_some();
+    // one search object for every way on: what a step costs is worked out once, not once for each edge hex and facing
+    let mut search = b.search(level_limit, &blocked);
     for label in edge {
         let Some((label, cost)) = crate::buildings::way_on(b, u, label, run) else { continue };
         let info = &b.board.hexes[&label];
@@ -321,19 +370,15 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
         let (ea, er) = if crate::convert::driven(m) { (0, 0) } else { terrain_rules::step_psrs(None, info, false) };
         let eh = terrain_rules::step_hazard(info, 2);
         for f0 in entry_facings(m) {
-            let table = b.movement_table(ex, ey, f0, run - cost, None, level_limit, &blocked);
-            for ((x, y, facing), col) in &table.entries {
-                let psrs = table.psrs.as_ref().and_then(|p| p.get(&(*x, *y, *facing)));
-                let hz = table.hazards.get(&(*x, *y, *facing));
-                for (spent, fc) in col {
-                    let total = spent + cost;
-                    let key: StateKey = (*x, *y, *facing, fc + 1, classify_movement_mode(total, walk), total);
-                    if let Some(p) = psrs {
-                        let (a, r) = p[spent];
-                        notes.note(key, (a + ea, r + er), hz.and_then(|h| h.get(spent)).copied().unwrap_or(0.0) + eh);
-                    }
+            let table = search.table(ex, ey, f0, run - cost, None, false).unwrap();
+            ways.push((out.len(), (ex, ey, f0, cost)));
+            for ((x, y, facing), col) in table.iter() {
+                for e in col {
+                    let total = e.mp as i64 + cost;
+                    let key: StateKey = (x, y, facing, e.fc as i64 + 1, classify_movement_mode(total, walk), total);
+                    let noted = if table.psrs { notes.note(key, (e.always as i64 + ea, e.run_only as i64 + er), e.hazard + eh) } else { notes.both(&key) };
                     if seen.insert(state_no_xy(&key)) {
-                        out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                        out.push((key, noted.0, noted.1));
                     }
                 }
             }
@@ -355,7 +400,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                 let k = (ex, ey, facing, 1, "Jump", 1);
                 note_landing(b, &k, &level_limit, notes);
                 if seen.insert(state_no_xy(&k)) {
-                    out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+                    out.push(yielded(k, notes));
                 }
             }
             if jump_mp > 1 {
@@ -367,7 +412,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                         let k = (x, y, facing, fc + 1, "Jump", jump_mp);
                         note_landing(b, &k, &level_limit, notes);
                         if seen.insert(state_no_xy(&k)) {
-                            out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+                            out.push(yielded(k, notes));
                         }
                     }
                 }
@@ -443,11 +488,12 @@ pub fn possible_ends(b: &Battle, u: UnitId) -> Reached {
     if let Some(got) = kept {
         if crate::fasthash::check_caches() {
             let f = fresh();
-            assert!(f.0 == got.0 && f.1.psrs == got.1.psrs && f.1.hazard == got.1.hazard, "a unit's kept reach went stale (unit {})", u);
+            assert!(f.0 == got.0 && f.1.settled() == got.1, "a unit's kept reach went stale (unit {})", u);
         }
         return (*got).clone();
     }
-    let got = std::sync::Arc::new(fresh());
+    let (states, notes) = fresh();
+    let got = std::sync::Arc::new((states, notes.settled()));
     let mut memo = b.reach_memo.borrow_mut();
     if memo.len() >= REACH_MEMO_MAX {
         memo.remove(0);
@@ -456,41 +502,166 @@ pub fn possible_ends(b: &Battle, u: UnitId) -> Reached {
     (*got).clone()
 }
 
+/// WALKING ONTO THE BOARD, KEPT. A unit that comes on in its first turn may do it by every hex of its edge and every facing: on a big map a search for each
+/// of some two hundred ways on, and for a fast flyer each of them covers the whole map. The same question used to be asked again for what the chosen
+/// move asks for, and by every unit of the same kind in turn (the owner's report of 2026-12-23: 19 of a battle's 28 seconds). So the answer is kept while
+/// units walk on: `Battle::walk_on_memo`.
+pub struct WalkOn {
+    /// the ends after the reduction, none left out for another unit
+    states: Vec<StateKey>,
+    notes: PathNotes,
+    /// the first way on that leads to each of `states`
+    ways: HashMap<StateNo, WayOn>,
+}
+
+/// Everything besides the board that `walk_on` reads.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WalkOnKey {
+    edge: Vec<String>,
+    mp: [i64; 3],
+    limit: terrain_rules::GroundLimit,
+    entry_limit: terrain_rules::GroundLimit,
+    blocked: Vec<Hex>,
+    closed: Vec<Hex>,
+    /// driven, on foot, in the air, goes into buildings, may only walk, void-signature
+    is: [bool; 6],
+}
+
+/// The most answers `Battle::walk_on_memo` holds (two teams of two kinds of unit); the oldest goes first.
+const WALK_ON_MEMO_MAX: usize = 4;
+
+impl WalkOnKey {
+    fn of(b: &Battle, u: UnitId, edge: &[String]) -> Option<WalkOnKey> {
+        let m = &b.units[u];
+        let jump = crate::water::jump_mp(b, u);
+        if jump > 0 && m.kind_data.is_some() {
+            return None; // (where such a unit may come down asks more about it than stands here)
+        }
+        let mut blocked: Vec<Hex> = blocked_hexes(b, u).into_iter().collect();
+        blocked.sort();
+        Some(WalkOnKey {
+            edge: edge.to_vec(),
+            mp: [compute_walk_mp(m), compute_running_mp(m), jump],
+            limit: crate::mech_state::ground_limit(m),
+            entry_limit: crate::mech_state::entry_limit(m),
+            blocked,
+            closed: crate::hybrid_buildings::own_men_inside(b, u),
+            is: [
+                crate::convert::driven(m),
+                m.infantry().is_some(),
+                m.airborne().is_some(),
+                crate::buildings::goes_in(m),
+                crate::fire_modes::walk_only_for_unjam(m),
+                crate::equipment_systems::active_stealth(m).contains(&"void_signature"),
+            ],
+        })
+    }
+}
+
+/// `u`'s answer if it is kept: for a caller that needs one state of it and has a shorter way to that.
+fn walk_on_kept(b: &Battle, key: &WalkOnKey) -> Option<std::sync::Arc<WalkOn>> {
+    b.walk_on_memo.borrow().iter().find(|(k, _)| k == key).map(|(_, w)| w.clone())
+}
+
+fn walk_on(b: &Battle, u: UnitId, edge: &[String]) -> std::sync::Arc<WalkOn> {
+    let fresh = || {
+        let (mut notes, mut ways) = (PathNotes::default(), Vec::new());
+        let mut all = entry_options(b, u, edge, &mut notes, &mut ways);
+        // a state found while one way on was tried belongs to it (`path_to` takes the first that leads there)
+        let mut starts = ways.iter().peekable();
+        let mut now = None;
+        let mut first: HashMap<StateNo, Option<WayOn>> = HashMap::default();
+        first.reserve(all.len());
+        for (i, st) in all.iter().enumerate() {
+            while starts.peek().is_some_and(|(n, _)| *n <= i) {
+                now = starts.next().map(|(_, w)| *w);
+            }
+            first.insert(state_no_xy(&st.0), now.filter(|_| st.0 .4 != "Jump"));
+        }
+        only_open(b, u, &mut all);
+        let states = reduce(b, u, all, &notes, &HashSet::default());
+        let ways = states.iter().filter_map(|st| Some((state_no_xy(st), first[&state_no_xy(st)]?))).collect();
+        std::sync::Arc::new(WalkOn { states, notes: notes.settled(), ways })
+    };
+    let Some(key) = WalkOnKey::of(b, u, edge) else { return fresh() };
+    if let Some(got) = walk_on_kept(b, &key) {
+        if crate::fasthash::check_caches() {
+            let f = fresh();
+            assert!(f.states == got.states && f.notes == got.notes && f.ways == got.ways, "a kept walk onto the board went stale (unit {})", u);
+        }
+        return got;
+    }
+    let got = fresh();
+    let mut memo = b.walk_on_memo.borrow_mut();
+    if memo.len() >= WALK_ON_MEMO_MAX {
+        memo.remove(0);
+    }
+    memo.push((key, got.clone()));
+    got
+}
+
+/// What `walk_on` noted for `state` (see `ranged_combat::path_notes`); None when no answer is kept for the unit as it is.
+pub fn walk_on_notes(b: &Battle, u: UnitId, edge: &[String], state: &StateKey) -> Option<(Option<i64>, Option<f64>)> {
+    let w = walk_on_kept(b, &WalkOnKey::of(b, u, edge)?)?;
+    Some((w.notes.psrs(state), w.notes.hazard(state)))
+}
+
+/// The first way on that leads to `state`, if that is known.
+pub fn first_way_on(b: &Battle, u: UnitId, edge: &[String], state: &StateKey) -> Option<WayOn> {
+    walk_on_kept(b, &WalkOnKey::of(b, u, edge)?)?.ways.get(&state_no_xy(state)).copied()
+}
+
+/// The hexes a unit coming onto the board may end its move in, in the order the search finds them.
+pub fn walk_on_hexes(b: &Battle, u: UnitId, edge: &[String]) -> Vec<Hex> {
+    let mut seen = HashSet::default();
+    walk_on(b, u, edge).states.iter().map(|s| (s.0, s.1)).filter(|h| seen.insert(*h)).collect()
+}
+
 /// reduced_options: the reachable end states after the Section 5c reduction, in a stable order. `exclude`: the hexes
 /// occupied by other units (cannot be ended in). Returns the states and the PSR / hazard notes of this search.
 pub fn reduced_options(b: &Battle, u: UnitId, exclude: &HashSet<(i64, i64)>, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Vec<StateKey>, PathNotes) {
-    let void = crate::equipment_systems::active_stealth(&b.units[u]).contains(&"void_signature");
+    if let Some(edge) = entry_edge {
+        // (each hex is reduced by itself, so leaving hexes out afterwards leaves the rest as it was)
+        let w = walk_on(b, u, edge);
+        return (w.states.iter().filter(|s| !exclude.contains(&(s.0, s.1))).copied().collect(), w.notes.clone());
+    }
     let mut notes = PathNotes::default();
-    // best: IndexMap keyed (x, y, facing, mode, fc>0 | (fc, mp), hazard, psrs)
-    type K = (i64, i64, i64, &'static str, i64, i64, u64, i64);
-    let mut best: IndexMap<K, StateKey> = IndexMap::default();
-    let all = movement_options_snap(b, u, standup_mp, entry_edge, true, &mut notes);
-    // the notes as they stand when each state is read (see Yielded), kept for the dominance step below
-    let mut snap: HashMap<StateNo, (i64, f64)> = HashMap::default();
+    let all = movement_options_snap(b, u, standup_mp, None, true, &mut notes);
+    (reduce(b, u, all, &notes, exclude), notes)
+}
+
+/// The Section 5c reduction of the states a search yielded, with its notes.
+fn reduce(b: &Battle, u: UnitId, all: Vec<Yielded>, notes: &PathNotes, exclude: &HashSet<(i64, i64)>) -> Vec<StateKey> {
+    let void = crate::equipment_systems::active_stealth(&b.units[u]).contains(&"void_signature");
+    // the states that end alike (same hex, facing and mode; with a void signature the same hexes moved and MP too), as numbers
+    let base = |st: &StateKey| if void { state_no_xy(st) } else { state_no_xy(&(st.0, st.1, st.2, (st.3 > 0) as i64, st.4, 0)) };
+    // best: of those with the same hazard and PSR count, the one with the most hexes moved forward for the fewest MP
+    let mut best: IndexMap<(StateNo, u64, i64), (StateKey, f64)> = IndexMap::default();
     for (st, n, h) in all {
-        snap.insert(state_no_xy(&st), (n, h));
-        let (x, y, facing, fc, mode, mp_spent) = st;
-        if exclude.contains(&(x, y)) {
+        // (the notes as they stood when the state was read: see Yielded)
+        if exclude.contains(&(st.0, st.1)) {
             continue;
         }
-        let (k4, k5) = if void { (fc, mp_spent) } else { ((fc > 0) as i64, 0) };
-        let (n, h) = (n, h);
-        let key: K = (x, y, facing, mode, k4, k5, if h == 0.0 { 0 } else { h.to_bits() }, n);
-        match best.get(&key) {
-            Some(cur) if !(fc > cur.3 || (fc == cur.3 && mp_spent < cur.5)) => {}
-            _ => {
-                best.insert(key, st);
+        let key = (base(&st), if h == 0.0 { 0 } else { h.to_bits() }, n);
+        match best.entry(key) {
+            indexmap::map::Entry::Occupied(mut e) => {
+                let cur = &e.get().0;
+                if st.3 > cur.3 || (st.3 == cur.3 && st.5 < cur.5) {
+                    e.insert((st, h));
+                }
+            }
+            indexmap::map::Entry::Vacant(e) => {
+                e.insert((st, h));
             }
         }
     }
-    if notes.psrs.is_empty() && notes.hazard.is_empty() {
-        return (best.into_values().collect(), notes);
+    if notes.is_empty() {
+        return best.into_values().map(|v| v.0).collect();
     }
-    // by base (everything but hazard and PSR count): a path with fewer PSRs and no more hazard is no worse
-    let mut by_base: IndexMap<(i64, i64, i64, &'static str, i64, i64), Vec<((f64, i64), StateKey)>> = IndexMap::default();
-    for (key, st) in &best {
-        let h = snap[&state_no_xy(st)].1;
-        by_base.entry((key.0, key.1, key.2, key.3, key.4, key.5)).or_default().push(((h, key.7), *st));
+    // by base: a path with fewer PSRs and no more hazard is no worse
+    let mut by_base: IndexMap<StateNo, Vec<((f64, i64), StateKey)>> = IndexMap::default();
+    for ((base, _, n), (st, h)) in &best {
+        by_base.entry(*base).or_default().push(((*h, *n), *st));
     }
     let mut kept = Vec::new();
     for variants in by_base.values() {
@@ -502,7 +673,7 @@ pub fn reduced_options(b: &Battle, u: UnitId, exclude: &HashSet<(i64, i64)>, sta
             kept.push(*st);
         }
     }
-    (kept, notes)
+    kept
 }
 
 /// The hexes a mover may not end in (occupied_hexes): other_unit_hexes when set, else just the other unit's hex.

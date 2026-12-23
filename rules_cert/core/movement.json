@@ -183,7 +183,7 @@
    "page": "45",
    "status": "correct",
    "code": [
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "terrain_rules.rs::step_cost",
     "step_walk.rs::Walker::step"
    ],
@@ -201,7 +201,7 @@
    "page": "46",
    "status": "correct",
    "code": [
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "step_walk.rs::Walker::step",
     "terrain_rules.rs::turn_psrs"
    ],
@@ -233,7 +233,7 @@
    "page": "46",
    "status": "correct",
    "code": [
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "step_walk.rs::Walker::step",
     "terrain_rules.rs::step_cost"
    ],

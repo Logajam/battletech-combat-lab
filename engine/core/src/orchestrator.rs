@@ -933,7 +933,7 @@ fn needs_backward_move(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Optio
     let level_limit = crate::mech_state::ground_limit(m);
     let blocked = crate::ranged_combat::blocked_set(&m.blocked_hex);
     let table = b.movement_table(sx, sy, start_facing, compute_running_mp(m), None, level_limit, &blocked);
-    let in_forward = table.entries.get(&(x, y, facing)).and_then(|c| c.get(&pick.mp_spent)) == Some(&pick.fc);
+    let in_forward = table.end(&(x, y, facing), pick.mp_spent).is_some_and(|e| e.fc as i64 == pick.fc);
     !in_forward
 }
 
@@ -2024,6 +2024,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
             b.tally.alive[u] += 1;
         }
     }
+    b.walk_on_memo.borrow_mut().clear();
     b.log(format!("\n=== TURN {} ===", turn));
     b.event_phase(turn, "initiative");
     crate::memtag::set("phase_initiative");
