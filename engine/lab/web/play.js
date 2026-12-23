@@ -43,7 +43,7 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 // written to a file (Menu: Save game to a file) and opened again from the Lab.
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
-const phaseKey_ = (k, r) => (k === "shield" ? (r && r.phase === "Physical" ? "phys" : r && r.phase === "Movement" ? "move" : "fire") : ["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move");
+const phaseKey_ = (k, r) => (k === "shield" || k === "choice" ? (r && r.phase === "Physical" ? "phys" : r && r.phase === "Movement" ? "move" : "fire") : ["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move");
 // `from`, on a timeline that is not kept yet (tt_layer.js makeBranch): {kind, step} = where the battle it came from is ("live": an unfinished game, still in bm_save; "over": a
 // finished one, which no save holds, so play.html?resume=over shows it again; "replay": the Lab's Replay tab) and the step of it being changed
 const SAVE = { crash: null, from: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
