@@ -592,6 +592,8 @@ the same names)
 
 ## 6. Parked, or waiting on Daniel
 
+- **Ask GitHub Support to clear the old art from the public repo's cache** (2026-12-23): the branches are clean, but `refs/pull/*` and old commit ids of `battletech-combat-lab` still show it. Only the account's owner can ask; Claude has the wording ready on request.
+
 - P33 (d) OPTIONAL RULES NOT MODELLED (Daniel, 2026-12-08: "They can sit on the to do later list"): hidden units, Edge, the
   low-visibility sensor check. (Forced Withdrawal is built, CR-GB3.)
 - P7 / E4. THE MEGAMEK BRIDGE: parked 2026-12-10 in `parked/megamek_bridge/` (README and the bridge spec there; Section 8b is

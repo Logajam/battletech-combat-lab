@@ -242,7 +242,8 @@ GitHub logistics.
   with it (PROJECT_MAP E5).
 - **Public copy** (Daniel, 2026-11-13): work happens HERE (private). `github.com/Logajam/battletech-combat-lab` is the
   public face, updated only with `python tools/publish_public.py --push` (it strips `rules/` and personal emails from all
-  history and checks before pushing); never push to it by hand. Publish when Daniel asks (PROJECT_MAP E6).
+  history and checks before pushing); never push to it by hand. Its history was rewritten on 2026-12-23 to take the art out: a clone or
+  branch of the PUBLIC repo from before 14:45 UTC that day must be deleted and cloned again, never merged or pushed (it would bring the art back). Publish when Daniel asks (PROJECT_MAP E6).
 - **File names:** the project's docs and the Combat Lab art modules keep the
   `INTEGRATION__` prefix; `mechsim/` now holds only the equipment tables the
   Rust engine reads (`equipment.json`, `equipment_bv.json`).
