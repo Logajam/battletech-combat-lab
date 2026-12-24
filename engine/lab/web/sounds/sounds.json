@@ -561,6 +561,12 @@
    "gap_ms": 150,
    "wired": true
   },
+  "collapse": {
+   "what": "building collapse",
+   "synth": true,
+   "gap_ms": 200,
+   "wired": true
+  },
   "blast_big": {
    "what": "big blast",
    "synth": true,

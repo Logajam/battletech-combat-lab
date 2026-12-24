@@ -46,11 +46,20 @@
         if (f.sand) { g.fillStyle = "rgba(240,215,110,.5)"; path(x, y, 1); g.fill(); }
         if (f.ice) { g.fillStyle = "rgba(220,245,255,.65)"; path(x, y, 1); g.fill(); }
         if (wood) { g.fillStyle = `rgba(15,80,25,${String(wood[0]) === "1" ? 0.5 : 0.75})`; path(x, y, 0.72); g.fill(); }
-        if (f.building) { g.fillStyle = "rgba(60,60,70,.85)"; g.fillRect(x - R * 0.45, y - R * 0.4, R * 0.9, R * 0.8); }
+        if (f.building) drawBuilding(g, x, y, R, (f.bldg_class && f.bldg_class[0]) || [null, "light", "medium", "heavy", "hardened"][+(f.building[0] || 0)] || "medium");
         path(x, y, 1); g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = 0.6; g.stroke();
         if (showLevels && hex.level !== 0) { g.fillStyle = hex.level > 8 || hex.level < -1 ? "#fff" : "#222"; g.font = `${Math.round(R * 0.5)}px sans-serif`; g.textAlign = "center"; g.fillText(hex.level, x, y + R * 0.7); }
       }
     }
+  }
+  // A BUILDING ON THE FLAT MAP, by its Core class (the owner, 2026-12-24): darker and more heavily edged the stronger it is; a civilian one has a red
+  // roof, a hardened one and a Castle Brian corner blocks
+  const BLD = { civilian: ["#c9a87f", "#9e523c", 0.04], light: ["#aebfd0", "#e8f0f6", 0.05], medium: ["#6a6f7a", "#2c2f36", 0.07], heavy: ["#53505a", "#1d1c22", 0.13], hardened: ["#3c414d", "#121419", 0.16], "Castle Brian": ["#282b31", "#08090b", 0.2] };
+  function drawBuilding(g, x, y, R, cls) {
+    const [fill, edge, w] = BLD[cls] || BLD.medium, l = x - R * 0.45, t = y - R * 0.4, bw = R * 0.9, bh = R * 0.8;
+    g.fillStyle = fill; g.fillRect(l, t, bw, bh); g.strokeStyle = edge; g.lineWidth = R * w; g.strokeRect(l, t, bw, bh);
+    if (cls === "civilian") { g.beginPath(); g.moveTo(l, t); g.lineTo(x, y); g.lineTo(l + bw, t); g.moveTo(l, t + bh); g.lineTo(x, y); g.lineTo(l + bw, t + bh); g.stroke(); }
+    if (cls === "hardened" || cls === "Castle Brian") { g.fillStyle = edge; const s = R * (cls === "hardened" ? 0.22 : 0.3); for (const cx of [l, l + bw]) for (const cy of [t, t + bh]) g.fillRect(cx - s / 2, cy - s / 2, s, s); }
   }
   window.BoardArt = { levelColour, paintHexes };
 })();

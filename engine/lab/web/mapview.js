@@ -81,7 +81,7 @@
       for (const label of Object.keys(brd.hexes)) {
         const h = brd.hexes[label], f = {};
         for (const [k, v] of Object.entries(h.f || {})) f[k] = [String(v)];
-        if (h.b) f.building = [];
+        if (h.b) { f.building = []; if (h.core) f.bldg_class = [h.core.class]; }
         hexes.set(parse(label).join(","), { level: h.l || 0, f });
       }
       // THE PICTURE'S SIZE IS CAPPED (code review 2026-12-17): at 2x a 4x4 splice is about 53 million pixels, more than a phone's browser will make a

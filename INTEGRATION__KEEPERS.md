@@ -169,6 +169,20 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: 6688682201b8
 - Status: built
 
+### K18 - Vehicles move without sound
+- The owner (2026-12-24): "movement sound needs to be turned off for vehicles.  Vehicles do not stomp."
+- Promise: a vehicle's move (and a QuadVee's in vehicle form) plays no step, facing tick or jump sound; a 'Mech's move still does.
+- Test: web tests/check_web_watch.py::K18
+- Fingerprint: 13eadcd7ad0d
+- Status: built
+
+### K19 - Building classes look different, and a falling building is seen falling
+- The owner (2026-12-24): "show off the different tiers of buildings" and "how do we animate a building collapse?"; of what was built, "Looks good enough."
+- Promise: the six Core building classes are each drawn their own way on the 3D board; a building that comes down is seen sinking into its hex with dust.
+- Test: web tests/check_web_tabletop.py::K19
+- Fingerprint: 0f7193a76186
+- Status: approved by the owner
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step

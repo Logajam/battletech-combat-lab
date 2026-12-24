@@ -1,3 +1,15 @@
+## CR-BUILDING-LOOKS (2026-12-24) REVIEW PENDING (higher-level model)
+The owner: "How would you suggest changing the building art to show off the different tiers of buildings? Also, how do we animate a building collapse?" then "Build the building features requested."
+- **Cause of every class looking alike:** in the 3D view a building's walls stood just inside the hex's own column, which reaches the roof, so only the windows showed, over the level's colour. The walls now stand just outside it.
+- **Six looks** (`tabletop.js` `BLD_LOOK`): civilian tan with a pointed red roof; light pale with large windows; medium grey; heavy darker, small windows, a dark roof lip; hardened slit windows and corner buttresses; Castle Brian no windows, buttresses, sloped base. A board with no Core class goes by MegaMek's `building:1..4`. The flat map (`boardart.js`) shows the class by colour and border.
+- **Collapse:** a `BUILDING_DOWN` record plays in the playback (`play_playback.js` `pbCollapse`): waiting explosions first, the camera to the hex, then a shake, the drop into the hex and dust (flat map: dust only), about 1.3 s plus 0.15 s a level, with a synthesized rumble (`sounds.json` `collapse`, a placeholder).
+- Checks: `check_web_tabletop.py` (3D collapse), `check_web_buildings.py` (played once, flat map). Approved by the owner 2026-12-24 ("Looks good enough."): keeper K19.
+
+## CR-QUIET-VEHICLES (2026-12-24) REVIEW PENDING (higher-level model)
+The owner: "movement sound needs to be turned off for vehicles.  Vehicles do not stomp."
+- Cause: the move playback (`play_playback.js` `pbMove`) called the step, facing-tick and jump sound hooks for every unit, whatever its type.
+- Now a vehicle (`PT.driven`: any vehicle, and a QuadVee in vehicle form) moves without them. Explosions (a mine it drives over) still sound. 'Mechs, infantry, battle armor and ProtoMechs are unchanged.
+- Keeper K18 (`check_web_watch.py`).
 ## CR-CRASH-SAVE (2026-12-24) REVIEW PENDING (higher-level model)
 The owner, of known issue 4 (public #139): "4 needs to be fixed, and the system needs to be robust enough to allow a crashed game to be saved so it can be sent in as a bug report. Automatic recomendation for a bug report if a crashed game is detected." Then: "even a finished game should be saveable. if only to be able to open it again so you can meddle."
 - **Cause:** the play page tested `error` before `state: "failed"`, and a crash carries both, so it was shown as an ordinary error and nothing was recorded; Save also refused any game that was over. A crashed batch battle's Replay made its record inside the engine that was crashing, so it was lost with it.
