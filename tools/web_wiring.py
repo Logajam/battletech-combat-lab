@@ -141,7 +141,7 @@ def clashes():
 
 # ---------------------------------------------------------------- the channels (names written as strings)
 def web_files():
-    return sorted(f for f in os.listdir(WEB) if f.endswith((".js", ".html")) and f not in ("three.min.js", "mechsprites.js", "spritemap.js"))
+    return sorted(f for f in os.listdir(WEB) if f.endswith((".js", ".html")) and f not in ("three.min.js", "mechsprites.js", "spritemap.js", "unit_models.js"))
 
 
 def lines_of(path):

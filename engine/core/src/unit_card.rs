@@ -105,6 +105,10 @@ pub fn state(b: &Battle, u: UnitId) -> Option<Value> {
     }
     if let Some(d) = m.infantry() {
         out["men"] = json!(crate::infantry::alive(m));
+        // infantry has no facing (TW p.214) unless it serves field guns or an artillery piece, which point one way (TO:AUE p.123): only then does its base show a front
+        if crate::infantry::serves_pieces(m) {
+            out["faces"] = json!(true);
+        }
         if let Some((host, _)) = d.swarming {
             out["host"] = json!([host, "swarm"]);
         }

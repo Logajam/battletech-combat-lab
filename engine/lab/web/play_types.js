@@ -65,7 +65,11 @@ const PT = (() => {
   // ---- WHERE A UNIT STANDS IN ITS HEX (spec Sa). Alone: the middle, as ever. With a 'Mech or a large vehicle: that one two thirds of the hex, the others a third
   // each on the far side. Two or three without one: half the hex each, in alternate corners. Four: the heaviest takes the large place.
   // {dx, dy: from the hex's centre in hex radii; r: the base's radius in hex radii, null = the size it has alone; lv: levels tall; up: levels its foot is above the ground}
-  const SMALL = [[2 / 3, 0], [1 / 3, -Math.sqrt(3) / 3], [1 / 3, Math.sqrt(3) / 3]], HALF = [[0.5, 0], [-0.25, -Math.sqrt(3) / 4], [-0.25, Math.sqrt(3) / 4]], DRAWN = 0.94;
+  // (the large one's place and the small ones' are set so that no two bases touch and none leaves the hex; checked in tests/check_web_tabletop.py)
+  const LARGE = [-0.37, 0], SMALL = [[2 / 3, 0], [0.365, -0.57], [0.365, 0.57]], SMALL_R = 0.3, HALF = [[0.5, 0], [-0.25, -Math.sqrt(3) / 4], [-0.25, Math.sqrt(3) / 4]], DRAWN = 0.94;
+  // INFANTRY STANDS ON A ROUND BASE WITH NO FRONT (the owner, 2026-12-24: "infantry bases should be circles, and have no facing marker on the base, unless they're doing something that locks them to
+  // a facing"): it has no facing (TW p.214) but for a platoon that serves field guns or an artillery piece (`faces`, unit_card.rs; TO:AUE p.123)
+  const round = (u) => fam(u) === "infantry" || fam(u) === "armor", faces = (u) => !round(u) || !!ut(u).faces;
   const tall = (u) => (!u.kind ? 2 : fam(u) === "mech" ? (ut(u).form === "'Mech" ? 2 : 1) : u.kind.large ? 2 : 1);
   const alone = (u) => ({ dx: 0, dy: 0, r: fam(u) === "proto" || fam(u) === "infantry" || fam(u) === "armor" ? 0.5 : null, lv: tall(u), up: Math.max(0, ut(u).level || ut(u).floor || 0) });
   let memo = { key: null, map: new Map() };
@@ -78,9 +82,9 @@ const PT = (() => {
       if (here.length === 1) { out.set(here[0].id, alone(here[0])); continue; }
       const heavy = (u) => (fam(u) === "infantry" || fam(u) === "armor" ? 0 : u.tons || 0), full = (u) => !u.kind || fam(u) === "mech" || u.kind.large;
       const rest = [...here].sort((a, b) => (full(b) ? 1 : 0) - (full(a) ? 1 : 0) || heavy(b) - heavy(a) || a.id - b.id), one = full(rest[0]) || here.length > 3;
-      const set = (u, [dx, dy], r) => out.set(u.id, { ...alone(u), dx, dy, r: r * DRAWN });
-      if (one) set(rest.shift(), [-1 / 3, 0], 2 / 3);
-      rest.forEach((u, i) => { if (one) set(u, SMALL[i % 3], i < 3 ? 1 / 3 : 0.2); else set(u, HALF[i % 3], 1 / 2); });
+      const set = (u, [dx, dy], r) => out.set(u.id, { ...alone(u), dx, dy, r: r * (round(u) ? 0.88 : 1) });
+      if (one) set(rest.shift(), LARGE, 2 / 3 * DRAWN);
+      rest.forEach((u, i) => { if (one) set(u, SMALL[i % 3], i < 3 ? SMALL_R : 0.2); else set(u, HALF[i % 3], 1 / 2 * DRAWN); });
     }
     memo = { key, map: out }; return out;
   }
@@ -88,19 +92,21 @@ const PT = (() => {
   // its base's scale against a base that is alone in its hex (the flat map draws that one at 0.8 of the hex)
   const size = (p) => (p.r == null ? 1 : p.r / 0.8);
   // the height of the top of its base over its tile, in the 3D view's units
-  const top = (u, uh) => { if (!u.kind) return uh; const p = place(u); return uh * (p.lv + p.up) / 2; };
+  const top = (u, uh) => { if (MV.figured(u)) return MV.figBase(); if (!u.kind) return uh; const p = place(u); return uh * (p.lv + p.up) / 2; };
   // a point of the unit on the screen, (a, b) in radii of ITS base
-  const pt = (u, a, b, uh) => { const p = place(u), f = size(p); return P(u.hex, p.dx + a * f, p.dy + b * f, top(u, uh)); };
-  const outline = (u, k, uh) => [0, 1, 2, 3, 4, 5].map((i) => pt(u, k * Math.cos(i * Math.PI / 3), k * Math.sin(i * Math.PI / 3), uh).map((v) => v.toFixed(1)).join(",")).join(" ");
+  // (a figure that is walking is a little off its hex: its marks go with it)
+  const pt = (u, a, b, uh) => { const p = place(u), f = size(p), s = MV.figured(u) && MV.figShift(u.id); return s ? P(u.hex, p.dx + a * f + s.x / R, p.dy + b * f + s.z / R, top(u, uh) + s.y) : P(u.hex, p.dx + a * f, p.dy + b * f, top(u, uh)); };
+  const outline = (u, k, uh) => Array.from({ length: round(u) ? 24 : 6 }, (_, i) => i * 2 * Math.PI / (round(u) ? 24 : 6)).map((a) => pt(u, k * Math.cos(a), k * Math.sin(a), uh).map((v) => v.toFixed(1)).join(",")).join(" ");
   // the foot of its base on the screen (where a flyer's stand meets it): the base's middle across, and the lowest point of its outline
   const foot = (u, uh) => { const p = place(u), f = size(p), up = u.kind ? uh * p.up / 2 : 0, q = (a, b) => P(u.hex, p.dx + a * f, p.dy + b * f, up); return { x: q(0, 0)[0], y: Math.max(...[0, 1, 2, 3, 4, 5].map((i) => q(Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3))[1])) }; };
+  const rim = (u) => (round(u) ? { round: true, faces: faces(u) } : {});
   // what the 3D view needs beyond a 'Mech's (tabletop.js `buildUnits`)
-  const piece = (u) => { const p = place(u); if (!u.kind && !p.dx && !p.dy && p.r == null) return {}; return { dx: p.dx, dy: p.dy, r: p.r, lv: p.lv, up: p.up, ...(u.kind ? { pic: pic(u) || undefined } : {}), ...(turretDir(u) ? { turret: turretDir(u) } : {}) }; };
+  const piece = (u) => { const p = place(u); if (!u.kind && !p.dx && !p.dy && p.r == null) return {}; return { dx: p.dx, dy: p.dy, r: p.r, lv: p.lv, up: p.up, ...rim(u), ...(u.kind ? { pic: pic(u) || undefined } : {}), ...(turretDir(u) ? { turret: turretDir(u) } : {}) }; };
 
   // the unit where its move would take it: alone, at the size it has alone
   // (a VTOL at the level it will fly at, over the ground there)
   const ghost = (u, hex) => { if (!u.kind) return {}; const p = alone(u), t = offers(), l = t && t.level, at = !rotor(u) ? null : l && l.word === "Level" ? level().plan : mapLevel(u);
-    return { r: p.r, lv: p.lv, up: t && t.land ? 0 : at == null ? p.up : over(hex, at), pic: pic(u) || undefined }; };
+    return { r: p.r, lv: p.lv, up: t && t.land ? 0 : at == null ? p.up : over(hex, at), ...rim(u), pic: pic(u) || undefined }; };
 
   // ---- turrets: the picture keeps the hull's facing; an amber arrow says where a turned turret points
   const turretDir = (u) => { const pl = typeof plannedStance === "function" ? plannedStance(u) : null; if (fam(u) !== "vehicle") return null; const list = ut(u).turrets || []; if (!list.length) return null;
@@ -254,5 +260,5 @@ const PT = (() => {
 
   const climbs = () => !!level();
 
-  return { climbs, climbing, withFloor, floorMp, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, mapLevel, levelWord, over, flownAt, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, foot, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
+  return { climbs, climbing, withFloor, floorMp, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, mapLevel, levelWord, over, faces, round, flownAt, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, foot, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
 })();

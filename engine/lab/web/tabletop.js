@@ -49,7 +49,7 @@
     "Castle Brian": { wall: 0x3e4249, roof: 0x565b64, cols: 0, ww: 0, wh: 0, band: null, lip: 0.24, post: 0.24, skirt: 0.38 },
   };
   const OLD_BLD = [null, "light", "medium", "heavy", "hardened"];   // a board with no Core class: MegaMek's `building:1..4`
-  const DEFAULTS = { relief: 280, glass: 40, bevel: true, trees: "cone", skin: "holo", props: true, fx: true, cut: true };
+  const DEFAULTS = { relief: 280, glass: 40, bevel: true, trees: "cone", skin: "holo", props: true, fx: true, cut: true, models: true };
   const PRESETS = { top: { tilt: 0, yaw: 0, persp: 20 }, seat: { tilt: 56, yaw: 0, persp: 72 }, corner: { tilt: 54, yaw: 35, persp: 72 }, para: { tilt: 55, yaw: 45, persp: 0 } };
 
   // host: the element the canvas goes into (it fills it); opts.settings: any of DEFAULTS
@@ -64,7 +64,7 @@
       c.className = "tabletop-gl"; c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none";
       if (oc && oc.parentNode === host) host.insertBefore(c, oc); else host.appendChild(c);
       V.canvas = c; V.aa = aa;
-      V.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: aa, alpha: true, powerPreference: "high-performance" }); V.renderer.setClearColor(0x000000, 0);
+      V.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: aa, alpha: true, stencil: true, powerPreference: "high-performance" }); V.renderer.setClearColor(0x000000, 0);
       if (old) { old.dispose(); try { old.forceContextLoss(); } catch (e) { /* already lost */ } oc.remove(); }
     };
     // AUTOMATIC 3D QUALITY (Daniel, 2026-12-16, after his performance report showed 76% of the time in the 3D draw on an Intel HD Graphics 400:
@@ -206,7 +206,7 @@
   V.retire = (g) => { if (!g) return; if (g.parent) g.parent.remove(g); (V.retired = V.retired || []).push(g); if (V.retired.length > 12) V.disposeGroup(V.retired.shift()); };
   V.flushRetired = () => { if (!V.retired || !V.retired.length) return; const r = V.retired; V.retired = []; r.forEach(V.disposeGroup); };
   V.rebuilt = () => { V.rebuilds = (V.rebuilds || 0) + 1; if (V.q) V.q.skip = Math.max(V.q.skip, 2); };
-  V.disposeGroup = (g) => { if (!g) return; g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map && m.map !== null && !Object.values(spriteTex).includes(m.map)) m.map.dispose(); m.dispose(); }); }); V.scene.remove(g); };
+  V.disposeGroup = (g) => { if (!g) return; g.traverse((o) => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map && m.map !== null && !Object.values(spriteTex).includes(m.map)) m.map.dispose(); m.dispose(); }); }); V.scene.remove(g); };
   V.buildStatic = () => {
     V.falls = null; V.clearDust && V.clearDust();   // a rebuilt board has nothing still falling
     V.retire(V.stat); V.rebuilt(); const g = (V.stat = new THREE.Group()); V.scene.add(g); const holo = ST.skin === "holo", HZh = R * 0.17 * ST.relief / 100, list = V.M.list; let bot = -R * 0.6;
@@ -416,35 +416,40 @@
     // a plain top-down 'Mech for a unit with no picture: head, torso, arms and legs
     const genericSprite = () => { const c = document.createElement("canvas"); c.width = 84; c.height = 72; const x = c.getContext("2d"); x.fillStyle = "#e8ebef"; x.strokeStyle = "#0c0f13"; x.lineWidth = 2;
       for (const r of [[34, 8, 16, 10], [26, 26, 8, 26], [50, 26, 8, 26], [34, 24, 16, 30], [34, 54, 6, 14], [44, 54, 6, 14]]) { x.fillRect(...r); x.strokeRect(...r); } return c.toDataURL(); };
+    const baseR = (u) => (u.r ? R * u.r : R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))));
+    // the white ring round the selected unit's base (a figure draws its own: unit_figs.js `rim`)
+    const selRing = (g, h, r, bh, round) => { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, round ? 32 : 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); };
     V.buildUnits = () => {
       V.baseH = 2 * R * 0.17 * ST.relief / 100;   // a 'Mech stands two levels tall (Daniel, 2026-11-27: "Mech bases ... need to be 2 levels tall"): the base is as tall as two levels of terrain
       if (V.units) { V.retire(V.units); V.units = null; V.rebuilt(); }
+      if (V.keepFigs) V.keepFigs(new Set((V.unitList || []).map((u) => u.id)));
       if (!V.M || !V.unitList || !V.unitList.length) return;
       const g = (V.units = new THREE.Group()); V.scene.add(g);
       for (const u of V.unitList) { const h0 = V.hexOf(u.hex); if (!h0) continue;
         const h = u.dx || u.dy || u.up ? Object.assign(Object.create(h0), { x: h0.x + R * (u.dx || 0), z: h0.z + R * (u.dy || 0), top: h0.top + V.baseH / 2 * (u.up || 0) }) : h0;
         if (u.up) { const st = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.05, R * 0.05, h.top - h0.top, 6), new THREE.MeshLambertMaterial({ color: 0xcfe3f6, transparent: true, opacity: u.ghost ? 0.3 : 0.75 })); st.position.set(h.x, (h.top + h0.top) / 2, h.z); g.add(st); }   // in the air: a stem down to its hex
+        const fig = V.figured && V.figured(u); if (fig) { V.addFig(g, u, h, baseR(u), fig); continue; }   // a 'Mech with a model stands as a figure on a thin base (unit_figs.js)
         // `lv`: levels tall, `up`: levels its foot is above the ground, `r` / `dx` / `dy`: a base that shares its hex (play_types.js `piece`); a plain 'Mech sends none
         const bh = u.lv ? V.baseH * u.lv / 2 * (u.prone ? 0.5 : 1) : u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
-          r = u.r ? R * u.r : R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
-        const geo = new THREE.CylinderGeometry(r, r, bh, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
-        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
+          r = baseR(u), col = new THREE.Color(u.colour || "#888");
+        const geo = new THREE.CylinderGeometry(r, r, bh, u.round ? 32 : 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
+        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost && u.faces !== false) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
         const key = u.pic ? "h:" + u.pic : spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
         const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.ghost ? 0.6 : u.prone ? 0.55 : 1, depthWrite: false }));
-        pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = -(FACE[u.torso || u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);   // the picture turns with a torso twist (u.torso), the base with the legs
+        pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = u.faces === false ? 0 : -(FACE[u.torso || u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);   // the picture turns with a torso twist (u.torso), the base with the legs
         if (u.turret) { const an = (FACE[u.turret] || 0) * D2R, d = [Math.sin(an), -Math.cos(an)], n = [-d[1], d[0]], yy = h.top + bh + 0.9, a = r * 0.7, c = r * 0.3, hw = r * 0.2, ar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffb000, side: THREE.DoubleSide }));   // where its turret points
           ar.geometry.setAttribute("position", new THREE.Float32BufferAttribute([h.x + d[0] * a, yy, h.z + d[1] * a, h.x + d[0] * c + n[0] * hw, yy, h.z + d[1] * c + n[1] * hw, h.x + d[0] * c - n[0] * hw, yy, h.z + d[1] * c - n[1] * hw], 3)); ar.renderOrder = 7; g.add(ar); }
-        if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); } } };
+        if (u.sel) selRing(g, h, r, bh, u.round); } };
     // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
     // white downward pointing chevron pattern. At the ground the pattern makes a right turn and continues a bit in front of the unit"): a black and
     // white chevron band down the base's front face; at the foot it folds out flat onto the tile and runs on in front of the unit, the same band,
     // so the V's point at the ground and then away from the 'Mech. One repeating texture, its coordinate running down the wall and on along the ground.
     let frontTex = null;
-    const frontFace = (group, h, u, r, bh) => {
+    const frontFace = (V.frontFace = (group, h, u, r, bh, pic) => {
       if (!frontTex) { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#f6f8fa"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#0c0f13";
         for (const y0 of [0, 32]) { x.beginPath(); x.moveTo(0, y0); x.lineTo(32, y0 + 18); x.lineTo(64, y0); x.lineTo(64, y0 + 11); x.lineTo(32, y0 + 29); x.lineTo(0, y0 + 11); x.closePath(); x.fill(); }   // V's pointing down the picture
         frontTex = new THREE.CanvasTexture(c); frontTex.wrapS = frontTex.wrapT = THREE.RepeatWrapping; if (V.renderer && V.renderer.capabilities) frontTex.anisotropy = Math.min(8, V.renderer.capabilities.getMaxAnisotropy()); spriteTex._front = frontTex; }
-      const an = (FACE[u.facing] || 0) * D2R, d = [Math.sin(an), -Math.cos(an)], m = [-d[1], d[0]], a = r * Math.cos(Math.PI / 6) + 0.5, wd = r * 0.48, per = bh / 2;   // per: the world height of one 64 px picture (two V's)
+      const an = (FACE[u.facing] || 0) * D2R, d = [Math.sin(an), -Math.cos(an)], m = [-d[1], d[0]], a = r * (u.round ? 1 : Math.cos(Math.PI / 6)) + 0.5, wd = r * (u.round ? 0.3 : 0.48), per = pic || bh / 2;   // per: the world height of one 64 px picture (two V's)
       const quad = (pts, uvs, ro) => { const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ map: frontTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
         mesh.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3)); mesh.geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs.flat(), 2)); mesh.geometry.setIndex([0, 1, 2, 0, 2, 3]); mesh.renderOrder = ro; group.add(mesh); };
       const c0 = [h.x + d[0] * a, h.z + d[1] * a], yb = h.top + 0.2, yt = h.top + bh;
@@ -455,11 +460,12 @@
       const n = [-d[1], d[0]], y = h.top + bh + 0.7, tip = [h.x + d[0] * r * 0.98, h.z + d[1] * r * 0.98], b0 = [h.x + d[0] * r * 0.62, h.z + d[1] * r * 0.62], w = r * 0.2;
       const tri = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
       tri.geometry.setAttribute("position", new THREE.Float32BufferAttribute([tip[0], y, tip[1], b0[0] + n[0] * w, y, b0[1] + n[1] * w, b0[0] - n[0] * w, y, b0[1] - n[1] * w], 3)); tri.renderOrder = 6; group.add(tri);
-    };
+    });
+    if (window.UnitFigs) window.UnitFigs.attach(V, R, ST);
     // THE GRID FADES as the map zooms out, so the lines do not take over (Daniel, 2026-11-26; Section 14, L4)
     const gridFade = () => { if (!V.gridMat) return; const o1 = {}, o2 = {}; V.P(V.cam.tx, 0, V.cam.tz, o1); V.P(V.cam.tx + R, 0, V.cam.tz, o2); const rpx = Math.hypot(o2.x - o1.x, o2.y - o1.y);
       V.gridMat.opacity = V.gridOp0 * Math.max(0.12, Math.min(1, (rpx - 6) / 26)); };
-    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.renderer.render(V.scene, V.camera); V.flushRetired(); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
+    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); if (V.figTick && V.figTick(performance.now())) V.request(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.renderer.render(V.scene, V.camera); V.flushRetired(); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
 
     // ---- the public calls (the map view, mapview.js, forwards to these). Client coordinates in, host pixels inside.
     const local = (x, y) => { const r = host.getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; };
@@ -489,7 +495,7 @@
       // fire, mines and smoke laid on the ground by the game (not the board file's own): { fires: [hex], mines: [[hex, n]], smoke: [[hex, 1|2]] }
       setEffects(e) { const k = JSON.stringify(e || {}); if (k === V.effKey) return; V.effKey = k; V.eff = e || {}; if (V.M) { applyEff(); V.buildStatic(); V.request(); } },
       // set a setting (relief, glass, bevel, trees, skin, props, fx, cut) and rebuild what depends on it
-      set(patch) { Object.assign(ST, patch); V.baseH = 2 * R * 0.17 * ST.relief / 100; if (V.M) { V.size(); V.buildStatic(); V.request(); } },
+      set(patch) { Object.assign(ST, patch); V.baseH = 2 * R * 0.17 * ST.relief / 100; if (V.M) { V.size(); V.buildStatic(); if ("models" in patch) V.buildUnits(); V.request(); } },
       // hexes (labels) with a unit on them: a woods hex then gets a ring of small trees round the base (step 3 fills this)
       // a unit moved: only the props of a hex whose holder changed can change (trees stand back around a unit), and only on such terrain
       setOccupied(labels) { const was = V.occupied || new Set(), now = new Set(labels); V.occupied = now; if (!V.M || !V.propCtx || !ST.props) return;
@@ -597,6 +603,9 @@
       // the page sends the units on every redraw; the same units in the same places, facings and states rebuild nothing
       setUnits(list) { const k = JSON.stringify(list || []); if (k === V.unitKey && V.units) return; V.unitKey = k; V.unitList = list || []; V.buildUnits();
         V.reframe(); V.request(); },
+      // FIGURES (unit_figs.js): is this unit one, how thick its base is, how far it is shown from its hex while it walks; how long a hex takes; a jump's flight
+      figured(u) { return !!(V.figured && V.figured(u)); }, figBase() { return V.figBase || 0; }, figTop(u) { return V.figTop ? V.figTop(u) : V.baseH; }, figShift(id) { return V.figShift ? V.figShift(id) : null; },
+      figPace(ms) { V.figPace = ms; }, figFly(id, a, b, t) { if (V.figFly) { V.figFly(id, a, b, t); V.request(); } },
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
       unitHeight() { return V.baseH; },
       // how far a hex's tile top stands above the table floor (world units): the length of its drop-line

@@ -85,6 +85,47 @@ const { chromium } = require('playwright');
     mk('pointerup', 11, 0, 0); mk('pointerup', 12, 0, 0); }, kind);
   await two('twist'); await page.waitForTimeout(200); const c4 = await cam(); out.twist = [c3.yaw, c4.yaw];
   await two('tilt'); await page.waitForTimeout(200); const c5 = await cam(); out.tilt = [c4.tilt, c5.tilt];
+  // FIGURES (unit_figs.js): a 'Mech whose chassis has a model stands as one, any other keeps its token; the torso turns alone; a step ends where the page put the unit; the switch puts the token back
+  out.figs = await page.evaluate(async () => {
+    const V = MV.tabletop().three, M = window.UNIT_MODELS, wait = (ms) => new Promise((r) => setTimeout(r, ms)), r = { models: M ? Object.keys(M.models).length : 0 };
+    // units with a model, found through the catalog: the lightest and the heaviest on two legs, and the one on three
+    const all = (await (await fetch('catalog.json')).json()).units.filter((c) => window.UnitFigs.keyOf(c.name)).sort((a, b) => a.tons - b.tons || (a.name < b.name ? -1 : 1)), legs3 = (c) => JSON.stringify(M.models[window.UnitFigs.keyOf(c.name)].map((q) => q[0])).includes('hip_C');
+    const two = all.filter((c) => !legs3(c)), LIGHT = two[0], HEAVY = two[two.length - 1].name, THREE_LEGS = all.find(legs3).name;
+    const u = { id: 901, hex: '0808', facing: 'N', torso: 'NE', tons: 40, colour: '#4b8fd8', mech: LIGHT.name }, w = { ...u, id: 902, hex: '0303', mech: 'Atlas AS7-K', torso: 'N' }, was = V.unitList;
+    const show = (l) => { MV.tabletop().setUnits(l); MV.tabletop().render(); };
+    r.three = MV.figured({ ...u, mech: THREE_LEGS }); r.which = [MV.figured(u), MV.figured(w), MV.figured({ ...u, kind: { type: 'tracked' } }), MV.figured({ ...u, mech: LIGHT.chassis + ' II X-1' })];
+    show([u, w]); await wait(500); let f = V.figs.get(901); r.figs = V.figs.size; r.pieces = Object.keys(f.J).length; r.twist = Math.round(f.J.waist_turn.rotation.y * 180 / Math.PI); r.legs = f.J.hip_L.rotation.x;
+    MV.figPace(300); show([{ ...u, hex: '0809' }, w]); await wait(120); MV.tabletop().render(); f = V.figs.get(901); r.mid = [Math.round(f.root.position.z), Math.abs(f.J.hip_L.rotation.x) > 0.02]; await wait(900); MV.tabletop().render(); r.end = [Math.round(f.root.position.z), +f.J.hip_L.rotation.x.toFixed(3)]; MV.figPace(0);
+    { const tall = (t, m) => { show([{ ...u, id: 904, tons: t, mech: m, torso: 'N' }]); const b = V.figs.get(904).body; return (new THREE.Box3().setFromObject(b).max.y - b.position.y + V.figBase) / (V.baseH / 2); }; r.levels = [20, 100, 125, 200].map((t) => tall(t, HEAVY)).map((v) => Math.round(v * 100) / 100); }
+    { const wire = (more) => { show([{ ...u, id: 905, ...more }]); let m = null; V.figs.get(905).root.traverse((o) => { if (o.userData.guide) m = o; }); r.wireMesh = m; return m ? [m.userData.guide, m.material.opacity] : null; }; r.guide = [wire({ tons: 55 }), wire({ tons: 55, sel: true }), wire({ tons: 125 }), wire({ tons: 55, prone: true })];
+      // count the guide's own pixels, painted magenta: as drawn, with the mask off, with the body away
+      wire({ tons: 100 }); const m = r.wireMesh, b = V.figs.get(905).body, cv = document.createElement('canvas'), src = V.renderer.domElement; delete r.wireMesh; cv.width = src.width; cv.height = src.height;
+      const cx = cv.getContext('2d', { willReadFrequently: true }), count = () => { V.renderer.render(V.scene, V.camera); cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(src, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] < 90 && d[i + 2] > 180) n++; return n; };
+      m.material.color.set(0xff00ff); m.material.opacity = 1; const drawn = count(); m.material.stencilFunc = THREE.AlwaysStencilFunc; m.material.needsUpdate = true; const across = count(); b.visible = false; r.wirePx = [drawn, across, count()]; b.visible = true; }
+    // the feet of a three-legged one on the small base of a shared hex: how far the farthest corner of a foot is out, in base radii (1 = the edge of the hex base)
+    { show([{ ...u, id: 906, tons: 125, mech: THREE_LEGS, r: 0.627, dx: -0.37, dy: 0 }]); const f = V.figs.get(906), c = f.body.position, v = new THREE.Vector3(); let far = 0; f.root.updateMatrixWorld(true);
+      for (const s of ['L', 'R', 'C']) f.J['ankle_' + s].traverse((o) => { if (!o.isMesh) return; const a = o.geometry.getAttribute('position'); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+        for (let k = 0; k < 6; k++) { const an = (30 + 60 * k) * Math.PI / 180; far = Math.max(far, ((v.x - c.x) * Math.cos(an) + (v.z - c.z) * Math.sin(an)) / (f.r * Math.cos(Math.PI / 6))); } } });
+      r.feet = Math.round(far * 100) / 100; }
+    // bases that share a hex: a 'Mech and three others, two tanks, two 'platoons': none may touch another or leave the hex; infantry is round and has a front only when it serves guns
+    { const keepU = S.units, mk = (id, family, ut) => ({ id, name: 'x' + id, mech: 'x', hex: '0808', facing: 'N', tons: family ? 50 : 75, team: 0, kind: family ? { family, type: 'tracked', tons: 50, strength: 28 } : undefined, ut: ut || {} });
+      const corners = (u) => { const p = PT.place(u), n = PT.round(u) ? 24 : 6; return Array.from({ length: n }, (_, i) => [p.dx + (p.r || 0.8) * Math.cos(i * 2 * Math.PI / n), p.dy + (p.r || 0.8) * Math.sin(i * 2 * Math.PI / n)]); };
+      const span = (P, x, y) => { const v = P.map((q) => q[0] * x + q[1] * y); return [Math.min(...v), Math.max(...v)]; };
+      const apart = (A, B) => { let best = -9; for (let d = 0; d < 180; d += 2) { const x = Math.cos(d * Math.PI / 180), y = Math.sin(d * Math.PI / 180), a = span(A, x, y), b = span(B, x, y); best = Math.max(best, a[0] - b[1], b[0] - a[1]); } return best; };
+      const tile = Array.from({ length: 6 }, (_, k) => [Math.cos((30 + 60 * k) * Math.PI / 180), Math.sin((30 + 60 * k) * Math.PI / 180)]);
+      r.shared = [['', 'vehicle', 'vehicle', 'infantry'], ['', 'infantry', 'infantry', 'infantry'], ['', 'vehicle', 'vehicle', 'vehicle'], ['vehicle', 'vehicle'], ['infantry', 'vehicle', 'infantry']].map((set, n) => {
+        S.units = set.map((f, i) => mk(950 + 10 * n + i, f)); const C = S.units.map(corners); let gap = 9, out = -9; C.forEach((A, i) => { C.forEach((B, j) => { if (j > i) gap = Math.min(gap, apart(A, B)); }); tile.forEach(([x, y]) => { out = Math.max(out, span(A, x, y)[1] - Math.sqrt(3) / 2); }); });
+        return [Math.round(gap * 1000) / 1000, Math.round(out * 1000) / 1000]; });
+      const foot = mk(860, 'infantry'), guns = mk(861, 'infantry', { faces: true }), tank = mk(862, 'vehicle'); S.units = [foot]; r.front = [foot, guns, tank].map((q) => [PT.round(q), PT.faces(q)]);
+      show([foot, guns, tank].map((q, i) => ({ id: q.id, hex: ['0808', '0810', '0812'][i], facing: 'N', tons: 50, colour: '#4b8fd8', mech: 'x', ...PT.piece(q) }))); r.fronts = V.units.children.filter((o) => o.material && o.material.map && o.material.map === V.units.children.map((c) => c.material && c.material.map).find((m) => m && m.wrapS === THREE.RepeatWrapping)).length;
+      S.units = keepU; }
+    // three legs: left, right, middle, and the two that do not step stay on the ground
+    const t3 = (hex) => show([{ ...u, id: 903, mech: THREE_LEGS, torso: 'N', facing: 'S', hex }]); r.steps = []; r.lifted = []; t3('0808'); MV.figPace(200);
+    for (const hex of ['0809', '0810', '0811', '0812']) { t3(hex); const f3 = V.figs.get(903); r.steps.push('LRC'[f3.foot]); V.figTick(performance.now() + 100); f3.root.updateMatrixWorld(true);
+      const y = ['L', 'R', 'C'].map((s) => f3.J['ankle_' + s].getWorldPosition(new THREE.Vector3()).y), lo = Math.min(...y), size = V.baseH / 10; r.lifted.push(y.map((v) => (v - lo > 0.5 * size ? 1 : v - lo < 0.05 * size ? 0 : '?')).join('')); V.figTick(performance.now() + 230); }
+    { const f3 = V.figs.get(903), was = f3.body.rotation.y; show([{ ...u, id: 903, mech: THREE_LEGS, torso: 'SW', facing: 'SW', hex: '0812' }]); V.figTick(performance.now() + 900); r.turn3 = [Math.round((f3.body.rotation.y - was) * 180 / Math.PI), Math.round(f3.J.waist_turn.rotation.y * 180 / Math.PI)]; }
+    MV.figPace(0);
+    MV.tabletop().set({ models: false }); r.off = MV.figured(u); MV.tabletop().set({ models: true }); show(was || []); return r; });
   // a drag whose moves reach a page that is busy for longer than a long press (a slow 3D frame) is still a drag: it opened the inspector (CR-SLOW-DRAG)
   await page.mouse.move(cx, cy); await page.mouse.down(); const busy = page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 900); }); await page.mouse.move(cx + 60, cy + 20, { steps: 3 }); await busy; await page.waitForTimeout(700);
   out.slowDrag = await page.evaluate(() => ({ opened: document.getElementById('insp').classList.contains('open') })); await page.mouse.up(); if (out.slowDrag.opened) await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -186,7 +227,7 @@ def main():
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIP: Playwright is not installed"); return 77
     stale = os.path.exists(os.path.join(WEB, "battlerom.wasm")) and any(
-        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "battlerom.wasm")) for n in ("weapon_names.js", "tabletop.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
+        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "battlerom.wasm")) for n in ("weapon_names.js", "tabletop.js", "unit_figs.js", "unit_models.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
     if a.rebuild or stale or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         r = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")], capture_output=True, text=True)
         if r.returncode != 0:
@@ -211,6 +252,17 @@ def main():
     ck(o["dflt"]["mode"] == "3d", f"with no choice made the 3D view is the default ({o['dflt']})")
     ck(o["quiet"]["mode"] == "top" and not o["quiet"]["card"] and o["quiet"]["hexes"] > 200, f"no WebGL and no choice made: the flat map stays, no card ({o['quiet']})")
     ck(t["mode"] == "3d" and t["hexes"] == 272 and t["tiles"] == 272 and t["caps"] > 3 and t["props"] > 3, f"?view=3d builds the board from the engine's data ({t})")
+    g = o["figs"]
+    ck(g["models"] == 5 and g["which"] == [True, False, False, False] and g["figs"] == 1 and g["three"] and g["pieces"] == 10 and not g["off"], f"a 'Mech with a model stands as a figure, others keep the token, the switch puts it back ({g})")
+    ck(g["steps"] == ["L", "R", "C", "L"] and g["lifted"] == ["100", "010", "001", "100"], f"three legs step left, right, middle, the other two feet on the ground ({g['steps']} {g['lifted']})")
+    ck(all(abs(a - b) < 0.03 for a, b in zip(g["levels"], [1.17, 2, 2.56, 3])), f"height goes by weight: 20 tons just over one level, 100 two, 200 three ({g['levels']})")
+    ck([x and x[0] for x in g["guide"]] == [2, 2, 3, 1] and g["guide"][0][1] < 0.5 < 0.9 < g["guide"][1][1], f"the level guide: two levels, a superheavy three, prone one; faint, and bright on the selected unit ({g['guide']})")
+    ck(g["wirePx"][1] > g["wirePx"][0] > 0.4 * g["wirePx"][2] > 0, f"the guide shows over the ground and never crosses the body (its pixels as drawn, unmasked, with no body: {g['wirePx']})")
+    ck(g["feet"] <= 1.0, f"in a shared hex the three-legged one keeps its feet on its own base ({g['feet']} of its radius)")
+    ck(all(gap > 0 and out <= 0.001 for gap, out in g["shared"]), f"no two bases that share a hex touch, and none leaves the hex ({g['shared']})")
+    ck(g["front"] == [[True, False], [True, True], [False, True]] and g["fronts"] == 4, f"infantry stands on a round base with no front, but for a platoon that serves guns ({g['front']}, front pieces of the two others: {g['fronts']})")
+    ck(g["turn3"] == [0, -60], f"a three-legged one turns its torso and keeps its feet ({g['turn3']})")
+    ck(g["twist"] == -60 and g["legs"] == 0 and g["mid"][0] < 0 and g["mid"][1] and g["end"] == [0, 0], f"the torso turns alone, the legs walk from hex to hex and come to rest ({g})")
     ck(t["flatHidden"] and o["pixels"] > 150, f"the flat layers step aside and the picture is not empty ({o['pixels']} lit pixels of 2048)")
     ck(o["wheel"][1] < o["wheel"][0], f"the wheel zooms {o['wheel']}")
     ck(abs(o["pan"][2] - o["pan"][0]) + abs(o["pan"][3] - o["pan"][1]) > 20, f"one finger pans {o['pan']}")
@@ -233,7 +285,7 @@ def main():
     rp = o["replay"]
     ck(rp.get("shown") and rp.get("canvas") and rp["marks"] > 0 and rp["vb"].startswith("0 0 ") and not rp["back"]["canvas"] and rp["back"]["hexes"] > 100, f"the replay page's 3D button opens the tabletop and goes back ({rp})")
     u = o["units"]
-    ck(u["looks"] == 5 and u["relief"] == 400 and u["pieces"] >= 5 and u["sprites"] > 30 and u["hexPts"] == 6 and u["east"] > 5 and u["scale"] > 0.05 and u["k"] == 1, f"units stand on the table (bases and pictures) and the page's geometry is projected ({u})")
+    ck(u["looks"] == 6 and u["relief"] == 400 and u["pieces"] >= 5 and u["sprites"] > 30 and u["hexPts"] == 6 and u["east"] > 5 and u["scale"] > 0.05 and u["k"] == 1, f"units stand on the table (bases and pictures) and the page's geometry is projected ({u})")
     ck(o["back"]["mode"] == "top" and not o["back"]["canvas"] and o["back"]["flatShown"] and o["back"]["pref"] == "top", f"the Menu item switches back to the flat view ({o['back']})")
     ck(o["nowebgl"]["mode"] == "top" and not o["nowebgl"]["canvas"] and o["nowebgl"]["card"] and o["nowebgl"]["hexes"] > 200, f"with no WebGL the flat map stays and says so ({o['nowebgl']})")
     ck(not o["errors"], f"no page error ({o['errors'][:2]})")
