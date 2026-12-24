@@ -92,3 +92,14 @@ fn an_unconscious_crew_declares_no_attack() {
     assert!(matches!(prepare_declaration(&mut b, 0, 1, true), Prep::Done));
     assert!(btsim_core::hex_attack::prepare(&mut b, 0, "0808", true).is_err());
 }
+
+/// CR-MINE-START: a move that starts on a hex of its own closed list is searched from there all the same. Hydra weighs a flyer's end over a
+/// minefield and asks where it could go next turn while this turn's closed (mined) hexes are still on the unit.
+#[test]
+fn a_units_own_hex_is_never_closed_to_it() {
+    let b = battle("0805", "0812");
+    let closed: btsim_core::fasthash::HashSet<(i64, i64)> = [btsim_core::hex_geometry::state_from_label("0805", "N").map(|s| (s.0, s.1)).unwrap()].into_iter().collect();
+    let limit = btsim_core::slips::ground_limit(&b, 0);
+    let table = btsim_core::pathfinder::build_movement_table(closed.iter().next().unwrap().0, closed.iter().next().unwrap().1, 0, 4, Some(&b.board), None, limit, false, &closed);
+    assert!(table.is_ok(), "{:?}", table.err());
+}

@@ -513,7 +513,10 @@ impl<'a> Search<'a> {
             self.forget_steps();
             self.counted = psrs;
         }
-        let start = hex_info(board, blocked, start_x, start_y);
+        // A UNIT'S OWN HEX IS NEVER CLOSED TO IT: `blocked` is where this move may not GO. A bot asks where a unit could go from a hex it is only weighing
+        // (hydra.rs `Ground`), with this move's list still on the unit: a flyer that ends over a minefield (hydra_gear.rs `mined_hexes`) started on that list,
+        // and the battle stopped with "not on the loaded board" (CR-MINE-START).
+        let start = board.info_xy(start_x, start_y);
         let Some(start_info) = start else {
             let label = start_label(start_x, start_y)?;
             return Err(if psrs { format!("Start hex {} is not on the loaded board.", label) } else { format!("Start hex {} is not on the loaded board \u{2014} can't build a movement table from an off-board start.", label) });
