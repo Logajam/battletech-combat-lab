@@ -1609,9 +1609,8 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         b.ev("HOLD_FIRE").unit(attacker).other(target).what("shut down").emit(b);
         return Prep::Done;
     }
-    // Core p.117: nobody awake, no attack. Battles of plain 'Mechs still get this wrong, as they always have: putting it right changes their results,
-    // which is the owner's to say (backlog, Bugs, "An unconscious MechWarrior fires").
-    if all_crew_unconscious(&b.units[attacker]) && (!crate::hex_share::mechs_only(b) || b.units.iter().any(|m| m.shift.is_some())) {
+    // Core p.117: nobody awake, no attack
+    if all_crew_unconscious(&b.units[attacker]) {
         b.log(format!("  [Ranged] {}: nobody awake in the cockpit - no attacks (p.117).", a_name));
         b.ev("HOLD_FIRE").unit(attacker).other(target).what("crew unconscious").emit(b);
         return Prep::Done;

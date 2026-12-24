@@ -95,7 +95,8 @@ pub struct MoverIndex {
     walk: i64,
     budget: i64,
     level_limit: terrain_rules::GroundLimit,
-    ground: IndexMap<(i64, i64, i64), Vec<(i64, i64)>>,
+    /// (x, y, facing) -> the ways to stop there: (hexes moved for the charge, MP spent, the most MP a charge from there may cost in all)
+    ground: IndexMap<(i64, i64, i64), Vec<(i64, i64, i64)>>,
     jump_mp: i64,
     start_label: Option<String>,
     start_xy: Option<(i64, i64)>,
@@ -120,10 +121,10 @@ impl MoverIndex {
         let walk = compute_walk_mp(m);
         let budget = if standup_mp.is_none() { compute_running_mp(m) } else { standup_mp.unwrap() };
         let level_limit = b.ground_limit(mover);
-        let mut ground: IndexMap<(i64, i64, i64), Vec<(i64, i64)>> = IndexMap::default();
+        let mut ground: IndexMap<(i64, i64, i64), Vec<(i64, i64, i64)>> = IndexMap::default();
         for (x, y, facing, fc, mode, mp) in move_options::movement_options(b, mover, standup_mp, None, false, notes) {
             if mode != "Jump" {
-                ground.entry((x, y, facing)).or_default().push((fc, mp));
+                ground.entry((x, y, facing)).or_default().push((fc, mp, budget));
             }
         }
         // CHARGING AFTER A BACKWARD STEP (Core p.78: a charge needs no straight line and no run - only the MP to enter the
@@ -131,14 +132,16 @@ impl MoverIndex {
         // backward steps reaches are added. The table does not say which way such a path last moved, and the movement
         // modifier counts only the hexes since the last reversal (p.65), so the planner counts their charge as one hex (fc 0,
         // + 1 for the target's hex): never more damage than the rules give. The engine's resolution counts the real path.
+        // A move with a step back in it is a walk from end to end (p.46: a unit that runs may not back up), so the walking MP pay
+        // for the last step too.
         if standup_mp.is_none() {
             for (x, y, facing, _fc, mode, mp) in move_options::movement_options(b, mover, standup_mp, None, true, notes) {
                 if mode == "Jump" || mode == "Run" {
                     continue;
                 }
                 let e = ground.entry((x, y, facing)).or_default();
-                if !e.iter().any(|(_, m)| *m <= mp) {
-                    e.push((0, mp));
+                if !e.iter().any(|(_, m, _)| *m <= mp) {
+                    e.push((0, mp, walk));
                 }
             }
         }
@@ -190,9 +193,9 @@ impl MoverIndex {
             if allowed.as_ref().is_some_and(|a| !a.contains(&"charge")) {
                 continue;
             }
-            for (fc, mp) in states {
+            for (fc, mp, most) in states {
                 let total = mp + cost;
-                if total > self.budget {
+                if total > *most {
                     continue;
                 }
                 let mode = if self.standup_mp.is_some() { move_options::stand_mode(total, b.stand_walk_of(self.mover)) } else { crate::combat::classify_movement_mode(total, self.walk) };

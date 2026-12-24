@@ -989,9 +989,8 @@ type Fell = (String, String, i64, i64, &'static str);
 /// made in one go, or of the rest of one a mine, a collapsing building or a fall broke off.
 fn declare_with_move(b: &mut Battle, mover: UnitId, other: UnitId, p: &Pick) {
     let nm = name(b, mover);
-    // KNOWN BUG of 'Mech-only battles, kept until the owner decides (it changes their results; backlog, Bugs): there the attack is declared
-    // on the target the bot was handed, not on the one Hydra picked.
-    let other = if crate::hex_share::mechs_only(b) { other } else { p.on.unwrap_or(other) };
+    // Hydra weighs a charge or a death from above on every enemy: the attack is on the one it picked (`Pick::on`), not on the one it was handed
+    let other = p.on.unwrap_or(other);
     if p.charge {
         b.units[mover].charging = Some(other);
         let line = format!("  [Movement] {} declares a CHARGE against {} (stops adjacent; {} hexes counting the target's hex).", nm, name(b, other), b.units[mover].move_fc);

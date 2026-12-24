@@ -1,7 +1,7 @@
 # scenario ref_Bombardier_BMB-14K_vs_Black_Hawk_F_seed4
-# seed 1: winner Red, 15 turns
-#   Red: 256.0 of 312.0 armor + structure left, team destroyed False, units 1, 11 hits of 50 attacks, 88.0 damage dealt
-#   Blue: 130.0 of 243.0 armor + structure left, team destroyed True, units 1, 7 hits of 34 attacks, 56.0 damage dealt
+# seed 1: winner Red, 16 turns
+#   Red: 277.0 of 312.0 armor + structure left, team destroyed False, units 1, 16 hits of 55 attacks, 124.0 damage dealt
+#   Blue: 74.0 of 243.0 armor + structure left, team destroyed True, units 1, 4 hits of 31 attacks, 35.0 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -333,181 +333,174 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 4.
   [Movement] Blue: all crew unconscious - skips movement (immobile).
   [Movement select] Red: score 632.055 = dealt 55.12 x1.13 + (HP 381.0 - received 17.71 x1.00 - PSR 0.00) / enemy future 2.19 x my future 3.43 [enemy held at 1109; 152 spots with LOS]
   [Movement] Red: 1008 SE -> 1209 S, Run (8 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 17.50)
-    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 8 -> HIT
-    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 11 -> HIT
-    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 9 -> HIT
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
   [Ranged] Red holds ['ISMGA'] back for the Physical phase (plans punch (Left Arm), punch (Right Arm), expected 13.61).
   [Ranged] Red -> Blue: range 1, base TN 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (aimed at Center Torso) (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 34.14)
     [Red fire control] ISMML7: MML SRM rounds
-    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 1 shots left]
-    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 0 shots left]
-    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 13 shots left]
-    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 6 -> HIT [ISMML7 SRM Ammo: 12 shots left]
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 8 (right table): Center Torso.
-7 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (24 -> 17 remaining).
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 10 (right table): Left Arm.
-7 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (13 -> 6 remaining).
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 5 (right table): Right Arm.
-7 damage (ENERGY) incoming to Right Arm (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (15 -> 8 remaining).
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 8 -> HIT [ISMML7 SRM Ammo: 1 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 11 -> HIT [ISMML7 SRM Ammo: 0 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 9 -> HIT [ISMML7 SRM Ammo: 13 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 12 shots left]
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 7 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
+      Group 2/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
+      Group 3/4: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
+      Group 4/4: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
   [Resolve] Red -> Blue: ISMML7
     ISMML7 hit: cluster roll 5 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 10 (rear table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-      Group 2/4: Hit location roll 8 (rear table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
-      Group 3/4: Hit location roll 5 (rear table): Right Leg.
+      Group 1/4: Hit location roll 5 (rear table): Right Leg.
 2 damage (MISSILE) incoming to Right Leg (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
-      Group 4/4: Hit location roll 11 (rear table): Left Arm.
+      Group 2/4: Hit location roll 10 (rear table): Left Arm.
 2 damage (MISSILE) incoming to Left Arm (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
-  [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 6 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 6 (rear table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
-      Group 2/4: Hit location roll 9 (rear table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (20 -> 18 remaining).
-      Group 3/4: Hit location roll 10 (rear table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
-      Group 4/4: Hit location roll 8 (rear table): Left Torso.
+      Group 3/4: Hit location roll 8 (rear table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (6 -> 4 remaining).
-  [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 11 (MML SRM rounds) on the 7-column table -> 7 connect (14 dmg).
-      Group 1/7: Hit location roll 10 (rear table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 2/7: Hit location roll 7 (rear table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (8 -> 6 remaining).
-      Group 3/7: Hit location roll 6 (rear table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (6 -> 4 remaining).
-      Group 4/7: Hit location roll 5 (rear table): Right Leg.
+      Group 4/4: Hit location roll 5 (rear table): Right Leg.
 2 damage (MISSILE) incoming to Right Leg (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-      Group 5/7: Hit location roll 7 (rear table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 11 (MML SRM rounds) on the 7-column table -> 7 connect (14 dmg).
+      Group 1/7: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (6 -> 4 remaining).
-      Group 6/7: Hit location roll 9 (rear table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
-      Group 7/7: Hit location roll 6 (rear table): Right Torso.
+      Group 2/7: Hit location roll 6 (rear table): Right Torso.
 2 damage (MISSILE) incoming to Right Torso (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (4 -> 2 remaining).
+      Group 3/7: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (20 -> 18 remaining).
+      Group 4/7: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
+      Group 5/7: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (4 -> 2 remaining).
+      Group 6/7: Hit location roll 11 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
+      Group 7/7: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
   [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 2 (MML SRM rounds) on the 7-column table -> 2 connect (4 dmg).
-      Group 1/2: Hit location roll 12 (rear table): Head.
-      Head hit - pilot takes 1 hit (4/6), regardless of armor.
-2 damage (MISSILE) incoming to Head (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-      Group 2/2: Hit location roll 3 (rear table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-PSR trigger: 34 armor+structure lost this phase (>=20) -> +1.
+    ISMML7 hit: cluster roll 7 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
+      Group 2/4: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
+      Group 3/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (6 -> 4 remaining).
+      Group 4/4: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
+PSR trigger: 38 armor+structure lost this phase (>=20) -> +1.
 All crew unconscious - Attack Phase PSR auto-fails.
-FALL (auto-fail (all crew unconscious)): Black Hawk F takes 5 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (IMPACT) incoming to Left Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
-  Seatbelt check: immobile - pilot takes 1 hit automatically (5/6).
-PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
-  Succeeded - remains standing.
+FALL (auto-fail (all crew unconscious)): Black Hawk F takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 6 -> Right Torso
+5 damage (IMPACT) incoming to Right Torso (rear_armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (12 -> 7/12 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  Seatbelt check: immobile - pilot takes 1 hit automatically (4/6).
   [Physical] Red -> Blue: tree club needs 1 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O tree club: its own modifier -1), rolled 7 -> HIT (13 dmg, rear side)
-    tree club hits Blue's Right Torso for 13.
-13 damage (PHYSICAL) incoming to Right Torso (rear_armor).
+    tree club hits Blue's Left Torso for 13.
+13 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 11 damage applied to structure [STANDARD] (12 -> 1/12 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Right Torso:
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
     3: CLDoubleHeatSink (slot 3)
     4: CLDoubleHeatSink (slot 4)
     5: CLDoubleHeatSink (slot 5)
     6: CLDoubleHeatSink (slot 6)
-    1/2 Criticals: Right Torso slot roll: 1D6 1 (slot 1).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Engine hit (1/3).
-  Critical hit pool at Right Torso:
-    1: Engine (slot 2)
-    2: CLDoubleHeatSink (slot 3)
-    3: CLDoubleHeatSink (slot 4)
-    4: CLDoubleHeatSink (slot 5)
-    5: CLDoubleHeatSink (slot 6)
-    2/2 Criticals: Right Torso slot roll: 1D6 2 (slot 2).
-    2/2 Criticals: Engine hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'DESTROYED', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Engine hit (2/3).
+    1/1 Criticals: Left Torso slot roll: 1D6 3 (slot 3).
+    1/1 Criticals: CLDoubleHeatSink slot hit.
+      Current crit slots in Left Torso: ['Engine', 'Engine', 'DESTROYED', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Heat sink destroyed (CLDoubleHeatSink) - heat dissipation reduced (now 26).
     Red's tree club breaks.
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 15 + engine 10 - sinks 28 -> 0
-End Phase wake-up check (pilot, 5 pilot hits): needs 11. Rolled 9.
+  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 26 -> 0
+End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 6.
   Pilot remains unconscious.
   [End] Blue is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 14: Red @ 1209 S: HP 256, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 14: Blue @ 1109 NW: HP 172, pilot hits 5, engine 2, gyro 0, heat 0 [PRONE, UNCONSCIOUS]
+  -- end of turn 14: Red @ 1209 S: HP 277, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 14: Blue @ 1109 NW: HP 168, pilot hits 4, engine 0, gyro 0, heat 0 [PRONE, UNCONSCIOUS]
 
 === TURN 15 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 8).
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 6, Blue 5).
   [Movement] Blue: all crew unconscious - skips movement (immobile).
-  [Movement select] Red: score 936.841 = dealt 57.20 x3.00 + (HP 360.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 3.29 x my future 7.00 [enemy held at 1109; 177 spots with LOS]
-  [Movement] Red: 1209 S -> 1209 N, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (aimed at Center Torso) (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 39.89)
+  [Movement select] Red: score 1548.538 = dealt 57.91 x3.00 + (HP 381.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 2.06 x my future 7.43 [enemy held at 1109; 177 spots with LOS]
+  [Movement] Red: 1209 S -> 1209 N, Run (7 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
+  [Ranged] Red -> Blue: range 1, base TN 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (aimed at Center Torso) (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 39.89)
     [Red fire control] ISMGA: array of 3; ISMML7: MML SRM rounds
-    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 7 -> HIT [ISMML7 SRM Ammo: 11 shots left]
-    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 8 -> HIT [ISMML7 SRM Ammo: 10 shots left]
-    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 11 -> HIT [ISMML7 SRM Ammo: 9 shots left]
-    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 5 -> HIT [ISMML7 SRM Ammo: 8 shots left]
-    ISMGA x3: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 2 -> HIT [ISMG Ammo (100): 94 shots left]
+    ISMML7: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 11 -> HIT [ISMML7 SRM Ammo: 11 shots left]
+    ISMML7: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 8 -> HIT [ISMML7 SRM Ammo: 10 shots left]
+    ISMML7: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 8 -> HIT [ISMML7 SRM Ammo: 9 shots left]
+    ISMML7: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 8 -> HIT [ISMML7 SRM Ammo: 8 shots left]
+    ISMGA x3: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 9 -> HIT [ISMG Ammo (100): 94 shots left]
   [Resolve] Red -> Blue: ISMML7
     ISMML7 hit: cluster roll 7 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
+      Group 2/4: Hit location roll 3 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
+      Group 3/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (4 -> 2 remaining).
+      Group 4/4: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 6 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
+      Group 2/4: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
+      Group 3/4: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
+      Group 4/4: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 5 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
       Group 1/4: Hit location roll 6 (rear table): Right Torso.
 2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/12 remaining).
-  Right Torso destroyed with no live explosive components - no critical roll.
-  Right Torso DESTROYED!
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 26).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 24).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 22).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 20).
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-  1 damage remains, transfers to Center Torso.
-  [STANDARD/MISSILE] 1 armor pts destroyed at rear_armor (4 -> 3 remaining).
-      Group 2/4: Hit location roll 8 (rear table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (4 -> 2 remaining).
-      Group 3/4: Hit location roll 6 (rear table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (3 -> 1 remaining).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/12 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 2/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
+      Group 3/4: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
       Group 4/4: Hit location roll 7 (rear table): Center Torso.
 2 damage (MISSILE) incoming to Center Torso (rear_armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (16 -> 15/16 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (16 -> 14/16 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
@@ -520,90 +513,330 @@ End Phase wake-up check (pilot, 5 pilot hits): needs 11. Rolled 9.
     9: Engine (slot 9)
     10: Engine (slot 10)
     11: Jump Jet (slot 11)
-    1/1 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 4 (slot 10).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'DESTROYED', 'Jump Jet', '-Empty-']
-      Engine hit (3/3).
-  [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 6 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 5 (rear table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
-      Group 2/4: Hit location roll 9 (rear table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-      Group 3/4: Hit location roll 5 (rear table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
-      Group 4/4: Hit location roll 8 (rear table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
-  [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 7 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 7 (rear table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (rear_armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/16 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
+    1/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 5 (slot 5).
+    1/2 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Jump Jet', '-Empty-']
+      Gyro hit (1/2).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
     3: Engine (slot 3)
     4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
     10: Jump Jet (slot 11)
-    1/1 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 5 (slot 5).
-    1/1 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'DESTROYED', 'Jump Jet', '-Empty-']
-      Gyro hit (1/2).
-      Group 2/4: Hit location roll 9 (rear table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
-      Group 3/4: Hit location roll 8 (rear table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (rear_armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-      Group 4/4: Hit location roll 7 (rear table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (rear_armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/16 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
+    2/2 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 3 (slot 9).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Engine hit (1/3).
   [Resolve] Red -> Blue: ISMML7
-    ISMML7 hit: cluster roll 5 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 3 (rear table): Right Arm.
+    ISMML7 hit: cluster roll 9 (MML SRM rounds) on the 7-column table -> 6 connect (12 dmg).
+      Group 1/6: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 2/6: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
+      Group 3/6: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/12 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: CLDoubleHeatSink (slot 3)
+    4: CLDoubleHeatSink (slot 4)
+    5: CLDoubleHeatSink (slot 5)
+    6: CLDoubleHeatSink (slot 6)
+    1/1 Criticals: Right Torso slot roll: 1D6 1 (slot 1).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Engine hit (2/3).
+      Group 4/6: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 5/6: Hit location roll 3 (rear table): Right Arm.
 2 damage (MISSILE) incoming to Right Arm (rear_armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (11 -> 9/16 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-      Group 2/4: Hit location roll 3 (rear table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (rear_armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/16 remaining).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
+      Group 6/6: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/12 remaining).
   Check for possible critical. Roll a 3.
     No critical hit.
-      Group 3/4: Hit location roll 5 (rear table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (rear_armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 4/4: Hit location roll 7 (rear table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (rear_armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/16 remaining).
+  [Resolve] Red -> Blue: ISMGA
+    ISMGA hit: cluster roll 3 +2 (array of 3) on the 3-column table -> 2 connect (4 dmg).
+      Array: Hit location roll 5 (rear table): Right Leg.
+2 damage (BALLISTIC) incoming to Right Leg (rear_armor).
+  [STANDARD/BALLISTIC] 2 armor pts destroyed at armor (2 -> 0 remaining).
+2 damage (BALLISTIC) incoming to Right Leg (rear_armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
-  [Resolve] Red -> Blue: ISMGA
-    ISMGA hit: cluster roll 4 +2 (array of 3) on the 3-column table -> 2 connect (4 dmg).
-      Array: Hit location roll 10 (rear table): Left Arm.
-2 damage (BALLISTIC) incoming to Left Arm (rear_armor).
-  [STANDARD/BALLISTIC] 2 armor pts destroyed at armor (8 -> 6 remaining).
-  [Heat] Red: 0 + movement 1 + weapons 16 + engine 0 - sinks 20 -> 0
-  -- end of turn 15: Red @ 1209 N: HP 256, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 15: Blue @ 1109 NW: HP 130, pilot hits 5, engine 3, gyro 1, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Engine Destroyed)]
+  [Physical] Red -> Blue: kick (Left Leg) needs 1 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 7 -> HIT (13 dmg, rear side)
+    kick (Left Leg) hits Blue's Right Arm for 13.
+13 damage (PHYSICAL) incoming to Right Arm (rear_armor).
+  [STANDARD/PHYSICAL] 12 armor pts destroyed at armor (12 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/8 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: CLHAG20 (slot 3)
+    4: CLHAG20 (slot 4)
+    5: CLHAG20 (slot 5)
+    6: CLHAG20 (slot 6)
+    7: CLHAG20 (slot 7)
+    8: CLHAG20 (slot 8)
+    9: HAG/20 Ammo (slot 9)
+    10: HAG/20 Ammo (slot 10)
+    11: HAG/20 Ammo (slot 11)
+    1/2 Criticals: Right Arm slot roll: 1D6 2 (upper block), 1D6 1 (slot 1).
+    1/2 Criticals: Shoulder hit.
+      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'CLHAG20', 'CLHAG20', 'CLHAG20', 'CLHAG20', 'CLHAG20', 'CLHAG20', 'HAG/20 Ammo', 'HAG/20 Ammo', 'HAG/20 Ammo', '-Empty-']
+  Critical hit pool at Right Arm:
+    1: Upper Arm Actuator (slot 2)
+    2: CLHAG20 (slot 3)
+    3: CLHAG20 (slot 4)
+    4: CLHAG20 (slot 5)
+    5: CLHAG20 (slot 6)
+    6: CLHAG20 (slot 7)
+    7: CLHAG20 (slot 8)
+    8: HAG/20 Ammo (slot 9)
+    9: HAG/20 Ammo (slot 10)
+    10: HAG/20 Ammo (slot 11)
+    2/2 Criticals: Right Arm slot roll: 1D6 3 (upper block), 1D6 1 (slot 1), that slot cannot take the hit, roll again, 1D6 2 (upper block), 1D6 5 (slot 5).
+    2/2 Criticals: CLHAG20 slot hit.
+      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'CLHAG20', 'CLHAG20', 'DESTROYED', 'CLHAG20', 'CLHAG20', 'CLHAG20', 'HAG/20 Ammo', 'HAG/20 Ammo', 'HAG/20 Ammo', '-Empty-']
+    CLHAG20 destroyed at Right Arm - EXPLOSION (12 dmg)! Pilot takes 1 hit (5/6).
+    Explosion reaches Right Arm. CASE present - at most 10 structure damage.
+    7 structure damage taken (0/8 remaining).
+  Right Arm destroyed with no live explosive components - no critical roll.
+    Right Arm DESTROYED! (explosion)
+  All critical slots in Right Arm marked DESTROYED.
+    CASE contains the explosion. No further transfer.
+  [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 10 - sinks 26 -> 0
+End Phase wake-up check (pilot, 5 pilot hits): needs 11. Rolled 7.
+  Pilot remains unconscious.
+  -- end of turn 15: Red @ 1209 N: HP 277, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 15: Blue @ 1109 NW: HP 108, pilot hits 5, engine 2, gyro 1, heat 0 [PRONE, UNCONSCIOUS]
 
->>> Battle over on turn 15: Blue destroyed. <<<
+=== TURN 16 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
+  [Movement select] Red: score 2392.421 = dealt 45.93 x3.00 + (HP 381.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.94 x my future 11.51 [two-ply, 142 of 546 spots (grid search) x 1 replies (short list); modeled reply Blue -> 1109 NW Stand Still]
+  [Movement] Red: 1209 N -> 1209 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
+  [Movement] Blue: all crew unconscious - skips movement (immobile).
+  [Ranged] Red -> Blue: range 1, base TN -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (aimed at Center Torso) (weapon heat 16 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; expected dmg 39.89)
+    [Red fire control] ISMGA: array of 3; ISMML7: MML SRM rounds
+    ISMML7: needs -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 3 -> HIT [ISMML7 SRM Ammo: 7 shots left]
+    ISMML7: needs -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 3 -> HIT [ISMML7 SRM Ammo: 6 shots left]
+    ISMML7: needs -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 5 -> HIT [ISMML7 SRM Ammo: 5 shots left]
+    ISMML7: needs -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 3 -> HIT [ISMML7 SRM Ammo: 4 shots left]
+    ISMGA x3: needs -1 (G gunnery skill 4 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 7 -> HIT [ISMG Ammo (100): 91 shots left]
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 5 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/12 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+  Right Torso DESTROYED!
+    Engine hit (3/3) from Right Torso destruction.
+    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 24).
+    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 22).
+    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 20).
+    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 18).
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  1 damage remains, transfers to Center Torso.
+      Group 2/4: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Group 3/4: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/8 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 4/4: Hit location roll 12 (rear table): Head.
+      Head hit - pilot takes 1 hit (6/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 8 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/12 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 2/4: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/12 remaining).
+  Left Torso destroyed with no live explosive components - no critical roll.
+  Left Torso DESTROYED!
+    Engine hit (4/3) from Left Torso destruction.
+    Engine hit (5/3) from Left Torso destruction.
+    Heat sink destroyed (CLDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 16).
+    Heat sink destroyed (CLDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 14).
+    Heat sink destroyed (CLDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 12).
+  All critical slots in Left Torso marked DESTROYED.
+  Left Arm also destroyed (side torso rule).
+  All critical slots in Left Arm marked DESTROYED.
+  1 damage remains, transfers to Center Torso.
+      Group 3/4: Hit location roll 12 (rear table): Head.
+      Head hit - pilot takes 1 hit (7/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (rear_armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (3 -> 2/3 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 4/4: Hit location roll 3 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (14 -> 12/16 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 10)
+    9: Jump Jet (slot 11)
+    1/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 3 (slot 3).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Engine hit (6/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 8)
+    7: Engine (slot 10)
+    8: Jump Jet (slot 11)
+    2/2 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 1 (slot 7).
+    2/2 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Gyro hit (2/2).
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 8 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/16 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Engine (slot 8)
+    6: Engine (slot 10)
+    7: Jump Jet (slot 11)
+    1/1 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 1 (slot 7), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 1 (slot 7), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 2 (slot 8).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Engine hit (7/3).
+      Group 2/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/16 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 3/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/16 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 4/4: Hit location roll 2 (rear table): Center Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 3 -> Right Arm
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (6 -> 4/16 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Engine (slot 10)
+    6: Jump Jet (slot 11)
+    1/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 2 (slot 2).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Engine hit (8/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Gyro (slot 4)
+    3: Gyro (slot 6)
+    4: Engine (slot 10)
+    5: Jump Jet (slot 11)
+    2/2 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 4 (slot 4).
+    2/2 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', '-Empty-']
+      Gyro hit (3/2).
+      Additional critical hit due to TAC (at Center Torso: Right Arm was already destroyed).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Red -> Blue: ISMML7
+    ISMML7 hit: cluster roll 10 (MML SRM rounds) on the 7-column table -> 6 connect (12 dmg).
+      Group 1/6: Hit location roll 3 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/16 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 2/6: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/16 remaining).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  Center Torso DESTROYED!
+    Engine hit (9/3) from Center Torso destruction.
+    Gyro hit (4/2) from Center Torso destruction.
+    Engine hit (10/3) from Center Torso destruction.
+    Jump jet destroyed (Jump Jet) from Center Torso destruction - jump MP reduced (now 4).
+  All critical slots in Center Torso marked DESTROYED.
+  0 damage remains, transfers to nowhere (attack finished).
+      Group 3/6: Hit location roll 5 (rear table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/12 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 4/6: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 5/6: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 6/6: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  Left Arm already destroyed - damage transfers to Left Torso.
+  Left Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: ISMGA
+    ISMGA hit: cluster roll 6 +2 (array of 3) on the 3-column table -> 2 connect (4 dmg).
+      Array: Hit location roll 7 (rear table): Center Torso.
+2 damage (BALLISTIC) incoming to Center Torso (rear_armor).
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Heat] Red: 0 + movement 0 + weapons 16 + engine 0 - sinks 20 -> 0
+  -- end of turn 16: Red @ 1209 N: HP 277, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 16: Blue @ 1109 NW: HP 74, pilot hits 7, engine 10, gyro 4, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Engine Destroyed)]
+
+>>> Battle over on turn 16: Blue destroyed. <<<

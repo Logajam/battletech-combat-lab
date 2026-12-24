@@ -1,7 +1,7 @@
 # scenario team_4v4_princess_v_gladiator, CASPAR drives Red
-# seed 1: winner Blue, 24 turns
-#   Red: 612.0 of 1249.0 armor + structure left, team destroyed True, units 4, 48 hits of 112 attacks, 444.0 damage dealt
-#   Blue: 602.0 of 1078.0 armor + structure left, team destroyed False, units 4, 76 hits of 143 attacks, 515.0 damage dealt
+# seed 1: winner Blue, 23 turns
+#   Red: 703.0 of 1249.0 armor + structure left, team destroyed True, units 4, 46 hits of 108 attacks, 424.0 damage dealt
+#   Blue: 628.0 of 1078.0 armor + structure left, team destroyed False, units 4, 67 hits of 131 attacks, 430.0 damage dealt
 # log
   Deployment: Blue 1 home edge W (0101-0117).
   Deployment: Blue 1 placed at 0105.
@@ -1900,28 +1900,21 @@ Attack Phase consciousness check (pilot, 4 pilot hits): needs 10. Rolled 8.
   [Movement select] Blue 4: score 2878.619 = dealt 112.46 x1.16 + (HP 244.0 - received 0.72 x1.00 - PSR 0.00) / enemies' future on me 2.02 x my best future 22.81 [enemy held at 1011; 351 spots with LOS]
   [Movement] Blue 4: 1009 NW -> 1114 N, Run (16 MP, 10 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
   [Ranged] Firing order: Blue 4 declares next (big guns first: expected 20.0).
-  [Ranged] Red 2 -> Blue 4: range 1, base TN 11 (G gunnery skill 4 + T target's movement 4 + O woods in the target's hex 1 + O firing while prone 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 9 = max 4 + sink 10 - current 5 - movement 0 - other 0; Princess plan utility 1.74, about 0.83 expected dmg)
-    Medium Laser: needs 11 (G gunnery skill 4 + T target's movement 4 + O woods in the target's hex 1 + O firing while prone 2), rolled 9 -> miss
-    Medium Laser: needs 11 (G gunnery skill 4 + T target's movement 4 + O woods in the target's hex 1 + O firing while prone 2), rolled 5 -> miss
+  [Ranged] Red 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red 3 twists its torso 1 hexside right (Blue 4 is in its torso's right side arc after that).
   [Ranged] Red 3 -> Blue 4: range 3, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1); firing ['ISUltraAC5', 'ISMediumLaser'] (weapon heat 5 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 2.23, about 1.01 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISUltraAC5 x2: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 7 -> miss [ISUltraAC5 Ammo: 4 shots left]
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 12 -> HIT
+    ISUltraAC5 x2: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 9 -> miss [ISUltraAC5 Ammo: 4 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 5 -> miss
   [Ranged] Blue 4 -> Red 2: range 1, base TN 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2); firing ['CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (aimed at Center Torso) (weapon heat 8 of budget 8 = max 9 + sink 20 - current 9 - movement 2 - other 10; expected dmg 20.00)
+    CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 7 -> HIT
+    CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 12 -> HIT
     CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 5 -> HIT
     CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 7 -> HIT
-    CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 3 -> HIT
-    CLERSmallLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 1 + O target is prone -2) aimed at Center Torso, rolled 10 -> HIT
   [Ranged] Blue 1 -> Red 2: range 12, base TN 5 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods on the line 2 + O target is prone 1); firing ['ISLRM5'] (aimed at Center Torso) (weapon heat 2 of budget 12 = max 4 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.85)
-    ISLRM5: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods on the line 2 + O target is prone 1 + R medium range 2), rolled 8 -> HIT [ISLRM5 Ammo Narc-capable: 14 shots left]
-  [Resolve] Red 3 -> Blue 4: ISMediumLaser
-    ISMediumLaser hit for 5:
-      Hit location roll 9 (front table): Left Leg.
-5 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (20 -> 15 remaining).
+    ISLRM5: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods on the line 2 + O target is prone 1 + R medium range 2), rolled 3 -> miss [ISLRM5 Ammo Narc-capable: 14 shots left]
   [Resolve] Blue 4 -> Red 2: CLERSmallLaser
-    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 4 - on target.
+    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 6 - on target.
 5 damage (ENERGY) incoming to Center Torso (rear_armor).
   [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/22 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
@@ -1939,846 +1932,113 @@ Attack Phase consciousness check (pilot, 4 pilot hits): needs 10. Rolled 8.
   All critical slots in Center Torso marked DESTROYED.
   2 damage remains, transfers to nowhere (attack finished).
   [Resolve] Blue 4 -> Red 2: CLERSmallLaser
-    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 1 - rolls for location.
-      Hit location roll 6 (rear table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (rear_armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue 4 -> Red 2: CLERSmallLaser
-    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 9 (rear table): Left Leg.
-5 damage (ENERGY) incoming to Left Leg (rear_armor).
-  Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
-  [Resolve] Blue 4 -> Red 2: CLERSmallLaser
-    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 6 - on target.
+    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 4 - on target.
 5 damage (ENERGY) incoming to Center Torso (rear_armor).
   Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue 1 -> Red 2: ISLRM5
-    ISLRM5 hit: cluster roll 7 on the 5-column table -> 3 connect (3 dmg).
-      Group 1/1: Hit location roll 9 (right table): Left Torso.
-3 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 3 armor pts destroyed at armor (12 -> 9 remaining).
+  [Resolve] Blue 4 -> Red 2: CLERSmallLaser
+    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 4 - on target.
+5 damage (ENERGY) incoming to Center Torso (rear_armor).
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Resolve] Blue 4 -> Red 2: CLERSmallLaser
+    CLERSmallLaser hit for 5: aimed at Center Torso, 1D6 4 - on target.
+5 damage (ENERGY) incoming to Center Torso (rear_armor).
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
   [Heat] Red 3: 0 + movement 2 + weapons 5 + engine 0 - sinks 16 -> 0
   [Heat] Blue 1: 0 + movement 2 + weapons 2 + engine 0 - sinks 10 -> 0
   [Heat] Blue 4: 9 + movement 2 + weapons 8 + engine 0 + stealth 10 - sinks 20 -> 9
   [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
   -- end of turn 15: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 15: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 15: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
   -- end of turn 15: Red 3 @ 1011 N: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 15: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
   -- end of turn 15: Blue 1 @ 0404 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 15: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
   -- end of turn 15: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 15: Blue 4 @ 1114 N: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
+  -- end of turn 15: Blue 4 @ 1114 N: HP 177, pilot hits 0, engine 0, gyro 0, heat 9
 
 === TURN 16 ===
-  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 6).
-  [Movement select] Red 3: CASPAR (modern, defend): utility 3.23 = -fall 0.00 + bravery -9.50 [1.00 x 0.00 x 1.5 - taken 9.50] - aggression 0.00 + close range 12.73 - facing 0 + hold 0.00 [667 of 667 spots; 2 enemies, nearest still to move]
-  [Movement] Red 3: 1011 N -> 1314 SW, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Blue 1: score 149.080 = dealt 0.09 x1.02 + (HP 323.0 - received 0.18 x1.00 - PSR 0.00) / enemy future 5.01 x my future 2.31 [enemy held at 1314; 108 spots with LOS]
-  [Movement] Blue 1: 0404 SE -> 0404 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Blue 4: score 209.220 = dealt 12.83 x1.16 + (HP 239.0 - received 2.78 x1.01 - PSR 0.00) / enemy future 3.57 x my future 2.93 [enemy held at 1314; 280 spots with LOS]
-  [Movement] Blue 4: 1114 N -> 1413 SE, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 2.8).
-  [Ranged] Red 3 -> Blue 4: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 5.79, about 2.78 expected dmg)
-    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 7 -> miss
-    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 3 -> miss
-  [Ranged] Blue 4 twists its torso 1 hexside right (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 4 -> Red 3: range 1, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 7.08)
-  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> miss
-    CLMediumPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> miss
-    CLMicroPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 11 -> HIT
-  [Ranged] Blue 1 -> Red 3: range 14, base TN 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISLRM5'] (weapon heat 2 of budget 14 = max 4 + sink 10 - current 0 - movement 0 - other 0; expected dmg 0.09)
-    ISLRM5: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> miss [ISLRM5 Ammo Narc-capable: 13 shots left]
-  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
-    CLMicroPulseLaser hit for 3:
-      Hit location roll 9 (rear table): Left Leg.
-3 damage (ENERGY) incoming to Left Leg (rear_armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (19 -> 16 remaining).
-  [Physical] Blue 4 -> Red 3: claw (Left Arm) needs 10 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 7 -> miss (12 dmg, rear side)
-  [Physical] Blue 4 -> Red 3: claw (Right Arm) needs 10 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 6 -> miss (12 dmg, rear side)
-  [Heat] Red 3: 0 + movement 4 + weapons 6 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 0 + movement 0 + weapons 2 + engine 0 - sinks 10 -> 0
-  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
-  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 16: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 16: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 16: Red 3 @ 1314 SW: HP 280, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 16: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 16: Blue 1 @ 0404 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 16: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 16: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 16: Blue 4 @ 1413 SE: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
-
-=== TURN 17 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 7, Blue 7; tie re-rolled Red 9, Blue 7).
-  [Movement select] Blue 1: score 167.101 = dealt 0.88 x1.00 + (HP 323.0 - received 1.72 x0.98 - PSR 0.00) / enemy future 4.62 x my future 2.39 [two-ply, 102 of 407 spots (grid search) x 511 replies (short list); modeled reply Red 3 -> 0912 NW Run]
-  [Movement] Blue 1: 0404 SE -> 0202 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
-    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Blue 4: score 212.237 = dealt 1.17 x1.00 + (HP 239.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 3.31 x my future 2.92 [two-ply, 227 of 1309 spots (grid search) x 511 replies (short list); modeled reply Red 3 -> 1314 N Jump]
-  [Movement] Blue 4: 1413 SE -> 1407 SW, Run (16 MP, 12 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
-  [Movement select] Red 3: CASPAR (modern, attack): utility 1.89 = -fall 0.00 + bravery -9.56 [1.00 x 5.33 x 1.5 - taken 17.56] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [511 of 511 spots; 2 enemies, nearest moved]
-  [Movement] Red 3: 1314 SW -> 1310 N, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 3.9).
-  [Ranged] Blue 4 -> Red 3: range 3, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O your heat 1); firing ['CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 8 of budget 8 = max 9 + sink 20 - current 9 - movement 2 - other 10; expected dmg 8.17)
-    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 9 -> HIT
-    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 3 -> miss
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 5).
+  [Movement select] Blue 1: score 149.507 = dealt 1.90 x1.00 + (HP 323.0 - received 3.24 x0.98 - PSR 0.00) / enemy future 5.01 x my future 2.31 [two-ply, 136 of 407 spots (grid search) x 673 replies (short list); modeled reply Red 3 -> 0509 N Run]
+  [Movement] Blue 1: 0404 SE -> 0303 SW, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
+  [Movement select] Blue 4: score 228.606 = dealt 2.33 x1.00 + (HP 244.0 - received 0.76 x1.00 - PSR 0.00) / enemy future 3.15 x my future 2.93 [two-ply, 246 of 1433 spots (grid search) x 673 replies (short list); modeled reply Red 3 -> 0608 NE Run]
+  [Movement] Blue 4: 1114 N -> 1107 SW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
+  [Movement select] Red 3: CASPAR (modern, attack): utility 3.38 = -fall 0.00 + bravery -8.08 [1.00 x 9.94 x 1.5 - taken 22.99] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [673 of 673 spots; 2 enemies, nearest moved]
+  [Movement] Red 3: 1011 N -> 1009 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 5.8).
+  [Ranged] Blue 4 -> Red 3: range 3, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1); firing ['CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 8 of budget 8 = max 9 + sink 20 - current 9 - movement 2 - other 10; expected dmg 10.11)
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 8 -> HIT
   [Ranged] Blue 1: no LOS to Red 3 - holds fire.
-  [Ranged] Red 3 -> Blue 4: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 5.33, about 2.47 expected dmg)
+  [Ranged] Red 3 -> Blue 4: range 3, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 9.94, about 4.60 expected dmg)
     [Red 3 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
   [Ranged] Red 3 fires in order: ['ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser', 'ISLBXAC10'].
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4), rolled 8 -> miss
-    ISUltraAC5 x2: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4), rolled 9 -> miss [ISUltraAC5 Ammo: 2 shots left]
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4), rolled 6 -> miss
-    ISLBXAC10: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ammunition: LB-X cluster rounds -1), rolled 6 -> miss [ISLBXAC10 CL Ammo: 5 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 9 -> miss
+    ISUltraAC5 x2: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 7 -> miss [ISUltraAC5 Ammo: 2 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 9 -> miss
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + O ammunition: LB-X cluster rounds -1), rolled 4 -> miss [ISLBXAC10 CL Ammo: 5 shots left]
   [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
     CLMediumPulseLaser hit for 7:
-      Hit location roll 5 (front table): Right Leg.
-7 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (19 -> 12 remaining).
-  [Heat] Red 3: 0 + movement 4 + weapons 10 + engine 0 - sinks 16 -> 0
+      Hit location roll 6 (front table): Right Torso.
+7 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (16 -> 9 remaining).
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 7 (front table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (26 -> 19 remaining).
+  [Heat] Red 3: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
   [Heat] Blue 4: 9 + movement 2 + weapons 8 + engine 0 + stealth 10 - sinks 20 -> 9
   [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 17: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 17: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 17: Red 3 @ 1310 N: HP 273, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 17: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 17: Blue 1 @ 0202 SW: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 17: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 17: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 17: Blue 4 @ 1407 SW: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
+  -- end of turn 16: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 16: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 16: Red 3 @ 1009 N: HP 269, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 16: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 16: Blue 1 @ 0303 SW: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 16: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 16: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 16: Blue 4 @ 1107 SW: HP 177, pilot hits 0, engine 0, gyro 0, heat 9
 
-=== TURN 18 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
-  [Movement select] Red 3: CASPAR (modern, attack): utility 1.95 = -fall 0.00 + bravery -9.50 [1.00 x 0.00 x 1.5 - taken 9.50] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [612 of 612 spots; 2 enemies, nearest still to move]
-  [Movement] Red 3: 1310 N -> 1107 SE, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Blue 1: score 210.210 = dealt 0.53 x1.15 + (HP 323.0 - received 0.00 x1.12 - PSR 0.00) / enemy future 4.29 x my future 2.78 [enemy held at 1107; 37 spots with LOS]
-  [Movement] Blue 1: 0202 SW -> 0602 NW, Walk (5 MP, 4 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
-  [Movement select] Blue 4: score 256.190 = dealt 12.65 x1.15 + (HP 239.0 - received 2.78 x1.01 - PSR 0.00) / enemy future 3.09 x my future 3.16 [enemy held at 1107; 273 spots with LOS]
-  [Movement] Blue 4: 1407 SW -> 1006 SW, Walk (8 MP, 4 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 2.8).
-  [Ranged] Red 3 -> Blue 4: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 5.79, about 2.78 expected dmg)
-    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1), rolled 4 -> miss
-    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1), rolled 2 -> miss
+=== TURN 17 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 6).
+  [Movement select] Red 3: CASPAR (modern, defend): utility 2.13 = -fall 0.00 + bravery -11.87 [1.00 x 1.75 x 1.5 - taken 14.50] - aggression 0.00 + close range 14.00 - facing 0 + hold 0.00 [624 of 624 spots; 2 enemies, nearest still to move]
+  [Movement] Red 3: 1009 N -> 1207 NW, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
+  [Movement select] Blue 1: no spot deals damage - closing fallback
+  [Movement] Blue 1: 0303 SW -> 0307 S, Run (6 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 6 - works.
+  [Movement select] Blue 4: score 331.574 = dealt 19.50 x1.09 + (HP 244.0 - received 2.78 x0.99 - PSR 0.00) / enemy future 2.93 x my future 3.77 [enemy held at 1207; 293 spots with LOS]
+  [Movement] Blue 4: 1107 SW -> 1308 NE, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 16 / jump 0) - includes a backward move
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 4.7).
+  [Ranged] Red 3 -> Blue 4: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 17 = max 4 + sink 16 - current 0 - movement 3 - other 0; Princess plan utility 5.79, about 2.78 expected dmg)
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 11 -> HIT
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 10 -> HIT
   [Ranged] Blue 4 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 4 -> Red 3: range 1, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 7.08)
+  [Ranged] Blue 4 -> Red 3: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 9.92)
   [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 7 -> miss
-    CLMediumPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 5 -> miss
-    CLMicroPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 9 -> HIT
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's left side arc after that).
-  [Ranged] Blue 1 -> Red 3: range 7, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.53)
-    ISLRM5: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [ISLRM5 Ammo Narc-capable: 12 shots left]
-  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
-    CLMicroPulseLaser hit for 3:
-      Hit location roll 7 (rear table): Center Torso.
-3 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at rear_armor (9 -> 6 remaining).
-  [Physical] Blue 4 -> Red 3: claw (Left Arm) needs 10 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 6 -> miss (12 dmg, rear side)
-  [Physical] Blue 4 -> Red 3: claw (Right Arm) needs 10 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 9 -> miss (12 dmg, rear side)
-  [Heat] Red 3: 0 + movement 4 + weapons 6 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 0 + movement 1 + weapons 2 + engine 0 - sinks 10 -> 0
-  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
-  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 18: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 18: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 18: Red 3 @ 1107 SE: HP 270, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 18: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 18: Blue 1 @ 0602 NW: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 18: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 18: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 18: Blue 4 @ 1006 SW: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
-
-=== TURN 19 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 10).
-  [Movement select] Blue 1: score 226.431 = dealt 1.84 x1.00 + (HP 323.0 - received 1.66 x0.98 - PSR 0.00) / enemy future 4.00 x my future 2.80 [two-ply, 93 of 381 spots (grid search) x 565 replies (short list); modeled reply Red 3 -> 0705 NW Jump]
-  [Movement] Blue 1: 0602 NW -> 0303 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
-    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
-  [Movement select] Blue 4: score 262.080 = dealt 2.33 x1.01 + (HP 239.0 - received 0.19 x1.00 - PSR 0.00) / enemy future 2.90 x my future 3.15 [two-ply, 310 of 2069 spots (grid search) x 565 replies (short list); modeled reply Red 3 -> 1104 N Run]
-  [Movement] Blue 4: 1006 SW -> 0201 SE, Run (16 MP, 12 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
-  [Movement select] Red 3: CASPAR (modern, attack): utility 4.30 = -fall 0.00 + bravery 0.36 [1.00 x 3.06 x 1.5 - taken 4.23] - aggression 6.25 + close range 10.18 - facing 0 + hold 0.00 [565 of 565 spots; 2 enemies, nearest moved]
-  [Movement] Red 3: 1107 SE -> 0705 NW, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 2.0).
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 3: range 4, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2); firing ['ISNarcBeacon', 'ISSRM6', 'ISLRM5', 'ISSRM6', 'ISMediumLaser'] (weapon heat 13 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 2.01)
-  [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISNarcBeacon', 'ISMediumLaser', 'ISSRM6', 'ISSRM6'].
-    ISLRM5: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R inside the weapon's minimum range 3), rolled 7 -> miss [ISLRM5 Ammo Narc-capable: 11 shots left]
-    ISNarcBeacon: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [ISNarc Pods: 3 shots left]
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
-    ISSRM6: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [ISSRM6 Ammo Narc-capable: 12 shots left]
-    ISSRM6: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 4 -> miss [ISSRM6 Ammo Narc-capable: 11 shots left]
-  [Ranged] Blue 4: no LOS to Red 3 - holds fire.
-  [Ranged] Red 3 -> Blue 1: range 4, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISLBXAC10', 'ISUltraAC5'] (weapon heat 4 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 3.06, about 1.64 expected dmg)
-    [Red 3 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
-  [Ranged] Red 3 fires in order: ['ISUltraAC5', 'ISLBXAC10'].
-    ISUltraAC5 x2: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1), rolled 2 -> miss [ISUltraAC5 Ammo: 0 shots left]
-    ISLBXAC10: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + O ammunition: LB-X cluster rounds -1), rolled 3 -> miss [ISLBXAC10 CL Ammo: 4 shots left]
-  [Heat] Red 3: 0 + movement 4 + weapons 4 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 0 + movement 1 + weapons 13 + engine 0 - sinks 10 -> 4
-  [Heat] Blue 4: 9 + movement 2 + weapons 0 + engine 0 + stealth 10 - sinks 20 -> 1
-  -- end of turn 19: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 19: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 19: Red 3 @ 0705 NW: HP 270, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 19: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 19: Blue 1 @ 0303 SW: HP 232, pilot hits 0, engine 0, gyro 0, heat 4
-  -- end of turn 19: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 19: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 19: Blue 4 @ 0201 SE: HP 172, pilot hits 0, engine 0, gyro 0, heat 1
-
-=== TURN 20 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 5).
-  [Movement select] Blue 4: score 321.930 = dealt 6.39 x1.00 + (HP 239.0 - received 3.29 x1.01 - PSR 0.00) / enemy future 2.67 x my future 3.58 [two-ply, 142 of 518 spots (grid search) x 623 replies (short list); modeled reply Red 3 -> 0702 SW Walk]
-  [Movement] Blue 4: 0201 SE -> 0306 SE, Walk (7 MP, 5 hexes, 1 heat; budget walk 7 / run 11 / jump 0)
-  [Movement select] Blue 1: score 207.739 = dealt 0.09 x1.00 + (HP 323.0 - received 1.08 x1.00 - PSR 0.00) / enemy future 3.64 x my future 2.35 [two-ply, 92 of 361 spots (grid search) x 623 replies (short list); modeled reply Red 3 -> 1107 NW Jump]
-  [Movement] Blue 1: 0303 SW -> 0505 SE, Run (8 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red 3: CASPAR (modern, defend): utility 11.45 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [607 of 607 spots; 2 enemies, nearest moved]
-  [Movement] Red 3: 0705 NW -> 0502 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.0).
+    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 9 -> HIT
+    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 7 -> HIT
+    CLMicroPulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 6 -> miss
   [Ranged] Blue 1: no LOS to Red 3 - holds fire.
-  [Ranged] Blue 4: no LOS to Red 3 - holds fire.
-  [Ranged] Red 3: no LOS to Blue 1 - holds fire.
-  [Heat] Red 3: 0 + movement 4 + weapons 0 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 4 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  [Heat] Blue 4: 1 + movement 1 + weapons 0 + engine 0 + stealth 10 - sinks 20 -> 0
-  -- end of turn 20: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 20: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 20: Red 3 @ 0502 S: HP 270, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 20: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 20: Blue 1 @ 0505 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 20: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 20: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 20: Blue 4 @ 0306 SE: HP 172, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 21 ===
-  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 3).
-  [Movement select] Red 3: CASPAR (modern, defend): utility 0.48 = -fall 0.00 + bravery -12.25 [1.00 x 0.00 x 1.5 - taken 12.25] - aggression 0.00 + close range 12.73 - facing 0 + hold 0.00 [427 of 427 spots; 2 enemies, nearest still to move]
-  [Movement] Red 3: 0502 S -> 0503 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
-    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 11 - works.
-  [Movement select] Blue 4: score 348.672 = dealt 24.85 x1.18 + (HP 239.0 - received 2.78 x1.01 - PSR 0.00) / enemy future 2.53 x my future 3.42 [enemy held at 0503; 207 spots with LOS]
-  [Movement] Blue 4: 0306 SE -> 0502 SW, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Blue 1: score 241.810 = dealt 15.17 x1.00 + (HP 323.0 - received 8.41 x0.98 - PSR 0.00) / enemy future 3.43 x my future 2.47 [enemy held at 0503; 149 spots with LOS]
-  [Movement] Blue 1: 0505 SE -> 0505 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 17.9).
-  [Ranged] Red 3 -> Blue 1: range 2, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 16.07, about 8.33 expected dmg)
-    ISLBXAC10: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [ISLBXAC10 Ammo: 6 shots left]
-    ISMediumLaser: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2), rolled 10 -> HIT
-    ISMediumLaser: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2), rolled 6 -> miss
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 3: range 2, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISNarcBeacon', 'ISSRM6', 'ISSRM6', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 14 of budget 14 = max 4 + sink 10 - current 0 - movement 0 - other 0; expected dmg 17.91)
-  [Ranged] Blue 1 fires in order: ['ISNarcBeacon', 'ISMediumLaser', 'ISMediumLaser', 'ISSRM6', 'ISSRM6'].
-    ISNarcBeacon: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> HIT [ISNarc Pods: 2 shots left]
-    ISMediumLaser: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> HIT
-    ISMediumLaser: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> HIT
-    ISSRM6: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 9 -> HIT [ISSRM6 Ammo Narc-capable: 10 shots left]
-    ISSRM6: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 4 -> miss [ISSRM6 Ammo Narc-capable: 9 shots left]
-  [Ranged] Blue 4 -> Red 3: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMediumPulseLaser', 'CLERSmallLaser'] (weapon heat 17 of budget 17 = max 9 + sink 20 - current 0 - movement 2 - other 10; expected dmg 20.61)
-  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMediumPulseLaser's own modifier -2), rolled 11 -> HIT
-    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMediumPulseLaser's own modifier -2), rolled 9 -> HIT
-    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 8 -> HIT
-    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 9 -> HIT
-    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 6 -> miss
-    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 5 -> miss
-    CLMicroPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMicroPulseLaser's own modifier -2), rolled 7 -> HIT
-  [Resolve] Red 3 -> Blue 1: ISMediumLaser
+  [Resolve] Red 3 -> Blue 4: ISMediumLaser
     ISMediumLaser hit for 5:
-      Hit location roll 2 (left table): Left Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 11 -> Right Leg
-5 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (13 -> 8 remaining).
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    1/1 Criticals: Right Leg slot roll: 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 3 (slot 3).
-    1/1 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 4.
-  [Resolve] Blue 1 -> Red 3: ISNarcBeacon
-    ISNarcBeacon hit: homing pod attached to Red 3's Center Torso (location roll 7); works from the next phase.
-  [Resolve] Blue 1 -> Red 3: ISMediumLaser
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
+  [Resolve] Red 3 -> Blue 4: ISMediumLaser
     ISMediumLaser hit for 5:
-      Hit location roll 11 (front table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (22 -> 17 remaining).
-  [Resolve] Blue 1 -> Red 3: ISMediumLaser
-    ISMediumLaser hit for 5:
-      Hit location roll 8 (front table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 8 on the 6-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 11 (front table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (17 -> 15 remaining).
-      Group 2/4: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (11 -> 9 remaining).
-      Group 3/4: Hit location roll 7 (front table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
-      Group 4/4: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
-  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
-    CLMediumPulseLaser hit for 7:
-      Hit location roll 4 (rear table): Right Arm.
-7 damage (ENERGY) incoming to Right Arm (rear_armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (22 -> 15 remaining).
-  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
-    CLMediumPulseLaser hit for 7:
-      Hit location roll 10 (rear table): Left Arm.
-7 damage (ENERGY) incoming to Left Arm (rear_armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (15 -> 8 remaining).
-  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
-    CLERSmallLaser hit for 5:
-      Hit location roll 7 (rear table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
-  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
-    CLERSmallLaser hit for 5:
-      Hit location roll 6 (rear table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (9 -> 4 remaining).
-  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
-    CLMicroPulseLaser hit for 3:
-      Hit location roll 3 (rear table): Right Arm.
-3 damage (ENERGY) incoming to Right Arm (rear_armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (15 -> 12 remaining).
-PSR trigger: 45 armor+structure lost this phase (>=20) -> +1.
-Red 3: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
-  Succeeded - remains standing.
-PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1). Rolled 5.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Kintaro KTO-19 takes 6 falling damage (1D6 1: rear table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (IMPACT) incoming to Right Leg (rear_armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (8 -> 3 remaining).
-  Fall cluster (1 dmg): rolled 5 -> Right Leg
-1 damage (IMPACT) incoming to Right Leg (rear_armor).
-  [STANDARD/IMPACT] 1 armor pts destroyed at armor (3 -> 2 remaining).
-  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Physical] Blue 4 -> Red 3: claw (Left Arm) needs 9 (G piloting skill 5 + A you ran 2 + O woods in the target's hex 2), rolled 9 -> HIT (6 dmg, rear side)
-  [Physical] Blue 4 -> Red 3: claw (Right Arm) needs 9 (G piloting skill 5 + A you ran 2 + O woods in the target's hex 2), rolled 2 -> miss (6 dmg, rear side)
-    claw (Left Arm) hits Red 3's Head for 6.
-6 damage (PHYSICAL) incoming to Head (rear_armor).
-  [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (9 -> 3 remaining).
-Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
-  Pilot stays conscious.
-  [Heat] Red 3: 0 + movement 1 + weapons 8 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 0 + movement 0 + weapons 14 + engine 0 - sinks 10 -> 4
-  [Heat] Blue 4: 0 + movement 2 + weapons 17 + engine 0 + stealth 10 - sinks 20 -> 9
-  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 21: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 21: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 21: Red 3 @ 0503 S: HP 219, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 21: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 21: Blue 1 @ 0505 SE: HP 221, pilot hits 0, engine 0, gyro 0, heat 4 [PRONE]
-  -- end of turn 21: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 21: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 21: Blue 4 @ 0502 SW: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
-
-=== TURN 22 ===
-  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 11).
-  [Movement select] Red 3: CASPAR (modern, defend): utility 14.48 = -fall 0.00 + bravery 1.75 [1.00 x 7.50 x 1.5 - taken 9.50] - aggression 0.00 + close range 12.73 - facing 0 + hold 0.00 [455 of 455 spots; 2 enemies, nearest still to move]
-  [Movement] Red 3: 0503 S -> 0503 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
-Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 5.
-  Success - Kintaro KTO-19 is standing (remaining running MP 4).
-  [Movement select] Blue 1: score 327.467 = dealt 7.96 x1.00 + (HP 312.0 - received 12.23 x0.95 - PSR 0.00) / enemy future 4.86 x my future 5.17 [enemy held at 0503; 43 spots with LOS]
-  [Movement] Blue 1: 0505 SE -> 0505 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
-  [Movement select] Blue 4: score 598.245 = dealt 45.50 x1.17 + (HP 239.0 - received 9.17 x1.01 - PSR 0.00) / enemy future 2.39 x my future 5.67 [enemy held at 0503; 216 spots with LOS]
-  [Movement] Blue 4: 0502 SW -> 0502 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 12.8).
-  [Ranged] Red 3 -> Blue 1: range 2, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 24.11, about 11.67 expected dmg)
-    ISLBXAC10: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> HIT [ISLBXAC10 Ammo: 5 shots left]
-    ISMediumLaser: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 12 -> HIT
-    ISMediumLaser: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 4 -> miss
-  [Ranged] Blue 4 -> Red 3: range 1, base TN 7 (G gunnery skill 4 + O woods in the target's hex 2 + O your heat 1); firing ['CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 10 of budget 10 = max 9 + sink 20 - current 9 - movement 0 - other 10; expected dmg 14.58)
-    CLMediumPulseLaser: needs 5 (G gunnery skill 4 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> HIT
-    CLERSmallLaser: needs 7 (G gunnery skill 4 + O woods in the target's hex 2 + O your heat 1), rolled 3 -> miss
-    CLERSmallLaser: needs 7 (G gunnery skill 4 + O woods in the target's hex 2 + O your heat 1), rolled 7 -> HIT
-    CLERSmallLaser: needs 7 (G gunnery skill 4 + O woods in the target's hex 2 + O your heat 1), rolled 7 -> HIT
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 3: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 8 = max 4 + sink 10 - current 4 - movement 2 - other 0; expected dmg 7.96)
-    [Blue 1 fire control] ISSRM6: Narc homing
-    ISSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + O ammunition: Narc homing -1), rolled 8 -> HIT [ISSRM6 Ammo Narc-capable: 8 shots left]
-    ISSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + O ammunition: Narc homing -1), rolled 8 -> HIT [ISSRM6 Ammo Narc-capable: 7 shots left]
-  [Resolve] Red 3 -> Blue 1: ISLBXAC10
-    ISLBXAC10 hit for 10:
-      Hit location roll 4 (left table): Left Arm.
-10 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (13 -> 3 remaining).
-  [Resolve] Red 3 -> Blue 1: ISMediumLaser
-    ISMediumLaser hit for 5:
-      Hit location roll 9 (left table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
-  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
-    CLMediumPulseLaser hit for 7:
-      Hit location roll 5 (rear table): Right Leg.
-7 damage (ENERGY) incoming to Right Leg (rear_armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (10 -> 3 remaining).
-  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
-    CLERSmallLaser hit for 5:
-      Hit location roll 8 (rear table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (9 -> 4 remaining).
-  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
-    CLERSmallLaser hit for 5:
-      Hit location roll 9 (rear table): Left Leg.
-5 damage (ENERGY) incoming to Left Leg (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 3 +2 (Narc homing) on the 6-column table -> 3 connect (6 dmg).
-      Group 1/3: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (9 -> 7 remaining).
-      Group 2/3: Hit location roll 9 (front table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (11 -> 9 remaining).
-      Group 3/3: Hit location roll 7 (front table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (24 -> 22 remaining).
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 5 +2 (Narc homing) on the 6-column table -> 4 connect (8 dmg).
-      Group 1/4: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-      Group 2/4: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-      Group 3/4: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
-      Group 4/4: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
-PSR trigger: 31 armor+structure lost this phase (>=20) -> +1.
-Red 3: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 4.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (IMPACT) incoming to Right Arm (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
-  Fall cluster (2 dmg): rolled 9 -> Left Leg
-2 damage (IMPACT) incoming to Left Leg (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (9 -> 7 remaining).
-  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-  [Physical] Blue 4 -> Red 3: kick (Left Leg) needs 4 (G piloting skill 5 + O woods in the target's hex 2 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (16 dmg, rear side)
-    kick (Left Leg) hits Red 3's Right Arm for 16.
-16 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (7 -> 0 remaining). 9 damage applied to structure [STANDARD] (11 -> 2/11 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Right Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: Lower Arm Actuator (slot 3)
-    4: ISUltraAC5 (slot 4)
-    5: ISUltraAC5 (slot 5)
-    6: ISUltraAC5 (slot 6)
-    7: ISUltraAC5 (slot 7)
-    8: ISUltraAC5 (slot 8)
-    9: ISMediumLaser (slot 9)
-    1/2 Criticals: Right Arm slot roll: 1D6 4 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 3 (slot 3).
-    1/2 Criticals: Lower Arm Actuator hit.
-      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'ISMediumLaser', '-Empty-', '-Empty-', '-Empty-']
-  Critical hit pool at Right Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: ISUltraAC5 (slot 4)
-    4: ISUltraAC5 (slot 5)
-    5: ISUltraAC5 (slot 6)
-    6: ISUltraAC5 (slot 7)
-    7: ISUltraAC5 (slot 8)
-    8: ISMediumLaser (slot 9)
-    2/2 Criticals: Right Arm slot roll: 1D6 4 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 3 (slot 3), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 3 (slot 3), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 3 (slot 9).
-    2/2 Criticals: ISMediumLaser slot hit.
-      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'ISUltraAC5', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-']
-  [Heat] Red 3: 0 + movement 0 + weapons 8 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 4 + movement 2 + weapons 8 + engine 0 - sinks 10 -> 4
-  [Heat] Blue 4: 9 + movement 0 + weapons 10 + engine 0 + stealth 10 - sinks 20 -> 9
-  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 22: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 22: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 22: Red 3 @ 0503 S: HP 165, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 22: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 22: Blue 1 @ 0505 SE: HP 206, pilot hits 0, engine 0, gyro 0, heat 4
-  -- end of turn 22: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 22: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 22: Blue 4 @ 0502 SW: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
-
-=== TURN 23 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 8).
-  [Movement select] Blue 1: score 698.746 = dealt 16.86 x1.00 + (HP 297.0 - received 1.26 x0.99 - PSR 0.00) / enemy future 3.64 x my future 8.38 [two-ply, 100 of 281 spots (grid search) x 1 replies (short list); modeled reply Red 3 -> 0503 S Run]
-  [Movement] Blue 1: 0505 SE -> 0505 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 8 - works.
-  [Movement select] Blue 4: score 1291.712 = dealt 33.02 x1.25 + (HP 239.0 - received 0.28 x1.01 - PSR 0.00) / enemy future 1.63 x my future 8.56 [two-ply, 291 of 1295 spots (grid search) x 1 replies (short list); modeled reply Red 3 -> 0503 S Run]
-  [Movement] Blue 4: 0502 SW -> 0402 NE, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 16 / jump 0) - includes a backward move
-Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 3.
-  Failed to stand.
-FALL (failed to stand): Cataphract CTF-3D takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (IMPACT) incoming to Left Leg (rear_armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (7 -> 2 remaining).
-  Fall cluster (2 dmg): rolled 11 -> Left Arm
-2 damage (IMPACT) incoming to Left Arm (rear_armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (8 -> 6 remaining).
-  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
-Stand attempt 2: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
-  Success - Cataphract CTF-3D is standing (remaining running MP 2).
-  [Movement select] Red 3: CASPAR (modern, defend): utility -128.22 = -fall 0.00 + bravery -90.95 [1.00 x 9.81 x 1.5 - taken 105.67] - aggression 0.00 + close range 12.73 - facing 50 + hold 0.00 [17 of 17 spots; 2 enemies, nearest moved]
-  [Movement] Red 3: 0503 S -> 0603 SE, Run (2 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 4; stood up with 2 MP left)
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 16.6).
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 3: range 2, base TN 6 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISSRM6', 'ISLRM5', 'ISSRM6'] (weapon heat 10 of budget 10 = max 4 + sink 10 - current 4 - movement 0 - other 0; expected dmg 16.56)
-    [Blue 1 fire control] ISLRM5: Narc homing; ISSRM6: Narc homing
-  [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISSRM6', 'ISSRM6'].
-    ISLRM5: needs 10 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + O ammunition: Narc homing -1 + R inside the weapon's minimum range 5), rolled 7 -> miss [ISLRM5 Ammo Narc-capable: 10 shots left]
-    ISSRM6: needs 5 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + O ammunition: Narc homing -1), rolled 8 -> HIT [ISSRM6 Ammo Narc-capable: 6 shots left]
-    ISSRM6: needs 5 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + O ammunition: Narc homing -1), rolled 6 -> HIT [ISSRM6 Ammo Narc-capable: 5 shots left]
-  [Ranged] Blue 4 -> Red 3: range 2, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 9.00)
-  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 7 -> HIT
-    CLMediumPulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 8 -> HIT
-    CLMicroPulseLaser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + O your heat 1 + O CLMicroPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
-  [Ranged] Red 3 twists its torso 1 hexside right (Blue 1 is in its torso's forward arc after that).
-  [Ranged] Red 3 -> Blue 1: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLBXAC10', 'ISMediumLaser'] (weapon heat 5 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 9.81, about 4.17 expected dmg)
-    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 3 -> miss [ISLBXAC10 Ammo: 4 shots left]
-    ISMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 2 -> miss
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 8 +2 (Narc homing) on the 6-column table -> 5 connect (10 dmg).
-      Group 1/5: Hit location roll 3 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-      Group 2/5: Hit location roll 8 (right table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (22 -> 20 remaining).
-      Group 3/5: Hit location roll 8 (right table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (20 -> 18 remaining).
-      Group 4/5: Hit location roll 4 (right table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/11 remaining).
-  Right Arm destroyed with no live explosive components - no critical roll.
-  Right Arm DESTROYED!
-  All critical slots in Right Arm marked DESTROYED.
-  0 damage remains, transfers to Right Torso.
-      Group 5/5: Hit location roll 8 (right table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 7 +2 (Narc homing) on the 6-column table -> 5 connect (10 dmg).
-      Group 1/5: Hit location roll 5 (right table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 2/5: Hit location roll 10 (right table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
-      Group 3/5: Hit location roll 3 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (14 -> 12/15 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-      Group 4/5: Hit location roll 9 (right table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (7 -> 5 remaining).
-      Group 5/5: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    5: Jump Jet (slot 5)
-    6: Jump Jet (slot 6)
-    1/1 Criticals: Right Leg slot roll: 1D6 4 (slot 4).
-    1/1 Criticals: Foot Actuator hit.
-      Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
-  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
-    CLMediumPulseLaser hit for 7:
-      Hit location roll 10 (rear table): Left Arm.
-7 damage (ENERGY) incoming to Left Arm (rear_armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 3 damage applied to structure [STANDARD] (11 -> 8/11 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Left Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: Lower Arm Actuator (slot 3)
-    4: Hand Actuator (slot 4)
-    5: ISMediumLaser (slot 5)
-    1/2 Criticals: Left Arm slot roll: 1D6 5 (slot 5).
-    1/2 Criticals: ISMediumLaser slot hit.
-      Current crit slots in Left Arm: ['Shoulder', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-  Critical hit pool at Left Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: Lower Arm Actuator (slot 3)
-    4: Hand Actuator (slot 4)
-    2/2 Criticals: Left Arm slot roll: 1D6 2 (slot 2).
-    2/2 Criticals: Upper Arm Actuator hit.
-      Current crit slots in Left Arm: ['Shoulder', 'DESTROYED', 'Lower Arm Actuator', 'Hand Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
-    CLMediumPulseLaser hit for 7:
-      Hit location roll 4 (rear table): Right Arm.
-7 damage (ENERGY) incoming to Right Arm (rear_armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Right Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: ISLBXAC10 (slot 4)
-    5: ISLBXAC10 (slot 5)
-    6: ISLBXAC10 (slot 6)
-    7: ISLBXAC10 (slot 7)
-    8: ISLBXAC10 (slot 8)
-    9: ISLBXAC10 (slot 9)
-    10: ISMediumLaser (slot 10)
-    11: ISUltraAC5 Ammo (slot 11)
-    1/2 Criticals: Right Torso slot roll: 1D6 3 (upper block), 1D6 4 (slot 4).
-    1/2 Criticals: ISLBXAC10 slot hit - an autocannon's first critical hit doesn't destroy it (p.183); it still fires.
-  Critical hit pool at Right Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: ISLBXAC10 (slot 5)
-    5: ISLBXAC10 (slot 6)
-    6: ISLBXAC10 (slot 7)
-    7: ISLBXAC10 (slot 8)
-    8: ISLBXAC10 (slot 9)
-    9: ISMediumLaser (slot 10)
-    10: ISUltraAC5 Ammo (slot 11)
-    2/2 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 5 (slot 11).
-    2/2 Criticals: ISUltraAC5 Ammo slot hit.
-      Current crit slots in Right Torso: ['Engine', 'Engine', 'Engine', 'DESTROYED', 'ISLBXAC10', 'ISLBXAC10', 'ISLBXAC10', 'ISLBXAC10', 'ISLBXAC10', 'ISMediumLaser', 'DESTROYED', 'ISCASE']
-PSR trigger: 34 armor+structure lost this phase (>=20) -> +1.
-Red 3: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
-  Succeeded - remains standing.
-  [Heat] Red 3: 0 + movement 2 + weapons 5 + engine 0 - sinks 16 -> 0
-  [Heat] Blue 1: 4 + movement 0 + weapons 10 + engine 0 - sinks 10 -> 4
-  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
-  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  [End] Red 3 is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 23: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 23: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 23: Red 3 @ 0603 SE: HP 124, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 23: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 23: Blue 1 @ 0505 SE: HP 206, pilot hits 0, engine 0, gyro 0, heat 4
-  -- end of turn 23: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 23: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 23: Blue 4 @ 0402 NE: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
-
-=== TURN 24 ===
-  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
-  [Movement select] Red 3: CASPAR (modern, defend): utility -3.25 = -fall 0.00 + bravery -17.25 [1.00 x 0.00 x 1.5 - taken 17.25] - aggression 0.00 + close range 14.00 - facing 0 + hold 0.00 [459 of 459 spots; 2 enemies, nearest still to move]
-  [Movement] Red 3: 0603 SE -> 0504 S, Run (5 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 4)
-  [Movement select] Blue 1: score 748.006 = dealt 30.32 x1.00 + (HP 297.0 - received 7.24 x0.99 - PSR 0.00) / enemy future 4.34 x my future 10.74 [enemy held at 0504; 94 spots with LOS]
-  [Movement] Blue 1: 0505 SE -> 0505 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue 4: score 1494.741 = dealt 54.59 x1.20 + (HP 239.0 - received 2.78 x1.01 - PSR 0.00) / enemy future 1.86 x my future 11.23 [enemy held at 0504; 190 spots with LOS]
-  [Movement] Blue 4: 0402 NE -> 0503 SW, Walk (8 MP, 3 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 18.2).
-  [Ranged] Red 3 -> Blue 1: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['ISLBXAC10'] (weapon heat 2 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 9.51, about 4.17 expected dmg)
-    ISLBXAC10: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 8 -> HIT [ISLBXAC10 Ammo: 3 shots left]
-  [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 holds ['ISMediumLaser'] back for the Physical phase (plans punch (Right Arm), expected 5.00).
-  [Ranged] Blue 1 -> Red 3: range 1, base TN 5 (G gunnery skill 4 + O woods in the target's hex 1); firing ['ISSRM6', 'ISLRM5', 'ISSRM6'] (weapon heat 10 of budget 10 = max 4 + sink 10 - current 4 - movement 0 - other 0; expected dmg 18.16)
-    [Blue 1 fire control] ISLRM5: Narc homing; ISSRM6: Narc homing
-  [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISSRM6', 'ISSRM6'].
-    ISLRM5: needs 10 (G gunnery skill 4 + O woods in the target's hex 1 + O ammunition: Narc homing -1 + R inside the weapon's minimum range 6), rolled 9 -> miss [ISLRM5 Ammo Narc-capable: 9 shots left]
-    ISSRM6: needs 4 (G gunnery skill 4 + O woods in the target's hex 1 + O ammunition: Narc homing -1), rolled 12 -> HIT [ISSRM6 Ammo Narc-capable: 4 shots left]
-    ISSRM6: needs 4 (G gunnery skill 4 + O woods in the target's hex 1 + O ammunition: Narc homing -1), rolled 4 -> HIT [ISSRM6 Ammo Narc-capable: 3 shots left]
-  [Ranged] Blue 4 -> Red 3: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 14.17)
-  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> HIT
-    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 6 -> miss
-    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 7 -> HIT
-    CLMicroPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 8 -> HIT
-  [Resolve] Red 3 -> Blue 1: ISLBXAC10
-    ISLBXAC10 hit for 10:
-      Hit location roll 2 (left table): Left Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 8 -> Center Torso
-10 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (19 -> 9 remaining).
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: ISNarcBeacon (slot 11)
-    12: ISNarcBeacon (slot 12)
-    1/1 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 5 (slot 11).
-    1/1 Criticals: ISNarcBeacon slot hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISNarcBeacon']
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 8 +2 (Narc homing) on the 6-column table -> 5 connect (10 dmg).
-      Group 1/5: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/15 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Jump Jet (slot 5)
-    5: Jump Jet (slot 6)
-    1/2 Criticals: Right Leg slot roll: 1D6 2 (slot 2).
-    1/2 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 2.
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Lower Leg Actuator (slot 3)
-    3: Jump Jet (slot 5)
-    4: Jump Jet (slot 6)
-    2/2 Criticals: Right Leg slot roll: 1D6 6 (slot 6).
-    2/2 Criticals: Jump Jet slot hit.
-      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'Jump Jet', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Jump jet destroyed (Jump Jet) - jump MP reduced (now 3).
-      Group 2/5: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
-      Group 3/5: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
-      Group 4/5: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/15 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Hip (slot 1)
-    2: Lower Leg Actuator (slot 3)
-    3: Jump Jet (slot 5)
-    1/2 Criticals: Right Leg slot roll: 1D6 1 (slot 1).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Right Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'Jump Jet', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (3 destroyed there) - walk MP now 1.
-      Hip specifically destroyed at Right Leg - running-mode Movement Phase PSR trigger now active.
-  Critical hit pool at Right Leg:
-    1: Lower Leg Actuator (slot 3)
-    2: Jump Jet (slot 5)
-    2/2 Criticals: Right Leg slot roll: 1D6 5 (slot 5).
-    2/2 Criticals: Jump Jet slot hit.
-      Current crit slots in Right Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Jump jet destroyed (Jump Jet) - jump MP reduced (now 2).
-      Group 5/5: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-  [Resolve] Blue 1 -> Red 3: ISSRM6
-    ISSRM6 hit: cluster roll 11 +2 (Narc homing) on the 6-column table -> 6 connect (12 dmg).
-      Group 1/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Heat Sink (slot 4)
-    5: Heat Sink (slot 5)
-    6: ISMediumLaser (slot 6)
-    7: ISLBXAC10 CL Ammo (slot 7)
-    8: ISLBXAC10 Ammo (slot 8)
-    1/1 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 2 (slot 8).
-    1/1 Criticals: ISLBXAC10 Ammo slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink', 'ISMediumLaser', 'ISLBXAC10 CL Ammo', 'DESTROYED', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
-    ISLBXAC10 Ammo destroyed at Left Torso - EXPLOSION (30 dmg)! Pilot takes 1 hit (2/6).
-    Explosion reaches Left Torso. CASE present - at most 10 structure damage.
-    10 structure damage taken (4/15 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-    CASE vents the excess: Left Torso loses 4 rear armor (0 left).
-    CASE contains the explosion. No further transfer.
-      Group 2/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/15 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Heat Sink (slot 4)
-    5: Heat Sink (slot 5)
-    6: ISMediumLaser (slot 6)
-    7: ISLBXAC10 CL Ammo (slot 7)
-    1/1 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 6 (slot 6).
-    1/1 Criticals: ISMediumLaser slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink', 'DESTROYED', 'ISLBXAC10 CL Ammo', 'DESTROYED', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
-      Group 3/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/15 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  Left Torso DESTROYED!
-    Engine hit (1/3) from Left Torso destruction.
-    Engine hit (2/3) from Left Torso destruction.
-    Engine hit (3/3) from Left Torso destruction.
-    Heat sink destroyed (Heat Sink) from Left Torso destruction - heat dissipation reduced (now 15).
-    Heat sink destroyed (Heat Sink) from Left Torso destruction - heat dissipation reduced (now 14).
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-  All critical slots in Left Arm marked DESTROYED.
-  0 damage remains, transfers to Center Torso.
-      Group 4/6: Hit location roll 11 (front table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-      Group 5/6: Hit location roll 4 (front table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
-      Group 6/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
   [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
     CLMediumPulseLaser hit for 7:
       Hit location roll 7 (rear table): Center Torso.
 7 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 6 damage applied to structure [STANDARD] (22 -> 16/22 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
-    CLERSmallLaser hit for 5:
-      Hit location roll 11 (rear table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (rear_armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/22 remaining).
+  [STANDARD/ENERGY] 7 armor pts destroyed at rear_armor (9 -> 2 remaining).
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 7 (rear table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 5 damage applied to structure [STANDARD] (22 -> 17/22 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
   Critical hit pool at Center Torso:
@@ -2794,60 +2054,422 @@ Red 3: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
     10: Engine (slot 10)
     11: Heat Sink (slot 11)
     12: Heat Sink (slot 12)
-    1/1 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 3 (slot 3).
+    1/1 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 2 (slot 8).
     1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink']
-      Engine hit (4/3).
-  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
-    CLMicroPulseLaser hit for 3:
-      Hit location roll 10 (rear table): Left Arm.
-3 damage (ENERGY) incoming to Left Arm (rear_armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (11 -> 8/22 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink']
+      Engine hit (1/3).
+  [Physical] Blue 4 -> Red 3: claw (Left Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1), rolled 8 -> miss (12 dmg, rear side)
+  [Physical] Blue 4 -> Red 3: claw (Right Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1), rolled 7 -> miss (12 dmg, rear side)
+  [Heat] Red 3: 0 + movement 3 + weapons 6 + engine 5 - sinks 16 -> 0
+  [Heat] Blue 1: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
+  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
+  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
+  -- end of turn 17: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 17: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 17: Red 3 @ 1207 NW: HP 255, pilot hits 0, engine 1, gyro 0, heat 0
+  -- end of turn 17: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 17: Blue 1 @ 0307 S: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 17: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 17: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 17: Blue 4 @ 1308 NE: HP 167, pilot hits 0, engine 0, gyro 0, heat 9
+
+=== TURN 18 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 3).
+  [Movement select] Blue 1: score 322.622 = dealt 0.88 x1.00 + (HP 323.0 - received 0.73 x0.98 - PSR 0.00) / enemy future 4.29 x my future 4.28 [two-ply, 105 of 424 spots (grid search) x 600 replies (short list); modeled reply Red 3 -> 0805 NW Jump]
+  [Movement] Blue 1: 0307 S -> 0105 S, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
+  [Movement select] Blue 4: score 326.860 = dealt 0.00 x1.00 + (HP 234.0 - received 0.22 x1.08 - PSR 0.00) / enemy future 3.41 x my future 4.77 [two-ply, 192 of 1260 spots (grid search) x 600 replies (short list); modeled reply Red 3 -> 1207 S Stand Still]
+  [Movement] Blue 4: 1308 NE -> 1517 S, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
+  [Movement select] Red 3: CASPAR (modern, attack): utility -12.19 = -fall 0.00 + bravery 6.45 [1.00 x 5.47 x 1.5 - taken 1.76] - aggression 25.00 + close range 6.36 - facing 0 + hold 0.00 [600 of 600 spots; 2 enemies, nearest moved]
+  [Movement] Red 3: 1207 NW -> 1311 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
+  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.9).
+  [Ranged] Blue 1 -> Red 3: range 12, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.88)
+    ISLRM5: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 8 -> miss [ISLRM5 Ammo Narc-capable: 13 shots left]
+  [Ranged] Blue 4: no LOS to Red 3 - holds fire.
+  [Ranged] Red 3 twists its torso 1 hexside right (Blue 1 is in its torso's forward arc after that).
+  [Ranged] Red 3 -> Blue 1: range 12, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISLBXAC10', 'ISUltraAC5'] (weapon heat 4 of budget 11 = max 4 + sink 16 - current 0 - movement 4 - other 5; Princess plan utility 5.47, about 2.93 expected dmg)
+    [Red 3 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
+  [Ranged] Red 3 fires in order: ['ISUltraAC5', 'ISLBXAC10'].
+    ISUltraAC5 x2: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 9 -> miss [ISUltraAC5 Ammo: 0 shots left]
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 6 -> miss [ISLBXAC10 CL Ammo: 4 shots left]
+  [Heat] Red 3: 0 + movement 4 + weapons 4 + engine 5 - sinks 16 -> 0
+  [Heat] Blue 1: 0 + movement 1 + weapons 2 + engine 0 - sinks 10 -> 0
+  [Heat] Blue 4: 9 + movement 2 + weapons 0 + engine 0 + stealth 10 - sinks 20 -> 1
+  -- end of turn 18: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 18: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 18: Red 3 @ 1311 S: HP 255, pilot hits 0, engine 1, gyro 0, heat 0
+  -- end of turn 18: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 18: Blue 1 @ 0105 S: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 18: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 18: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 18: Blue 4 @ 1517 S: HP 167, pilot hits 0, engine 0, gyro 0, heat 1
+
+=== TURN 19 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
+  [Movement select] Blue 1: score 332.594 = dealt 0.88 x1.00 + (HP 323.0 - received 0.54 x0.98 - PSR 0.00) / enemy future 3.89 x my future 4.00 [two-ply, 101 of 353 spots (grid search) x 605 replies (short list); modeled reply Red 3 -> 1008 NW Jump]
+  [Movement] Blue 1: 0105 S -> 0404 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
+    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
+  [Movement select] Blue 4: score 380.111 = dealt 3.89 x1.00 + (HP 234.0 - received 0.61 x0.97 - PSR 0.00) / enemy future 3.14 x my future 5.07 [two-ply, 164 of 664 spots (grid search) x 605 replies (short list); modeled reply Red 3 -> 0912 SE Jump]
+  [Movement] Blue 4: 1517 S -> 1315 NE, Walk (7 MP, 3 hexes, 1 heat; budget walk 7 / run 14 / jump 0) - includes a backward move
+  [Movement select] Red 3: CASPAR (modern, attack): utility 10.43 = -fall 0.00 + bravery -1.03 [1.00 x 0.00 x 1.5 - taken 1.03] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [599 of 599 spots; 2 enemies, nearest moved]
+  [Movement] Red 3: 1311 S -> 1312 S, Jump (4 MP, 1 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
+  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.5).
+  [Spot] Red 3 spots Blue 1 for indirect fire (p.70) and holds its own fire.
+  [Ranged] Blue 1 -> Red 3: range 12, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.53)
+    ISLRM5: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT [ISLRM5 Ammo Narc-capable: 12 shots left]
+  [Ranged] Blue 4: no LOS to Red 3 - holds fire.
+  [Ranged] Blue 4 picks up a tree club in 1315 instead of firing (p.79).
+  [Ranged] Red 3: spots Blue 1 for indirect fire - holds its own fire.
+  [Resolve] Blue 1 -> Red 3: ISLRM5
+    ISLRM5 hit: cluster roll 4 on the 5-column table -> 2 connect (2 dmg).
+      Group 1/1: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 7 -> Right Torso
+2 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (9 -> 7 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  [Heat] Red 3: 0 + movement 3 + weapons 0 + engine 5 - sinks 16 -> 0
+  [Heat] Blue 1: 0 + movement 1 + weapons 2 + engine 0 - sinks 10 -> 0
+  [Heat] Blue 4: 1 + movement 1 + weapons 0 + engine 0 + stealth 10 - sinks 20 -> 0
+  -- end of turn 19: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 19: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 19: Red 3 @ 1312 S: HP 253, pilot hits 0, engine 1, gyro 0, heat 0
+  -- end of turn 19: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 19: Blue 1 @ 0404 SW: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 19: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 19: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 19: Blue 4 @ 1315 NE: HP 167, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 20 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
+  [Movement select] Blue 1: score 342.587 = dealt 0.00 x1.00 + (HP 323.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.64 x my future 3.86 [two-ply, 106 of 400 spots (grid search) x 566 replies (short list); modeled reply: none with LOS]
+  [Movement] Blue 1: 0404 SW -> 0303 SE, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Blue 4: score 390.705 = dealt 2.33 x1.00 + (HP 234.0 - received 0.60 x0.99 - PSR 0.00) / enemy future 2.96 x my future 4.92 [two-ply, 180 of 708 spots (grid search) x 566 replies (short list); modeled reply Red 3 -> 1012 S Jump]
+  [Movement] Blue 4: 1315 NE -> 1216 NW, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Movement select] Red 3: CASPAR (modern, attack): utility 6.96 = -fall 0.00 + bravery -4.49 [1.00 x 1.91 x 1.5 - taken 7.35] - aggression 0.00 + close range 11.45 - facing 0 + hold 0.00 [566 of 566 spots; 2 enemies, nearest moved]
+  [Movement] Red 3: 1312 S -> 1414 SW, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 1.2).
+  [Ranged] Blue 4 twists its torso 1 hexside right (Red 3 is in its torso's forward arc after that).
+  [Ranged] Blue 4 -> Red 3: range 3, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMediumPulseLaser', 'CLERSmallLaser'] (weapon heat 17 of budget 17 = max 9 + sink 20 - current 0 - movement 2 - other 10; expected dmg 3.89)
+  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
+    CLMediumPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + O CLMediumPulseLaser's own modifier -2), rolled 2 -> miss
+    CLMediumPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + O CLMediumPulseLaser's own modifier -2), rolled 10 -> HIT
+    CLERSmallLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 9 -> miss
+    CLERSmallLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> miss
+    CLERSmallLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 9 -> miss
+    CLERSmallLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss
+    CLMicroPulseLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + O CLMicroPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
+  [Ranged] Blue 1: no LOS to Red 3 - holds fire.
+  [Ranged] Red 3 -> Blue 4: range 3, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 12 = max 4 + sink 16 - current 0 - movement 3 - other 5; Princess plan utility 1.91, about 0.80 expected dmg)
+    [Red 3 fire control] ISLBXAC10: LB-X cluster rounds
+  [Ranged] Red 3 fires in order: ['ISMediumLaser', 'ISMediumLaser', 'ISLBXAC10'].
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2), rolled 7 -> miss
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2), rolled 7 -> miss
+    ISLBXAC10: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2 + O ammunition: LB-X cluster rounds -1), rolled 6 -> miss [ISLBXAC10 CL Ammo: 3 shots left]
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 3 (front table): Right Arm.
+7 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (22 -> 15 remaining).
+  [Heat] Red 3: 0 + movement 3 + weapons 8 + engine 5 - sinks 16 -> 0
+  [Heat] Blue 1: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
+  [Heat] Blue 4: 0 + movement 2 + weapons 17 + engine 0 + stealth 10 - sinks 20 -> 9
+  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
+  -- end of turn 20: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 20: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 20: Red 3 @ 1414 SW: HP 246, pilot hits 0, engine 1, gyro 0, heat 0
+  -- end of turn 20: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 20: Blue 1 @ 0303 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 20: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 20: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 20: Blue 4 @ 1216 NW: HP 167, pilot hits 0, engine 0, gyro 0, heat 9
+
+=== TURN 21 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 7).
+  [Movement select] Red 3: CASPAR (modern, attack): utility 5.53 = -fall 0.00 + bravery -7.20 [1.00 x 0.00 x 1.5 - taken 7.20] - aggression 0.00 + close range 12.73 - facing 0 + hold 0.00 [452 of 452 spots; 2 enemies, nearest still to move]
+  [Movement] Red 3: 1414 SW -> 1315 S, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
+  [Movement select] Blue 1: score 380.383 = dealt 0.53 x1.04 + (HP 323.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.43 x my future 4.03 [enemy held at 1315; 56 spots with LOS]
+  [Movement] Blue 1: 0303 SE -> 0405 SE, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
+    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
+  [Movement select] Blue 4: score 406.311 = dealt 29.96 x1.20 + (HP 234.0 - received 4.28 x0.99 - PSR 0.00) / enemy future 2.79 x my future 4.51 [enemy held at 1315; 227 spots with LOS]
+  [Movement] Blue 4: 1216 NW -> 1314 NE, Walk (8 MP, 3 hexes, 1 heat; budget walk 8 / run 16 / jump 0)
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 7.1).
+  [Ranged] Red 3 -> Blue 4: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 14 = max 4 + sink 16 - current 0 - movement 1 - other 5; Princess plan utility 10.12, about 4.17 expected dmg)
+    ISMediumLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2), rolled 2 -> miss
+    ISMediumLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2), rolled 3 -> miss
+  [Ranged] Blue 4 twists its torso 1 hexside right (Red 3 is in its torso's forward arc after that).
+  [Ranged] Blue 4 -> Red 3: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLMediumPulseLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 12.28)
+  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLMicroPulseLaser'].
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 11 -> HIT
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 10 -> HIT
+    CLMicroPulseLaser: needs 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 6 -> HIT
+  [Ranged] Blue 1 -> Red 3: range 14, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.53)
+    ISLRM5: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [ISLRM5 Ammo Narc-capable: 11 shots left]
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 7 (rear table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 7 damage applied to structure [STANDARD] (17 -> 10/22 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Gyro (slot 6)
-    6: Gyro (slot 7)
-    7: Engine (slot 8)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
     8: Engine (slot 9)
     9: Engine (slot 10)
     10: Heat Sink (slot 11)
     11: Heat Sink (slot 12)
-    1/2 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 3 (slot 9).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink']
-      Engine hit (5/3).
+    1/1 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 3 (slot 9).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink']
+      Engine hit (2/3).
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 7 (rear table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 7 damage applied to structure [STANDARD] (10 -> 3/22 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Gyro (slot 6)
-    6: Gyro (slot 7)
-    7: Engine (slot 8)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
     8: Engine (slot 10)
     9: Heat Sink (slot 11)
     10: Heat Sink (slot 12)
-    2/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 6 (slot 6).
-    2/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink']
+    1/1 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 6 (slot 6).
+    1/1 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink']
       Gyro hit (1/2).
-  [Heat] Blue 1: 4 + movement 0 + weapons 10 + engine 0 - sinks 10 -> 4
+  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
+    CLMicroPulseLaser hit for 3:
+      Hit location roll 10 (rear table): Left Arm.
+3 damage (ENERGY) incoming to Left Arm (rear_armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (22 -> 19 remaining).
+PSR trigger: Gyro hit this phase -> +2.
+Red 3: Attack Phase PSR: needs 7 (G piloting skill 5 + O gyro hit this phase 2). Rolled 10.
+  Succeeded - remains standing.
+  [Physical] Blue 4 -> Red 3: claw (Left Arm) needs 8 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 2), rolled 7 -> miss (12 dmg, rear side)
+  [Physical] Blue 4 -> Red 3: claw (Right Arm) needs 8 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 2), rolled 5 -> miss (12 dmg, rear side)
+  [Heat] Red 3: 0 + movement 1 + weapons 6 + engine 10 - sinks 16 -> 1
+  [Heat] Blue 1: 0 + movement 1 + weapons 2 + engine 0 - sinks 10 -> 0
   [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
   [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 24: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
-  -- end of turn 24: Red 2 @ 1013 NW: HP 91, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 24: Red 3 @ 0504 S: HP 65, pilot hits 2, engine 5, gyro 1, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 24: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
-  -- end of turn 24: Blue 1 @ 0505 SE: HP 196, pilot hits 0, engine 0, gyro 0, heat 4
-  -- end of turn 24: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 24: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
-  -- end of turn 24: Blue 4 @ 0503 SW: HP 172, pilot hits 0, engine 0, gyro 0, heat 9
+  [End] Red 3 is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 21: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 21: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 21: Red 3 @ 1315 S: HP 229, pilot hits 0, engine 2, gyro 1, heat 1
+  -- end of turn 21: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 21: Blue 1 @ 0405 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 21: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 21: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 21: Blue 4 @ 1314 NE: HP 167, pilot hits 0, engine 0, gyro 0, heat 9
 
->>> Battle over on turn 24: Red destroyed. <<<
+=== TURN 22 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
+  [Movement select] Red 3: CASPAR (modern, attack): utility 7.00 = -fall 0.00 + bravery -7.00 [1.00 x 5.00 x 1.5 - taken 14.50] - aggression 0.00 + close range 14.00 - facing 0 + hold 0.00 [72 of 491 spots; 2 enemies, nearest still to move]
+  [Movement] Red 3: 1315 S -> 1414 NW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
+  [Movement select] Blue 1: score 547.902 = dealt 1.82 x1.01 + (HP 323.0 - received 0.55 x1.04 - PSR 0.00) / enemy future 3.24 x my future 5.49 [enemy held at 1414; 7 spots with LOS]
+  [Movement] Blue 1: 0405 SE -> 1109 SE, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Blue 4: score 585.758 = dealt 32.36 x2.48 + (HP 234.0 - received 6.00 x0.99 - PSR 0.00) / enemy future 2.65 x my future 5.87 [enemy held at 1414; 199 spots with LOS]
+  [Movement] Blue 4: 1314 NE -> 1515 SW, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 11.7).
+  [Ranged] Red 3 -> Blue 4: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 8 = max 4 + sink 16 - current 1 - movement 1 - other 10; Princess plan utility 14.17, about 5.83 expected dmg)
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 2 -> miss
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 7 -> HIT
+  [Ranged] Blue 4 -> Red 3: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 14.17)
+  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
+    CLMediumPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 8 -> HIT
+    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 10 -> HIT
+    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 6 -> miss
+    CLMicroPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 9 -> HIT
+  [Ranged] Blue 1 -> Red 3: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISNarcBeacon', 'ISSRM6', 'ISLRM5', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 12 of budget 12 = max 4 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.88)
+  [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISNarcBeacon', 'ISMediumLaser', 'ISMediumLaser', 'ISSRM6'].
+    ISLRM5: needs 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1), rolled 8 -> HIT [ISLRM5 Ammo Narc-capable: 10 shots left]
+    ISNarcBeacon: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 11 -> miss [ISNarc Pods: 3 shots left]
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+    ISSRM6: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss [ISSRM6 Ammo Narc-capable: 12 shots left]
+  [Resolve] Red 3 -> Blue 4: ISMediumLaser
+    ISMediumLaser hit for 5:
+      Hit location roll 7 (right table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (8 -> 3 remaining).
+  [Resolve] Blue 4 -> Red 3: CLMediumPulseLaser
+    CLMediumPulseLaser hit for 7:
+      Hit location roll 6 (rear table): Right Torso.
+7 damage (ENERGY) incoming to Right Torso (rear_armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at rear_armor (9 -> 2 remaining).
+  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
+    CLERSmallLaser hit for 5:
+      Hit location roll 8 (rear table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (rear_armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (9 -> 4 remaining).
+  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
+    CLMicroPulseLaser hit for 3:
+      Hit location roll 5 (rear table): Right Leg.
+3 damage (ENERGY) incoming to Right Leg (rear_armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (19 -> 16 remaining).
+  [Resolve] Blue 1 -> Red 3: ISLRM5
+    ISLRM5 hit: cluster roll 11 on the 5-column table -> 5 connect (5 dmg).
+      Group 1/1: Hit location roll 3 (right table): Right Leg.
+5 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (16 -> 11 remaining).
+PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
+Red 3: Attack Phase PSR: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O gyro hits taken earlier 2). Rolled 5.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 4: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Right Leg
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (11 -> 6 remaining).
+  Fall cluster (2 dmg): rolled 2 -> Center Torso
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (19 -> 17 remaining).
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+  [Physical] Blue 4 -> Red 3: kick (Left Leg) needs 4 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 1 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 4 -> HIT (16 dmg, rear side)
+    kick (Left Leg) hits Red 3's Left Arm for 16.
+16 damage (PHYSICAL) incoming to Left Arm (rear_armor).
+  [STANDARD/PHYSICAL] 16 armor pts destroyed at armor (19 -> 3 remaining).
+  [Heat] Red 3: 1 + movement 1 + weapons 6 + engine 10 - sinks 16 -> 2
+  [Heat] Blue 1: 0 + movement 2 + weapons 12 + engine 0 - sinks 10 -> 4
+  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
+  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
+  -- end of turn 22: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 22: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 22: Red 3 @ 1414 NW: HP 186, pilot hits 0, engine 2, gyro 1, heat 2 [PRONE]
+  -- end of turn 22: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 22: Blue 1 @ 1109 SE: HP 232, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 22: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 22: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 22: Blue 4 @ 1515 SW: HP 162, pilot hits 0, engine 0, gyro 0, heat 9
+
+=== TURN 23 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
+Stand attempt 1: needs 6 (G piloting skill 5 + O gyro hits taken earlier 2 + O standing up -1). Rolled 4.
+  Failed to stand.
+FALL (failed to stand): Cataphract CTF-3D takes 7 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 9 -> Left Leg
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  Fall cluster (2 dmg): rolled 10 -> Left Arm
+2 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (3 -> 1 remaining).
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+Stand attempt 2: needs 6 (G piloting skill 5 + O gyro hits taken earlier 2 + O standing up -1). Rolled 8.
+  Success - Cataphract CTF-3D is standing (remaining running MP 2).
+  [Movement select] Red 3: CASPAR (modern, defend): utility -3.25 = -fall 0.00 + bravery -17.25 [1.00 x 0.00 x 1.5 - taken 17.25] - aggression 0.00 + close range 14.00 - facing 0 + hold 0.00 [17 of 17 spots; 2 enemies, nearest still to move]
+  [Movement] Red 3: 1414 NW -> 1414 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 4 / run 6 / jump 4; stood up with 2 MP left)
+  [Movement select] Blue 1: score 836.594 = dealt 8.43 x2.22 + (HP 323.0 - received 2.78 x0.98 - PSR 0.00) / enemy future 2.90 x my future 7.42 [enemy held at 1414; 79 spots with LOS]
+  [Movement] Blue 1: 1109 SE -> 1113 S, Walk (5 MP, 4 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
+    Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 12 - works.
+  [Movement select] Blue 4: score 761.013 = dealt 40.14 x2.22 + (HP 229.0 - received 2.98 x0.96 - PSR 0.00) / enemy future 2.66 x my future 7.91 [enemy held at 1414; 191 spots with LOS]
+  [Movement] Blue 4: 1515 SW -> 1314 SW, Walk (8 MP, 3 hexes, 1 heat; budget walk 8 / run 16 / jump 0) - includes a backward move
+  [Ranged] Firing order: Blue 4 declares next (big guns first: expected 11.7).
+  [Ranged] Red 3 -> Blue 4: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['ISMediumLaser', 'ISMediumLaser'] (weapon heat 6 of budget 6 = max 4 + sink 16 - current 2 - movement 2 - other 10; Princess plan utility 7.51, about 2.78 expected dmg)
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 4 -> miss
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 6 -> miss
+  [Ranged] Blue 4 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
+  [Ranged] Blue 4 -> Red 3: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 9 of budget 9 = max 9 + sink 20 - current 9 - movement 1 - other 10; expected dmg 14.17)
+  [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
+    CLMediumPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMediumPulseLaser's own modifier -2), rolled 3 -> miss
+    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 7 -> HIT
+    CLERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 7 -> HIT
+    CLMicroPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 8 -> HIT
+  [Ranged] Blue 1 -> Red 3: range 3, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISNarcBeacon', 'ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 9 = max 4 + sink 10 - current 4 - movement 1 - other 0; expected dmg 8.63)
+    ISNarcBeacon: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1), rolled 8 -> HIT [ISNarc Pods: 2 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1), rolled 4 -> miss [ISSRM6 Ammo Narc-capable: 11 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1), rolled 9 -> HIT [ISSRM6 Ammo Narc-capable: 10 shots left]
+  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
+    CLERSmallLaser hit for 5:
+      Hit location roll 5 (rear table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (rear_armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (6 -> 1 remaining).
+  [Resolve] Blue 4 -> Red 3: CLERSmallLaser
+    CLERSmallLaser hit for 5:
+      Hit location roll 8 (rear table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (rear_armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Heat Sink (slot 4)
+    5: Heat Sink (slot 5)
+    6: ISMediumLaser (slot 6)
+    7: ISLBXAC10 CL Ammo (slot 7)
+    8: ISLBXAC10 Ammo (slot 8)
+    1/1 Criticals: Left Torso slot roll: 1D6 1 (upper block), 1D6 2 (slot 2).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Left Torso: ['Engine', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink', 'ISMediumLaser', 'ISLBXAC10 CL Ammo', 'ISLBXAC10 Ammo', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
+      Engine hit (3/3).
+  [Resolve] Blue 4 -> Red 3: CLMicroPulseLaser
+    CLMicroPulseLaser hit for 3:
+      Hit location roll 8 (rear table): Left Torso.
+3 damage (ENERGY) incoming to Left Torso (rear_armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (14 -> 11/15 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 3)
+    3: Heat Sink (slot 4)
+    4: Heat Sink (slot 5)
+    5: ISMediumLaser (slot 6)
+    6: ISLBXAC10 CL Ammo (slot 7)
+    7: ISLBXAC10 Ammo (slot 8)
+    1/1 Criticals: Left Torso slot roll: 1D6 6 (lower block), 1D6 1 (slot 7).
+    1/1 Criticals: ISLBXAC10 CL Ammo slot hit.
+      Current crit slots in Left Torso: ['Engine', 'DESTROYED', 'Engine', 'Heat Sink', 'Heat Sink', 'ISMediumLaser', 'DESTROYED', 'ISLBXAC10 Ammo', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
+    ISLBXAC10 CL Ammo destroyed at Left Torso - EXPLOSION (30 dmg)! Pilot takes 1 hit (1/6).
+    Explosion reaches Left Torso. CASE present - at most 10 structure damage.
+    10 structure damage taken (1/15 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+    CASE contains the explosion. No further transfer.
+  [Resolve] Blue 1 -> Red 3: ISNarcBeacon
+    ISNarcBeacon hit: homing pod attached to Red 3's Right Leg (location roll 5); works from the next phase.
+  [Resolve] Blue 1 -> Red 3: ISSRM6
+    ISSRM6 hit: cluster roll 6 on the 6-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
+      Group 2/4: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/15 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+      Group 3/4: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/22 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+      Group 4/4: Hit location roll 10 (rear table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (11 -> 10/11 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Heat] Blue 1: 4 + movement 1 + weapons 8 + engine 0 - sinks 10 -> 3
+  [Heat] Blue 4: 9 + movement 1 + weapons 9 + engine 0 + stealth 10 - sinks 20 -> 9
+  [Heat] Blue 4: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
+  -- end of turn 23: Red 1 @ 1610 SW: HP 320, pilot hits 1, engine 0, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  -- end of turn 23: Red 2 @ 1013 NW: HP 99, pilot hits 4, engine 6, gyro 4, heat 5 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
+  -- end of turn 23: Red 3 @ 1414 SE: HP 148, pilot hits 1, engine 3, gyro 1, heat 2 [DESTROYED (Engine Destroyed)]
+  -- end of turn 23: Red 4 @ 1113 SE: HP 136, pilot hits 2, engine 0, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
+  -- end of turn 23: Blue 1 @ 1113 S: HP 232, pilot hits 0, engine 0, gyro 0, heat 3
+  -- end of turn 23: Blue 2 @ 1412 NE: HP 81, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 23: Blue 3 @ 0214 N: HP 153, pilot hits 2, engine 1, gyro 2, heat 0 [DESTROYED (Gyro Destroyed)]
+  -- end of turn 23: Blue 4 @ 1314 SW: HP 162, pilot hits 0, engine 0, gyro 0, heat 9
+
+>>> Battle over on turn 23: Red destroyed. <<<

@@ -142,6 +142,15 @@ pub fn stabilizer_modifier(m: &Mech, locations: &[String]) -> i64 {
     }
 }
 
+/// What `stabilizer_modifier` can add for `m` as it stands: its movement modifier while a stabilizer is hit, else 0. A bot tries one move after
+/// another on the unit, so a price or a fire estimate kept across them is filed under this too.
+pub fn stabilizer_stamp(m: &Mech) -> i64 {
+    match m.vehicle() {
+        Some(v) if !v.stabilizers.is_empty() => crate::combat::mode_to_amm(&m.move_mode),
+        _ => 0,
+    }
+}
+
 /// Start of the Weapon Attack Phase: does the crew clear a stuck turret or a malfunction instead of firing (`stubs::stub_clear_jam`)?
 pub fn decide_clearing(b: &mut Battle, u: UnitId, bots: &mut dyn crate::orchestrator::BotSet) {
     let turn = b.units[u].turn_number;

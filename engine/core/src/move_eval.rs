@@ -82,10 +82,10 @@ type Memo = HashMap<(u64, u64), f64>;
 /// `water` is any number under 2^16 that settles the water case.
 #[allow(clippy::too_many_arguments)]
 #[inline]
-fn fire_key(what: usize, distance: i64, pre_tn: i64, heat: i64, side: &str, ams_k: i64, water: u64, c3: C3) -> (u64, u64) {
-    debug_assert!(what < 1 << 32 && water < 1 << 16);
+fn fire_key(what: usize, distance: i64, pre_tn: i64, heat: i64, side: &str, ams_k: i64, water: u64, c3: C3, moving: i64) -> (u64, u64) {
+    debug_assert!(what < 1 << 32 && water < 1 << 16 && (0..4).contains(&moving));
     let link = c3.map_or(0, |(d, jammed)| bits(d, 14) << 2 | (jammed as u64) << 1 | 1);
-    ((what as u64) << 32 | bits(distance, 16) << 16 | bits(pre_tn, 8) << 8 | bits(ams_k, 8), bits(heat, 16) << 46 | word(side) << 32 | water << 16 | link)
+    ((what as u64) << 32 | bits(distance, 16) << 16 | bits(pre_tn, 8) << 8 | bits(ams_k, 8), (moving as u64) << 62 | bits(heat, 16) << 46 | word(side) << 32 | water << 16 | link)
 }
 
 /// C3 (p.198; c3.rs): the closest network partner's distance to the target and whether its link is degraded; None = no
@@ -252,7 +252,7 @@ impl FireSide {
             _ => (water::GROUND, 0),
         };
         // (the water state's heat bonus is packed beside the list's number)
-        let mk = fire_key((bits(bonus, 8) << 24 | list_id as u64) as usize, distance, pre_tn, move_heat, side, ams_k, word(w_state), c3);
+        let mk = fire_key((bits(bonus, 8) << 24 | list_id as u64) as usize, distance, pre_tn, move_heat, side, ams_k, word(w_state), c3, crate::vehicle_fire::stabilizer_stamp(&b.units[self.who]));
         debug_assert!(list_id < 1 << 24);
         if let Some(v) = self.memo.get(&mk) {
             return *v;
@@ -640,7 +640,7 @@ impl MoveEvaluator {
                 dealt = 0.0;
             } else {
                 pre_tn = clamp_tn(h.dealt_hex + o.amm);
-                let mk = fire_key(cls, distance, pre_tn, o.move_heat, side_on_def, k_def, wet_dealt.number(), c3_dealt);
+                let mk = fire_key(cls, distance, pre_tn, o.move_heat, side_on_def, k_def, wet_dealt.number(), c3_dealt, crate::vehicle_fire::stabilizer_stamp(&b.units[mover]));
                 dealt = match self.best_dealt.get(&mk) {
                     Some(v) => *v,
                     None => {
@@ -656,7 +656,7 @@ impl MoveEvaluator {
                 received = 0.0;
             } else {
                 pre_tn2 = clamp_tn(h.received_hex + o.tmm + o.void_mod);
-                let mk = fire_key(h.r_cls, distance, pre_tn2, def_move_heat, side_on_mover, k_mov, wet_received.number(), c3_received);
+                let mk = fire_key(h.r_cls, distance, pre_tn2, def_move_heat, side_on_mover, k_mov, wet_received.number(), c3_received, crate::vehicle_fire::stabilizer_stamp(&b.units[defender]));
                 received = match self.best_received.get(&mk) {
                     Some(v) => *v,
                     None => {

@@ -122,7 +122,8 @@ struct RangedFor {
     planner: crate::fire_modes::Planner<'static>,
     scale_on: bool,
     scales: Option<HashMap<usize, f64>>,
-    memo: HashMap<(Vec<usize>, i64), f64>,
+    /// (the weapons out of it, distance, `vehicle_fire::stabilizer_stamp`) -> damage
+    memo: HashMap<(Vec<usize>, i64, i64), f64>,
     move_heat: i64,
     pub amm: i64,
     pub tmm: i64,
@@ -177,7 +178,7 @@ impl RangedFor {
         let (blocked, pre_tn) = self.fixed.clone().unwrap();
         let mut unavailable: Vec<usize> = blocked.union(held).copied().collect();
         unavailable.sort();
-        let mk = (unavailable.clone(), distance);
+        let mk = (unavailable.clone(), distance, crate::vehicle_fire::stabilizer_stamp(&b.units[self.attacker]));
         if let Some(v) = self.memo.get(&mk) {
             return *v;
         }
