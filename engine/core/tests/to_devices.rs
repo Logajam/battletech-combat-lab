@@ -46,7 +46,7 @@ fn a_chaff_pod_is_offered_fired_once_and_fills_its_hex_for_the_turn() {
     tag::device_step(&mut b, &[0, 2], &mut |_, u, _| {
         asked += 1;
         assert_eq!(u, 0);
-        Some(DeviceAnswer { chaff: Some(id), mines: vec![] })
+        Some(DeviceAnswer { chaff: Some(id), mines: vec![], detonate: vec![] })
     });
     assert_eq!(asked, 1);
     assert!(chaff::unit_in_cloud(&b, 0), "the cloud is in the pod's hex");
@@ -63,11 +63,11 @@ fn a_mine_dispenser_lays_two_shots_in_the_start_or_end_hex_only() {
     let offer = chaff::offer(&mut b, 0).unwrap();
     assert_eq!(offer.mines, vec![id]);
     assert_eq!(offer.mine_hexes, vec!["0504".to_string(), "0505".to_string()], "where the move started and where it ended");
-    tag::device_step(&mut b, &[0], &mut |_, _, _| Some(DeviceAnswer { chaff: None, mines: vec![(id, "0504".into())] }));
+    tag::device_step(&mut b, &[0], &mut |_, _, _| Some(DeviceAnswer { chaff: None, mines: vec![(id, "0504".into())], detonate: vec![] }));
     assert_eq!(b.minefields.len(), 1);
     assert_eq!((b.minefields[0].hex.as_str(), b.minefields[0].clusters), ("0504", 2), "one shot: 10 damage, two groupings of 5");
     b.chaff.starts.insert(0, "0504".into());
-    tag::device_step(&mut b, &[0], &mut |_, _, _| Some(DeviceAnswer { chaff: None, mines: vec![(id, "0505".into())] }));
+    tag::device_step(&mut b, &[0], &mut |_, _, _| Some(DeviceAnswer { chaff: None, mines: vec![(id, "0505".into())], detonate: vec![] }));
     assert_eq!(b.minefields.len(), 2);
     assert!(chaff::offer(&mut b, 0).is_none(), "a dispenser holds two shots");
 }

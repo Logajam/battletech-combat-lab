@@ -46,6 +46,7 @@ Its items are worked from that file; finished items go to the Change Record as u
 - DRAWN ROUTES, what is left (2026-12-13; stand-up moves and charges now take waypoints, CR-SOON4): a jump still takes the shortest path (Daniel: "for now"); a jump's choice among its equally short paths is not built.
 
 ---
+- (2026-12-24) The cargo test `stage2_pathfinder` (`movement_tables_match_python`, against the frozen answers) fails on main as well as after the gear work; neither `run_checks.py` nor the pull request checks run it. Find whether a rule change meant it, then mend or retire it.
 
 ## 2. Wishes and features
 
