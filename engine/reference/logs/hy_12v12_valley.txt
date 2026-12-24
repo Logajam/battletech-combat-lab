@@ -1841,7 +1841,7 @@ Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Ranged] Firing order: Red 1 declares next (big guns first: expected 7.7).
   [Ranged] Firing order: Blue 5 declares next (big guns first: expected 0.0).
   [Ranged] Firing order: Red 12 declares next (big guns first: expected 0.5).
-  [Ranged] Blue 6 -> Red 9: range 1, base TN 5 (G gunnery skill 4 + O your heat 1 + O target is prone -2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 1 = max 4 + sink 10 - current 8 - movement 0 - other 5; expected dmg 0.00)
+  [Ranged] Blue 6: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 4 -> Red 4: range 3, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 2 - movement 2 - other 0; expected dmg 12.50)
     Autocannon/20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT [IS Ammo AC/20: 2 shots left]
     Medium Laser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 6 -> miss
@@ -2197,7 +2197,7 @@ Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 3.
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 0.0).
   [Ranged] Firing order: Red 2 declares next (big guns first: expected 0.0).
   [Ranged] Firing order: Blue 5 declares next (big guns first: expected 0.0).
-  [Ranged] Red 9 -> Blue 7: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 10 = max 4 + sink 8 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red 9: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red 4 -> Blue 4: range 3, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 3 - movement 1 - other 0; expected dmg 25.00)
     Autocannon/20: needs 5 (G gunnery skill 4 + A you walked 1), rolled 6 -> HIT [IS Ammo AC/20: 1 shots left]
     Medium Laser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 3 -> miss
@@ -7865,7 +7865,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 5.
   [Ranged] Firing order: Red 10 declares next (big guns first: expected 20.0).
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 8.3).
   [Ranged] Firing order: Red 11 declares next (big guns first: expected 9.7).
-  [Ranged] Blue 7: can't make ranged attacks (sensors destroyed, or prone with no arm to prop on).
+  [Ranged] Blue 7: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 3 -> Red 3: range 7, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 14 = max 4 + sink 10 - current 0 - movement 0 - other 0; expected dmg 21.16)
     LRM 20: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 6 -> HIT [IS Ammo LRM-20: 4 shots left]
     LRM 20: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 7 -> HIT [IS Ammo LRM-20: 3 shots left]
@@ -8116,7 +8116,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
   [Ranged] Firing order: Blue 10 declares next (big guns first: expected 19.4).
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 16.9).
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 8.3).
-  [Ranged] Red 3 -> Blue 3: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 12 = max 4 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red 3: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red 10 -> Blue 2: range 8, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 16 = max 4 + sink 15 - current 1 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue 10 twists its torso 1 hexside right (Red 3 is in its torso's forward arc after that).
   [Ranged] Blue 10 -> Red 3: range 6, base TN 1 (G gunnery skill 4 + T target's movement -4 + O target is prone 1); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (aimed at Center Torso) (weapon heat 12 of budget 19 = max 4 + sink 15 - current 0 - movement 0 - other 0; expected dmg 19.44)

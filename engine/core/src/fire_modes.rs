@@ -777,8 +777,8 @@ struct Quote {
     range: Option<RangeSpec>,
     /// an ordinary attack (`Planner::value`'s last line); the others are priced in full every time
     ordinary: bool,
-    /// (shots, bracket) -> (what is added to the target number besides the range, the worth of one hit)
-    parts: Vec<(i64, Option<&'static str>, i64, f64)>,
+    /// (shots, bracket, `Planner::moving`) -> (what is added to the target number besides the range, the worth of one hit)
+    parts: Vec<(i64, Option<&'static str>, i64, i64, f64)>,
     rates: Option<Vec<i64>>,
 }
 
@@ -790,16 +790,16 @@ pub struct Planner<'a> {
     pub pod_values: HashMap<ItemId, f64>,
     pub hex_offset: Option<i64>,
     kinds_cache: HashMap<ItemId, Vec<ShotPlan>>,
-    /// (value, heat, plan, target number)
-    memo: HashMap<(ItemId, i64, i64), Option<(f64, i64, ShotPlan, i64)>>,
+    /// (weapon, distance, pre_tn, `moving`) -> (value, heat, plan, target number)
+    memo: HashMap<(ItemId, i64, i64, i64), Option<(f64, i64, ShotPlan, i64)>>,
     /// E6 (speed, 2026-12-11): the attacker's live weapons (`get_weapons`), read once for a planner made by `new_shared`. Those
     /// planners belong to one movement decision's scoring, during which no weapon is hit or switched off; other planners read the
     /// list afresh every time.
     keep_weapons: bool,
     weapons: Option<Vec<ItemId>>,
-    /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn) -> (expected damage, heat, target number), None = it cannot fire there. A special weapon's is
+    /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn, `moving`) -> (expected damage, heat, target number), None = it cannot fire there. A special weapon's is
     /// in `memo`. Only for a planner made by `new_shared` (speed, 2026-12-22: one shot was priced again for every movement heat, side and firing arc).
-    ordinary: HashMap<(ItemId, i64, i64), Option<(f64, i64, i64)>>,
+    ordinary: HashMap<(ItemId, i64, i64, i64), Option<(f64, i64, i64)>>,
     /// (weapon, number of its kind of shot in `kinds`) -> its `Quote`, for a `new_shared` planner (speed, 2026-12-22: every distance and target number
     /// worked out the reach, the damage and the cluster table again)
     quotes: HashMap<(ItemId, usize), Quote>,
@@ -813,6 +813,12 @@ impl<'a> Planner<'a> {
     /// A planner that shares its adjuster (movement scoring keeps one adjuster for many planners).
     pub fn new_shared(attacker: UnitId, target: UnitId, adjust: std::rc::Rc<dyn TnAdjust>, ams_share: f64) -> Planner<'static> {
         Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), quotes: HashMap::default(), keep_weapons: true, weapons: None }
+    }
+
+    /// What a price depends on besides its key's distance and number: a hit stabilizer adds the movement of the move being tried
+    /// (`vehicle_fire::stabilizer_stamp`), and one planner serves many moves.
+    fn moving(&self, b: &Battle) -> i64 {
+        crate::vehicle_fire::stabilizer_stamp(&b.units[self.attacker])
     }
 
     /// Forget what was priced (a person changed a weapon's mode or ammunition: the next question is priced afresh).
@@ -921,6 +927,7 @@ impl<'a> Planner<'a> {
     }
 
     fn from_quote(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
+        let moving = self.moving(b);
         let q = self.quote(b, w, kind, plan);
         if !q.ordinary {
             return self.value(b, w, plan, distance, pre_tn);
@@ -928,7 +935,7 @@ impl<'a> Planner<'a> {
         let wr = q.range.as_ref()?;
         let rm = range_mod_of(wr, distance)?;
         let br = bracket_of(wr, distance);
-        let kept = q.parts.iter().find(|(shots, at, ..)| *shots == plan.shots && *at == br).map(|(_, _, add, worth)| (*add, *worth));
+        let kept = q.parts.iter().find(|(shots, at, under, ..)| *shots == plan.shots && *at == br && *under == moving).map(|(_, _, _, add, worth)| (*add, *worth));
         let (add, worth) = match kept {
             Some(k) => k,
             None => {
@@ -936,7 +943,7 @@ impl<'a> Planner<'a> {
                 plan.bracket = self.damage_bracket(w, br);
                 let add = self.adjust.adjust(b, w, br, Some(&plan)) + plan.tn() + area_immobile_fix(b, self.attacker, w, self.target);
                 let worth = self.hit_worth(b, w, &plan);
-                self.quote(b, w, kind, &plan).parts.push((plan.shots, br, add, worth));
+                self.quote(b, w, kind, &plan).parts.push((plan.shots, br, moving, add, worth));
                 (add, worth)
             }
         };
@@ -1064,7 +1071,7 @@ impl<'a> Planner<'a> {
     }
 
     fn planned(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> &Option<(f64, i64, ShotPlan, i64)> {
-        let key = (w, distance, pre_tn);
+        let key = (w, distance, pre_tn, self.moving(b));
         if self.memo.contains_key(&key) {
             return &self.memo[&key];
         }
@@ -1093,14 +1100,15 @@ impl<'a> Planner<'a> {
         if !self.keep_weapons || attacker != self.attacker {
             return price(b);
         }
-        if let Some(got) = self.ordinary.get(&(w, distance, pre_tn)).copied() {
+        let key = (w, distance, pre_tn, self.moving(b));
+        if let Some(got) = self.ordinary.get(&key).copied() {
             if crate::fasthash::check_caches() {
                 assert_eq!(got, price(b), "kept price went stale (unit {}, weapon {}, distance {}, number {})", attacker, w, distance, pre_tn);
             }
             return got;
         }
         let got = price(b);
-        self.ordinary.insert((w, distance, pre_tn), got);
+        self.ordinary.insert(key, got);
         got
     }
 

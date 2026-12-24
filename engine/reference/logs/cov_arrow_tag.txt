@@ -422,7 +422,7 @@ FALL (auto-fail (all crew unconscious)): Patriot PKM-2C takes 7 falling damage (
   [Movement select] Red 1: score 1848.357 = dealt 12.47 x3.00 + (HP 275.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 2.45 x my future 16.16 [enemy held at 0911; 286 spots with LOS]
   [Movement] Red 1: 0811 N -> 0811 N, Walk (6 MP, 3 hexes, 1 heat; budget walk 7 / run 11 / jump 0) - includes a backward move
   [Ranged] Firing order: Red 2 declares next (big guns first: expected 15.6).
-  [Ranged] Blue: no weapon can bear on Red 1 (rear arc) - can't fire.
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red 2 twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
   [Ranged] Red 2 -> Blue: range 2, base TN 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is prone 1); firing ['ISUltraAC5', 'ISFlamer', 'ISMediumPulseLaser'] (aimed at Center Torso) (weapon heat 9 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 15.64)
     [Red 2 fire control] ISUltraAC5: rapid fire x2

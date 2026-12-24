@@ -1230,7 +1230,7 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
     CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 10 -> HIT [CLAPGaussRifle Ammo: 0 shots left]
     CLStreakSRM6: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1), rolled 7 -> HIT
       [Clan Streak SRM 6 Ammo: 9 shots left]
-  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Ranged] Red: nobody awake in the cockpit - no attacks (p.117).
   [Resolve] Blue -> Red: CLGaussRifle
     CLGaussRifle hit for 15: aimed at Center Torso, 1D6 6 - on target.
 15 damage (BALLISTIC) incoming to Center Torso (armor).

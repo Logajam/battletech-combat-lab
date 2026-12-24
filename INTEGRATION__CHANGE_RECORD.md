@@ -1,6 +1,26 @@
+### 2026-12-24 (CR-FOUR-BUGS) - Four bugs from the list (REVIEW PENDING (higher-level model))
+The owner, 2026-12-24: "there are at least 2 bugs in the backlog that need to be corrected."
+1. **A bot's out-of-date to-hit number.** CAUSE: a vehicle with a hit stabilizer adds its movement modifier a second time (TW p.195), read from the move being tried, and the kept prices and fire estimates were not filed by it. Now they are (`vehicle_fire::stabilizer_stamp`: `Planner`, `move_eval`, `move_select`). The stopping battle now finishes, and 2,000 more with `BTSIM_CHECK_CACHES` gave no stale price (one in 267 before). 'Mech battles unchanged.
+2. **A charge after backing up, at running cost.** CAUSE: the stops reached with steps back were checked against walking MP up to the stop, and the step into the target's hex was then paid from running MP. A move with a step back is a walk throughout (Core pp.46, 78): walking MP pay for the last step too. Measured on the same dice, 400 battles (200 of hovercraft, 200 of 'Mechs, all four of Hydra, Gladiator, Princess, BTTT): 4 played differently, 1 with another winner. Reference battles: none.
+3. **An unconscious MechWarrior fired** (Core p.117) in battles of plain 'Mechs; the same gap let an unconscious crew fire at a hex. Fixed in both, for every battle.
+4. **Hydra charged the wrong 'Mech** in 'Mech team battles: the charge or death from above was declared on the target it was handed, not the one it picked. Fixed for every battle.
+Fixes 3 and 4 change results: the reference logs are re-made (28 battles differed; with fixes 2, 3 and 4 taken out all matched, and fix 4 alone changed 3). Tests: `engine/core/tests/bot_bugs.rs` (1 to 3).
+Certification: the 7 rules under RECHECK were all due before this and stay due.
+Found on the way, now in the backlog: a crash in Hydra's movement in a vehicle battle, and charges for which no route is found.
+
+### 2026-12-24 (CR-LOWPOLY-3050-REWORK) - The 29 of TRO 3050 reworked from the owner's comments; legs in line on all 112 (REVIEW PENDING (higher-level model))
+The owner picked between two versions of each model and commented on 24; his words are in `reference_art/OWNER_REVIEW.md`. Art only, private; no game code.
+- **CAUSE of "knees bolted together sideways"**: `tools/lowpoly_generic.py` stood every thigh, shin and arm upright under its joint and never leaned it sideways towards the next one, so there was a step at the knee
+  wherever hip and knee are not equally wide apart: 98 of 112 models. Fixed in one place (`splayed`), so the 83 older models changed too; five of those needed a part moved a little afterwards.
+- **CAUSE of most of the rest**: bodies measured from the front only, flat from the side. 24 tables reworked with a real front and back (the Grand Dragon's bonnet, the Black Hawk's cockpit ahead of its legs, the
+  Vulture's slope, the Fenris's and Uller's decks, the Imp as one egg without a neck, the Dasher's raised arms, the Masakari's arms on its trunk).
+- New shared blocks: bodies `slope`, `orb`; forearm `rifle`; `fist` has fingers (left out when a model is over budget). The Exterminator now comes from an AI-drawn five-view sheet, corrected against its drawing.
+- All 112 build clean, under 800 triangles. Judge round 8: 27 of 29 named right by both; Crockett and Katana, the same chassis, were swapped by one judge.
+- Experiments, `reference_art/experiments/`: `reviewer_test` (the smaller model as reviewer), `judge_model_test` (the smallest model guesses, so it cannot judge), `gemini_sheets`, `owner_look` (the owner's tap page).
+
 ### 2026-12-24 (CR-LOWPOLY-3050) - First drafts of the 29 TRO 3050 'Mechs without a model (REVIEW PENDING (higher-level model))
 The owner: "start the measurements and first draft models for 3050." Art only, private; no game code.
-- `reference_art/sizes/`: 29 new tables (three measurers), 112 in all; 17 corrected by eye against the drawings, and against a second drawing for eight of them. All 112 pass the builder's checks, under 800 triangles, no plain `box`. NOT judged yet.
+- `reference_art/sizes/`: 29 new tables (three measurers), 112 in all; 17 corrected by eye against the drawings, and against a second drawing for seven of them. All 112 pass the builder's checks, under 800 triangles, no plain `box`. NOT judged yet.
 - `tools/lowpoly_ref.py` `read_mtf`: CAUSE of an Imp without its missiles: every weapon line that ends in an ammunition count was skipped, and the check for missing guns reads the same list, so it stayed silent. Fixed; it
   also showed guns missing on the Exterminator, Firefly, Wolf Trap and the BattleMaster (one of the 83), now built. "(R)", facing the rear, is no longer read as part of a gun's name.
 - `tools/lowpoly_generic.py`, new shared blocks: heads `cobra`, `capsule`, `nose_glass`; body `turtle`; extras `dish`, `hatchet`. `tools/lowpoly_sheet.py`: an OmniMech's drawing is found by its bare name.

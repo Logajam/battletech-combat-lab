@@ -148,7 +148,7 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 4.
   [Ranged] Red -> Blue: range 1, base TN -1 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 40 = max 30 + sink 24 - current 9 - movement 0 - other 5; expected dmg 20.00)
     CLERLargeLaser: needs -2 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2 + O targeting computer -1) aimed at Center Torso, rolled 8 -> HIT
     CLERLargeLaser: needs -2 (G gunnery skill 4 + T target's movement -4 + O your heat 1 + O target is prone -2 + O targeting computer -1) aimed at Center Torso, rolled 8 -> HIT
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
   [Resolve] Red -> Blue: CLERLargeLaser
     CLERLargeLaser hit for 10: aimed at Center Torso, 1D6 5 - on target.
 10 damage (ENERGY) incoming to Center Torso (rear_armor).
@@ -182,7 +182,7 @@ End Phase wake-up check (pilot, 2 pilot hits): needs 5. Rolled 3.
   [Movement] Blue: all crew unconscious - skips movement (immobile).
   [Movement select] Red: score 4540.942 = dealt 41.89 x1.15 + (HP 248.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.00 x my future 18.12 [enemy held at 1009; 118 spots with LOS]
   [Movement] Red: 1110 N -> 1110 SW, Run (6 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
+  [Ranged] Blue: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red -> Blue: range 1, base TN 2 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 2 + O target is prone -2); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 33 = max 30 + sink 24 - current 14 - movement 2 - other 5; expected dmg 20.00)
     CLERLargeLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 2 + O target is prone -2 + O targeting computer -1) aimed at Center Torso, rolled 8 -> HIT
     CLERLargeLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O your heat 2 + O target is prone -2 + O targeting computer -1) aimed at Center Torso, rolled 11 -> HIT

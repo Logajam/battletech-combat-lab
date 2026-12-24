@@ -216,6 +216,9 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     if b.is_destroyed(attacker) || b.units[attacker].shutdown {
         return Err("shut down: no attacks".into());
     }
+    if crate::mech_state::all_crew_unconscious(&b.units[attacker]) {
+        return Err("nobody awake in the cockpit: no attacks (p.117)".into());
+    }
     let m = &b.units[attacker];
     if m.charging.is_some() || m.dfa.is_some() {
         return Err("charging or in a death from above: no ranged attacks this turn".into());

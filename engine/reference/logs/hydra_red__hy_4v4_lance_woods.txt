@@ -2532,7 +2532,7 @@ Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 4.
   [Ranged] Blue 1 -> Red 2: range 1, base TN 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISERLargeLaser'] (aimed at Center Torso) (weapon heat 12 of budget 16 = max 4 + sink 20 - current 2 - movement 1 - other 5; expected dmg 8.00)
     ISERLargeLaser: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2) aimed at Center Torso, rolled 10 -> HIT
   [Ranged] Blue 2: no LOS to Red 2 - holds fire.
-  [Ranged] Red 2 -> Blue 3: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 13 = max 4 + sink 11 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Red 3 -> Blue 1: range 2, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['LRM 10'] (weapon heat 4 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.53)
     LRM 10: needs 11 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 5), rolled 8 -> miss [IS Ammo LRM-10: 11 shots left]
   [Resolve] Blue 3 -> Red 2: PPC

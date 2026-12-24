@@ -1050,7 +1050,7 @@ Physical Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled
     Medium Laser: needs 0 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O target is prone -2) aimed at Center Torso, rolled 9 -> HIT
     Medium Laser: needs 0 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O target is prone -2) aimed at Center Torso, rolled 9 -> HIT
     SRM 4: needs 0 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O target is prone -2), rolled 6 -> HIT [IS Ammo SRM-4: 18 shots left]
-  [Ranged] Blue 2: no weapon can bear on Red 2 (rear arc) - can't fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Resolve] Red 2 -> Blue 2: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
       Hit location roll 8 (rear table): Left Torso.

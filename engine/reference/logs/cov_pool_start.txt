@@ -891,7 +891,7 @@ Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 3.
   [Ranged] Blue twists its torso 1 hexside left (Red 1 is in its torso's forward arc after that).
   [Ranged] Blue -> Red 1: range 1, base TN -1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is prone -2); firing ['Medium Laser'] (aimed at Right Leg) (weapon heat 3 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 7.68, about 5.00 expected dmg)
     Medium Laser: needs -1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is prone -2) aimed at Right Leg, rolled 10 -> HIT
-  [Ranged] Red 1 -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 37 = max 30 + sink 9 - current 0 - movement 2 - other 0; Princess plan utility 0.00, about 0.00 expected dmg)
+  [Ranged] Red 1: nobody awake in the cockpit - no attacks (p.117).
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5: aimed at Right Leg, 1D6 2 - rolls for location.
       Hit location roll 7 (front table): Center Torso.
@@ -908,7 +908,7 @@ Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 3.
   [Movement] Red 1: all crew unconscious - skips movement (immobile).
   [Movement select] Blue: Princess (modern, attack): utility 27.37 = -fall 0.00 + bravery 16.48 [1.00 x 10.98 x 1.5 - taken 0.00] - aggression 2.50 + close range 4.00 - facing 0 + hold 9.39 [1133 of 1273 spots; enemy moved]
   [Movement] Blue: 0410 SW -> 0410 SE, Walk (2 MP, 0 hexes, 1 heat; budget walk 11 / run 17 / jump 0)
-  [Ranged] Red 1 -> Blue: range 1, base TN 6 (G gunnery skill 4 + O firing while prone 2); firing nothing (weapon heat 0 of budget 39 = max 30 + sink 9 - current 0 - movement 0 - other 0; Princess plan utility 0.00, about 0.00 expected dmg)
+  [Ranged] Red 1: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue -> Red 1: range 1, base TN -1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is prone -2); firing ['Medium Laser'] (aimed at Right Leg) (weapon heat 3 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 10.98, about 5.00 expected dmg)
     Medium Laser: needs -1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is prone -2) aimed at Right Leg, rolled 8 -> HIT
   [Resolve] Blue -> Red 1: Medium Laser

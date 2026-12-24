@@ -921,7 +921,7 @@ Physical Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled
   [Movement select] Blue 1: score 342.915 = dealt 2.89 x0.98 + (HP 528.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 5.03 x my future 3.24 [enemy held at 0707; 8 spots with LOS]
   [Movement] Blue 1: 0815 SE -> 0715 NE, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0) - includes a backward move
   [Ranged] Red 2 -> Blue 1: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue 2: no LOS to Red 2 - holds fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 -> Red 2: range 8, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 44 = max 30 + sink 20 - current 5 - movement 1 - other 0; expected dmg 2.58)
     ISGaussRifle: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss [ISGauss Ammo: 1 shots left]
     ISERLargeLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 3 -> miss
@@ -945,7 +945,7 @@ End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 5.
   [Movement select] Blue 1: score 329.865 = dealt 5.86 x1.00 + (HP 528.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 4.89 x my future 3.00 [enemy held at 0811; 2 spots with LOS]
   [Movement] Blue 1: 0715 NE -> 0615 NE, Walk (1 MP, 1 hexes, 1 heat; budget walk 1 / run 2 / jump 0) - includes a backward move
   [Ranged] Red 2 -> Blue 1: range 5, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue 2: no weapon can bear on Red 2 (rear arc) - can't fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 -> Red 2: range 5, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O your heat 1); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 38 = max 30 + sink 20 - current 11 - movement 1 - other 0; expected dmg 5.17)
     ISGaussRifle: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O your heat 1), rolled 8 -> miss [ISGauss Ammo: 0 shots left]
     ISERLargeLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O your heat 1), rolled 8 -> miss
@@ -970,7 +970,7 @@ End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 5.
   [Movement select] Red 2: CHARGE (TN 7, P 0.58, 40 dmg) on Blue 1: score 422.073 = dealt 26.57 x1.51 + (HP 263.0 - received 20.62 x1.00 - PSR 0.00) / enemies' future on me 4.68 x my best future 7.38 [incl. self-damage] beats 414.485
   [Movement] Red 2 declares a CHARGE against Blue 1 (stops adjacent; 7 hexes counting the target's hex).
   [Movement] Red 2: 0811 S -> 0516 NE, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Blue 2: no LOS to Red 2 - holds fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 holds ['ISERLargeLaser'] back for the Physical phase (plans punch (Left Arm), expected 5.83).
   [Ranged] Blue 1 -> Red 2: range 1, base TN 10 (G gunnery skill 4 + T target's movement 3 + O your heat 3); firing nothing (weapon heat 0 of budget 33 = max 30 + sink 20 - current 17 - movement 0 - other 0; expected dmg 0.00)
   [Ranged] Red 2: charging Blue 1 - no ranged attacks this turn (pp.78-79).
@@ -994,7 +994,7 @@ End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 3.
   [Movement] Blue 1: 0615 NE -> 0615 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 2: score 400.027 = dealt 11.25 x1.51 + (HP 263.0 - received 14.93 x0.98 - PSR 0.00) / enemies' future on me 4.57 x my best future 7.04 [enemy held at 0615; 205 spots with LOS]
   [Movement] Red 2: 0516 NE -> 0516 SE, Run (11 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Blue 2: no LOS to Red 2 - holds fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 -> Red 2: range 1, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 8 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 11.00)
     ISMediumPulseLaser: needs 4 (G gunnery skill 4 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2), rolled 5 -> HIT
     ISMediumPulseLaser: needs 4 (G gunnery skill 4 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2), rolled 10 -> HIT
@@ -1032,7 +1032,7 @@ End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 4.
   [Movement select] Blue 1: score 433.097 = dealt 10.11 x0.99 + (HP 528.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 4.02 x my future 3.22 [enemy held at 0913; 35 spots with LOS]
   [Movement] Blue 1: 0615 NE -> 0916 NE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
   [Ranged] Red 2 -> Blue 1: range 3, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue 2: no weapon can bear on Red 2 (rear arc) - can't fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 -> Red 2: range 3, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 8.61)
     ISGaussRifle: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 10 -> HIT [ISGauss Ammo: 7 shots left]
     ISERLargeLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 6 -> miss
@@ -1092,7 +1092,7 @@ Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O st
   [Movement select] Blue 1: score 932.417 = dealt 31.91 x0.91 + (HP 528.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 3.98 x my future 6.81 [enemy held at 0913; 29 spots with LOS]
   [Movement] Blue 1: 0916 NE -> 0916 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 0)
   [Ranged] Red 2: no weapon can bear on Blue 1 (forward arc) - can't fire.
-  [Ranged] Blue 2: no weapon can bear on Red 2 (rear arc) - can't fire.
+  [Ranged] Blue 2: nobody awake in the cockpit - no attacks (p.117).
   [Ranged] Blue 1 -> Red 2: range 3, base TN 4 (G gunnery skill 4); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 43 = max 30 + sink 20 - current 7 - movement 0 - other 0; expected dmg 28.42)
     ISGaussRifle: needs 4 (G gunnery skill 4), rolled 5 -> HIT [ISGauss Ammo: 6 shots left]
     ISERLargeLaser: needs 4 (G gunnery skill 4), rolled 9 -> HIT
