@@ -234,6 +234,9 @@
     mv.three = () => (is3d() && tt ? tt.three : null);   // the 3D view's internals (its renderer): the performance recorder, perf_rec.js
     mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, ty: c.ty, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
     mv.scale = (l) => { if (!is3d()) return 1; const p = tt.project(l, 0, 0, 0); return p ? p.scale : 1; };
+    // 'Mechs shown as figures (unit_figs.js): only in the 3D view, only those with a model
+    mv.figured = (u) => is3d() && !u.kind && tt.figured(u); mv.figTop = (u) => (is3d() ? tt.figTop(u) : 0); mv.figBase = () => (is3d() ? tt.figBase() : 0); mv.figShift = (id) => (is3d() ? tt.figShift(id) : null);
+    mv.figPace = (ms) => { if (is3d()) tt.figPace(ms); }; mv.figFly = (id, a, b, t) => { if (is3d()) tt.figFly(id, a, b, t); };
     mv.unitHeight = () => (is3d() ? tt.unitHeight() : 0);                         // the height of a unit's base above its tile (world units)
     // labels far to near (a polygon drawn later is on top, and takes the tap): the flat view keeps the order it was given
     mv.order = (labels) => { if (!is3d()) return labels; return labels.map((l) => { const p = tt.project(l, 0, 0, 0, true); return [l, p ? p.d : 0]; }).sort((a, b) => b[1] - a[1]).map((a) => a[0]); };
@@ -299,11 +302,11 @@
       if (mode === mv.mode) return mv.mode;
       if (mode === "3d") {
         try {
-          if (!loading) loading = (async () => { if (!window.THREE) await loadScript("three.min.js"); if (!window.Tabletop) await loadScript("tabletop.js"); if (!window.MECH_SPRITES) await loadScript("mechsprites.js").catch(() => {}); if (!window.MECH_SPRITE_MAP) await loadScript("spritemap.js").catch(() => {}); })();
+          if (!loading) loading = (async () => { if (!window.THREE) await loadScript("three.min.js"); if (!window.Tabletop) await loadScript("tabletop.js"); if (!window.UNIT_MODELS) await loadScript("unit_models.js").catch(() => {}); if (!window.UnitFigs) await loadScript("unit_figs.js").catch(() => {}); if (!window.MECH_SPRITES) await loadScript("mechsprites.js").catch(() => {}); if (!window.MECH_SPRITE_MAP) await loadScript("spritemap.js").catch(() => {}); })();
           await loading;
           const host = document.createElement("div"); host.id = "tabletop"; host.style.cssText = "position:absolute;inset:0;overflow:hidden";
           svg.parentElement.insertBefore(host, svg); tt = window.Tabletop.create(host, { settings }); tt.setInsets(mv.ins);
-          let sig = ""; tt.onRender = () => { const c = tt.camera, s = [c.tx, c.ty, c.tz, c.yaw, c.tilt, c.dist, c.persp, host.clientWidth, host.clientHeight].map((v) => Math.round(v * 100) / 100).join(","); if (s === sig) return; sig = s; mv.syncView(); if (hooks.camera) hooks.camera(); };
+          let sig = "", moves = 0; tt.onRender = () => { const c = tt.camera, s = [c.tx, c.ty, c.tz, c.yaw, c.tilt, c.dist, c.persp, host.clientWidth, host.clientHeight, tt.three.figMoves || 0].map((v) => Math.round(v * 100) / 100).join(","); if (s === sig) return; sig = s; mv.syncView(); const walk = (tt.three.figMoves || 0) !== moves; moves = tt.three.figMoves || 0; if (hooks.camera) hooks.camera(walk); };   // walk: a figure moved, so its marks are drawn in this very frame, not the next
         } catch (e) { loading = null; if (tt) { tt.dispose(); tt = null; } const h = document.getElementById("tabletop"); if (h) h.remove(); return mv.mode; }
         mv.mode = "3d"; svg.style.background = "transparent"; svg.style.position = "absolute"; svg.style.inset = "0"; svg.parentElement.classList.add("tabletop");
         hideFlat(); mv.syncView(); if (board) tt.setBoard(board); if (board) { tt.setEffects(mv.keepEff || {}); tt.setUnits(keep.units); if (keep.occL) tt.setOccupied(keep.occL); tt.setFocus(keep.focus); }

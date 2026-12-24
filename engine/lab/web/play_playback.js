@@ -129,7 +129,7 @@ async function pbDrain() {
         try {
           await pbGate();
           if (PB.watch) setPhase(`Watching · Turn ${st.turn || 0} · ${st.phase || ""}`);
-          if (st.k === "move") { await pbMove(it); await pbMineBlasts(it); } else await pbDecl(it);
+          if (st.k === "move") { try { await pbMove(it); } finally { MV.figPace(0); } await pbMineBlasts(it); } else await pbDecl(it);
         } finally {
           // the camera turns back to the player's own view (a watched battle has none: it stays on the last action)
           if (stop) { stop(); MV.followEnd(!PB.watch); }
@@ -256,11 +256,12 @@ async function pbMove(it) {
   const flown = PT.flownAt(me, end);   // a VTOL flies level: over each hex its height above the ground is worked out again (it rose and fell with every hill and roof)
   for (const h of hops) {
     if (PB.skip) return;
+    MV.figPace(per / PB.speed);   // a figure walks a hex in the time the hex is shown (unit_figs.js)
     // A JUMP (Daniel, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
     const jumped = !!h.jump && /jump/i.test(mode);   // an arc with no route that is not a jump (a charge's end) lands as a step
     if (h.jump && me.hex) {
       if (jumped && !quiet) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
-      await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
+      await pbGrow({ a: me.hex, b: h.hex, kind: "jump", id: me.id }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing, ...(flown == null ? {} : { ut: { ...me.ut, level: PT.over(h.hex, flown) } }) });
     if (quiet) { /* no movement sound */ }
     else if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
@@ -281,6 +282,7 @@ async function pbGrow(anim, ms) {
   while (done < ms && !PB.skip) {
     await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
     PB.anim.t = Math.min(1, done / ms);
+    if (anim.kind === "jump") MV.figFly(anim.id, anim.a, anim.b, PB.anim.t);
     PB.aim = { a: anim.a, b: anim.b, t: PB.anim.t };
     drawMap();
   }

@@ -43,7 +43,9 @@ const MINE_TAG_SCALE = 0.75;   // hex size on the screen (sc) from which a minef
 function drawHexNumbers(layer) {
   if (!O.labels || !S.board) return;
   const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const stood = new Set(S.units.filter((u) => PT.onMap(u) && MV.figured(u)).map((u) => u.hex));   // a figure stands there: its hex's number would be printed across its legs
   for (const label of Object.keys(S.board.hexes)) {
+    if (stood.has(label)) continue;
     // the place first, the scale only for a hex that is on the screen (code review 2026-12-17: the scale was worked out for every hex of the board on
     // every camera frame, and a small far hex ended the whole loop with `return`, so the numbers of the rest were missing: it is `continue`)
     const [x, y] = P(label, 0, -0.62); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
@@ -65,7 +67,7 @@ function drawDropLines(layer) {
 function syncTabletop() {
   const live = S.units.filter(PT.onMap);
   const gs = ghostSpot();
-  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: PT.stands(u) ? u.facing : torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id, ...PT.piece(u) }))
+  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: PT.stands(u) ? u.facing : torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id, foe: u.team !== S.myTeam, ...PT.piece(u) }))
     .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true, ...PT.ghost(gs.u, gs.hex) }] : []));
   MV.setOccupied(live.map((u) => u.hex));
   const f = live.map((u) => ({ label: u.hex, up: 24 })); if (S.path) for (const st of S.path) f.push({ label: st.hex, up: 12 }); if (S.dest) f.push({ label: S.dest, up: 12 });
@@ -73,7 +75,7 @@ function syncTabletop() {
 }
 // the marks over the map; in the 3D tabletop they are projected, so a camera move draws them again (a frame at most)
 let camQueued = false;
-function onCamera() { if (camQueued || !gDyn) return; camQueued = true; requestAnimationFrame(() => { camQueued = false; if (MV.is3d()) { const t0 = performance.now(); drawMap(); MV.busy(performance.now() - t0); } }); }
+function onCamera(now) { if (!gDyn) return; if (now) { const t0 = performance.now(); drawMap(); MV.busy(performance.now() - t0); return; } if (camQueued) return; camQueued = true; requestAnimationFrame(() => { camQueued = false; if (MV.is3d()) { const t0 = performance.now(); drawMap(); MV.busy(performance.now() - t0); } }); }
 function drawMap() {
   gDyn.innerHTML = ""; gTop.innerHTML = ""; if (typeof drawDebug === "function") drawDebug();
   const r = S.req;

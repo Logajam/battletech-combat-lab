@@ -5,15 +5,15 @@ const parse = (l) => { const h = l.length / 2; return [parseInt(l.slice(0, h), 1
 // INSIDE A BUILDING (CORE_BUILDINGS): a building's hex holds two places, its roof "0810" and its inside "0810i" (engine buildings.rs). `parse` reads both as
 // the same hex; `gnd` is the hex of either, `isIn` says which, `hexText` is how a person reads it. The board's hexes and a tap on the map know only "0810".
 const isIn = (l) => typeof l === "string" && l[l.length - 1] === "i", gnd = (l) => (isIn(l) ? l.slice(0, -1) : l), hexText = (l) => (isIn(l) ? gnd(l) + " (inside)" : l);
-const MV = MapView.create(svg, { rescale: () => { if (typeof redraw === "function" && S.board) redraw(); }, camera: () => onCamera() });
+const MV = MapView.create(svg, { rescale: () => { if (typeof redraw === "function" && S.board) redraw(); }, camera: (now) => onCamera(now) });
 const centre = MV.centre, pts = MV.pts;
 // label-based geometry, the same calls in the flat map and the 3D tabletop (mapview.js): at = a hex's centre (up = height above its tile),
 // P = a point of the hex in hex radii from the centre, HP = its outline, sc = view units per board unit there (1 in the flat map: every length
 // below is written in board units and multiplied by it, so the flat drawing is unchanged)
 // the 3D looks (Menu, View, Tabletop looks), remembered on this device: height of a level, how clear the glass of a raised tile is, the bevel,
 // the kind of tree and the table (a holotable or wood)
-const T3 = { relief: [["Low", 170], ["Table", 280], ["Tall", 400]], glass: [["Solid", 0], ["Light", 20], ["Glass", 40], ["Clear", 60]], trees: [["Cones", "cone"], ["Balls", "round"], ["Mixed", "mixed"]], skin: [["Holotable", "holo"], ["Wood", "wood"]] };
-const t3get = () => ({ relief: +pref("t_relief", 280), glass: +pref("t_glass", 40), bevel: pref("t_bevel", "1") === "1", trees: pref("t_trees", "cone"), skin: pref("t_skin", "holo") });
+const T3 = { relief: [["Low", 170], ["Table", 280], ["Tall", 400]], glass: [["Solid", 0], ["Light", 20], ["Glass", 40], ["Clear", 60]], trees: [["Cones", "cone"], ["Balls", "round"], ["Mixed", "mixed"]], skin: [["Holotable", "holo"], ["Wood", "wood"]], models: [["On", true], ["Off", false]] };
+const t3get = () => ({ relief: +pref("t_relief", 280), glass: +pref("t_glass", 40), bevel: pref("t_bevel", "1") === "1", trees: pref("t_trees", "cone"), skin: pref("t_skin", "holo"), models: pref("t_models", "true") === "true" });
 const t3name = (k) => { const v = t3get()[k]; return (T3[k].find((x) => x[1] === v) || [v])[0]; };
 const t3next = (k) => { const v = t3get()[k], i = T3[k].findIndex((x) => x[1] === v); return T3[k][(i + 1) % T3[k].length][1]; };
 // LINES ON THE GROUND STAY LINES (2026-12-19, the owner: "Range and firing arc lines blow up if you bring the camera too close"): a width worked out from the
@@ -219,7 +219,8 @@ function unitCircles(u, d3, uh) {
   const [x, y] = PT.pt(u, 0, 0, uh), pts = PT.outline(u, 1, uh).trim().split(/\s+/).map((q) => q.split(",").map(Number));
   const r = Math.max(...pts.map(([a, b]) => Math.hypot(a - x, b - y))) || R * sc(u.hex);
   const out = [{ x, y, r: r * 0.98, id: u.id }];
-  if (d3) out.push({ x, y: y - r * 0.9, r: r * 0.75, id: u.id });
+  if (d3 && MV.figured(u)) { const [hx, hy] = P(u.hex, 0, 0, MV.figTop(u)); for (const t of [0.5, 0.95]) out.push({ x: x + (hx - x) * t, y: y + (hy - y) * t, r: r * 0.5, id: u.id }); }   // a figure: the body and the head over its base
+  else if (d3) out.push({ x, y: y - r * 0.9, r: r * 0.75, id: u.id });
   return out;
 }
 // THE HOME SPOTS (the owner, 2026-12-20: placards "prefer being centred on an intersection of three hexes", the same place for every unit): the corners
@@ -442,7 +443,9 @@ function drawUnits(layer) {
     // a 'Mech inside a building and one on its roof share the hex: from straight above they are drawn small, side by side
     const pair = !d3 && list.some((v) => v !== u && v.hex !== u.hex && gnd(v.hex) === gnd(u.hex)), g = pair ? el("g", { transform: `translate(${x + (isIn(u.hex) ? -1 : 1) * R * 0.36} ${y + (isIn(u.hex) ? 1 : -1) * R * 0.22}) scale(.62) translate(${-x} ${-y})` }, gu) : gu;
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
-    el("polygon", { points: PT.outline(u, 0.8, uh), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
+    const fig = MV.figured(u);
+    if (fig) { const [hx, hy] = P(u.hex, 0, 0, MV.figTop(u)); el("line", { x1: x, y1: y, x2: hx, y2: hy, stroke: "transparent", "stroke-width": R * 0.6 * s, "stroke-linecap": "round", "pointer-events": "stroke" }, g); }   // a tap on the figure's body is a tap on the unit
+    el("polygon", { points: PT.outline(u, 0.8, uh), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}`, ...(fig ? { stroke: "none" } : {}) }, g);   // a figure's outline is in the scene, where its body can stand in front of it (unit_figs.js `rim`)
     const pic = !d3 ? (loadSprites(), PT.pic(u) ?? spriteHref(u.mech || u.name)) : null;
     if (pic) { const w = R * 1.6 * f, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[PT.stands(u) ? u.facing : torsoFacing(u)] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
     else if (!d3 && !PT.other(u)) { // no picture for this unit: the plain stand-in figure (head, torso, arms, legs)
@@ -457,16 +460,18 @@ function drawUnits(layer) {
       return el("polygon", { points: `${q(tipR, 0)} ${q(baseR, -hw)} ${q(baseR, hw)}`, fill, stroke: "#000", "stroke-width": sw * s, "pointer-events": "none" }, g);
     };
     const d = DIR[u.facing] || DIR.N;
-    tri(d, 0.82, 0.58, 6, "#fff", 1.2);
+    if (!fig && PT.faces(u)) tri(d, 0.82, 0.58, 6, "#fff", 1.2);
     // TORSO TWIST, either side (Daniel, 2026-11-24: "a clear signal of torso twists made by both sides"): an amber arrow the way the torso faces
     const td = PT.turretDir(u); if (td) { tri(DIR[td], 0.62, 0.3, 6, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = `turret turned to ${td}`; }   // a vehicle's turret, all six sides
     if (u.twist && !PT.other(u)) { const F = ["N", "NE", "SE", "S", "SW", "NW"], tf = F[(F.indexOf(u.facing) + u.twist + 6) % 6], t = DIR[tf] || DIR.N;
-      tri(t, 0.62, 0.36, 5, "#ffb000", 1);
+      if (!fig) tri(t, 0.62, 0.36, 5, "#ffb000", 1);
       const tt = el("title", {}, g); tt.textContent = `torso twisted to face ${tf}`; }
     // ARMS FLIPPED: a small amber arrow to the REAR on the base (the way the arm weapons point now), beside the FLIP flag
     if (u.flip) { const F = ["N", "NE", "SE", "S", "SW", "NW"], rf = F[(F.indexOf(u.facing) + 3) % 6]; tri(DIR[rf] || DIR.S, 0.62, 0.36, 5, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = "arms flipped: arm weapons face the rear"; }
     // moved this turn: a check mark on the hex base
-    if (movedMark(u)) { const [mx, my] = PT.pt(u, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
+    if (movedMark(u)) {
+      // on a figure's base the mark stands at the corner nearest the viewer that is not the front, clear of its body
+      const i0 = ["SE", "S", "SW", "NW", "N", "NE"].indexOf(u.facing), spot = MV.figured(u) ? [0, 1, 2, 3, 4, 5].filter((i) => i !== i0 && i !== (i0 + 1) % 6).map((i) => PT.pt(u, 0.66 * Math.cos(i * Math.PI / 3), 0.66 * Math.sin(i * Math.PI / 3), uh)).sort((a, b) => b[1] - a[1])[0] : PT.pt(u, -0.55, -0.55, uh), [mx, my] = spot; el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
     // placard: just outside the base, or farther out on a leader line (placeCard)
     const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], under = d3 ? "" : levelPlate(u, k), spot = placeCard(base, W, under ? 33.5 * k + under.h : H, 26 * k, blocks, placed, lines, homes(u), avoid);
     const px = spot.r.x, py = spot.r.y;

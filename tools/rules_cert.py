@@ -50,7 +50,7 @@ TEST_DIR = os.path.join(ROOT, "engine", "core", "tests")
 WEB_DIR = os.path.join(ROOT, "engine", "lab", "web")
 EQUIPMENT = os.path.join(ROOT, "mechsim", "equipment.json")
 CONFIG = os.path.join(ROOT, "engine", "defaults", "config.json")
-WEB_SKIP = {"three.min.js", "mechsprites.js", "spritemap.js"}
+WEB_SKIP = {"three.min.js", "mechsprites.js", "spritemap.js", "unit_models.js"}
 # files that only decide what a computer player does: they call the rules, so they are left out of "who calls this" (a bot's new idea is not a rule change)
 BOT_FILES = {"hydra.rs", "legate.rs", "caspar.rs", "bttt.rs", "duke.rs", "gladiator.rs", "gladiator_bots.rs", "princess.rs", "princess_modern.rs",
              "princess_fire.rs", "princess_geometry.rs", "princess_memory.rs", "princess_deploy.rs", "princess_artillery.rs", "move_eval.rs",
