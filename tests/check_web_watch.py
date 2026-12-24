@@ -157,6 +157,25 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   });
   ok(am.aimed && am.kept === 1 && am.after === 0, 'the camera looks at the targeted hex, and the target marker stays until the shell lands: ' + JSON.stringify(am));
   // KEEPER K14 end
+  // KEEPER K18 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // VEHICLES MOVE WITHOUT SOUND: one move (a step, a facing tick, a step, then a jump) played for a 'Mech, a vehicle and a QuadVee in vehicle form
+  const quiet = await page.evaluate(async () => {
+    const units = S.units, was = [PB.footstep, PB.turnstep, PB.jumpstart, PB.on, PB.skip, PB.speed], name = units[0].name, at = units[0].hex, to = units[1].hex; let heard = [];
+    PB.footstep = (e) => heard.push(e.jump ? 'land' : 'step'); PB.turnstep = () => heard.push('turn'); PB.jumpstart = () => heard.push('rocket');
+    PB.on = true; PB.skip = false; PB.speed = 4; const res = {};
+    for (const [who, patch] of [['mech', {}], ['vehicle', { kind: { family: 'vehicle', type: 'tracked' } }], ['quadvee', { kind: { family: 'mech', type: 'quadvee' }, ut: { form: 'Vehicle' } }]]) {
+      heard = [];
+      for (const [mode, events] of [['Walk', [{ k: 'MOVE_PATH', u: name, s: 'Walk', w: `${to}/F/1 ${to}/L/2 ${at}/F/3` }]], ['Jump', [{ k: 'MOVE', u: name, s: 'Jump' }]]]) {
+        S.units = units.map((u) => (u.name === name ? { ...u, facing: 'N', prone: false, ...patch } : u));
+        await pbMove({ step: { k: 'move', unit: name, state: { [name]: { hex: mode === 'Jump' ? to : at, facing: 'N', ...(patch.ut ? { ut: patch.ut } : {}) } } }, events });
+      }
+      res[who] = heard.join();
+    }
+    S.units = units; [PB.footstep, PB.turnstep, PB.jumpstart, PB.on, PB.skip, PB.speed] = was; PB.anim = null; PB.aim = null; drawMap();
+    return res; });
+  ok(quiet.mech === 'step,turn,step,rocket,land', "a 'Mech's move is heard: " + quiet.mech);
+  ok(quiet.vehicle === '' && quiet.quadvee === '', 'a vehicle (and a QuadVee in vehicle form) moves without sound: ' + JSON.stringify(quiet));
+  // KEEPER K18 end
   // EACH EXPLOSION PLAYS ONCE (the owner, 2026-12-20: 12 explosions heard where 6 were possible): a declaration's records reach the page twice, so the engine numbers
   // them ("x") and a number already taken is not queued again; a record with no number counts as new
   const dd = await page.evaluate(async () => {

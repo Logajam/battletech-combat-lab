@@ -180,6 +180,14 @@ const SND_SYNTH = {
     }
     return end;
   },
+  // A BUILDING COMING DOWN: a long grinding rumble that swells and settles, with masonry knocks through it; `n`, its levels, lengthens it
+  collapse: (c, out, t, x) => {
+    const L = 1.2 + 0.15 * Math.max(0, (x.n || 1) - 1);
+    sndTone(c, out, t, { f0: 52, f1: 24, dur: L, peak: 0.7, atk: 0.12 });
+    for (let i = 0; i < 7; i++) { const at = t + 0.18 + i * L * 0.1 + ((i * 37) % 5) / 100, bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 260 + (i * 97) % 420; bp.Q.value = 2; sndNoise(c, out, at, 0.12, bp, (g) => { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12); }); }
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380;
+    return sndNoise(c, out, t, L * 1.2, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + L * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + L * 1.2); });
+  },
   blast_mine: (c, out, t) => {
     let end = t;
     for (let i = 0; i < 3; i++) { const at = t + i * 0.13; end = sndTone(c, out, at, { f0: 90, f1: 30, dur: 0.32, peak: 0.7 }); }
@@ -209,6 +217,7 @@ function sndEvents(events) {
   }
 }
 PB.turnstep = () => sndPlay("turn");
+PB.collapse = (e) => sndPlay("collapse", { n: e.n });
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
 PB.blast = (e) => sndPlay("blast_" + (e.style === "ripple" || e.style === "mine" ? e.style : "big"), { n: e.n });
 // the Menu's on / off items that click like a switch (play_controls.js `act`); Sound itself plays its own, once it is on

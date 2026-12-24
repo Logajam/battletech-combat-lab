@@ -40,6 +40,8 @@ const PB = {
   pend: [],          // the explosions waiting for the attack phase's end, in declaration order: {hex, style, n}
   blasts: [],        // the explosions being shown: {hex, style, n, t, seed} (t 0..1 through the blast; drawPbBlasts)
   blast: null,       // EXPLOSION SOUND HOOK (the owner, 2026-12-19: "an explosion graphic ... as well as an explosion sound"): a function({hex, style, n, ms}) as a blast starts
+  falls: [],         // the buildings shown coming down: {hex, n, t} (t 0..1; drawPbFalls)
+  collapse: null,    // COLLAPSE SOUND HOOK: a function({hex, n, ms}) as a building starts to come down
   attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
 };
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
@@ -158,6 +160,19 @@ async function pbDrain() {
           } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
         }
       }
+      // A BUILDING THAT CAME DOWN is shown falling while it still stands on the board (pbApply changes the hex). Explosions still waiting play first: they did it.
+      const falls = PB.on && !PB.skip && !behind && S.board && st.k !== "decl" ? (it.events || []).filter((e) => e.k === "BUILDING_DOWN" && e.w && pbNewBlast(e)).map((e) => ({ hex: e.w, n: e.n || 0 })) : [];
+      if (falls.length) {
+        if (!shown) { shown = true; pbBar(true); }
+        await pbGate();
+        PB.track = pbFollows(); PB.aim = null;
+        const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
+        try {
+          if (PB.pend.length) await pbBlast(PB.pend.splice(0), PB_BLAST_STAGGER);
+          if (stop) { PB.aim = { a: falls[0].hex, t: 0 }; await pbSettle(PB_SWING_MAX); }
+          await pbCollapse(falls);
+        } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
+      }
       if (!PB.skip && !behind && typeof sndEvents === "function") try { sndEvents(it.events); } catch (e) { /* a sound must never stop the game */ }
       if (PB.skip || behind) { PB.pend = []; S.strikes = (S.strikes || []).filter((k) => !k.landing); }
       pbApply(it); PB.hist.push(it);
@@ -236,16 +251,19 @@ async function pbMove(it) {
   await pbWait(PB_LEAD); await pbSettle(PB_SWING_MAX);
   const per = path ? Math.min(PB_HEX, PB_MOVE_CAP / hops.length) : PB_JUMP;
   let n = 0;
+  // VEHICLES MOVE WITHOUT SOUND (the owner, 2026-12-24: "Vehicles do not stomp."): no step, facing tick or jump sound. A QuadVee is one while in vehicle form.
+  const quiet = PT.driven({ ...me, ...end });
   const flown = PT.flownAt(me, end);   // a VTOL flies level: over each hex its height above the ground is worked out again (it rose and fell with every hill and roof)
   for (const h of hops) {
     if (PB.skip) return;
     // A JUMP (Daniel, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
     const jumped = !!h.jump && /jump/i.test(mode);   // an arc with no route that is not a jump (a charge's end) lands as a step
     if (h.jump && me.hex) {
-      if (jumped) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
+      if (jumped && !quiet) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
       await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing, ...(flown == null ? {} : { ut: { ...me.ut, level: PT.over(h.hex, flown) } }) });
-    if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
+    if (quiet) { /* no movement sound */ }
+    else if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
     else pbHook(PB.turnstep, { unit: st.unit, hex: h.hex, mode });
     redraw(); PB.aim = { a: h.hex, t: 0 };
     if (!h.jump) await pbWait(per);
@@ -353,6 +371,30 @@ async function pbBlast(list, gap = 0) {
     await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
   }
   PB.blasts = []; drawMap();
+}
+// BUILDINGS COMING DOWN (the owner, 2026-12-24): all of a step's at once, a taller one taking longer. The 3D board drops the building (tabletop.js
+// `collapse`), the flat map shows dust over the hex.
+const pbFallLen = (f) => 1300 + 150 * Math.max(0, (f.n || 1) - 1);
+async function pbCollapse(list) {
+  const ms = Math.max(...list.map(pbFallLen));
+  PB.falls = list.map((f) => ({ ...f, t: 0 }));
+  for (const f of list) pbHook(PB.collapse, { hex: f.hex, n: f.n, ms: pbFallLen(f) / PB.speed });
+  let done = 0, last = performance.now();
+  while (done < ms && !PB.skip) {
+    PB.falls.forEach((f) => { f.t = Math.min(1, done / pbFallLen(f)); });
+    drawMap();
+    await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
+  }
+  PB.falls.forEach((f) => { f.t = 1; }); drawMap(); PB.falls = []; drawMap();
+}
+function drawPbFalls(layer) {
+  if (!PB.falls || !PB.falls.length) return;
+  if (MV.is3d && MV.is3d()) { for (const f of PB.falls) MV.tabletop().collapse([f.hex], f.t); return; }
+  for (const f of PB.falls) {
+    const [cx, cy] = at(f.hex, 0); if (cx == null) continue;
+    const [px] = P(f.hex, 1, 0), hr = Math.abs(px - cx) || 30, d = Math.max(0, Math.min(1, (f.t - 0.15) / 0.85));
+    for (let k = 0; k < 9 && d > 0; k++) { const an = k * 2.4, out = hr * (0.2 + 0.8 * d * (0.5 + (k % 3) / 4)); el("circle", { cx: cx + Math.cos(an) * out, cy: cy + Math.sin(an) * out, r: hr * (0.2 + 0.3 * d), fill: k % 3 ? "#b3a996" : "#8f877a", "fill-opacity": 0.9 * (1 - d * d), "pointer-events": "none" }, layer); }
+  }
 }
 // AN ATTACK, AS DECLARED (Daniel, 2026-12-16: "Declarations."): the line grows out of the attacker towards the target, the camera on its tip; the
 // card lists the weapons with their to-hit numbers. What hit is shown at the phase's end, as before.

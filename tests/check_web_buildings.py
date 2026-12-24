@@ -52,6 +52,19 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
       ok(!h.b && !h.core && h.l === fell[1] && !!(h.f || {}).rubble === !!fell[2], 'a building that came down is off the map: ' + JSON.stringify([fell, h])); await shot('down');
       const back = await page.evaluate((l) => { const e = S.effects; MV.setEffects({ ...e, down: [] }); const was = !!S.board.hexes[l].b; MV.setEffects(e); return [was, !!S.board.hexes[l].b]; }, fell[0]);
       ok(back[0] && !back[1], 'and is there again when an earlier step is looked at');
+      // THE COLLAPSE IS PLAYED (the owner, 2026-12-24): a BUILDING_DOWN record, fed to the playback over a building still standing, drops it while its rumble
+      // plays, and each record plays once (in 3D the building is seen sinking, with dust)
+      const col = await page.evaluate(async () => {
+        const hex = Object.keys(S.board.hexes).find((l) => S.board.hexes[l].core); if (!hex) return null;
+        const was = [PB.collapse, PB.on, PB.skip, PB.speed, PB.got], heard = [], seen = { f: 0, dust: 0, drawn: 0 };
+        PB.collapse = (e) => heard.push(e.hex); PB.on = true; PB.skip = false; PB.speed = 4;
+        const watch = setInterval(() => { const V = MV.is3d() && MV.tabletop().three; if (PB.falls.length) seen.drawn++; if (V && V.falls) { const h = V.M.hexes.get(hex), fl = V.falls.get(h.i); if (fl) seen.f = Math.max(seen.f, fl.f); seen.dust = Math.max(seen.dust, V.dust.children.length); } }, 10);
+        const it = { step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [{ k: 'BUILDING_DOWN', w: hex, n: 2, x: 990001 }] };
+        for (let n = 0; n < 2; n++) { PB.q.push({ ...it }); await pbDrain(); }
+        clearInterval(watch); const three = MV.is3d(), left = PB.falls.length; if (three) MV.tabletop().changeBoard(S.board);
+        [PB.collapse, PB.on, PB.skip, PB.speed, PB.got] = was; redraw();
+        return { heard, hex, three, left, ...seen }; });
+      ok(!!col && col.heard.length === 1 && col.heard[0] === col.hex && col.drawn > 0 && col.left === 0 && (!col.three || (col.f > 0.5 && col.dust > 0)), 'a building coming down is played falling, once: ' + JSON.stringify(col));
     }
     if (q.kind === 'deploy') await page.evaluate(() => send({ hex: S.req.hexes[Math.floor(S.req.hexes.length / 2)], facing: 'S' }));
     else if (q.kind === 'move_order') await page.evaluate(() => send({ unit: S.req.candidates[0] }));

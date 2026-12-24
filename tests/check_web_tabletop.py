@@ -116,6 +116,20 @@ const { chromium } = require('playwright');
   out.bld = await page.evaluate(() => { const V = MV.tabletop().three, R = V.propCtx ? V.propCtx.HZh : 0; let n = 0, over = 0, worst = 0, below = 0;
     for (const set of V.propSets) for (const it of set.items) { if (!it.h || !it.h.bld) continue; const top = it.y + (it.sy || 0); n++; if (top > it.h.top + R * 0.5 + 1) { over++; worst = Math.max(worst, top - it.h.top); } if (it.y < it.h.top - 0.5) below++; }
     return { hexes: V.M.list.filter((h) => h.bld).length, pieces: n, over, worst, below, hz: R }; });
+  // KEEPER K19 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // THE SIX CLASSES LOOK DIFFERENT: the same building given each Core class in turn is drawn with its own wall colour
+  out.classes = await page.evaluate(() => { const T = MV.tabletop(), V = T.three, l = V.M.list.find((x) => x.bld).l, was = S.board.hexes[l], walls = [];
+    for (const k of ['civilian', 'light', 'medium', 'heavy', 'hardened', 'Castle Brian']) { S.board.hexes[l] = { ...was, core: { class: k, levels: 2 } }; T.changeBoard(S.board);
+      const h = V.M.hexes.get(l); walls.push(V.propSets.flatMap((p) => p.items).find((it) => it.h === h).col.getHexString()); }
+    S.board.hexes[l] = was; T.changeBoard(S.board); return walls; });
+  // A BUILDING COMING DOWN, in 3D (the owner, 2026-12-24): the playback drops it into its hex with dust round it, and a rebuilt board has nothing still falling
+  out.fall = await page.evaluate(async () => { const V = MV.tabletop().three, h = V.M.list.find((x) => x.bld), seen = { f: 0, dust: 0 };
+    PB.on = true; PB.skip = false; PB.speed = 4;
+    const watch = setInterval(() => { const fl = V.falls && V.falls.get(h.i); if (fl) seen.f = Math.max(seen.f, fl.f); if (V.dust) seen.dust = Math.max(seen.dust, V.dust.children.length); }, 10);
+    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [{ k: 'BUILDING_DOWN', w: h.l, n: 2, x: 990001 }] }); await pbDrain(); clearInterval(watch);
+    const flat = V.falls.get(h.i).f; MV.tabletop().changeBoard(S.board);
+    return { ...seen, flat, after: !!V.falls, left: V.dust.children.length }; });
+  // KEEPER K19 end
   // the owner, 2026-12-19: no window or floor band on the part of a wall that touches a neighbouring building (it runs from its roof down by its
   // height), but the part above a lower roof is open air and does get them. A wall piece lying in another building's tile must be OUTSIDE that
   // neighbour's body; `exposed` counts the ones that are (taller building above a shorter one).
@@ -209,6 +223,9 @@ def main():
     ck(o["hexAt"] is not None and o["card"] and o["card"].startswith("Hex "), f"the view finds the hex under a point and a long press opens the inspector on it ({o['hexAt']}, {o['card']})")
     bl = o["bld"]
     ck(bl["hexes"] > 5 and bl["pieces"] > 5 and bl["over"] == 0 and bl["below"] > 0, f"a building is drawn down from its roof, nothing of it above the roof, where a 'Mech on the roof stands ({bl})")
+    ck(len(set(o["classes"])) == 6, f"each of the six building classes has its own look ({o['classes']})")
+    fl = o["fall"]
+    ck(fl["f"] > 0.5 and fl["dust"] > 0 and fl["flat"] == 1 and not fl["after"] and fl["left"] == 0, f"a building coming down is seen sinking with dust, and a rebuilt board is clear of it ({fl})")
     sh = o["shared"]
     ck(sh["wall"] > 20 and sh["inside"] == 0, f"no window or floor band is drawn on a wall where two buildings touch ({sh})")
     tl = o["tall"]
