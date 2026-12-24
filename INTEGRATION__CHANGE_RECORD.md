@@ -9,6 +9,19 @@ The owner, of known issue 4 (public #139): "4 needs to be fixed, and the system 
 ## CR-KNOWN-ISSUES-CLOSED (2026-12-24)
 The owner, of the known issues filed that day: "1 and 2 were fixed." Removed from Backlog Section 1: online play drift, and homing returning to the unit that had just fired (public #136, #137, closed). No new test pins either.
 
+## CR-LOWPOLY-STEREO (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner on the King Crab: two of its drawings show the same model, so use the two points of view for stereoscopic measurements; torso too tall. New tool `tools/lowpoly_stereo.py`: the same points marked in two drawings, left and
+right mirrored, solved together for the points and both cameras (17 points, 4.4 pixels off on average; `reference_art/stereo/`).
+- CAUSE of the tall torso: height and depth cannot be told apart in one drawing, and the first table read the deck's slope as height. The two drawings alone do not fix how far it tips forward: with the treeline as horizon the deck is steep, without it
+  the front edge comes out level and the deck flat. The table is the MIDDLE of the two answers (a choice, not a measurement); the feet are set a little further back than measured.
+- Body form `carapace` redrawn from it, new forearm form `pincer`; Raven's knees bent, arms raised. All 132 models check clean.
+
+## CR-LOWPOLY-RETEST (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Run some known designs through the process and see how they turn out vs accepted designs." Six accepted 'Mechs rebuilt from the drawings with the parts checklist, the accepted tables closed until the end, and paired
+blind on his tap page (`experiments/owner_look/blind_ab.py`): 3 to 3. New won: Orion, Raven, Wolfhound (never remarked on before). Accepted won: Axman, Mauler (both called good earlier), King Crab ("still wrong ... rear facing legs").
+- The winners are official, with the parts he liked from the losers (Raven's arms, Wolfhound's knee pads). King Crab rebuilt with a third picture from his folder: new body form `carapace`, legs bent back. Axman's head lowered, Orion's rack pulled in.
+- CAUSE of the Mauler's bad racks: tubes cut for the triangle limit after the last look. Rules in `PROCESS.md`; all in `experiments/checklist_retest/README.md`. All 132 models check clean, 25 have a checklist.
+
 ## CR-LOWPOLY-CHECKLIST (2026-12-24) REVIEW PENDING (higher-level model)
 Art side project (private). The owner: "as part of the initial measurement it needs a check list of "Does it have shoulder pads? Does it have arms? Does it have..." And then ask what shape is being used for that feature. I think that would help lock in recipies."
 - **`tools/lowpoly_recipe.py`:** 24 questions (does it have it, where, what shape), answered from the drawings into the unit's table before measuring. `lowpoly_sheet.py` reads the same answers off the built model and reports every difference as an error;
