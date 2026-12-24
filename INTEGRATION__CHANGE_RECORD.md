@@ -4,6 +4,14 @@ The owner: "Fix the vehicle crash" (found the same day: `Start hex '1307' is not
 - **Fix:** a move search never treats the hex it starts in as closed (`pathfinder.rs`). Test in `bot_bugs.rs`.
 - Reproduced on the first battle of seed 1578 with the eight vehicles of the bug note (about one battle in eight crashed).
 
+## CR-LOWPOLY-OLDER-FIX (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner's answers on the nine doubtful pairs: rebuilt one 6, accepted one 1 (Marauder II), neither 2. Rebuilt ones official; five changed after his remarks: Assassin (cockpit in a nose that pokes out), Crusader (pot arms, weapons on one bracket),
+Phoenix Hawk (the accepted head on the new body), Stinger (triangular gun), Wolf Trap (cannon with a bullet nose). New shared shapes `hump_nose`, `bullet`, `pot`, `gun_wedge` in `tools/lowpoly_generic.py`. All 132 models check clean. `reference_art/experiments/older_last_fix/`.
+
+## CR-LOWPOLY-OLDER-LAST (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Finish the last older 15" (eighteen when counted). All rebuilt from their one to three drawings, parts list first; all check clean. Sorted by the main session, not blind: Archer, Clint, Griffin, Hermes II, Javelin rebuilt ones official;
+JagerMech, Ostsol, Katana, Goliath accepted ones kept; nine doubtful ones wait on his tap page as blind pairs. Six more pictures from his folder. Everything in `reference_art/experiments/older_last/README.md`.
+
 ## CR-LOWPOLY-OLDER-TEN-2 (2026-12-24) REVIEW PENDING (higher-level model)
 Art side project (private). The owner: "Start the next ten". Banshee, Blackjack, Centurion, Commando, Firestarter, Grasshopper, Jenner, Panther, Trebuchet, Zeus rebuilt from three to five drawings each, parts list first, stance measured too. All ten check clean.
 He picked the rebuilt one in all ten: official. His remarks done: Firestarter's tanks smaller; the round helmet closed at the back (17 models wear it, no extra triangles); Flea's crouch undone. All 132 models check clean, 42 checklists without a difference. New shared shape `bottles` (Firestarter's tanks); fifteen more pictures from his folder. Everything in `reference_art/experiments/older_ten_2/README.md`.
