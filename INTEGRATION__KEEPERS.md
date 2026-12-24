@@ -183,6 +183,13 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: 0f7193a76186
 - Status: approved by the owner
 
+### K20 - A Rotary autocannon is "RAC 5"
+- The owner (2026-12-24): 'I would just call it a "RAC 5" regardless of available space for words. Rotary AC5 would also be accepted'.
+- Promise: the pages' short name is RAC 2 / RAC 5 at every width, never "Rot AC".
+- Test: web tests/check_web_play.py::K20
+- Fingerprint: 8313a23f5815
+- Status: built
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step

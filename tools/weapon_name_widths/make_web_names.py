@@ -36,6 +36,10 @@ def sheet_rows():
     for r in ws.iter_rows(min_row=2, values_only=True):
         if not r[2]: continue
         forms = [str(x) for x in r[first:first + len(WIDTHS)]]
+        # ROTARY AUTOCANNONS ARE "RAC 5" AT EVERY WIDTH (the owner, 2026-12-24: 'I would just call it a "RAC 5" regardless of available space for words.
+        # Rotary AC5 would also be accepted'): the sheet's middle widths said "Rot AC5"
+        rac = re.fullmatch(r"Rotary (?:AC|Auto ?Cannon)\s*/?\s*(\d+)", str(r[2]), re.I)
+        if rac: forms = [f"RAC {rac.group(1)}"] * len(WIDTHS)
         rows.append(dict(tech=r[1], full=str(r[2]), forms=forms))
     return rows
 

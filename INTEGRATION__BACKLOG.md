@@ -471,6 +471,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-WALKON-FACING** (2026-12-24): a unit walking on faces its way from the first hex.
+- **CR-GRID-RAC** (2026-12-24): weapon grid width on a phone, and "RAC 5".
 - **CR-TRAILER-HOWTO** (2026-12-24, document): `reference_art/trailer/RELEASE_TRAILER_HOWTO.md`: the page snippets were never run.
 - **CR-MINE-START** (2026-12-24): `pathfinder.rs` `Search::table`: a unit's own hex is never closed to its search (the vehicle crash, Hydra and minefields).
 - **CR-SUIT-GEAR-FOLLOWUPS** (2026-12-24): bomb height, jettison, mine modes, work gear, artillery and cruise missiles, platoon implants, discharge armor, glider ProtoMechs. `charge.rs`, `artillery.rs`, `infantry_fire.rs`, `proto.rs`, `carriers.rs`.

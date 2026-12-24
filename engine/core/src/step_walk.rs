@@ -312,8 +312,10 @@ pub fn steps_of_path(start_facing: i64, path: &[(&'static str, crate::hex_geomet
     out
 }
 
+const ENTER: [&str; 6] = ["E0", "E1", "E2", "E3", "E4", "E5"];
+
 /// A route as text for the MOVE_PATH event: one entry per step, "HEX/S/MP" - the hex after the step, the step (F forward, B backward,
-/// L / R a turn, E entering the board from its edge) and the MP spent so far - joined by spaces. `path` is what
+/// L / R a turn, E0-E5 entering the board from its edge, with the facing it comes on with) and the MP spent so far - joined by spaces. `path` is what
 /// `MovementTable::path` gives (`ranged_combat::path_to`); a turn's direction is read from the change of facing, starting
 /// from `start_facing`.
 pub fn route_text(path: &[(&'static str, crate::hex_geometry::State, i64)], start_facing: i64) -> String {
@@ -323,7 +325,8 @@ pub fn route_text(path: &[(&'static str, crate::hex_geometry::State, i64)], star
         let code = match name {
             "forward" => "F",
             "backward" => "B",
-            "enter" => "E",
+            // (the facing it comes on with rides in the code, "E0" to "E5": the entry is no turn, so nothing else would tell the pages)
+            "enter" => ENTER[f.rem_euclid(6) as usize],
             // lateral shifts: SL / SR forward, SBL / SBR the backward ones
             "lateral_left" => "SL",
             "lateral_right" => "SR",
