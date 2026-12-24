@@ -1,6 +1,18 @@
+## CR-MINE-START (2026-12-24) REVIEW PENDING (higher-level model)
+The owner: "Fix the vehicle crash" (found the same day: `Start hex '1307' is not on the loaded board`).
+- **Cause:** Hydra treats minefields as closed hexes. A flyer or WiGE can end its move above one, and when Hydra then asked where it could go from there next turn, with this turn's closed hexes still on the unit, the search began on a closed hex and stopped the battle. The error's wording was wrong: the hex is on the board.
+- **Fix:** a move search never treats the hex it starts in as closed (`pathfinder.rs`). Test in `bot_bugs.rs`.
+- Reproduced on the first battle of seed 1578 with the eight vehicles of the bug note (about one battle in eight crashed).
+
+## CR-LOWPOLY-OLDER-TEN-2 (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Start the next ten". Banshee, Blackjack, Centurion, Commando, Firestarter, Grasshopper, Jenner, Panther, Trebuchet, Zeus rebuilt from three to five drawings each, parts list first, stance measured too. All ten check clean.
+He picked the rebuilt one in all ten: official. His remarks done: Firestarter's tanks smaller; the round helmet closed at the back (17 models wear it, no extra triangles); Flea's crouch undone. All 132 models check clean, 42 checklists without a difference. New shared shape `bottles` (Firestarter's tanks); fifteen more pictures from his folder. Everything in `reference_art/experiments/older_ten_2/README.md`.
+
 ## CR-LOWPOLY-OLDER-TEN (2026-12-24) REVIEW PENDING (higher-level model)
 Art side project (private). The owner: "Start the first ten". Ten of the roughly 35 old models he passed without a remark, rebuilt from their drawings: parts checklist first, accepted tables closed. Black Knight, Cataphract, Falcon, Flea, Hatamoto-Chi,
 Hermes, Highlander, Hornet, Kintaro, Mongoose. All ten check clean (under 800 triangles, every gun there). No accepted model changed: they wait on his tap page as blind pairs, with the King Crab and Raven before and after his remarks.
+- LATER the same day, his picks: 6 new (Falcon, Hatamoto-Chi, Highlander, Hornet, Kintaro, Mongoose: now official), 3 accepted (Black Knight, Cataphract, Hermes: kept), Flea neither. King Crab and Raven after his remarks beat the versions before.
+  Highlander, "It should have a cowl": new shared head `hood`. CAUSE: the hood was read as a box with a dark front, not as a hollow. Flea, "picture 2 and 3 are generally better": rebuilt after those two, crouching. CAUSE: sized from the first picture alone.
 - New shared shapes: body `van`, extra `tank`. Seven more pictures from his folder. Everything in `reference_art/experiments/older_ten/README.md`.
 
 ## CR-BUILDING-LOOKS (2026-12-24) REVIEW PENDING (higher-level model)
