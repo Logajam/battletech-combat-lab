@@ -447,6 +447,9 @@ const POLICY = (r) => {
   out.crashReplay = await page.evaluate(() => ({ seed: String(SAVE.seed), sim: SAVE.sim, watched: PB.watch }));
   await page.evaluate(() => localStorage.removeItem("bm_save"));
   // KEEPER K16 end
+  // KEEPER K20 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  out.rac = await page.evaluate(() => [6, 8, 11, 20, 35].flatMap((w) => [wnFit("CLRotaryAC5", w), wnFit("ISRotaryAC2", w)]).filter((x, i) => x !== (i % 2 ? "RAC 2" : "RAC 5")));
+  // KEEPER K20 end
   mark("6 resume");
   // ---- 6: SAVE AND RESUME (P15). Play a dozen answers, read the save the page keeps in this browser, open play.html?resume=1 in a NEW page: the
   // battle is played back to where it stopped and the SAME question is asked again, the units where they were; then the game is played to its
@@ -922,6 +925,7 @@ def main():
         report(cr.get("err") and cr.get("same") and cr.get("rec") and cr.get("inFile") and cr.get("notReplayed"), f"a step the engine refuses is kept in the saved game as a crash record, not as an answer to replay (Batch 5) ({cr})")
         fg = out.get("finished") or {}
         report(fg.get("marks", 0) > 0 and fg.get("again") and fg.get("button"), f"a finished game saves to a file and opens again with its questions there to go back to ({fg})")
+        report(out.get("rac") == [], f"a Rotary autocannon is RAC 2 / RAC 5 at every width (others: {out.get('rac')})")
         cg = out.get("crashGame") or {}
         report(all(cg.get(k) for k in ("told", "link", "dl", "file", "kept")), f"a crashed game is kept, can be saved to a file and asks for a report ({cg})")
         rp = out.get("crashReplay") or {}

@@ -58,7 +58,11 @@ def public_files(cwd, rev):
     """{path: blob id} of every file at `rev` outside PRIVATE_PATHS. The rewritten copy must equal private main on exactly
     this set (a private folder kept in main, like reference_art/, is not in the copy, so whole-tree hashes can never match)."""
     files = {}
-    for line in git(["ls-tree", "-r", rev], cwd).splitlines():
+    # (-z: without it git writes a name with non-English characters in quotes and escapes, which matches no PRIVATE_PATHS entry: art files of
+    # reference_art/ passed as public to anything that used this list, CR-PRIVATE-NAMES)
+    for line in git(["ls-tree", "-r", "-z", rev], cwd).split("\0"):
+        if not line:
+            continue
         meta, path = line.split("\t", 1)
         if not any(path.startswith(p) for p in PRIVATE_PATHS):
             files[path] = meta.split()[2]

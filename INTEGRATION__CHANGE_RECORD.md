@@ -1,3 +1,7 @@
+## CR-PRIVATE-NAMES (2026-12-24) REVIEW PENDING (higher-level model)
+- **Cause:** `publish_public.public_files` read `git ls-tree` without `-z`, so a name with non-English characters came quoted and escaped and did not match `PRIVATE_PATHS`. Two drawings in `reference_art/` were listed as public by a hand copy for the public checks; the copy stopped on them and nothing private was pushed. `publish_public.py` itself would have refused to publish.
+- **Fix:** the list is read with `-z`.
+
 ## CR-WALKON-FACING (2026-12-24) REVIEW PENDING (higher-level model)
 The owner: "When walking on, units face the generic direction until they reach their final hex."
 - **Cause:** the route sent to the pages (MOVE_PATH) marked the entry step without its facing, and an entry is not a turn, so the figure kept its off-board facing until the end state arrived.
