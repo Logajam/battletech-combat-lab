@@ -123,12 +123,12 @@ const { chromium } = require('playwright');
       const h = V.M.hexes.get(l); walls.push(V.propSets.flatMap((p) => p.items).find((it) => it.h === h).col.getHexString()); }
     S.board.hexes[l] = was; T.changeBoard(S.board); return walls; });
   // A BUILDING COMING DOWN, in 3D (the owner, 2026-12-24): the playback drops it into its hex with dust round it, and a rebuilt board has nothing still falling
-  out.fall = await page.evaluate(async () => { const V = MV.tabletop().three, h = V.M.list.find((x) => x.bld), seen = { f: 0, dust: 0 };
+  out.fall = await page.evaluate(async () => { const T = MV.tabletop(), V = T.three, h = V.M.list.find((x) => x.bld), was = T.collapse, drawn = [];
+    T.collapse = (l, t) => { drawn.push(t); was.call(T, l, t); };   // every frame the playback draws (a slow machine draws few: a timer would miss them)
     PB.on = true; PB.skip = false; PB.speed = 4;
-    const watch = setInterval(() => { const fl = V.falls && V.falls.get(h.i); if (fl) seen.f = Math.max(seen.f, fl.f); if (V.dust) seen.dust = Math.max(seen.dust, V.dust.children.length); }, 10);
-    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [{ k: 'BUILDING_DOWN', w: h.l, n: 2, x: 990001 }] }); await pbDrain(); clearInterval(watch);
-    const flat = V.falls.get(h.i).f; MV.tabletop().changeBoard(S.board);
-    return { ...seen, flat, after: !!V.falls, left: V.dust.children.length }; });
+    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [{ k: 'BUILDING_DOWN', w: h.l, n: 2, x: 990001 }] }); await pbDrain(); T.collapse = was;
+    const flat = V.falls.get(h.i).f; T.collapse([h.l], 0.6); const f = V.falls.get(h.i).f, dust = V.dust.children.length; T.changeBoard(S.board);
+    return { frames: drawn.length, first: drawn[0], last: drawn[drawn.length - 1], flat, f, dust, after: !!V.falls, left: V.dust.children.length }; });
   // KEEPER K19 end
   // the owner, 2026-12-19: no window or floor band on the part of a wall that touches a neighbouring building (it runs from its roof down by its
   // height), but the part above a lower roof is open air and does get them. A wall piece lying in another building's tile must be OUTSIDE that
@@ -225,7 +225,7 @@ def main():
     ck(bl["hexes"] > 5 and bl["pieces"] > 5 and bl["over"] == 0 and bl["below"] > 0, f"a building is drawn down from its roof, nothing of it above the roof, where a 'Mech on the roof stands ({bl})")
     ck(len(set(o["classes"])) == 6, f"each of the six building classes has its own look ({o['classes']})")
     fl = o["fall"]
-    ck(fl["f"] > 0.5 and fl["dust"] > 0 and fl["flat"] == 1 and not fl["after"] and fl["left"] == 0, f"a building coming down is seen sinking with dust, and a rebuilt board is clear of it ({fl})")
+    ck(fl["frames"] >= 2 and fl["first"] < 1 and fl["last"] == 1 and 0.2 < fl["f"] < 0.9 and fl["dust"] > 0 and fl["flat"] == 1 and not fl["after"] and fl["left"] == 0, f"a building coming down is seen sinking with dust, and a rebuilt board is clear of it ({fl})")
     sh = o["shared"]
     ck(sh["wall"] > 20 and sh["inside"] == 0, f"no window or floor band is drawn on a wall where two buildings touch ({sh})")
     tl = o["tall"]

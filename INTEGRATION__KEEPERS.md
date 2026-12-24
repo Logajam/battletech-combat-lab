@@ -180,7 +180,7 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - The owner (2026-12-24): "show off the different tiers of buildings" and "how do we animate a building collapse?"; of what was built, "Looks good enough."
 - Promise: the six Core building classes are each drawn their own way on the 3D board; a building that comes down is seen sinking into its hex with dust.
 - Test: web tests/check_web_tabletop.py::K19
-- Fingerprint: a67d7f26c6c4
+- Fingerprint: 0f7193a76186
 - Status: approved by the owner
 
 ## Tombstones
