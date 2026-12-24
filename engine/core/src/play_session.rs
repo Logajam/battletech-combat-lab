@@ -832,6 +832,10 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                             w["damage"] = json!(dmg);
                             w["ranges"] = json!({"min": lo, "short": hi, "medium": hi, "long": hi});
                             w["note"] = json!(format!("artillery: {} hexes, {} to each hex beside the impact; {}+ hexes is a distant shot that lands next turn", format!("{}-{}", lo, hi), splash, crate::artillery::DISTANT_MIN));
+                            if splash > 0 && b.units[u].items[i as usize].name.contains("CruiseMissile") {
+                                w["ranges"] = json!({"min": crate::artillery::DISTANT_MIN - 1, "short": crate::artillery::DISTANT_REACH, "medium": crate::artillery::DISTANT_REACH, "long": crate::artillery::DISTANT_REACH});
+                                w["note"] = json!(format!("cruise missile: fired at a hex {}+ away, lands next turn; {} to each hex beside the impact, less farther out", crate::artillery::DISTANT_MIN, splash));
+                            }
                         }
                     }
                 }
@@ -918,7 +922,7 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                     "mode": if ch.and_then(|c| c.coolant) == Some(true) { "now" } else { "hold" },
                     "pod": ch.and_then(|c| c.coolant_pod)},
         "sinks": {"working": ms::working_heat_sinks(m), "off": ch.and_then(|c| c.sinks_off).unwrap_or(m.deactivated_heat_sinks), "chosen": ch.is_some_and(|c| c.sinks_off.is_some())},
-        "ams": ams, "jammed": jammed, "capacitors": ppcs,
+        "ams": ams, "jammed": jammed, "capacitors": ppcs, "jettison": crate::infantry::may_jettison(m),
         // the activated gear (Core p.180) a person can switch: what it is now and what they want (applied in the End Phase, or at once before the first move)
         "activated": equip::ACTIVATED.iter().filter(|(k, _, _)| equip::has_activated(m, k)).map(|(k, label, page)| json!({"kind": k, "name": label, "page": page, "on": equip::kind_on(m, k), "want": ch.and_then(|c| c.activated.get(*k)).copied()}))
             // ... and the gear and weapons that can be switched, each by its item id; "loc" says where it is mounted
@@ -942,6 +946,10 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
         "modes": {"club": {"can": !matches!(&m.club, Some(Some(_))) && !m.prone && !m.shutdown && crate::clubs::can_wield(m) && !crate::clubs::found_here(b, u).is_empty(), "kind": crate::clubs::found_here(b, u).first().copied(), "on": ch.and_then(|c| c.club_pick).unwrap_or(false)},
                   "vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
                   "shield": {"has": !crate::mech_state::mech_shields(m).is_empty(), "mode": ch.and_then(|c| c.shield_mode.clone()).unwrap_or_else(|| "choose".to_string())},
+                  "charge_pause": {"has": m.proto().is_some_and(|d| d.edp && d.charging > 0), "on": ch.and_then(|c| c.charge_pause).unwrap_or(false)},
+                  "sweep": {"has": m.infantry().is_some_and(|d| d.has("sweeper")), "on": ch.and_then(|c| c.sweep).unwrap_or(true)},
+                  "implants": {"has": m.infantry().is_some_and(|d| d.has("suicide")), "on": ch.and_then(|c| c.implants).unwrap_or(false)},
+                  "tool": {"has": crate::charge::front_tool(m).map(|t| t.0), "strike": ch.and_then(|c| c.tool_strike).unwrap_or(false)},
                   "blade": {"has": crate::physical_gear::has_retractable_blade(m), "extend": ch.and_then(|c| c.blade_extend).unwrap_or(true)}},
         // THE PROPPING ARM of a prone unit (Core p.67; a quad's leg, p.238): what it may prop on, what it props on now, and whether this turn's
         // first declaration has settled it. Null: nothing to choose
@@ -1001,6 +1009,21 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     }
     if let Some(v) = sw.get("blade_extend").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).blade_extend = Some(v);
+    }
+    if sw.get("jettison").and_then(|v| v.as_bool()) == Some(true) {
+        crate::infantry::jettison(b, u);
+    }
+    if let Some(v) = sw.get("charge_pause").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).charge_pause = Some(v);
+    }
+    if let Some(v) = sw.get("sweep").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).sweep = Some(v);
+    }
+    if let Some(v) = sw.get("implants").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).implants = Some(v);
+    }
+    if let Some(v) = sw.get("tool_strike").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).tool_strike = Some(v);
     }
     if sw.get("sinks_off").is_some() {
         b.player.unit_mut(&n).sinks_off = sw["sinks_off"].as_i64();
@@ -1944,6 +1967,16 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
                 }
             }
         }
+        // pop-up mines: how many go up is a setting, like a rate of fire (TW p.229)
+        let m = &b.units[attacker];
+        if let Some(g) = m.infantry().and_then(|d| d.gun(w)).filter(|g| g.special == crate::infantry::Special::PopUp) {
+            let most = crate::infantry::mines_ready(m, g);
+            if most > 1 {
+                let k = b.player.unit(&pname).and_then(|c| c.shots.get(&w)).copied().map_or(most, |k| k.min(most));
+                shots_now = json!(k);
+                rates = (1..=most).map(|n| json!({"shots": n, "selected": n == k})).collect();
+            }
+        }
         // ammunition bins this weapon can draw from, and which it will
         let bins_all = crate::ammo::bins_for(&b.units[attacker], w);
         let mut bins: Vec<Value> = Vec::new();
@@ -2733,8 +2766,10 @@ impl Controller for Screen {
     /// The Devices step (chaff.rs): chaff pods and mine dispensers, before any TAG roll (Daniel, 2026-12-10). The page shows them on the weapons grid;
     /// the answer is {"chaff": id|null, "mines": [{"id", "hex"}]}.
     fn device(&mut self, b: &mut Battle, u: UnitId, offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
-        let req = json!({"kind": "device", "unit": u, "name": name(b, u), "chaff": offer.chaff, "mines": offer.mines, "mine_hexes": offer.mine_hexes});
+        let req = json!({"kind": "device", "unit": u, "name": name(b, u), "chaff": offer.chaff, "mines": offer.mines, "mine_hexes": offer.mine_hexes, "detonate": offer.detonate, "suits": b.units[u].infantry().is_some(),
+            "mine_kinds": offer.mines.iter().map(|&i| (i.to_string(), json!(format!("{}{}", b.units[u].infantry().and_then(|d| d.tools.iter().find(|t| t.item == i)).and_then(|t| t.carriers.first()).map_or(String::new(), |t| format!("trooper {}: ", t)), crate::mine_dispenser::words(crate::mine_dispenser::loaded(b, u, i)))))).collect::<serde_json::Map<_, _>>()});
         let (pods, dispensers, hexes) = (offer.chaff.clone(), offer.mines.clone(), offer.mine_hexes.clone());
+        let fields = offer.detonate.clone();
         let ans = self.ask(b, req, |_, _| None, |_, a| {
             let chaff = match a["chaff"].as_u64() {
                 Some(i) if pods.contains(&(i as usize)) => Some(i as usize),
@@ -2752,7 +2787,11 @@ impl Controller for Screen {
                 }
                 mines.push((i, h.to_string()));
             }
-            Ok(crate::chaff::DeviceAnswer { chaff, mines })
+            let detonate: Vec<String> = a["detonate"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(String::from).collect();
+            if detonate.iter().any(|h| !fields.contains(h)) {
+                return Err("those mines cannot be set off now".to_string());
+            }
+            Ok(crate::chaff::DeviceAnswer { chaff, mines, detonate })
         });
         Some(ans)
     }

@@ -26,7 +26,7 @@ pub struct Berth {
 }
 
 pub fn of(m: &Mech) -> Option<Aboard> {
-    m.infantry().and_then(|d| d.aboard)
+    m.infantry().and_then(|d| d.aboard).or_else(|| m.proto().and_then(|d| d.aboard).map(|(carrier, _)| Aboard { carrier, outside: true }))
 }
 
 pub fn aboard(b: &Battle, u: UnitId) -> bool {
@@ -35,7 +35,8 @@ pub fn aboard(b: &Battle, u: UnitId) -> bool {
 
 /// Is it on another unit, as a passenger or as a swarm: it has no hex of its own and nobody can shoot at it?
 pub fn attached(b: &Battle, u: UnitId) -> bool {
-    b.units[u].infantry().is_some_and(|d| d.aboard.is_some() || d.swarming.is_some())
+    let m = &b.units[u];
+    of(m).is_some() || m.infantry().is_some_and(|d| d.swarming.is_some())
 }
 
 /// Everyone aboard `carrier` who still lives.
@@ -68,6 +69,9 @@ pub fn tons(m: &Mech) -> f64 {
 /// How `u` could travel with `carrier`, wherever the two are: Some(false) inside, Some(true) on the outside.
 pub fn room(b: &Battle, u: UnitId, carrier: UnitId) -> Option<bool> {
     let (m, c) = (&b.units[u], &b.units[carrier]);
+    if m.proto().is_some() {
+        return clamp_room(b, u, carrier).map(|_| true);
+    }
     let d = m.infantry()?;
     if d.craft.is_some() || d.beast.is_some() || u == carrier || m.team != c.team || m.destroyed || c.destroyed || c.class() == Class::Infantry || attached(b, u) {
         return None;
@@ -91,6 +95,38 @@ pub fn room(b: &Battle, u: UnitId, carrier: UnitId) -> Option<bool> {
     }
 }
 
+/// A ProtoMech with a magnetic clamp rides a 'Mech (IO p.66): two on its centre torso, front and back, or one of over 9 tons on the front. Where it would
+/// go: true on the back. Battle armor and ProtoMechs do not share a 'Mech. No quad carries the clamp, and a torso critical breaks it (IO p.66).
+fn clamp_room(b: &Battle, u: UnitId, carrier: UnitId) -> Option<bool> {
+    let (m, c) = (&b.units[u], &b.units[carrier]);
+    let d = m.proto()?;
+    if !d.clamps || d.quad || d.glider.is_some() || d.crossed(crate::proto::TORSO) > 0 || m.team != c.team || m.destroyed || c.destroyed || attached(b, u) || c.vehicle().is_some() || c.kind_data.is_some() || crate::airmech::air(c) {
+        return None;
+    }
+    let on = riders(b, carrier);
+    let heavy = |x: UnitId| b.units[x].proto().is_some_and(|p| p.tons > 9);
+    if on.iter().any(|&x| b.units[x].proto().is_none() || heavy(x)) || on.len() >= if heavy(u) { 1 } else { 2 } {
+        return None;
+    }
+    Some(on.iter().any(|&x| b.units[x].proto().unwrap().aboard.is_some_and(|a| !a.1)))
+}
+
+/// What the riding ProtoMechs weigh to their carrier: an OmniMech takes 3 tons off each (IO p.66).
+fn weigh(b: &mut Battle, carrier: UnitId) {
+    let off = if b.units[carrier].omni { 3 } else { 0 };
+    let tons: i64 = load(b, carrier).iter().filter_map(|&x| b.units[x].proto()).map(|p| (p.tons - off).max(0)).sum();
+    b.units[carrier].hauls = tons as f64;
+}
+
+fn can_ride(m: &Mech) -> bool {
+    m.infantry().is_some() || m.proto().is_some_and(|d| d.clamps)
+}
+
+/// Infantry that cannot live in this hex; a ProtoMech goes wherever its carrier did.
+fn may_stand_at(b: &Battle, u: UnitId, hex: &str) -> bool {
+    b.units[u].infantry().is_none_or(|d| infantry::may_stand(d, &b.board.hexes[hex]))
+}
+
 fn name(b: &Battle, u: UnitId) -> String {
     b.units[u].name_of()
 }
@@ -101,7 +137,7 @@ pub fn at_start(b: &mut Battle) -> Vec<Option<(Vec<UnitId>, Option<UnitId>)>> {
     let n = b.units.len();
     let open: Vec<Option<Vec<UnitId>>> = (0..n).map(|u| {
         let trailer = b.units[u].vehicle().is_some_and(|v| v.trailer);
-        (trailer || b.units[u].infantry().is_some()).then(|| (0..n).filter(|&c| if trailer { crate::tow::can_take(b, c, u) } else { room(b, u, c).is_some() }).collect())
+        (trailer || can_ride(&b.units[u])).then(|| (0..n).filter(|&c| if trailer { crate::tow::can_take(b, c, u) } else { room(b, u, c).is_some() }).collect())
     }).collect();
     for m in b.units.iter_mut() {
         m.starts_with = None;
@@ -113,6 +149,13 @@ pub fn at_start(b: &mut Battle) -> Vec<Option<(Vec<UnitId>, Option<UnitId>)>> {
 
 /// `u` goes aboard.
 fn board(b: &mut Battle, u: UnitId, carrier: UnitId, outside: bool) {
+    if let Some(rear) = clamp_room(b, u, carrier) {
+        b.units[u].proto_mut().unwrap().aboard = Some((carrier, rear));
+        b.units[u].hex = b.units[carrier].hex.clone();
+        b.units[carrier].ridden = Some(false); // (its MP go by the weight instead)
+        weigh(b, carrier);
+        return;
+    }
     b.units[u].infantry_mut().unwrap().aboard = Some(Aboard { carrier, outside });
     b.units[u].hex = b.units[carrier].hex.clone();
     if outside {
@@ -126,7 +169,15 @@ fn board(b: &mut Battle, u: UnitId, carrier: UnitId, outside: bool) {
 /// `u` is no longer aboard: on the ground (or falling) where its carrier is. It does nothing more this turn (p.224) and counts as having moved no hexes,
 /// with a jump's +1 out of a flying VTOL (p.225).
 fn alight(b: &mut Battle, u: UnitId, jumped: bool) {
-    let a = b.units[u].infantry_mut().unwrap().aboard.take().unwrap();
+    let a = of(&b.units[u]).unwrap();
+    if let Some(d) = b.units[u].proto_mut() {
+        d.aboard = None;
+    } else {
+        b.units[u].infantry_mut().unwrap().aboard = None;
+    }
+    if b.units[u].proto().is_some() {
+        weigh(b, a.carrier);
+    }
     if a.outside && riders(b, a.carrier).is_empty() {
         b.units[a.carrier].ridden = None;
     }
@@ -134,7 +185,11 @@ fn alight(b: &mut Battle, u: UnitId, jumped: bool) {
         b.units[u].home_edge_row = b.units[a.carrier].home_edge_row.clone();
     }
     let turn = b.units[a.carrier].turn_number.max(b.units[u].turn_number);
-    b.units[u].infantry_mut().unwrap().thrown = Some(turn);
+    if let Some(d) = b.units[u].proto_mut() {
+        d.thrown = Some(turn);
+    } else {
+        b.units[u].infantry_mut().unwrap().thrown = Some(turn);
+    }
     let m = &mut b.units[u];
     m.turn_number = turn;
     m.move_fc = 0;
@@ -149,7 +204,7 @@ pub fn load_at_start(b: &mut Battle) {
         return;
     }
     for u in 0..b.units.len() {
-        let Some(want) = b.units[u].starts_with.clone().filter(|w| !w.is_empty() && b.units[u].infantry().is_some()) else { continue };
+        let Some(want) = b.units[u].starts_with.clone().filter(|w| !w.is_empty() && can_ride(&b.units[u])) else { continue };
         let carrier = (0..b.units.len()).find(|&c| b.units[c].side_name.as_ref() == Some(&want));
         match carrier.and_then(|c| room(b, u, c).map(|outside| (c, outside))) {
             Some((c, outside)) => {
@@ -162,7 +217,7 @@ pub fn load_at_start(b: &mut Battle) {
     if !(b.cfg.has("LOAD_CARRIERS") && b.cfg.b("LOAD_CARRIERS")) {
         return;
     }
-    let mut waiting: Vec<UnitId> = (0..b.units.len()).filter(|&u| b.units[u].infantry().is_some() && b.units[u].starts_with.is_none() && !attached(b, u)).collect();
+    let mut waiting: Vec<UnitId> = (0..b.units.len()).filter(|&u| can_ride(&b.units[u]) && b.units[u].starts_with.is_none() && !attached(b, u)).collect();
     waiting.sort_by_key(|&u| compute_walk_mp(&b.units[u]).max(b.units[u].base_jump_mp));
     for outside in [false, true] {
         for &u in &waiting {
@@ -204,8 +259,7 @@ pub fn may_leave(b: &mut Battle, carrier: UnitId) -> Vec<UnitId> {
         return load(b, carrier).into_iter().filter(|&u| !beside(b, carrier, u).is_empty()).collect();
     }
     load(b, carrier).into_iter().filter(|&u| {
-        let d = b.units[u].infantry().unwrap();
-        infantry::may_stand(d, &b.board.hexes[&hex]) && (!flies || b.units[u].base_jump_mp > 0 && infantry::may_jump(d))
+        may_stand_at(b, u, &hex) && (!flies || b.units[u].base_jump_mp > 0 && b.units[u].infantry().is_some_and(infantry::may_jump))
     }).collect::<Vec<_>>().into_iter().filter(|&u| !crate::hex_share::full_labels(b, u).contains(&hex)).collect()
 }
 
@@ -231,6 +285,9 @@ pub fn may_board(b: &Battle, carrier: UnitId) -> Vec<Berth> {
 
 /// How far the unit's weapons reach, in hexes.
 fn reach(m: &Mech) -> i64 {
+    if m.proto().is_some() {
+        return crate::damage_resolution::get_weapons(m).into_iter().filter_map(|w| m.items[w].weapon_range.as_ref().map(|r| r.long)).max().unwrap_or(0);
+    }
     let d = m.infantry().unwrap();
     d.guns.iter().map(|g| (1..=30).rev().find(|&r| matches!(crate::infantry_fire::range_mod(m, g.item, r), Some(Some(_)))).unwrap_or(0))
         .chain(d.pieces.iter().filter(|p| infantry::manned(m, p.item)).filter_map(|p| m.items[p.item].weapon_range.as_ref().map(|r| r.long)))
@@ -248,7 +305,7 @@ pub fn stub_unload(b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<U
     let mut best: Option<(i64, UnitId)> = None;
     for &u in open {
         let Some(far) = nearest_enemy(b, u) else { continue };
-        let own = reach(&b.units[u]) + infantry::walk_mp(&b.units[u], b.units[u].infantry().unwrap()).max(b.units[u].base_jump_mp);
+        let own = reach(&b.units[u]) + compute_walk_mp(&b.units[u]).max(b.units[u].base_jump_mp);
         if (stuck || far <= own) && best.is_none_or(|(o, _)| own > o) {
             best = Some((own, u));
         }
@@ -264,7 +321,7 @@ pub fn stub_board(b: &mut Battle, carrier: UnitId, open: &[Berth]) -> Vec<UnitId
     let mut out = Vec::new();
     for o in open {
         let u = o.unit;
-        let mp = infantry::walk_mp(&b.units[u], b.units[u].infantry().unwrap()).max(b.units[u].base_jump_mp);
+        let mp = compute_walk_mp(&b.units[u]).max(b.units[u].base_jump_mp);
         if nearest_enemy(b, u).is_some_and(|far| far > reach(&b.units[u]) + 2 * mp) {
             out.push(u);
         }
@@ -316,7 +373,7 @@ pub fn end_of_move(b: &mut Battle, carrier: UnitId, bots: &mut dyn crate::orches
 
 /// Battle armor on the target makes a swarm harder (Swarm Attack Modifiers Table, TW p.221).
 pub fn guard_modifier(b: &Battle, swarm: UnitId, target: UnitId) -> i64 {
-    let guards = riders(b, target).into_iter().map(|u| infantry::alive(&b.units[u])).sum::<i64>();
+    let guards = riders(b, target).into_iter().filter(|&u| b.units[u].infantry().is_some()).map(|u| infantry::alive(&b.units[u])).sum::<i64>();
     let n = infantry::alive(&b.units[swarm]);
     let row = if b.units[swarm].is_platoon() { match n { 28.. => 1, 24.. => 2, 21.. => 3, 18.. => 4, _ => 5 } } else { 6 - n.clamp(1, 6) };
     // each row down and each guard more is a point, from +0
@@ -348,6 +405,10 @@ fn troopers_at(b: &Battle, carrier: UnitId, u: UnitId, loc: &str, rear: Option<b
     let mech = b.units[carrier].vehicle().is_none();
     let six = b.units[carrier].vehicle().is_some_and(|v| v.six_sided());
     let m = &b.units[u];
+    if let Some((_, back)) = m.proto().and_then(|d| d.aboard) {
+        // the whole ProtoMech, as one "trooper" (IO p.66)
+        return if loc == "Center Torso" && rear.is_none_or(|x| x == back) { vec![0] } else { Vec::new() };
+    }
     (1..=m.infantry().unwrap().strength as usize)
         .filter(|&t| suit_alive(m, t) && { let (l, r) = place(mech, six, t); l == loc && (!mech || rear.is_none_or(|x| x == r)) })
         .collect()
@@ -377,6 +438,15 @@ pub fn shield_hit(b: &mut Battle, carrier: UnitId, loc: &str, rear: bool, damage
         if left <= 0 {
             break;
         }
+        if b.units[u].proto().is_some() {
+            // half the damage (round down) to the 'Mech, the rest to the ProtoMech, which comes off (IO p.66)
+            let mine = left - left / 2;
+            left /= 2;
+            b.log(format!("      {} rides there: it takes {} of the hit and comes off (IO p.66).", name(b, u), mine));
+            alight(b, u, false);
+            proto_hit(b, u, mine, kind);
+            continue;
+        }
         let die = b.pick_number(6);
         let hit = die >= 5;
         b.log(format!("      Trooper {} of {} rides there: 1D6 {}, the hit {} (TW p.227).", t, name(b, u), die, if hit { "strikes it first" } else { "misses it" }));
@@ -389,8 +459,28 @@ pub fn shield_hit(b: &mut Battle, carrier: UnitId, loc: &str, rear: bool, damage
     left
 }
 
+/// Damage to a rider at a random location, near misses rolled again (IO p.66).
+fn proto_hit(b: &mut Battle, u: UnitId, damage: i64, kind: DamageType) {
+    crate::proto::new_attack(b, u);
+    for _ in 0..20 {
+        let roll = b.roll_2d6();
+        if let Some(loc) = crate::proto::location_for(&b.units[u], roll, false) {
+            b.log(format!("      ProtoMech Hit Location Table roll {}: {}.", roll, loc));
+            crate::damage_resolution::apply_damage(b, u, loc, crate::pyfmt::Num::I(damage), "armor", kind);
+            return;
+        }
+    }
+}
+
 /// The carrying 'Mech falls: its riders are knocked off as a swarm would be (TW pp.222, 227).
 pub fn carrier_fell(b: &mut Battle, carrier: UnitId) {
+    for u in riders(b, carrier).into_iter().filter(|&u| b.units[u].proto().is_some()).collect::<Vec<_>>() {
+        alight(b, u, false);
+        b.units[u].hex = b.units[carrier].hex.clone();
+        let hurt = b.roll_2d6();
+        b.log(format!("    {} is knocked off by the fall: 2D6 = {} damage, and it does nothing more this turn (TW p.222; IO p.66).", name(b, u), hurt));
+        proto_hit(b, u, hurt, DamageType::Impact);
+    }
     let Some(&u) = riders(b, carrier).first() else { return }; // (only a 'Mech falls, and it carries one)
     alight(b, u, false);
     b.units[u].hex = b.units[carrier].hex.clone();
@@ -403,13 +493,33 @@ pub fn carrier_fell(b: &mut Battle, carrier: UnitId) {
     }
 }
 
+/// A carrier walking into a building hex brushes against it (TW p.227): 1D6 for each unit riding, 1-3 one 1D6 hit and it holds on, 4-6 it is knocked
+/// off there and takes 2D6.
+pub fn brush_in_building(b: &mut Battle, carrier: UnitId, label: &str) {
+    for u in riders(b, carrier) {
+        let die = b.pick_number(6);
+        let off = die >= 4;
+        let hurt = if off { b.roll_2d6() } else { b.pick_number(6) };
+        b.log(format!("    {} rides into the building: 1D6 {} - {}, {} damage (TW p.227).", name(b, u), die, if off { "knocked off" } else { "it holds on" }, hurt));
+        if off {
+            alight(b, u, false);
+            b.units[u].hex = Some(label.to_string());
+        }
+        if b.units[u].proto().is_some() {
+            proto_hit(b, u, hurt, DamageType::Impact);
+        } else {
+            infantry_hit(b, u, hurt);
+        }
+    }
+}
+
 /// The carrying LAM has changed form: its riders are forced off as if they fell two levels (IO p.106). False: it carried none.
 pub fn carrier_converts(b: &mut Battle, carrier: UnitId) -> bool {
     let Some(&u) = riders(b, carrier).first() else { return false };
     alight(b, u, false);
     b.units[u].hex = b.units[carrier].hex.clone();
     b.log(format!("    {} is forced off by the change of form: it does nothing more this turn (IO p.106).", name(b, u)));
-    if !drowns(b, u) {
+    if b.units[u].infantry().is_some() && !drowns(b, u) {
         crate::infantry_fire::drop_down(b, u, 2);
         make_room(b, u);
     }
@@ -537,7 +647,9 @@ fn carrier_gone(b: &mut Battle, u: UnitId, a: Aboard) {
     }
     let die = b.pick_number(6);
     b.log(format!("    {} {} {}: 1D6 {} - {} (TW pp.223, 228).", name(b, u), what, name(b, c), die, if die <= limit { "it survives" } else { "lost with it" }));
-    if die > limit {
+    if die > limit && b.units[u].proto().is_some() {
+        proto_hit(b, u, 1000, DamageType::Hazard);
+    } else if die > limit {
         wipe(b, u);
         return;
     }
@@ -550,7 +662,7 @@ fn carrier_gone(b: &mut Battle, u: UnitId, a: Aboard) {
     if a.outside {
         b.units[u].move_fc = tmm; // this turn it counts as moving as its carrier did
     }
-    if !drowns(b, u) {
+    if b.units[u].infantry().is_some() && !drowns(b, u) {
         make_room(b, u);
     }
 }
@@ -563,7 +675,7 @@ pub fn sync(b: &mut Battle) {
     crate::tow::sync(b);
     for u in 0..b.units.len() {
         let Some(a) = of(&b.units[u]) else { continue };
-        if a.outside {
+        if a.outside && b.units[u].infantry().is_some() {
             // whoever rode on a place that is gone went with it (TW p.228)
             let lost: Vec<String> = b.units[a.carrier].locations.iter().filter(|(_, l)| l.destroyed || l.structure.f() <= 0.0).map(|(n, _)| n.clone()).collect();
             for loc in lost {
@@ -574,7 +686,12 @@ pub fn sync(b: &mut Battle) {
             }
         }
         if b.is_destroyed(u) {
-            b.units[u].infantry_mut().unwrap().aboard = None;
+            if let Some(d) = b.units[u].proto_mut() {
+                d.aboard = None;
+                weigh(b, a.carrier);
+            } else {
+                b.units[u].infantry_mut().unwrap().aboard = None;
+            }
             if a.outside && riders(b, a.carrier).is_empty() {
                 b.units[a.carrier].ridden = None;
             }

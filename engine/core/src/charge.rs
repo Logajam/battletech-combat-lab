@@ -17,6 +17,31 @@ pub const CHARGE_PSR_MODIFIER: i64 = 2;
 /// Triggers by unit side name: [(reason, modifier)].
 pub type Triggers = IndexMap<String, Vec<(String, i64)>>;
 
+/// The work tools a vehicle may charge with from its front: (the name, its letters, the to-hit added to a charge's, its damage) (TW pp.134-140).
+const TOOLS: [(&str, &str, i64, i64); 4] = [("chainsaw", "CHAINSAW", 1, 5), ("mining drill", "MININGDRILL", 0, 4), ("rock cutter", "ROCKCUTTER", 2, 5), ("pile driver", "PILEDRIVER", 3, 9)];
+
+/// Where a vehicle carries equipment whose letters hold `letters`: (location, slot).
+pub fn work_gear<'a>(m: &'a Mech, letters: &'a str) -> impl Iterator<Item = (&'a String, usize)> + 'a {
+    let vehicle = m.vehicle().is_some();
+    m.crits.iter().filter(move |_| vehicle).flat_map(move |(loc, slots)| {
+        slots.iter().enumerate().filter(move |(i, s)| {
+            matches!(s, crate::equipment::Slot::Item(id) if crate::equipment_systems::norm(&m.items[*id].name).contains(letters))
+                && !m.destroyed_slot_info.contains_key(&(loc.clone(), *i))
+        }).map(move |(i, _)| (loc, i))
+    })
+}
+
+/// The tool on its front, if any: (name, to-hit, damage).
+pub fn front_tool(m: &Mech) -> Option<(&'static str, i64, i64)> {
+    TOOLS.iter().find(|t| work_gear(m, t.1).any(|(loc, _)| loc == "Front")).map(|t| (t.0, t.2, t.3))
+}
+
+/// The tool this charge is made with: a person says so (a switch); the bots ram, which does more.
+fn tool_of(b: &Battle, u: UnitId) -> Option<(&'static str, i64, i64)> {
+    let chosen = b.units[u].side_name.as_deref().and_then(|n| b.player.unit(n)).and_then(|c| c.tool_strike) == Some(true);
+    front_tool(&b.units[u]).filter(|_| chosen)
+}
+
 fn ceil_div(a: i64, b: i64) -> i64 {
     -((-a).div_euclid(b))
 }
@@ -76,7 +101,8 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     let ttmm = target_tmm(&b.units[target]) + crate::mech_state::large_target_blow(&b.units[target]);
     let mode = b.units[attacker].move_mode.clone();
-    let tn = to_hit(b, attacker, &mode, target, a_hex, t_hex, ttmm);
+    let tool = tool_of(b, attacker);
+    let tn = to_hit(b, attacker, &mode, target, a_hex, t_hex, ttmm) + tool.map_or(0, |t| t.1);
     if tn > 12 {
         b.log(format!("  [Physical] {} aborts its charge (needs {}) (p.78).", a_name, tn));
         b.units[attacker].charging = None;
@@ -112,6 +138,8 @@ pub struct ChargeHit {
     pub t_label: String,
     /// the direction of the charge (attacker's hex -> target's hex)
     pub dir: i64,
+    /// made with a front tool: nobody is moved, and only the target can be thrown off its feet
+    pub tool: bool,
 }
 
 /// A charge's damage, both ways (p.78). Displacement waits until every physical attack of the phase has been made (Core
@@ -123,8 +151,19 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> Charg
     let t_hex = hex_geometry::parse_hex_label(&t_label).unwrap();
     let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
     let side = crate::attack_resolution::attack_side_on(b, target, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
+    if let Some((what, _, damage)) = tool_of(b, attacker) {
+        let name = |u: UnitId| b.units[u].side_name.clone().unwrap_or_default();
+        b.log(format!("    Charge with the {}: {} takes {} ({}) (TW pp.134-140).", what, name(target), damage, side));
+        let table = if b.units[target].prone { "standard" } else { "kick" };
+        b.event_actor(Some((attacker, "charge".to_string())));
+        ma::apply_groups(b, target, damage, table, &side, "Charge", false, None);
+        b.event_actor(None);
+        return ChargeHit { attacker, target, a_label, t_label, dir: combat::direction_facing(a_hex, t_hex).unwrap(), tool: true };
+    }
     let dealt = target_damage(&b.units[attacker], combat::fc_to_tmm(b.units[attacker].move_fc, false).unwrap());
-    let taken = attacker_damage(&b.units[target]);
+    // a bulldozer blade takes half of what a charge gives back (TW p.131)
+    let blade = work_gear(&b.units[attacker], "BULLDOZER").next().is_some();
+    let taken = attacker_damage(&b.units[target]) / if blade { 2 } else { 1 };
     let spikes = gear::use_spikes_in_charge(b, attacker);
     let bonus = gear::charge_spike_bonus(&b.units[attacker], spikes);
     let (a_name, t_name) = (b.units[attacker].side_name.clone().unwrap_or_default(), b.units[target].side_name.clone().unwrap_or_default());
@@ -155,7 +194,7 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> Charg
             crate::vehicle_crits::end_of_phase(b, u); // it counts at once
         }
     }
-    ChargeHit { attacker, target, a_label, t_label, dir: combat::direction_facing(a_hex, t_hex).unwrap() }
+    ChargeHit { attacker, target, a_label, t_label, dir: combat::direction_facing(a_hex, t_hex).unwrap(), tool: false }
 }
 
 /// A charge's displacement (pp.78, 113-115), once every physical attack of the phase has been made (p.76). Returns the
@@ -169,6 +208,12 @@ pub fn resolve_displacement(b: &mut Battle, h: &ChargeHit) -> Triggers {
     let mut triggers: Triggers = IndexMap::default();
     triggers.insert(a_name.clone(), vec![]);
     triggers.insert(t_name.clone(), vec![]);
+    if h.tool {
+        if !b.is_destroyed(target) && b.units[target].vehicle().is_none() {
+            triggers.get_mut(&t_name).unwrap().push(("charged".into(), CHARGE_PSR_MODIFIER));
+        }
+        return triggers;
+    }
     if !b.is_destroyed(attacker) {
         triggers.get_mut(&a_name).unwrap().push(("charged (attacker)".into(), CHARGE_PSR_MODIFIER));
     }

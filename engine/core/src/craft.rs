@@ -1,7 +1,7 @@
 //! Infantry with a second way of moving: battle armor, microlites and winged beasts that fly on VTOL MP (TW pp.54, 214; TO:AUE pp.106-108, 136), and suits
 //! with UMUs, SCUBA platoons and sea beasts that swim as submarines do (TW p.56; TO:AUE pp.106, 153). Everything else about them is in `infantry`.
 //!
-//! STUBS for every bot, and nothing for a person yet: a flyer stays in the air the whole battle, at the level that clears the map (`flight::ready`); a
+//! STUBS for every bot (a person picks a level or depth: types_choice.rs): a flyer stays in the air the whole battle, at the level that clears the map (`flight::ready`); a
 //! swimmer goes into the water when an enemy is in it and comes out when none is (`choose`).
 
 use crate::battle::{Battle, UnitId};

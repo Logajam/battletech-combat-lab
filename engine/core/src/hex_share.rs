@@ -33,7 +33,7 @@ fn levels(b: &Battle, u: UnitId, label: &str, moving: bool) -> std::ops::Range<i
     let m = &b.units[u];
     let tall = m.height().levels.max(1);
     if moving {
-        if let Some(c) = m.infantry().and_then(|d| d.craft).filter(|c| c.on) {
+        if let Some(c) = m.craft().filter(|c| c.on) {
             let base = if c.water { crate::los::Rides::Sunk(c.plan).base(&b.board.hexes[label]) } else { c.plan };
             return base..base + tall;
         }

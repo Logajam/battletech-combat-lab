@@ -64,6 +64,8 @@ pub struct DeclaredAttack {
     /// the target's AMS / APDS engaging this hit: items of the TARGET's arena
     pub ams: Option<ItemId>,
     pub apds: Option<ItemId>,
+    /// what a battle armor squad's APDS takes off this flight's cluster roll, 0: none (ams.rs `screen`)
+    pub screen: i64,
     pub fire: Option<ShotPlan>,
     pub pod_value: f64,
 }
@@ -111,7 +113,9 @@ pub fn target_side_part(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
 pub fn target_tmm(m: &Mech) -> i64 {
     let stuck = (if hazards::is_stuck(m) { hazards::STUCK_TO_HIT } else { 0 }) + target_size_modifier(m);
     let moved = combat::fc_to_tmm(m.move_fc, m.move_mode == "Jump").unwrap() + if crate::vehicle_move::skidded(m) { 2 } else { 0 };
-    moved + if is_immobile(m) { IMMOBILE_TMM } else { 0 } + stuck
+    // a glider in the air is as hard to hit as anything airborne (IO p.99)
+    let glides = i64::from(m.proto().is_some_and(|d| d.glider.is_some_and(|c| c.aloft().is_some())));
+    moved + if is_immobile(m) { IMMOBILE_TMM } else { 0 } + stuck + glides
 }
 
 pub fn side_by_relative_hexside(r: i64) -> &'static str {
@@ -508,6 +512,9 @@ impl Adjuster {
         );
         put("infantry against battle armor", self.size_relief);
         put("grappled by a chain whip", self.grapple);
+        if b.units[a].infantry().is_some() {
+            put("pop-up mine: its own number", crate::infantry_fire::mine_number(&b.units[a], w));
+        }
         let wm = weapon_rules::weapon_tn_modifier(b, a, w, bracket);
         if wm != 0 {
             let label = format!("{}'s own modifier", b.units[a].items[w].name);
@@ -721,7 +728,8 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
         }
         let br = weapon_selection::range_bracket(b, attacker, w, distance);
         let area_fix = if at_hex && wp::is_art_cannon(b, attacker, w) { -IMMOBILE_TMM } else { 0 };
-        tns.push((w, pre_tn + rm.unwrap() + adjust.adjust(b, w, br, None) + area_fix));
+        let n = pre_tn + rm.unwrap() + adjust.adjust(b, w, br, None) + area_fix;
+        tns.push((w, crate::infantry_fire::flat_number(&b.units[attacker], w).unwrap_or(n)));
     }
     Some((tns, distance, cond_note))
 }
@@ -976,13 +984,13 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
             let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
             let n_hex = hex_geometry::parse_hex_label(b.units[nem].hex.as_deref().unwrap()).unwrap();
             let side = attack_side_on(b, nem, a_hex, n_hex, facing, standing(), standing()).to_string();
-            let redirected = DeclaredAttack { target: nem, side, cover: Cover::No, ams: None, apds: None, aimed_at: None, ..attack.clone() };
+            let redirected = DeclaredAttack { target: nem, side, cover: Cover::No, ams: None, apds: None, screen: 0, aimed_at: None, ..attack.clone() };
             resolve_one_attack(b, attacker, nem, &redirected);
             return;
         }
     }
     crate::infantry_fire::new_attack(b, target);
-    if crate::infantry_fire::gun(&b.units[attacker], w).is_some() {
+    if crate::infantry_fire::gun(&b.units[attacker], w).is_some() && !wp::is_arrow(b, attacker, w) {
         crate::infantry_fire::volley(b, attacker, target, attack);
         return;
     }
@@ -1022,6 +1030,7 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
         // the rest of the hex and the hexes next to it, friend or foe (pp.182-183; artillery.rs)
         let (from, at) = (hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap(), hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap());
         let splash = wp::splash(b, attacker, w);
+        crate::artillery::wide_blast(b, attacker, w);
         crate::artillery::area_strike(b, attacker, from, at, dmg, splash, Some(target));
         return;
     }
@@ -1051,6 +1060,7 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
     let dtype = damage_type_for(b, attacker, w);
     let dtype = if plan.munition() == "ax" { DamageType::Acid } else { dtype };
     let engaged: Vec<ItemId> = [attack.ams, attack.apds].into_iter().flatten().collect();
+    let screened = i64::from(attack.screen != 0);
     let tgt_name = |b: &Battle, i: ItemId| b.units[target].items[i].name.clone();
     // a chaff cloud over the target engages the hit as one more anti-missile system (TO:AUE p.111)
     let chaff = crate::chaff::engages(b, attacker, w, target);
@@ -1061,6 +1071,16 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
             return;
         }
         b.log(format!("    {} hit - the chaff cloud rolls 1D6 {}: the missile gets through.", wname, die));
+    }
+    if screened > 0 && engaged.is_empty() && col.is_none() {
+        // a single missile past a squad's APDS: destroyed on 4+ in its own hex, a point harder at 1-2 hexes and two at 3 (IO p.92)
+        let die = b.pick_number(6);
+        let need = crate::ams::SINGLE_MISSILE_KILL + if attack.screen <= -4 { 0 } else if attack.screen >= -1 { 2 } else { 1 };
+        if die >= need {
+            b.log(format!("    {} hit - a battle armor APDS rolls 1D6 {}: missile destroyed, no damage (IO p.92).", wname, die));
+            return;
+        }
+        b.log(format!("    {} hit - a battle armor APDS rolls 1D6 {}: the missile gets through.", wname, die));
     }
     if !engaged.is_empty() && col.is_none() {
         for system in &engaged {
@@ -1092,7 +1112,10 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
     if chaff {
         names.push("chaff cloud".to_string());
     }
-    let n_engaged = engaged.len() as i64 + chaff as i64;
+    if screened > 0 {
+        names.push("battle armor APDS".to_string());
+    }
+    let n_engaged = engaged.len() as i64 + chaff as i64 + screened;
     let mut swarm_attacking: Option<i64> = None;
     let names = names.join(" + ");
     let hits: i64;
@@ -1115,7 +1138,7 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
         b.log(format!("    {} hit: swarm, cluster roll {} on the {}-column -> {} attack this target; {} engages: result {} on the {}-column -> {} connect ({} dmg).", wname, raw, col, attacking, names, result, attacking, hits, hits * per));
     } else if n_engaged > 0 {
         let raw = b.roll_2d6();
-        modi += crate::ams::CLUSTER_MODIFIER * n_engaged;
+        modi += crate::ams::CLUSTER_MODIFIER * (n_engaged - screened) + attack.screen;
         if raw + modi < 2 {
             b.log(format!("    {} hit: cluster roll {} {:+} (AMS {}){} = {} - below 2, every missile destroyed, no damage.", wname, raw, modi, names, note, raw + modi));
             return;
@@ -1372,6 +1395,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         resolve_area(b, target, dmg, &attack.side, attack.cover);
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
+        crate::artillery::wide_blast(b, attacker, w);
         crate::artillery::area_strike(b, attacker, from, (tx, ty), dmg, splash, Some(target));
         return;
     }
@@ -1410,6 +1434,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
         b.blast_aim((tx, ty));
+        crate::artillery::wide_blast(b, attacker, w);
         crate::artillery::area_strike(b, attacker, from, impact, dmg, splash, None);
     }
 }
@@ -1782,6 +1807,8 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     unavailable.extend(ammo::unavailable_weapons(&b.units[attacker]));
     let t_label = b.units[target].hex.clone().unwrap();
     unavailable.extend(crate::infantry_fire::barred(b, attacker, &t_label));
+    unavailable.extend(crate::infantry_fire::mines_barred(b, attacker, target));
+    unavailable.extend(crate::infantry_fire::bombs_barred(b, attacker, target));
     if b.units[target].infantry().is_some() {
         unavailable.extend(crate::infantry_fire::pods(&b.units[attacker])); // Narc pods do nothing to infantry (TW p.139)
     }
@@ -2222,11 +2249,15 @@ pub fn finish_declaration(
             extra -= ctx.cover;
             w_aim = None;
         }
-        let mut tn = ctx.pre_tn + range_mod + extra;
+        let flat = crate::infantry_fire::flat_number(&b.units[attacker], w);
+        let mut tn = flat.unwrap_or(ctx.pre_tn + range_mod + extra);
         // the number in its named items (tn_parts.rs): base items, the range band and a minimum-range penalty, the weapon's own changes, the round's own
         let (tn_text, tn_closed) = {
             use crate::tn_parts as tp;
-            if plan.kind == "homing" {
+            if let Some(n) = flat {
+                let p = vec![("bomb drop: Gunnery Skill alone".to_string(), n)];
+                (tp::text(&p), p)
+            } else if plan.kind == "homing" {
                 let p = vec![("homing missile: flat number".to_string(), wp::HOMING_TN)];
                 (tp::text(&p), p)
             } else {
@@ -2358,6 +2389,7 @@ pub fn finish_declaration(
             cover: if ctx.kick_ids.contains(&w) { Cover::Kick } else if ctx.cover > 0 { Cover::Partial } else { Cover::No },
             ams: None,
             apds: None,
+            screen: 0,
             fire: Some(plan),
             pod_value: ctx.pod_values.get(&w).copied().unwrap_or(0.0),
         });
@@ -2700,7 +2732,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             // puts them under that attack's roll. A known change from the answer key (its test `stage6_battles.rs` was removed 2026-11-24).
             let homing_miss = !attack.hit && attack.fire.as_ref().is_some_and(|f| f.kind == "homing");
             let area_miss = !attack.hit && (attack.fire.as_ref().is_some_and(|f| f.kind == "artillery") || wp::is_art_cannon(b, attacker, w));
-            if attack.hit || homing_miss || area_miss {
+            let bomb = crate::infantry_fire::is_bomb(&b.units[attacker], w);
+            if attack.hit || homing_miss || area_miss || bomb {
                 let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
                 b.log(format!("  [Resolve] {} -> {}: {}", a_name, tname, wname));
             }
@@ -2749,6 +2782,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                     let turn = b.units[attacker].turn_number;
                     adv::taser_hit(b, attacker, target, turn);
                 }
+            } else if bomb {
+                crate::infantry_fire::drop_bomb(b, attacker, w, false);
             } else if attack.fire.as_ref().is_some_and(|f| f.kind == "homing") {
                 b.log(format!("    {} homing missile misses (rolled {}): it strikes {}'s hex for {} area-effect damage (p.190).", wname, attack.roll, tname, wp::HOMING_AE));
                 resolve_area(b, target, wp::HOMING_AE, &attack.side, attack.cover);

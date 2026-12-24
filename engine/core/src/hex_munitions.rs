@@ -21,6 +21,7 @@
 //   Clearing minefields by artillery or a 15-damage missile (p.156): `clear_by_blast`. NOT BUILT: popup emplacements; infantry / hover / VTOL
 //     (which never trigger them; the engine has only 'Mechs).
 use crate::battle::{Battle, UnitId};
+use crate::attack_resolution as ar;
 use crate::hex_geometry;
 use crate::mech_state::DamageType;
 
@@ -40,6 +41,10 @@ pub struct Minefield {
     pub owner: String,
     /// damage groupings left (1-6)
     pub clusters: i64,
+    /// "conventional", "command", "active" or "vibrabomb_<tons>" (mine_dispenser.rs; TO:AR pp.175-178)
+    pub kind: String,
+    /// a command-detonated field: the turn from which it may be set off
+    pub armed: i64,
 }
 
 impl Minefield {
@@ -122,16 +127,23 @@ pub fn inferno_iv(b: &mut Battle, impact: (i64, i64)) {
     }
 }
 
-/// Add a minefield of `clusters` groupings for `owner` in `label`, joining the owner's field already there (p.193).
+/// Add a conventional minefield of `clusters` groupings for `owner` in `label`.
 pub fn lay_minefield(b: &mut Battle, label: &str, owner: &str, clusters: i64) {
-    if let Some(m) = b.minefields.iter_mut().find(|m| m.hex == label && m.owner == owner) {
+    lay_field(b, label, owner, clusters, crate::mine_dispenser::CONVENTIONAL, 0);
+}
+
+/// Add a minefield of one kind, joining the owner's field of that kind already there (p.193).
+pub fn lay_field(b: &mut Battle, label: &str, owner: &str, clusters: i64, kind: &str, armed: i64) {
+    let word = crate::mine_dispenser::words(kind);
+    if let Some(m) = b.minefields.iter_mut().find(|m| m.hex == label && m.owner == owner && m.kind == kind) {
         m.clusters = (m.clusters + clusters).min(MINE_MAX_CLUSTERS);
+        m.armed = m.armed.max(armed);
         let (c, d) = (m.clusters, m.density());
-        b.log(format!("      The minefield at {} grows to {} damage groupings ({} density; pp.156, 193).", label, c, d));
+        b.log(format!("      The {} minefield at {} grows to {} damage groupings ({} density; pp.156, 193).", word, label, c, d));
     } else {
-        let m = Minefield { hex: label.to_string(), owner: owner.to_string(), clusters: clusters.min(MINE_MAX_CLUSTERS) };
+        let m = Minefield { hex: label.to_string(), owner: owner.to_string(), clusters: clusters.min(MINE_MAX_CLUSTERS), kind: kind.to_string(), armed };
         let d = m.density();
-        b.log(format!("      A {} minefield ({} damage groupings) is laid in {} (pp.156, 193).", d, m.clusters, label));
+        b.log(format!("      A {} {} minefield ({} damage groupings) is laid in {} (pp.156, 193).", d, word, m.clusters, label));
         b.minefields.push(m);
     }
 }
@@ -141,18 +153,38 @@ pub fn thunder_missile_clusters(class: i64) -> i64 {
     if class >= 20 { 4 } else if class >= 10 { 2 } else { 0 }
 }
 
-/// A unit has entered `label` on the ground (or ended a jump there): every minefield in it attacks (p.156).
+/// A unit has entered `label` on the ground (or ended a jump there): the minefields that answer to that attack (Core p.156; TO:AR pp.175-178).
+/// The field `i` goes off under `u`, who was working on it.
+pub fn set_off(b: &mut Battle, u: UnitId, i: usize) {
+    let (groups, label) = (b.minefields[i].clusters, b.minefields[i].hex.clone());
+    b.ev("BLAST").unit(u).sub("mine").what(&label).n(0).emit(b);
+    for _ in 0..groups {
+        crate::infantry_fire::struck(b, u, MINE_GROUP_DAMAGE, DamageType::AreaEffect, "", false);
+    }
+}
+
 pub fn trigger(b: &mut Battle, u: UnitId, label: &str) {
-    let ids: Vec<usize> = b.minefields.iter().enumerate().filter(|(_, m)| m.hex == label).map(|(i, _)| i).collect();
+    if b.minefields.is_empty() {
+        return;
+    }
+    conventional(b, u, label);
+    active(b, u, label);
+    vibrabombs(b, u, label);
+    enemy_detonates(b, u, label);
+    b.minefields.retain(|m| m.clusters > 0);
+}
+
+fn conventional(b: &mut Battle, u: UnitId, label: &str) {
+    let ids: Vec<usize> = b.minefields.iter().enumerate().filter(|(_, m)| m.hex == label && m.kind == crate::mine_dispenser::CONVENTIONAL && m.clusters > 0).map(|(i, _)| i).collect();
     if ids.is_empty() {
         return;
     }
     let name = b.units[u].side_name.clone().unwrap_or_default();
+    // minesweeping engineers never set a conventional field off by walking in (TO:AR p.175)
     if b.units[u].infantry().is_some() || b.units[u].vehicle().is_some_and(|v| !v.motive.sets_off_mines()) {
         b.log(format!("    {} passes over the minefield at {} without setting it off (Core p.156).", name, label));
         return;
     }
-    let mut spent: Vec<usize> = Vec::new();
     for i in ids {
         if b.is_destroyed(u) {
             break;
@@ -187,13 +219,144 @@ pub fn trigger(b: &mut Battle, u: UnitId, label: &str) {
         }
         b.minefields[i].clusters -= 1;
         if b.minefields[i].clusters <= 0 {
-            spent.push(i);
+            b.log(format!("      {}'s minefield at {} is used up.", owner, label));
         }
     }
-    spent.sort_unstable_by(|a, b| b.cmp(a));
-    for i in spent {
-        let m = b.minefields.remove(i);
-        b.log(format!("      {}'s minefield at {} is used up.", m.owner, m.hex));
+}
+
+/// An explosion of field `i`: `points` to a unit, its density dropping a level (TO:AR p.176, the depletion option).
+fn hurt(b: &mut Battle, t: UnitId, points: i64) {
+    if points > 0 && !b.is_destroyed(t) {
+        ar::resolve_area(b, t, points, "front", ar::Cover::No);
+    }
+}
+
+/// The units on the ground in `label`, and `u` when that is where it is arriving.
+fn in_hex(b: &mut Battle, label: &str, u: Option<UnitId>) -> Vec<UnitId> {
+    let here: Vec<UnitId> = (0..b.units.len()).filter(|&t| b.units[t].airborne().is_none() && (b.units[t].hex.as_deref() == Some(label) || Some(t) == u)).collect();
+    here.into_iter().filter(|&t| !b.is_destroyed(t) && !crate::carriers::aboard(b, t)).collect()
+}
+
+fn spend(b: &mut Battle, i: usize) {
+    b.minefields[i].clusters -= 1;
+    b.mine_hit = true;
+    let hex = b.minefields[i].hex.clone();
+    b.log(format!("      The explosion leaves {} damage groupings in {} (TO:AR p.176).", b.minefields[i].clusters, hex));
+}
+
+/// Active mines go off only under ground units that jump over them or into them, on 9+ (-1 for infantry; TO:AR pp.175, 177-178).
+fn active(b: &mut Battle, u: UnitId, label: &str) {
+    if b.units[u].move_mode != "Jump" {
+        return;
+    }
+    let mut over = vec![label.to_string()];
+    let xy = |s: &str| hex_geometry::parse_hex_label(s).ok();
+    if let (Some(a), Some(z)) = (b.chaff.starts.get(&u).and_then(|s| xy(s)), xy(label)) {
+        over = crate::los::hex_line(a, z).iter().filter_map(|step| step.first()).skip(1).filter_map(|h| xy_label(hex_geometry::ground(*h))).collect();
+    }
+    let ids: Vec<usize> = (0..b.minefields.len()).filter(|&i| b.minefields[i].kind == "active" && b.minefields[i].clusters > 0 && over.contains(&b.minefields[i].hex)).collect();
+    for i in ids {
+        if b.is_destroyed(u) {
+            break;
+        }
+        let roll = b.roll_2d6() - i64::from(b.units[u].infantry().is_some());
+        let (at, points, name) = (b.minefields[i].hex.clone(), b.minefields[i].clusters * MINE_GROUP_DAMAGE, b.units[u].side_name.clone().unwrap_or_default());
+        if roll < 9 {
+            b.log(format!("    {} jumps over the active mines at {}: needs 9, rolled {} (TO:AR p.177).", name, at, roll));
+            continue;
+        }
+        b.log(format!("    {} jumps over the active mines at {}: needs 9, rolled {} - they go off for {} damage (TO:AR p.177).", name, at, roll, points));
+        b.ev("BLAST").unit(u).sub("mine").what(&at).n(0).emit(b);
+        hurt(b, u, points);
+        spend(b, i);
+    }
+}
+
+/// A vibrabomb goes off by itself under a 'Mech heavy enough: from a hex farther for each full 10 tons over its setting; it hurts what is in its
+/// own hex (TO:AR p.177).
+fn vibrabombs(b: &mut Battle, u: UnitId, label: &str) {
+    if b.units[u].infantry().is_some() || b.units[u].vehicle().is_some() || b.units[u].proto().is_some() {
+        return;
+    }
+    let Some(here) = hex_geometry::parse_hex_label(label).ok() else { return };
+    let mass = b.units[u].mass.unwrap_or(0);
+    let ids: Vec<usize> = (0..b.minefields.len())
+        .filter(|&i| {
+            let f = &b.minefields[i];
+            let Some(set) = f.kind.strip_prefix("vibrabomb_").and_then(|t| t.parse::<i64>().ok()) else { return false };
+            let reach = (mass - set).max(0) / 10;
+            f.clusters > 0 && mass > set - 10 && hex_geometry::parse_hex_label(&f.hex).is_ok_and(|x| crate::los::hex_distance(x, here) <= reach)
+        })
+        .collect();
+    for i in ids {
+        let (at, points) = (b.minefields[i].hex.clone(), b.minefields[i].clusters * MINE_GROUP_DAMAGE);
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        b.log(format!("    {} ({} t) sets off the vibrabombs at {}: {} damage to everything in that hex (TO:AR p.177).", name, mass, at, points));
+        b.ev("BLAST").unit(u).sub("mine").what(&at).n(0).emit(b);
+        for t in in_hex(b, &at, (at == label).then_some(u)) {
+            hurt(b, t, points);
+        }
+        spend(b, i);
+    }
+}
+
+/// Has a person the say over this team's command-detonated mines?
+fn persons(b: &Battle, team: &str) -> bool {
+    b.units.iter().any(|m| m.team.as_deref() == Some(team) && m.side_name.as_deref().is_some_and(|n| b.player.is_player(n)))
+}
+
+/// The armed command-detonated fields of `team` that may be set off now: a unit of another team is in the hex and one of `team`'s sees it (TO:AR p.177).
+pub fn may_detonate(b: &mut Battle, team: &str, turn: i64, arriving: Option<(UnitId, &str)>) -> Vec<String> {
+    let mut out = Vec::new();
+    for i in 0..b.minefields.len() {
+        let f = b.minefields[i].clone();
+        if f.kind != "command" || f.owner != team || turn < f.armed || f.clusters <= 0 {
+            continue;
+        }
+        let here = arriving.filter(|a| a.1 == f.hex).map(|a| a.0);
+        let enemies: Vec<UnitId> = in_hex(b, &f.hex, here).into_iter().filter(|&t| b.units[t].team.as_deref() != Some(team)).collect();
+        let friends: Vec<UnitId> = (0..b.units.len()).filter(|&t| b.units[t].team.as_deref() == Some(team) && !b.is_destroyed(t) && b.units[t].hex.is_some()).collect();
+        let seen = enemies.iter().any(|_| friends.iter().any(|&s| sees(b, s, &f.hex)));
+        if seen && !out.contains(&f.hex) {
+            out.push(f.hex);
+        }
+    }
+    out
+}
+
+/// Can `u` see into hex `label`?
+fn sees(b: &Battle, u: UnitId, label: &str) -> bool {
+    let xy = |s: &str| hex_geometry::parse_hex_label(s).ok();
+    let (Some(a), Some(z)) = (b.units[u].hex.as_deref().and_then(xy), xy(label)) else { return false };
+    a == z || crate::los::trace_los_to_hex(a, z, &b.board, ar::los_height(&b.units[u])).is_ok_and(|t| t.result.los)
+}
+
+/// Set off `team`'s command-detonated mines at `label`: the density to everything in the hex, half to everything around it (TO:AR p.177).
+pub fn detonate(b: &mut Battle, team: &str, label: &str, arriving: Option<UnitId>) {
+    let Some(i) = (0..b.minefields.len()).find(|&i| b.minefields[i].hex == label && b.minefields[i].owner == team && b.minefields[i].kind == "command" && b.minefields[i].clusters > 0) else { return };
+    let points = b.minefields[i].clusters * MINE_GROUP_DAMAGE;
+    b.log(format!("    {} sets off its command-detonated mines at {}: {} damage there, {} in the hexes around it (TO:AR p.177).", team, label, points, points / 2));
+    let Ok(centre) = hex_geometry::parse_hex_label(label) else { return };
+    for l in hex_and_ring(b, centre) {
+        for t in in_hex(b, &l, (l == label).then_some(arriving).flatten()) {
+            hurt(b, t, if l == label { points } else { points / 2 });
+        }
+    }
+    spend(b, i);
+    b.minefields.retain(|m| m.clusters > 0);
+}
+
+/// A bot sets its command-detonated mines off as an enemy walks in, unless one of its own would be caught. A person is asked in the Devices step.
+fn enemy_detonates(b: &mut Battle, u: UnitId, label: &str) {
+    let team = b.units[u].team.clone().unwrap_or_default();
+    let owners: Vec<String> = b.minefields.iter().filter(|m| m.hex == label && m.kind == "command" && m.owner != team && !persons(b, &m.owner)).map(|m| m.owner.clone()).collect();
+    let Ok(centre) = hex_geometry::parse_hex_label(label) else { return };
+    for owner in owners {
+        let turn = b.units[u].turn_number;
+        let friend_near = hex_and_ring(b, centre).iter().any(|l| in_hex(b, l, None).into_iter().any(|t| b.units[t].team.as_deref() == Some(owner.as_str())));
+        if !friend_near && may_detonate(b, &owner, turn, Some((u, label))).iter().any(|h| h == label) {
+            detonate(b, &owner, label, Some(u));
+        }
     }
 }
 

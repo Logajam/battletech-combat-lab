@@ -168,7 +168,7 @@ pub fn walk_mp(m: &Mech) -> Option<i64> {
 
 fn own_cruise(m: &Mech) -> i64 {
     let shields_and_armor = i64::from(m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0));
-    (cruise(m) - shields_and_armor - m.heat_mp_penalty - m.imp_mp.unwrap_or(0) - i64::from(m.bola_hit_turn.is_some()) - i64::from(m.ridden == Some(true))).max(0)
+    crate::mech_state::hauled(m, (cruise(m) - shields_and_armor - m.heat_mp_penalty - m.imp_mp.unwrap_or(0) - i64::from(m.bola_hit_turn.is_some()) - i64::from(m.ridden == Some(true))).max(0))
 }
 
 /// Its Running or Flank MP, the same way.

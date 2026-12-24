@@ -68,7 +68,7 @@ The cause most of them share: a rule written for 'Mechs against 'Mechs was reuse
 |---|---|---|---|
 | A-Pods, B-Pods | 130 | RULED (plan 6k) | `pods.rs` |
 | Anti-missile systems, probes, ECM, C3, Artemis, targeting computers | 129-143 | CORE; on vehicles OK | `electronics.rs` |
-| Bulldozer (halves a charge from the front), backhoe, combine, saws, drills, pile driver, dumper, hoists, bridge layer, wrecking ball as weapons of a vehicle | 130-143 | GAP: carried without effect | |
+| Bulldozer (halves a charge from the front), backhoe, combine, saws, drills, pile driver, dumper, hoists, bridge layer, wrecking ball as weapons of a vehicle | 130-143 | OK for the bulldozer's charge and a front-mounted saw, drill, rock cutter or pile driver; the rest GAP (C6b) | `charge.rs`, `vehicle_crits.rs` |
 | CASE on vehicles | 133 | OK | `vehicle_crits.rs` |
 | Machine gun arrays; a ProtoMech's fires into its front arc only | 137 | GAP for that arc | |
 | MASC, superchargers on vehicles | 137 | OK | `equipment_systems.rs` |
@@ -134,9 +134,9 @@ The cause most of them share: a rule written for 'Mechs against 'Mechs was reuse
 | A swarm in water | 222 | FIXED | `anti_mech.rs` |
 | Hits on a swarmed unit | 222-223 | OK | `anti_mech.rs` |
 | Carriers: getting on and off, by VTOL, who dies with it | 223-226 | OK; what a ship charges, dumped ammunition: GAP | `carriers.rs` |
-| Mechanized battle armor: places, damage, falls | 226-228 | OK; the carrier entering a building: OUT | `carriers.rs` |
+| Mechanized battle armor: places, damage, falls | 226-228 | OK; a carrier walking into a building knocks riders off: OK (p.227) | `carriers.rs` |
 | Probe, ECM, camouflage, improved sensors, magnetic clamps, Narc, squad support weapon, light TAG, fire resistance | 228-229 | OK | `infantry.rs`, `electronics.rs` |
-| Bomb rack, pop-up mines, inferno and multi-purpose missiles | 228-229 | GAP | |
+| Bomb rack, pop-up mines, inferno and multi-purpose missiles | 228-229 | OK for the bomb rack and pop-up mines; suits loading inferno or multi-purpose missiles: GAP (C6d) | `infantry_fire.rs` |
 
 ## ProtoMechs (pp.184-187)
 

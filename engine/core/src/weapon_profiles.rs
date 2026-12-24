@@ -126,27 +126,61 @@ pub fn artillery_kind(b: &mut Battle, u: UnitId, w: ItemId) -> Option<&'static s
     canon(b, u, w).artillery
 }
 
-/// `artillery_kind` from the canonical name.
+/// `artillery_kind` from the canonical name. Besides the Arrow IV family: the Long Tom, the four cruise missiles and the battle armor tube gun
+/// (TO:AR pp.149-152; TO:AUE pp.96-97).
 pub fn artillery_of(n: &str) -> Option<&'static str> {
     if n.contains("ARROWIV") {
         return Some("ARROWIV");
     }
-    [("SNIPER", "SNIPERARTILLERY"), ("THUMPER", "THUMPERARTILLERY")].into_iter().find(|(k, long)| n.ends_with(k) || n.ends_with(long)).map(|(k, _)| k)
+    if n.contains("TUBEARTILLERY") && !n.ends_with("AMMO") {
+        return Some("BATUBE");
+    }
+    [("SNIPER", "SNIPER"), ("SNIPER", "SNIPERARTILLERY"), ("THUMPER", "THUMPER"), ("THUMPER", "THUMPERARTILLERY"), ("LONGTOM", "LONGTOM"), ("LONGTOM", "LONGTOMARTILLERY"),
+     ("CM50", "CRUISEMISSILE50"), ("CM70", "CRUISEMISSILE70"), ("CM90", "CRUISEMISSILE90"), ("CM120", "CRUISEMISSILE120")]
+        .into_iter().find(|(_, end)| n.ends_with(end)).map(|(k, _)| k)
 }
 
-/// The artillery kind and its (damage, splash) read without changing the battle (the detail sheet's weapon list); None for any other weapon.
+/// The artillery (damage, splash) read without changing the battle (the detail sheet's weapon list); None for any other weapon.
 pub fn artillery_numbers(b: &Battle, u: UnitId, w: ItemId) -> Option<(i64, i64)> {
     let item = &b.units[u].items[w];
     let n: String = match &item.canonical {
         Some(c) => c.to_string(),
         None => crate::weapon_rules::norm(&b.db.lookup_equipment(&item.name).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| item.name.clone())).to_string(),
     };
-    let kind = if n.contains("ARROWIV") {
-        "ARROWIV"
-    } else {
-        [("SNIPER", "SNIPERARTILLERY"), ("THUMPER", "THUMPERARTILLERY")].into_iter().find(|(k, long)| n.ends_with(k) || n.ends_with(long)).map(|(k, _)| k)?
-    };
-    Some(artillery_profile(kind))
+    artillery_of(&n).map(|k| scaled(b, u, w, k))
+}
+
+/// A cruise missile: a distant shot only, never a direct or close one (TO:AR p.153).
+pub fn is_cruise(kind: &str) -> bool {
+    kind.starts_with("CM")
+}
+
+/// What each artillery piece adds to the target number over the Arrow IV's: a cruise missile is rolled on the indirect artillery's +7 (TO:AR p.150).
+pub fn artillery_extra_tn(kind: &str) -> i64 {
+    if is_cruise(kind) { 3 } else { 0 }
+}
+
+/// Damage two, three... hexes from where the shell lands (TO:AR p.152).
+pub fn far_rings(kind: &str) -> &'static [i64] {
+    match kind {
+        "LONGTOM" => &[5],
+        "CM70" => &[20],
+        "CM90" => &[40, 15],
+        "CM120" => &[70, 45, 20],
+        _ => &[],
+    }
+}
+
+/// The farthest a distant shot of this piece goes. Only the battle armor tube gun's two mapsheets are within reach of a board (TO:AUE p.96).
+pub fn distant_reach(kind: &str) -> i64 {
+    if kind == "BATUBE" { 34 } else { crate::artillery::DISTANT_REACH }
+}
+
+/// The battle armor tube gun is fired by the squad: its damage for each suit firing (TO:AUE p.96).
+fn scaled(b: &Battle, u: UnitId, w: ItemId, kind: &str) -> (i64, i64) {
+    let (damage, splash) = artillery_profile(kind);
+    let guns = if kind == "BATUBE" { crate::infantry_fire::gun(&b.units[u], w).map_or(1, |g| crate::infantry::firing(&b.units[u], g)) } else { 1 };
+    (damage * guns, splash * guns)
 }
 
 pub fn is_arrow(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
@@ -158,12 +192,19 @@ fn artillery_profile(kind: &str) -> (i64, i64) {
         "ARROWIV" => (ARROW_DAMAGE, ARROW_SPLASH),
         "SNIPER" => (20, 10),
         "THUMPER" => (15, 5),
+        "LONGTOM" => (25, 15),
+        "CM50" => (50, 25),
+        "CM70" => (70, 45),
+        "CM90" => (90, 65),
+        "CM120" => (120, 95),
+        "BATUBE" => (3, 1),
         other => panic!("KeyError: {}", other),
     }
 }
 
 pub fn arrow_damage(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
-    artillery_profile(artillery_kind(b, u, w).expect("an arrow weapon")).0
+    let kind = artillery_kind(b, u, w).expect("an arrow weapon");
+    scaled(b, u, w, kind).0
 }
 
 /// A round that homes on a TAG-designated target: Arrow IV homing (Core p.190) and Copperhead shells (TO:AUE p.167: "function as Arrow IV homing missiles",
@@ -188,7 +229,7 @@ pub fn is_art_cannon(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 /// Damage to the hexes next to where an area-effect shell lands.
 pub fn splash(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
     if let Some(k) = artillery_kind(b, u, w) {
-        return artillery_profile(k).1;
+        return scaled(b, u, w, k).1;
     }
     if canonical_name(b, u, w).contains("LONGTOMCANNON") {
         10

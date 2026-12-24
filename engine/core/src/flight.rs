@@ -39,7 +39,7 @@ pub fn ready(board: &Board, units: &mut [crate::mech_state::Mech]) {
     for m in units.iter_mut().filter(|m| m.shift.is_some()) {
         crate::airmech::ready(board, m);
     }
-    let flies = |m: &crate::mech_state::Mech| m.infantry().is_some_and(|d| d.craft.is_some_and(|c| !c.water && c.at.is_none()));
+    let flies = |m: &crate::mech_state::Mech| m.craft().is_some_and(|c| !c.water && c.at.is_none());
     if !units.iter().any(|m| flies(m) || m.vehicle().is_some_and(|v| v.flight.is_some_and(|f| f.plan.is_none()))) {
         return;
     }
@@ -47,7 +47,7 @@ pub fn ready(board: &Board, units: &mut [crate::mech_state::Mech]) {
     let level = cruising_level(board, body);
     for m in units {
         if flies(m) {
-            let c = m.infantry_mut().unwrap().craft.as_mut().unwrap();
+            let c = m.craft_mut().unwrap();
             (c.at, c.plan) = (Some(level), level);
             continue;
         }

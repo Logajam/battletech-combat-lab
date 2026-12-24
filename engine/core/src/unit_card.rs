@@ -107,9 +107,11 @@ pub fn state(b: &Battle, u: UnitId) -> Option<Value> {
         out["men"] = json!(crate::infantry::alive(m));
         if let Some((host, _)) = d.swarming {
             out["host"] = json!([host, "swarm"]);
-        } else if let Some(a) = d.aboard {
-            out["host"] = json!([a.carrier, if a.outside { "rides" } else { "inside" }]);
         }
+    }
+    // (infantry, and a ProtoMech clamped on)
+    if let Some(a) = crate::carriers::of(m) {
+        out["host"] = json!([a.carrier, if a.outside { "rides" } else { "inside" }]);
     }
     if m.proto().is_some() {
         if crate::mech_state::is_immobile(m) {

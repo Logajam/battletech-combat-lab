@@ -568,7 +568,8 @@ async function openUnitConfig(ti, ui) {
     precision: "Precision", caseless: "Caseless", ax: "Acid (AX)", flak: "Flak", smoke: "Smoke IV", inferno_iv: "Inferno IV", thunder: "Thunder",
     heat_seeking: "Heat-seeking", ftl: "Follow-the-leader", arad: "Anti-radiation", tandem: "Tandem-charge", swarm: "Swarm", swarm_i: "Swarm-I",
     magnetic_pulse: "Magnetic pulse", incendiary: "Incendiary", mine_clearance: "Mine clearance", airburst: "Airburst", copperhead: "Copperhead",
-    bola: "Bola pod", er: "Extended-range (ER)", he: "High-explosive (HE)", imp: "IMP", iiw: "IIW", conventional: "Conventional mines" };
+    bola: "Bola pod", er: "Extended-range (ER)", he: "High-explosive (HE)", imp: "IMP", iiw: "IIW", conventional: "Conventional mines", command: "Command-detonated mines", active: "Active mines" };
+  for (let t = 20; t <= 100; t += 10) label["vibrabomb_" + t] = `Vibrabomb mines, ${t} t`;
   // a Narc / iNarc launcher's bin carries pods, not missiles: its "homing" is the Narc beacon pod (Core pp.193-194), not the Arrow IV
   // homing round, so pod bins get pod names (Daniel, 2026-12-12: "With TAG" was wrong on a Narc pod and redundant elsewhere; the TAG
   // tooltips went with the other descriptions, 2026-12-15)

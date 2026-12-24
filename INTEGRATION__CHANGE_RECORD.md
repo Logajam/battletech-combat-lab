@@ -1,3 +1,7 @@
+## CR-TRAILER-HOWTO (2026-12-24) REVIEW PENDING (higher-level model)
+The owner: "Write a detailed howto and store it in the private repo." Document only, no code: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` (private folder). It covers splitting one battle into 50, measured
+game lengths, the drawing, the clock, the ending and the order of work. Later the same day his newer plan went on top as Section 0: a parallel replay in the Results menu (P43), with the trailer as a recording of it. The baking script in it was run; the page snippets were not (no browser in that session).
+
 ## CR-MINE-START (2026-12-24) REVIEW PENDING (higher-level model)
 The owner: "Fix the vehicle crash" (found the same day: `Start hex '1307' is not on the loaded board`).
 - **Cause:** Hydra treats minefields as closed hexes. A flyer or WiGE can end its move above one, and when Hydra then asked where it could go from there next turn, with this turn's closed hexes still on the unit, the search began on a closed hex and stopped the battle. The error's wording was wrong: the hex is on the board.
@@ -22,6 +26,84 @@ Hermes, Highlander, Hornet, Kintaro, Mongoose. All ten check clean (under 800 tr
 - LATER the same day, his picks: 6 new (Falcon, Hatamoto-Chi, Highlander, Hornet, Kintaro, Mongoose: now official), 3 accepted (Black Knight, Cataphract, Hermes: kept), Flea neither. King Crab and Raven after his remarks beat the versions before.
   Highlander, "It should have a cowl": new shared head `hood`. CAUSE: the hood was read as a box with a dark front, not as a hollow. Flea, "picture 2 and 3 are generally better": rebuilt after those two, crouching. CAUSE: sized from the first picture alone.
 - New shared shapes: body `van`, extra `tank`. Seven more pictures from his folder. Everything in `reference_art/experiments/older_ten/README.md`.
+
+## 2026-12-24: the owner's first follow-ups on the suit gear (REVIEW PENDING (higher-level model))
+
+- Bomb racks drop only from exactly one level above the ground (TW p.228); the "dip" shortcut is gone. A flying squad already picks its
+  height on the play page.
+- A squad with missiles on the body (Inner Sphere) has a Jettison button (TW p.214, TM p.254): the missiles are lost and it may jump and climb
+  again. Bots never jettison. Clan suits with Detachable Missile Packs: no unit file has the pack.
+- Pop-up mines: how many troopers send theirs up is a setting on the weapon (TW p.229), capped at the mines and troopers left.
+- Mine dispensers: conventional, command-detonated, active and vibrabomb (set for 20-100 t) mines, chosen in the unit's setup (TO:AR
+  pp.175-178, TO:AUE p.137). This lifts that part of the Tactical Operations hold. Battle armor has a dispenser per trooper, each with its own
+  kind, and the Devices step steps through them. A person's command mines get a Detonate box in that step; bots set theirs off as an enemy
+  walks in, unless one of their own would be caught. New fields lose one level of density per explosion. Not built: EMP mines.
+- A Mechanical Jump Booster does not soften a jump down of 2+ levels: 1 point a trooper per 2 levels (TO:AUE p.98; TW pp.151-152).
+- The unit card shows who a unit rides and what it carries.
+- Riding, checked against TW pp.226-227: quad ProtoMechs cannot clamp on, a torso critical breaks the clamp (IO p.66), and riders
+  (battle armor and ProtoMechs) risk being knocked off when the carrier walks into a building.
+- Vehicle work gear: a bulldozer blade halves what a charge gives back and is wrecked on 2D6 of 2 when its location is damaged; a
+  chainsaw, mining drill, rock cutter or pile driver on the front may be charged with instead of ramming (a switch; bots ram) (TW pp.131-141).
+  Read as: the tool strike damages only the target and moves nobody. Amphibious chassis already worked.
+- Refused units, artillery: the four cruise missiles (distant hex shots only, rolled on +7, rings to 4 hexes; TO:AR pp.149-153,
+  TO:AUE pp.96-97; heat, weight and slots from MegaMek) and the battle armor tube gun (squad-fired: 3 and 1 a suit; 8 volleys) now load
+  and fire. The Long Tom was firing as an ordinary weapon: it is artillery now, with its 25/15/5 blast.
+- Refused units, infantry: minesweeping engineers (clear on 9+ in place of firing, 3 or less sets the field off; a person's switch), gas
+  effusers (pheromone +1, toxin 0.25 a trooper, rolled against Gunnery at the end of the turn), enhanced prosthetics (own-hex damage,
+  grappler -2 and claws -1 to anti-'Mech) and suicide implants (a person's switch) (TO:AUE p.153; IO pp.79-84). Not applied: the +2 on
+  melee limbs; sealed suits' immunity to gas; the automatic blast for troopers lost.
+- Refused units, electric discharge ProtoMechs: a frenzy that lands discharges (a taser hit at -2 on the effect roll; +1 or +2 on a
+  platoon), 6 turns to recharge with energy weapons dead (a switch rests the capacitors), 5 extra damage on a torso critical (IO pp.64-65).
+- Refused units, glider ProtoMechs (IO pp.99-100): they fly the whole battle at the level that clears the map (a person picks another),
+  are +1 to hit, lose 1 MP to a near miss and come down below 4 MP (8+ to land). Not built: landing by choice, the 12-level ceiling, the 4 MP
+  a turn to stay aloft. All 2,871 unit files now load.
+- A saved shot value no longer goes stale with a ProtoMech that is blind at long range.
+- Certifications: renewed the 9 rules this work newly made due (same in play: MoS, building hits, scatter, Arrow IV, artillery cannons,
+  munitions, Thunder mines and minefield placement). The 128 others it lists were due before it and are left due.
+- Four old cargo tests pass again: they skip what has changed on purpose since the frozen answers (ice, fire, snow, Narc pod kinds).
+
+## CR-LAST-GEAR (2026-12-24) REVIEW PENDING (higher-level model)
+
+The owner: "finish the last 12". No loaded unit now waits on a piece of gear (was 12).
+- BOMB RACKS (TW pp.228, 246; MegaMek names them micro bombs): one drop, on the hex under the flying squad, on the Gunnery Skill alone; 2 damage a
+  living trooper to everything on the ground there and in the six hexes around; a miss scatters one hex. SIMPLIFIED: the engine's flyers hold one
+  level, so a squad higher than one level up "dips" for the drop if it has the VTOL MP left, without being shown to move.
+- BATTLE ARMOR APDS (IO pp.91-92; `ams.rs` `screen`): one missile attack a turn on any friend within 3 hexes, no ammunition; -4 / -3 / -2 on its
+  own hex by troopers, -3 / -2 / -1 for another at 1 / 2 / 3 hexes; with another anti-missile system the modifiers add.
+- MECHANICAL JUMP BOOSTER on a UMU suit (TO:AUE p.98): 1 Jumping MP on land (the Sea Fox).
+- PROTOMECH MAGNETIC CLAMPS (IO p.66; `carriers.rs`): rides any 'Mech, two on the centre torso or one of over 9 tons; the 'Mech is slowed by the
+  weight as cargo and cannot jump (TW p.261; an OmniMech takes 3 tons off each); a hit where one rides is shared and it comes off; a fall knocks
+  it off. Our reading where the books say "as mechanized battle armor": it blocks the centre torso weapons on its side, takes 2D6 in a fall,
+  and dies with its 'Mech on 1D6 3 or more. Battle armor and ProtoMechs do not share a 'Mech. Bots use the infantry riding choices.
+Tests in `tw_review.rs`. Renewed CR-WEQ2-AMS (a 'Mech's AMS plays as before).
+
+## CR-SUIT-MINES (2026-12-24) REVIEW PENDING (higher-level model)
+
+The owner: "Build suit mines". POP-UP MINES (`BAMineLauncher`; TW p.229): a weapon of the squad, fired only at a 'Mech or vehicle on the ground in
+its own hex, in place of its other weapons; 8 with the target's movement and the terrain (not the Gunnery Skill); a cluster roll for how many
+mines go off, 4 damage each to the centre torso or front, and a critical hit roll for each. Built simply: every living trooper fires together
+(the book lets the player choose how many). MINE DISPENSERS (TO:AUE p.137): one a trooper, two shots each, laid in the start or end hex of a
+turn the squad jumped or flew, one trooper a turn, by the 'Mech dispenser's code (`mine_dispenser.rs`). Tests in `tw_review.rs`. In 40 battles
+the bots laid mines often and never fired a pop-up mine (backlog). Units with gear waiting: 25 to 12. Certified rules touched were already due
+and are left due.
+
+## CR-SUIT-ELECTRONICS (2026-12-24) REVIEW PENDING (higher-level model)
+
+The owner: "Build suit electronics". A squad's electronics are now items the 'Mech rules find (`infantry.rs` `suit_electronics`): ECM and Angel
+ECM, whose field is the squad's own hex (TW p.228; `electronics::field_radius`); improved sensors, an active probe of 2 hexes (TW p.228;
+`smoke.rs`); the light active probe; a BC3 (as a C3 Slave) or BC3i, lost below three troopers (TO:AUE p.110; `c3::kind_of`). A heat sensor is
+marked harmless (TM p.256: no effect in Total Warfare play). Tests in `tw_review.rs`; 20 battles with such squads on both sides ran without
+a crash and used the C3 range. Units with gear waiting: 95 to 31. The owner then: "Modular equipment adaptor has no game affect": marked harmless (TM p.260; 31 to 25). Certified rules renewed, their play for 'Mechs unchanged:
+CR-WEQ2-STANDARD-ACTIVE-PROBES, -BLOODHOUND-PROBE, -C3I, -ECM-GENERAL, -WATCHDOG-CEWS.
+
+## CR-SUIT-MOVEMENT-GEAR (2026-12-24) REVIEW PENDING (higher-level model)
+
+The owner: "Lets start going down the list" (the equipment keeping conventional units off the website; movement and camo first). CAUSE: the
+suit reader marked gear "no effect yet" that it already applied (MP, flight, swimming, camo), so those units were left out. Checked against
+TM pp.253, 257 and TO:AUE p.99 (from the library's summaries), and two rules found missing are built: a Myomer Booster adds 2 damage a trooper to leg and swarm attacks, and suits
+whose only jump is a Mechanical Jump Booster make no anti-'Mech attack in a turn they jumped (`infantry.rs`, `anti_mech.rs`; tests in
+`tw_review.rs`). 149 units with gear waiting are now 95. Not built: the underwater Sea Fox suit's booster jump on land (still marked); a
+Mechanical Jump Booster working under water and giving no help on the way down (both TO:AUE p.99).
 
 ## CR-BUILDING-LOOKS (2026-12-24) REVIEW PENDING (higher-level model)
 The owner: "How would you suggest changing the building art to show off the different tiers of buildings? Also, how do we animate a building collapse?" then "Build the building features requested."

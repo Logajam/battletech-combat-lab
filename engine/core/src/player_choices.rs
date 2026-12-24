@@ -58,6 +58,13 @@ pub struct UnitChoices {
     /// blade is extended in a punch that hits (true, the book's choice made once for the unit) or kept retracted. None = the stub's rule / always extend.
     pub vibro: Option<bool>,
     pub blade_extend: Option<bool>,
+    /// a vehicle with a work tool on its front charges with it instead of ramming (TW pp.134-140)
+    pub tool_strike: Option<bool>,
+    /// minesweeping engineers leave the mines and fire instead (Some(false)); a platoon's suicide implants fire at the end of this turn
+    pub sweep: Option<bool>,
+    /// a ProtoMech with discharge armor rests its capacitors and keeps its energy weapons (IO p.65)
+    pub charge_pause: Option<bool>,
+    pub implants: Option<bool>,
     /// ACTIVATED GEAR (Core p.180; P38c, Daniel 2026-12-09): the state the person WANTS for each switchable system, by kind
     /// (`equipment_systems::ACTIVATED`). Before the unit's first move it applies at once (the game starts that way); afterwards it
     /// applies in the End Phase, when the rules let a system change.

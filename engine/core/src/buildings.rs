@@ -672,6 +672,9 @@ pub fn stepped(b: &mut Battle, mover: UnitId, label: &str, facing: &str, careful
             down = true;
         }
     }
+    if is_inside_label(label) {
+        crate::carriers::brush_in_building(b, mover, label);
+    }
     let stop = if b.is_destroyed(mover) {
         Some("destroyed")
     } else if b.units[mover].prone {

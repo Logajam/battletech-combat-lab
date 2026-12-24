@@ -149,7 +149,7 @@
    "proof": "tested",
    "note": "Stopped by any hostile ECM field over the prober or its target.",
    "record": "4e4d56b1a4",
-   "at": "2026-12-22-c524643f",
+   "at": "2026-12-24-9f48174d",
    "tests": [
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ]
@@ -167,7 +167,7 @@
    "proof": "tested",
    "note": "As the standard probes, but only an Angel field stops it.",
    "record": "e9b02c9906",
-   "at": "2026-12-22-c524643f",
+   "at": "2026-12-24-9f48174d",
    "tests": [
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ]
@@ -315,7 +315,7 @@
     "tests/c3_rules.rs"
    ],
    "record": "4422a242ce",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-24-9f48174d"
   },
   {
    "id": "CR-WEQ2-ECM-GENERAL",
@@ -333,7 +333,7 @@
    ],
    "note": "More than one suite working at once gives nothing extra.",
    "record": "03478524a9",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-24-9f48174d"
   },
   {
    "id": "CR-WEQ2-ECM-SUITE",
@@ -431,7 +431,7 @@
    ],
    "proof": "read",
    "record": "be9bb9ed9a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-24-9f48174d"
   },
   {
    "id": "CR-WEQ2-ARMOR-GENERAL",
@@ -925,7 +925,7 @@
    ],
    "note": "The numbers are the book's. The game picks which missile attacks to engage, as MegaMek does (the owner, 2026-12-08).",
    "record": "d0ec97eb9b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-24-0e6b091d"
   },
   {
    "id": "CR-WEQ2-LASER-AMS",

@@ -69,7 +69,7 @@ fn levels(b: &Battle, u: UnitId) -> Option<(i64, &'static str, Vec<(i64, i64)>)>
     if let Some(d) = m.vehicle().and_then(|v| v.dive) {
         return Some((-d.at, "Depth", list(-d.at, -hex.depth.unwrap_or(0).max(d.at), 0)));
     }
-    let c = m.infantry().and_then(|d| d.craft)?;
+    let c = m.craft()?;
     if !c.water {
         let from = c.at?;
         return Some((from, "Level", list(from, crate::flight::top_of(hex) + 1, crate::flight::CEILING)));
@@ -168,7 +168,7 @@ fn set_level(m: &mut Mech, l: i64) {
         } else if let Some(f) = v.flight.as_mut() {
             f.change = Some(l).filter(|l| *l != f.at.unwrap_or(f.ground));
         }
-    } else if let Some(c) = m.infantry_mut().and_then(|d| d.craft.as_mut()) {
+    } else if let Some(c) = m.craft_mut() {
         c.plan = if c.water { -l } else { l };
     }
 }

@@ -16,6 +16,7 @@ function equipBody(u) {
   if (!u.no_heat) rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
   // FLUSH (Daniel, 2026-12-09): coolant pods and radical heat sinks are used at will, for this turn's Heat Phase only (Core pp.102-103, 208);
   // the Flush flag and the End Phase question come here. Pods: one line, like an ammo choice; radical sinks: the roll they need now.
+  if (e.jettison) rows.push(`<div class="sw"><label>Missile launchers</label><button class="sm" data-act="sw-jettison" data-u="${u.id}">Jettison</button></div>`);
   rows.push(`<div id="flushsec"></div>`);
   if (e.coolant.pods) rows.push(coolantRow(e));
   if (e.radical.has) rows.push(radicalRow(e));
@@ -60,6 +61,12 @@ async function setSwitch(sw, uid) {
   if (S.req && S.req.kind === "end_phase") HANDLERS.end_phase(S.req);
   chrome();
   return r.equipment;
+}
+
+// The missile launchers go for good (TW p.214); a squad that is picking its move then reaches farther, so the move is asked for afresh.
+async function jettison(id) {
+  if (!confirm("Jettison the missile launchers? Their missiles are lost.") || !(await setSwitch({ jettison: true }, id))) return;
+  if (S.mv && S.mv.unit === id) await PT.choose({});
 }
 
 // ---------------------------------------------------------------- ONE PRESS SYSTEM for every control: tap, long press (500 ms), hold (Commit,
@@ -191,6 +198,8 @@ function act0(t, kind, info = {}) {
     case "booby-cfm": ask(""); if (d.v === "1") { S.boobyOk = true; commitNow(); } return;
     case "heat-cfm": ask(""); if (d.v === "1") { S.heatOk = true; commitNow(); } return;
     case "devbox": if (S.dev) devBox(+d.w); return;
+    case "devmode": if (S.dev) devMode(); return;
+    case "devdet": if (S.dev) devDetonate(d.v); return;
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
@@ -216,7 +225,12 @@ function act0(t, kind, info = {}) {
     case "entry": stepEntry(); return;                      // how the move goes into a building (CORE_BUILDINGS)
     case "prop": propPick(+d.u, d.v); return;               // THE PROPPING ARM of a prone unit (Core p.67; the owner, 2026-12-22)
     case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
+    case "sw-jettison": jettison(+d.u); return;
     case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
+    case "sw-tool": setSwitch({ tool_strike: d.v === "1" }, +d.u); return;           // a vehicle's front work tool used in its charge
+    case "sw-sweep": setSwitch({ sweep: d.v === "1" }, +d.u); return;               // minesweeping engineers clear or leave the mines
+    case "sw-implants": setSwitch({ implants: d.v === "1" }, +d.u); return;         // a platoon's suicide implants
+    case "sw-charge_pause": setSwitch({ charge_pause: d.v === "1" }, +d.u); return; // discharge armor: rest the capacitors or charge them
     case "sw-blade": setSwitch({ blade_extend: d.v === "1" }, +d.u); return;         // a retractable blade extended on a hit / kept retracted
     case "sw-crew": setSwitch({ console_pilot: d.v }, +d.u); return;           // THE COMMAND CONSOLE (Core p.203): which warrior pilots, from the End Phase
     case "sw-act": setSwitch({ activated: { [d.k]: d.v === "1" } }, +d.u); return;
@@ -366,7 +380,7 @@ function planWarning() { const k = phaseKey(); if (k === "fire") return `the pla
 function warnText() { const t = planWarning(); if (phaseKey() !== "fire") return t; const a = activeUnit(), h = fireHeatParts().end, z = a ? tabHazards(a, h) : []; return z.length ? `heat ${h} at the end of the turn: ${z.join("; ")}` : t; }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
-  if (r.kind === "device") { const d = S.dev; send({ chaff: d.chaff == null ? null : d.chaff, mines: [...d.mines].map(([id, hex]) => ({ id, hex })) }); return; }
+  if (r.kind === "device") { const d = S.dev; send({ chaff: d.chaff == null ? null : d.chaff, mines: [...d.mines].map(([id, hex]) => ({ id, hex })), detonate: [...d.det] }); return; }
   // an armed booby trap asks first, with a big red button (the box the MASC question uses; Daniel, 2026-12-10)
   if (S.booby && boobyReq() && !S.boobyOk && (k === "fire" || k === "phys")) { boobyConfirm(); return; }
   // fire that ends the turn in a heat roll asks first (Daniel, 2026-12-12); after the booby trap's question, so a yes there is kept for this one

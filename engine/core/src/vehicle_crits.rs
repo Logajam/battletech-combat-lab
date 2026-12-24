@@ -75,6 +75,21 @@ pub fn locate(b: &mut Battle, u: UnitId, roll: i64, side: &str, tag: &str) -> (S
 
 #[allow(clippy::too_many_arguments)]
 pub fn strike_at(b: &mut Battle, u: UnitId, loc: &str, extra: Extra, damage: i64, damage_type: DamageType, side: &str, shot: Shot) {
+    struck(b, u, loc, extra, damage, damage_type, side, shot);
+    // a bulldozer blade in the place struck is wrecked on 2D6 of 2 (TW p.131)
+    if damage > 0 && !b.is_destroyed(u) {
+        let blade = crate::charge::work_gear(&b.units[u], "BULLDOZER").find(|(l, _)| l.as_str() == loc).map(|(_, i)| i);
+        if let Some(slot) = blade {
+            if b.roll_2d6() == 2 {
+                b.log(format!("      The bulldozer blade on the {} is wrecked (TW p.131).", loc));
+                crate::damage_resolution::destroy_slot_quietly(b, u, loc, slot);
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn struck(b: &mut Battle, u: UnitId, loc: &str, extra: Extra, damage: i64, damage_type: DamageType, side: &str, shot: Shot) {
     b.blow = (damage, damage_type);
     let damage = if loc == ROTOR { rotor_hit(b, u, damage, damage_type) } else { damage };
     let armor_type = if crate::armor_rules::ignores_armor_type(damage_type) { ArmorType::Standard } else { b.units[u].armor_type.get(loc).copied().unwrap_or(ArmorType::Standard) };

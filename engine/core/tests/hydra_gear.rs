@@ -33,7 +33,7 @@ fn mines_entered(bot: &str) -> usize {
         for l in labels {
             let (x, y) = btsim_core::hex_geometry::parse_hex_label(&l).unwrap();
             if x % 3 == 0 && y % 4 < 2 {
-                b.minefields.push(Minefield { hex: l, owner: "Red".into(), clusters: 1 });
+                b.minefields.push(Minefield { hex: l, owner: "Red".into(), clusters: 1, kind: "conventional".into(), armed: 0 });
             }
         }
         play_on(&mut b, &mut GladiatorBots, &mut play, &mut marks);

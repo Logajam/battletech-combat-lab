@@ -44,6 +44,10 @@ fn norm(s: &str) -> String {
 /// when the setup gives it Slaves, else the Slave (p.198: one of them is designated at the start).
 pub fn kind_of(b: &Battle, u: UnitId) -> Option<Kind> {
     let m = &b.units[u];
+    // a squad of fewer than three troopers loses its C3 (TO:AUE p.110)
+    if m.infantry().is_some() && crate::infantry::alive(m) < 3 {
+        return None;
+    }
     let dead = crate::electronics::dead(m);
     let mut master = None;
     let mut slave = None;

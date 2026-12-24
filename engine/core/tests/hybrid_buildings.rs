@@ -262,7 +262,7 @@ fn what_the_walls_let_through() {
 
 fn hit(b: &mut Battle, a: usize, t: usize, weapon: &str) {
     let w = b.units[a].items.iter().position(|i| i.name.contains(weapon)).unwrap_or_else(|| panic!("{weapon}"));
-    let attack = DeclaredAttack { weapon: w, target: t, tn: 7, roll: 12, hit: true, side: "front".into(), aimed_at: None, cover: Cover::No, ams: None, apds: None, fire: None, pod_value: 0.0 };
+    let attack = DeclaredAttack { weapon: w, target: t, tn: 7, roll: 12, hit: true, side: "front".into(), aimed_at: None, cover: Cover::No, ams: None, apds: None, screen: 0, fire: None, pod_value: 0.0 };
     resolve_one_attack(b, a, t, &attack);
 }
 

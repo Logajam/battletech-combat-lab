@@ -54,7 +54,13 @@ fn check(file: &str, label: &str, units: &serde_json::Map<String, Value>) -> usi
     let mut n = 0;
     for (side, dump) in units {
         let mech = Mech::from_json(dump, &idx);
-        let back = mech.to_json(&name_of);
+        let mut back = mech.to_json(&name_of);
+        // a Narc pod's kind is newer than the recorded states, which all meant a homing pod
+        for pod in back["narc_pods"].as_array_mut().into_iter().flatten() {
+            if pod["kind"] == "homing" && dump["narc_pods"].as_array().is_some_and(|p| p.iter().all(|x| x.get("kind").is_none())) {
+                pod.as_object_mut().unwrap().remove("kind");
+            }
+        }
         if back != *dump {
             let d = first_diff(&back, dump, "").unwrap_or_else(|| "differs".into());
             let key: String = d.split(':').next().unwrap().chars().filter(|c| !c.is_ascii_digit()).collect();

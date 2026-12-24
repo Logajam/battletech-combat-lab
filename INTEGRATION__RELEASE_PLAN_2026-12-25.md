@@ -116,6 +116,7 @@ STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub bi
 - 12/25: final publish, release.
 
 **Video is skipped** (the owner, 2026-12-24: "we're skipping video related items"): the demo video, the YouTube draft and the upload are out.
+Later the same day he is considering a release trailer again ("Willing to post later in the day if it seems feasible."). How to build it: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` (private, not built yet).
 
 ## Where it stands (Wed 12/16, 15:45Z)
 - Done: A1 guess limit, A2/A3 metering, A4 names and battlerom.com (CR-DOMAIN, every publish writes the CNAME); B1 CI on GitHub Actions (green,

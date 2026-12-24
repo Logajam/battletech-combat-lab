@@ -69,7 +69,7 @@ pub fn swarmer_of(b: &Battle, host: UnitId) -> Option<UnitId> {
 
 /// Was it thrown off or knocked down this turn: it neither moves nor attacks for the rest of it (TW p.222)?
 pub fn thrown_now(m: &Mech) -> bool {
-    m.infantry().is_some_and(|d| d.thrown == Some(m.turn_number))
+    m.infantry().is_some_and(|d| d.thrown == Some(m.turn_number)) || m.proto().is_some_and(|d| d.thrown == Some(m.turn_number))
 }
 
 // ---- may it, and at what number ---------------------------------------------------------------------------------------
@@ -120,8 +120,15 @@ pub fn number(b: &Battle, u: UnitId, target: UnitId, what: Assault) -> Option<Pa
     if !infantry::may_stand(m.infantry().unwrap(), &b.board.hexes[&hex]) {
         return None;
     }
+    // a mechanical booster cannot be steered in the air: no anti-'Mech attack in the turn the suits jumped with it (TO:AUE p.99)
+    if m.move_mode == "Jump" && m.infantry().is_some_and(|d| d.mech_jump) {
+        return None;
+    }
     let mut p: Parts = vec![("anti-'Mech skill".to_string(), infantry::anti_mech_skill(m))];
     put(&mut p, "troopers in the attack", table(m, what)?);
+    // enhanced prosthetic limbs (IO p.84)
+    put(&mut p, "grappler lines", if m.infantry().is_some_and(|d| d.has("grapple")) { -2 } else { 0 });
+    put(&mut p, "climbing claws", if m.infantry().is_some_and(|d| d.has("claws")) { -1 } else { 0 });
     let still = if is_immobile(t) { -4 } else { 0 };
     put(&mut p, "target's movement", crate::attack_resolution::target_tmm(t) - still);
     put(&mut p, "target is immobile", still);
@@ -175,7 +182,12 @@ pub fn swarm_damage(m: &Mech) -> i64 {
             _ => 0.0,
         };
     }
-    sum.round() as i64 + d.vibro_claws.min(2)
+    sum.round() as i64 + d.vibro_claws.min(2) + booster_damage(m)
+}
+
+/// What a Myomer Booster adds to a leg or swarm attack that lands: 2 a trooper still fighting (TO:AUE p.99).
+fn booster_damage(m: &Mech) -> i64 {
+    if m.infantry().is_some_and(|d| d.boosted) { 2 * infantry::alive(m) } else { 0 }
 }
 
 // ---- what the bots make of it -----------------------------------------------------------------------------------------
@@ -192,7 +204,7 @@ pub fn worth(b: &Battle, u: UnitId, what: Assault, tn: i64) -> f64 {
     let m = &b.units[u];
     let d = m.infantry().expect("infantry");
     let good = match what {
-        Assault::Legs => (LEG_DAMAGE + d.vibro_claws.min(2)) as f64 + CRITICAL_WORTH,
+        Assault::Legs => (LEG_DAMAGE + d.vibro_claws.min(2) + booster_damage(m)) as f64 + CRITICAL_WORTH,
         Assault::Swarm => SWARM_TURNS * (swarm_damage(m) as f64 + if d.suits { CRITICAL_WORTH } else { 0.0 }),
     };
     chance(tn) * good
@@ -203,7 +215,7 @@ fn fire_worth(b: &Battle, u: UnitId, target: UnitId) -> f64 {
     let m = &b.units[u];
     let tn = m.gunnery + crate::attack_resolution::target_tmm(&b.units[target]);
     let d = m.infantry().expect("infantry");
-    let of = |once: bool| -> f64 { d.guns.iter().filter(|g| (g.special == infantry::Special::Once) == once && infantry::firing(m, g) > 0 && g.shots != Some(0)).map(|g| infantry_fire::expected_damage(b, u, g.item).unwrap_or(0.0) * chance(tn + g.tn)).sum() };
+    let of = |once: bool| -> f64 { d.guns.iter().filter(|g| g.special.alone() == once && infantry::firing(m, g) > 0 && g.shots != Some(0)).map(|g| infantry_fire::expected_damage(b, u, g.item).unwrap_or(0.0) * chance(tn + g.tn)).sum() };
     of(false).max(of(true))
 }
 
@@ -331,7 +343,7 @@ pub fn resolve(b: &mut Battle) {
 
 fn legs(b: &mut Battle, u: UnitId, target: UnitId) {
     let loc = crate::physical::location(b, "kick", "front", target);
-    let damage = LEG_DAMAGE + b.units[u].infantry().unwrap().vibro_claws.min(2);
+    let damage = LEG_DAMAGE + b.units[u].infantry().unwrap().vibro_claws.min(2) + booster_damage(&b.units[u]);
     b.log(format!("    The leg attack hits {}'s {} for {}, and rolls for a critical hit (TW p.220).", b.units[target].name_of(), loc, damage));
     apply_damage(b, target, &loc, Num::I(damage), "armor", DamageType::Physical);
     extra_critical(b, target, &loc);

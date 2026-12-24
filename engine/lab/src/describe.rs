@@ -243,8 +243,10 @@ pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::conf
                 // a vehicular mine dispenser: both shots are one mine type, chosen before play (TO:AUE p.136); only conventional
                 // mines are built (mine_dispenser.rs)
                 if btsim_core::mine_dispenser::is_dispenser(&b, 0, *id) {
-                    let k = btsim_core::mine_dispenser::MINE_KIND;
-                    out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": k, "shots": btsim_core::mine_dispenser::SHOTS_PER_DISPENSER, "choices": [k], "whole": true}));
+                    let trooper = b.units[0].infantry().and_then(|d| d.tools.iter().find(|t| t.item == *id)).and_then(|t| t.carriers.first().copied());
+                    let name = trooper.map_or_else(|| e.name.clone(), |t| format!("{} (trooper {})", e.name, t));
+                    let k = btsim_core::mine_dispenser::loaded(&b, 0, *id);
+                    out.push(json!({"loc": loc, "slot": i, "name": name, "munition": k, "shots": btsim_core::mine_dispenser::SHOTS_PER_DISPENSER, "choices": btsim_core::mine_dispenser::MINE_KINDS, "whole": true}));
                     continue;
                 }
                 let one_shot = e.one_shot == Some(true) && e.category.as_deref() != Some("ammo");
@@ -453,7 +455,7 @@ mod tests {
     fn a_mine_dispenser_offers_one_mine_type_for_both_shots() {
         let b = bins("/Vandal LI-OB.mtf");
         let d = b.iter().find(|x| x["name"].as_str().unwrap().contains("MineDispenser")).unwrap_or_else(|| panic!("{:?}", b));
-        assert_eq!(choices(d), vec!["conventional"], "TO:AUE p.136: one mine type, chosen before play");
+        assert_eq!(choices(d), btsim_core::mine_dispenser::MINE_KINDS.to_vec(), "TO:AUE p.136: one mine type, chosen before play");
         assert_eq!(d["shots"], 2);
     }
 

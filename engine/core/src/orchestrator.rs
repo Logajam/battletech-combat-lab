@@ -908,6 +908,9 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         }
         landing_psr(b, mover);
     }
+    if let Some(from) = from_hex.as_deref() {
+        crate::infantry::booster_fall(b, mover, from);
+    }
     if !booster_failures.is_empty() && !b.is_destroyed(mover) {
         pr::snapshot_pre_attack_phase(&mut b.units[mover]);
         equip::apply_booster_failures(b, mover, &booster_failures);
@@ -1178,7 +1181,8 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                     return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), mp_after, moved + slid, if m.destroyed { "destroyed" } else { why }));
                 }
             }
-            if running && !backed && crate::vehicle_move::turn_risks(limit, &b.board.hexes[&h], before + moved) {
+            // (ProtoMechs make no piloting rolls, so a glider neither skids nor sideslips: TW p.185)
+            if running && !backed && b.units[mover].proto().is_none() && crate::vehicle_move::turn_risks(limit, &b.board.hexes[&h], before + moved) {
                 turned.get_or_insert(heading);
             }
             heading = sf;
@@ -1519,6 +1523,7 @@ fn phase_end(b: &mut Battle, turn: i64, stats: &mut IndexMap<String, SideStats>)
         }
         arcs::end_turn(&mut b.units[u]);
         crate::infantry_fire::end_turn(b, u);
+        crate::proto::end_turn(b, u);
         crate::electronics::shed_pods(b, u);
         crate::withdrawal::end_phase(b, u);
         let nm = name(b, u);

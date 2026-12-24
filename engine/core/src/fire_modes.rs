@@ -270,7 +270,10 @@ pub fn weapon_range(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Op
         let reach = crate::artillery::DISTANT_REACH;
         return Some(RangeSpec { min: Some(0), short: reach, medium: reach, long: reach, floor: Some(crate::artillery::DISTANT_MIN) });
     }
-    if wp::is_arrow(b, u, w) {
+    if let Some(kind) = wp::artillery_kind(b, u, w) {
+        if wp::is_cruise(kind) {
+            return None; // no close shot (TO:AR p.153)
+        }
         let (lo, hi) = wp::ARROW_RANGE;
         return Some(RangeSpec { min: Some(0), short: hi, medium: hi, long: hi, floor: Some(lo) });
     }
@@ -928,6 +931,7 @@ impl<'a> Planner<'a> {
 
     fn from_quote(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
         let moving = self.moving(b);
+        let attacker = self.attacker;
         let q = self.quote(b, w, kind, plan);
         if !q.ordinary {
             return self.value(b, w, plan, distance, pre_tn);
@@ -935,6 +939,10 @@ impl<'a> Planner<'a> {
         let wr = q.range.as_ref()?;
         let rm = range_mod_of(wr, distance)?;
         let br = bracket_of(wr, distance);
+        // a ProtoMech with damaged sensors is blind at long range (`range_mod` above): asked of the unit as it is now, never kept
+        if crate::proto::blind_at(&b.units[attacker], br) {
+            return None;
+        }
         let kept = q.parts.iter().find(|(shots, at, under, ..)| *shots == plan.shots && *at == br && *under == moving).map(|(_, _, _, add, worth)| (*add, *worth));
         let (add, worth) = match kept {
             Some(k) => k,
@@ -956,7 +964,8 @@ impl<'a> Planner<'a> {
         if !self.keep_weapons {
             return bracket(b, self.attacker, w, plan, distance);
         }
-        self.quote(b, w, kind, plan).range.as_ref().and_then(|wr| bracket_of(wr, distance))
+        let br = self.quote(b, w, kind, plan).range.as_ref().and_then(|wr| bracket_of(wr, distance));
+        br.filter(|br| !crate::proto::blind_at(&b.units[self.attacker], Some(br)))
     }
 
     fn rates_of(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan) -> Vec<i64> {
