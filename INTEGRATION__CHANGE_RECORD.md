@@ -1,3 +1,13 @@
+## CR-WALKON-FACING (2026-12-24) REVIEW PENDING (higher-level model)
+The owner: "When walking on, units face the generic direction until they reach their final hex."
+- **Cause:** the route sent to the pages (MOVE_PATH) marked the entry step without its facing, and an entry is not a turn, so the figure kept its off-board facing until the end state arrived.
+- **Fix:** the entry step is `E0`-`E5` (`step_walk.rs` `route_text`), and the playback turns the unit to it at the first hex.
+
+## CR-GRID-RAC (2026-12-24) REVIEW PENDING (higher-level model)
+The owner, from a phone screenshot: "The weapons grid is a bit wide. Also i would just call it a "RAC 5" regardless of available space for words. Rotary AC5 would also be accepted".
+- **Grid** (`play_panels.js` `placeOverlay`): the columns were at least 78 px apart, so on an upright phone the arm boxes reached under the side tabs; now at least 68, and the boxes keep inside the tabs.
+- **Names:** Rotary autocannons are "RAC 2" / "RAC 5" at every width (`make_web_names.py`, `weapon_names.js` regenerated). Keeper K20.
+
 ## CR-TRAILER-HOWTO (2026-12-24) REVIEW PENDING (higher-level model)
 The owner: "Write a detailed howto and store it in the private repo." Document only, no code: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` (private folder). It covers splitting one battle into 50, measured
 game lengths, the drawing, the clock, the ending and the order of work. Later the same day his newer plan went on top as Section 0: a parallel replay in the Results menu (P43), with the trailer as a recording of it. The baking script in it was run; the page snippets were not (no browser in that session).

@@ -388,15 +388,17 @@ const COLX = { LA: -2, LT: -1, HD: 0, CT: 0, RT: 1, RA: 2, LL: -1, RL: 1 };
 // below, RT, RA; the legs under the side torsos. No location text on them: the place says it.
 function placeOverlay() {
   const ring = $("ring"), W = ring.clientWidth, H = ring.clientHeight, I = UI.ins, cx = I.l + (W - I.l - I.r) / 2, cy = I.t + (H - I.t - I.b) / 2;
-  const clampX = (x, w) => Math.max(I.l + 4, Math.min(W - I.r - w - 4, x)), clampY = (y, hh) => Math.max(I.t + 40, Math.min(H - I.b - hh - 4, y));
+  // held upright the closed wings' grips stand over the map's edges: the boxes keep inside them (the owner, 2026-12-24: "The weapons grid is a bit wide")
+  const edge = UI.wide ? 4 : 24;
+  const clampX = (x, w) => Math.max(I.l + edge, Math.min(W - I.r - w - edge, x)), clampY = (y, hh) => Math.max(I.t + 40, Math.min(H - I.b - hh - 4, y));
   // the weapon boxes grow with the screen (a phone is 1, a desktop window up to 1.7): size, spacing and text together
   const sc = wsScale(); ring.style.setProperty("--ws", sc.toFixed(2));
-  const boxes = [...ring.querySelectorAll(".wb")], clearW = W - I.l - I.r;
+  const boxes = [...ring.querySelectorAll(".wb")], clearW = W - I.l - I.r - 2 * (edge - 4);
   // columns and rows are never narrower or lower than the boxes themselves (the weapon layout was squished on a PC window, Daniel 2026-11-29), as far as five columns fit
   let bw = Math.max(0, ...boxes.map((b) => b.offsetWidth)), bh = Math.max(0, ...boxes.map((b) => b.offsetHeight));
   // boxes wider than a fifth of the clear area (long names at a big scale) are drawn smaller until five fit side by side
   if (bw + 8 > clearW / 5 && bw > 0) { const f = Math.max(0.7, (clearW / 5 - 8) / bw); ring.style.setProperty("--ws", (sc * f).toFixed(2)); bw = Math.max(0, ...boxes.map((b) => b.offsetWidth)); bh = Math.max(0, ...boxes.map((b) => b.offsetHeight)); }
-  const CW = Math.min(Math.max(78 * sc, bw + 8), (clearW - 8) / 5), RH = Math.max(30 * sc, bh + 4);
+  const CW = Math.min(Math.max(68 * sc, bw + 4), (clearW - 8) / 5), RH = Math.max(30 * sc, bh + 4);
   // THE CENTRE STAYS FREE for the target (Daniel, 2026-11-29: "Needs to have space for the target in the center"): the head row and the centre torso
   // row stand a gap away from the middle that grows with the boxes, so a placard and a hex fit between them
   const GAP = 18 + 34 * sc;

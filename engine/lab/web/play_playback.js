@@ -226,7 +226,7 @@ function pbBoot(it) {
   MV.fit(); chrome(); redraw();
 }
 function pbSet(label, patch) { S.units = S.units.map((u) => (u.name === label ? { ...u, ...patch } : u)); }
-// A MOVE: the piece hops along the engine's route (MOVE_PATH: "HEX/S/MP", S = F forward, B backward, L / R a turn, E entering, SL / SR / SBL / SBR
+// A MOVE: the piece hops along the engine's route (MOVE_PATH: "HEX/S/MP", S = F forward, B backward, L / R a turn, E0-E5 entering with that facing, SL / SR / SBL / SBR
 // a lateral shift); a jump has no route and is one hop
 async function pbMove(it) {
   const st = it.step, me = pbUnit(st.unit), end = (st.state || {})[st.unit] || {};
@@ -238,6 +238,8 @@ async function pbMove(it) {
     let f = PB_FACES.indexOf(me.facing);
     for (const e of String(path.w || "").split(/\s+/).filter(Boolean)) {
       const [hex, code] = e.split("/");
+      // WALKING ON (the owner, 2026-12-24: "units face the generic direction until they reach their final hex"): the facing it comes on with, from the first hex
+      if (code && code[0] === "E" && code.length === 2) f = +code[1];
       if (f >= 0 && code === "L") f = (f + 5) % 6; else if (f >= 0 && code === "R") f = (f + 1) % 6;
       hops.push({ hex, facing: f >= 0 ? PB_FACES[f] : end.facing, turn: code === "L" || code === "R" });
     }

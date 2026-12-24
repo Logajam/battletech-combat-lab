@@ -103,3 +103,11 @@ fn a_units_own_hex_is_never_closed_to_it() {
     let table = btsim_core::pathfinder::build_movement_table(closed.iter().next().unwrap().0, closed.iter().next().unwrap().1, 0, 4, Some(&b.board), None, limit, false, &closed);
     assert!(table.is_ok(), "{:?}", table.err());
 }
+
+/// A unit walking on says which way it faces as it comes onto the board (the pages drew it in its off-board facing until its last hex).
+#[test]
+fn an_entry_step_carries_its_facing() {
+    let text = btsim_core::step_walk::route_text(&[("enter", (1, -1, 3), 1), ("forward", (1, -2, 3), 2)], 0);
+    let codes: Vec<&str> = text.split(' ').map(|e| e.split('/').nth(1).unwrap()).collect();
+    assert_eq!(codes, ["E3", "F"]);
+}
