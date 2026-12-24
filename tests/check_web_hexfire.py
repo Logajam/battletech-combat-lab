@@ -74,6 +74,13 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     // the Arrow IV's bands for the rings: minimum 6, close shot to 17, the distant shot beyond (p.182), so the page can draw them
     const arr = await page.evaluate(() => { const w = S.decl.rows.find((x) => /arrow/i.test(x.name)); return w && w.ranges; });
     ok(arr && arr.min === 6 && arr.short === 17 && arr.long >= 18, 'the Arrow IV row carries range bands for the rings: ' + JSON.stringify(arr));
+    // KEEPER K14 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+    // the Arrow IV selected: its two range edges are outlined on the map, the minimum range in red and the near range in green, and no others
+    const rl = await page.evaluate(() => { const keep = S.decl.focus, was = [O.rings, O.cvd]; S.decl.focus = S.decl.rows.find((x) => /arrow/i.test(x.name)).id; O.rings = true; O.cvd = false;
+      const g = el('g', {}, svg); drawRings(g); const c = [...g.querySelectorAll('path')].map((p) => p.getAttribute('stroke'));
+      g.remove(); S.decl.focus = keep; [O.rings, O.cvd] = was; return { min: c.includes(MM_RANGE.min), near: c.includes(MM_RANGE.short), other: c.includes(MM_RANGE.medium) || c.includes(MM_RANGE.long) }; });
+    ok(rl.min && rl.near && !rl.other, 'the selected Arrow IV shows its minimum and near range lines: ' + JSON.stringify(rl));
+    // KEEPER K14 end
     // homing is a round for a hex too (p.190): it is listed beside the standard round, and its number is the flat 4+
     const hm = await page.evaluate(() => { const w = S.decl.rows.find((x) => /arrow/i.test(x.name)); return w && { modes: (w.modes || []).map((m) => m.label), mode: w.mode }; });
     ok(hm && hm.modes.includes('homing') && hm.modes.includes('standard'), 'the Arrow IV lists the homing round beside the standard one: ' + JSON.stringify(hm));

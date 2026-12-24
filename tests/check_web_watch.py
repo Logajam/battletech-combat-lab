@@ -140,6 +140,23 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(tm.afterMine === 'mine', 'a mine goes off at once, in its move step: ' + tm.afterMine);
   ok(tm.order === 'big,ripple,big' && tm.left === 0, 'the phase\'s end plays the waiting explosions in order, then the ones the step brought: ' + tm.order);
   ok(tm.gap >= 0 && tm.gap < 700, 'the next explosion starts before the first is over: ' + tm.gap);
+  // KEEPER K14 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // the camera turns to the hex a shell was AIMED at, not to where it scattered; a player's target marker stays until that shell's explosion plays
+  const am = await page.evaluate(async () => {
+    const hexes = S.units.map((u) => u.hex).filter(Boolean), was = [pbBlast, PB.followWatch, S.strikes, PB.blast, PB.followLive]; let aim = null;
+    PB.followWatch = PB.followLive = true; PB.blast = () => {}; PB.on = true; PB.skip = false; PB.speed = 4; PB.pend = [];
+    pbBlast = async () => { aim = PB.aim && PB.aim.a; };
+    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [{ k: 'BLAST', w: hexes[2], a: hexes[0], s: 'big', n: 1, x: 9101 }] }); await pbDrain();
+    pbBlast = was[0]; PB.followWatch = was[1]; PB.followLive = was[4];
+    S.strikes = [{ hex: hexes[0], weapon: 'Arrow IV', by: 'x', lands: 2 }];
+    takeBoard({ units: S.units, kind: 'declaration', strikes: [] });   // the next question no longer names the shell: it has landed in the engine
+    const kept = S.strikes.length;
+    await pbBlast([{ hex: hexes[2], aim: hexes[0], style: 'big', n: 0 }]);
+    const after = S.strikes.length; S.strikes = was[2]; PB.blast = was[3];
+    return { aimed: aim === hexes[0] && hexes[0] !== hexes[2], kept, after };
+  });
+  ok(am.aimed && am.kept === 1 && am.after === 0, 'the camera looks at the targeted hex, and the target marker stays until the shell lands: ' + JSON.stringify(am));
+  // KEEPER K14 end
   // EACH EXPLOSION PLAYS ONCE (the owner, 2026-12-20: 12 explosions heard where 6 were possible): a declaration's records reach the page twice, so the engine numbers
   // them ("x") and a number already taken is not queued again; a record with no number counts as new
   const dd = await page.evaluate(async () => {
