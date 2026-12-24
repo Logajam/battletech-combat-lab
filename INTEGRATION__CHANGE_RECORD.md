@@ -1,3 +1,11 @@
+### 2026-12-24 (CR-LOWPOLY-3050) - First drafts of the 29 TRO 3050 'Mechs without a model (REVIEW PENDING (higher-level model))
+The owner: "start the measurements and first draft models for 3050." Art only, private; no game code.
+- `reference_art/sizes/`: 29 new tables (three measurers), 112 in all; 17 corrected by eye against the drawings, and against a second drawing for eight of them. All 112 pass the builder's checks, under 800 triangles, no plain `box`. NOT judged yet.
+- `tools/lowpoly_ref.py` `read_mtf`: CAUSE of an Imp without its missiles: every weapon line that ends in an ammunition count was skipped, and the check for missing guns reads the same list, so it stayed silent. Fixed; it
+  also showed guns missing on the Exterminator, Firefly, Wolf Trap and the BattleMaster (one of the 83), now built. "(R)", facing the rear, is no longer read as part of a gun's name.
+- `tools/lowpoly_generic.py`, new shared blocks: heads `cobra`, `capsule`, `nose_glass`; body `turtle`; extras `dish`, `hatchet`. `tools/lowpoly_sheet.py`: an OmniMech's drawing is found by its bare name.
+- `reference_art/tro_art/`: the Wolf Trap's drawing renamed to its unit's name.
+
 ### 2026-12-23 (CR-SLIP-ROLLS) - Every turn at Flank speed that risks a sideslip asks for its roll (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23, asked about a second turn in a move that skips its roll after a slip: "Yes, fix the skid roll". The rule (TW p.67): a VTOL, WiGE or hovercraft at flanking speed that changes facing at any point in the turn and then enters a hex rolls first, and may slip up to one hex less than it has entered this turn.
 **CAUSE.** Two places counted. The walk (`orchestrator::walk_path`) asks for the roll and counts every hex of the turn; but it is skipped when the search said that the route asks for no roll, and the search counted only the hexes since the move was last taken up. So the two disagreed wherever a move did not begin with the search: the roll was missed, with nothing to show for it.
