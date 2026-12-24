@@ -23,7 +23,7 @@ fn a_blast_clears_every_minefield_in_its_hex_only_when_a_controller_rolls_5_plus
         keys.sort();
         let (here, there) = (keys[0].clone(), keys[1].clone());
         for (hex, owner) in [(&here, "Red"), (&here, "Blue"), (&there, "Red")] {
-            b.minefields.push(Minefield { hex: hex.clone(), owner: owner.to_string(), clusters: 3 });
+            b.minefields.push(Minefield { hex: hex.clone(), owner: owner.to_string(), clusters: 3, kind: "conventional".into(), armed: 0 });
         }
         btsim_core::hex_munitions::clear_by_blast(&mut b, &here);
         assert!(b.minefields.iter().any(|m| m.hex == there), "the neighbouring hex is never touched");

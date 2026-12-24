@@ -28,7 +28,7 @@ fn mined_log(replan: bool) -> Vec<String> {
     let mut play = start_battle(&mut b, 2, &mut marks);
     let labels: Vec<String> = b.board.hexes.keys().cloned().collect();
     for l in labels {
-        b.minefields.push(Minefield { hex: l, owner: "Red".into(), clusters: 1 });
+        b.minefields.push(Minefield { hex: l, owner: "Red".into(), clusters: 1, kind: "conventional".into(), armed: 0 });
     }
     play_on(&mut b, &mut GladiatorBots, &mut play, &mut marks);
     b.log.lines.clone()
