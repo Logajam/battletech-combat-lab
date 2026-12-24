@@ -1,3 +1,54 @@
+## CR-CRASH-SAVE (2026-12-24) REVIEW PENDING (higher-level model)
+The owner, of known issue 4 (public #139): "4 needs to be fixed, and the system needs to be robust enough to allow a crashed game to be saved so it can be sent in as a bug report. Automatic recomendation for a bug report if a crashed game is detected." Then: "even a finished game should be saveable. if only to be able to open it again so you can meddle."
+- **Cause:** the play page tested `error` before `state: "failed"`, and a crash carries both, so it was shown as an ordinary error and nothing was recorded; Save also refused any game that was over. A crashed batch battle's Replay made its record inside the engine that was crashing, so it was lost with it.
+- **A crashed game** (`play.js` `gameCrashed`): the error and the answers up to it are saved, the "Report a problem" card opens by itself with the game file and the GitHub link; a crash during a look (`play_query`) counts too (`wasm/web/engine.js`). The saved file plays the crash again.
+- **A crashed battle's Replay** (`lab_results.js` `replayCrash`): that battle (its seed and number) is played on the play page, watched, up to the crash. Saved files now carry the battle number (`sim`).
+- **A finished game** saves to a file (Battle over screen and Menu); opened again it is over again, with every question there to go back to.
+- Keepers K16, K17. Tested with an engine failure stood in by the check: no real crashing battle is in hand.
+
+## CR-KNOWN-ISSUES-CLOSED (2026-12-24)
+The owner, of the known issues filed that day: "1 and 2 were fixed." Removed from Backlog Section 1: online play drift, and homing returning to the unit that had just fired (public #136, #137, closed). No new test pins either.
+
+## CR-LOWPOLY-CHECKLIST (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "as part of the initial measurement it needs a check list of "Does it have shoulder pads? Does it have arms? Does it have..." And then ask what shape is being used for that feature. I think that would help lock in recipies."
+- **`tools/lowpoly_recipe.py`:** 24 questions (does it have it, where, what shape), answered from the drawings into the unit's table before measuring. `lowpoly_sheet.py` reads the same answers off the built model and reports every difference as an error;
+  "not seen" becomes a question for the owner; a shoulder pad over more than half the upper arm is a warning.
+- **Locked recipes:** the 19 models he rated good on 2026-12-24 carry their parts as their checklist; `tests/test_lowpoly_ref.py` fails if one changes.
+- Tried backwards on the 15 he sent back: 12 found (10 by parts, 2 by the pad warning), with hindsight answers. Not found: three with the right part in the wrong place. No model changed. `count` lists what the 132 models use, for `lowpoly_hashed.py`.
+
+## CR-LOWPOLY-LOOK5 (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner rated all 29 of CR-LOWPOLY-SECOND-TEN (10 good, 2 works, 14 close, 3 wrong; the ten new 8 of 10 good or close) and sent pictures of the Kodiak, Bushwacker and Fafnir. "Start the fixes".
+- **Rebuilt from his pictures:** Kodiak, Bushwacker, Fafnir ("the body is not an egg": now a low wide slab; he rated that version good).
+- **Mended from his notes, 15 more:** Grand Titan, Nightstar, Shogun, Argus, Mad Cat Mk II, Ti Ts'ang, Cauldron-Born, Devastator, Stealth, Annihilator, Shadow Cat, Exterminator, Fenris, Caesar, Hellspawn; and the Kodiak's forearms.
+- CAUSE of the three wrong ones: two parts read as one (shoulder pad and upper arm on the Grand Titan and Shogun, hips and torso on the Nightstar), or one left out. Measuring cannot catch that; new rule in `PROCESS.md`: name every part first.
+- **Nightstar again**, from a picture he sent after that: the hull lies level and the knees bend back. CAUSE: its one drawing looks up from in front, which stacks the nose on the hips.
+- **New shared shapes** (`lowpoly_generic.py`): bodies `cab` (tractor or helicopter) and `prow` (pointed chest), `axe_double`, missile face `pod` (cut corners, tapering back). Table key `arms_out` (`lowpoly_sheet.py`) turns the forearms outward.
+- `first_try.py` builds its page in parallel and enlarges small pictures. 17 models rated on his tap page (collection `look5`): 10 good, 6 close, 1 works, none wrong ("pretty much a passing score"). Lessons in `PROCESS.md`. All 132 models check clean.
+
+## CR-LOWPOLY-SECOND-TEN (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "argus is the only one that Wtf'd. Mostly because the back expanded, but the torso didn't move forward to balance it. Add 10 new ones, an include the other ones that need review."
+- **Argus:** body, head and arms moved forward over the hips. CAUSE: its length was corrected by stretching one end only. New rule in `PROCESS.md`.
+- **Ten new from scratch** (Devastator, Grand Titan, Stealth, Ti Ts'ang, Kodiak, Hollander, Cauldron-Born, Turkina, Nightstar, Behemoth), 14 drawings from his folder. Left and right pairs measured before the first build for five of them (Grand Titan,
+  Hollander, Turkina, Nightstar, Behemoth); the other five by eye. Shared blocks only, except the Kodiak's claws. One comparison with the drawings, then loose parts and triangles.
+- **Six older ones mended from his second-look words:** Annihilator, Caesar, Exterminator, Shogun, Fenris, Koshi.
+- All 29 unrated models are on his tap page (collection `look4`, `first_try.py` now takes "new" and "rebuilt" lines). Tools: a unit with a one-word name (Kodiak) builds. All 132 models check clean.
+
+## CR-LOWPOLY-FIRST-TRY (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Test on unseen mechs". Ten 'Mechs without a model (Argus, Fafnir, Hellspawn, Mad Cat Mk II, Templar, Jackal, Bushwacker, Shadow Cat, Nova Cat, Uziel): 16 drawings
+copied from his art folder (`tro_art/`), the five questions of `PROCESS.md` answered first (kept in each table as `five_answers`), built from shared blocks only (no `fin`), one look beside the drawings, then only
+floating parts, triangles and plainly misplaced parts mended. All ten check clean under 800 triangles. He rates them on his tap page (`experiments/owner_look/first_try.py`); to beat: 18 of 29 usable. Two (Jackal, Nova
+Cat) have knees I could not read for certain. No judges.
+Result: 2 good, 4 close, 2 wrong but works, 2 wrong (`reference_art/OWNER_REVIEW.md`). The owner: "taking more proportions measurements to really lock in shapes". CAUSE found: widths were judged by eye from turned drawings
+and came out too narrow. New `tools/lowpoly_pairs.py` measures width from matching right and left points (`pairs` in a table; `PROCESS.md`); all but the Templar and the Jackal (rated good) rebuilt from it, clean, not rated again (the owner: "just to have their models available").
+### 2026-12-24 (CR-RELEASE-README) - The README names BattleROM and battlerom.com; video dropped from the release plan
+
+The owner, 2026-12-24: "we're skipping video related items." The README's front matter now names BattleROM and links https://battlerom.com/.
+
+### 2026-12-24 (CR-HOMING-CONFIRMED) - Ammo bin naming, TAG at an empty hex and homing rounds confirmed
+
+The owner, 2026-12-24: "Those all work too". Off the PLAY TEST LIST: the grid naming the next Standard bin, TAG at an empty hex, the homing question
+(live and online), a distant homing round arriving on a later turn. Keepers K1, K4 and K5 marked confirmed; new K15 (the bin in use).
+
 ### 2026-12-24 (CR-BACKLOG-AUDIT) - The backlog checked against what is built; the Arrow IV map display confirmed (REVIEW PENDING (higher-level model))
 
 The owner, 2026-12-24: "They also work.  Probably need to check the backlog vs current features."
@@ -34,6 +85,7 @@ The owner picked between two versions of each model and commented on 24; his wor
   Vulture's slope, the Fenris's and Uller's decks, the Imp as one egg without a neck, the Dasher's raised arms, the Masakari's arms on its trunk).
 - New shared blocks: bodies `slope`, `orb`; forearm `rifle`; `fist` has fingers (left out when a model is over budget). The Exterminator now comes from an AI-drawn five-view sheet, corrected against its drawing.
 - All 112 build clean, under 800 triangles. Judge round 8: 27 of 29 named right by both; Crockett and Katana, the same chassis, were swapped by one judge.
+- The Mercury rebuilt the same day from a side and a front drawing the owner found (`reference_art/tro_art/owner_finds/`): a long low hull in a deep crouch, not a small humanoid; and the Black Hawk from a modern front view ("looks out of proportion and has the wrong legs"): knees bent back, wide stance, body block with separate shoulder discs; and the Dragonfly (Viper) from a modern three-quarter view ("more of a bird type mech"): a long nose ahead of the hips, knees bent back; and the Mad Cat ("Sending the Timberwolf back for a redo"): new shared forearm `hex_pod`, longer nose, smaller racks, full shins; and the Vulture from two views: one steep sloping hull, racks leaning with it and level with the cockpit, arms on the racks' outer sides. None judged since.
 - Experiments, `reference_art/experiments/`: `reviewer_test` (the smaller model as reviewer), `judge_model_test` (the smallest model guesses, so it cannot judge), `gemini_sheets`, `owner_look` (the owner's tap page).
 
 ### 2026-12-24 (CR-LOWPOLY-3050) - First drafts of the 29 TRO 3050 'Mechs without a model (REVIEW PENDING (higher-level model))

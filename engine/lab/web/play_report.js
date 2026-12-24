@@ -17,7 +17,7 @@ function finish(end) {
   redraw();
   if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
   if (S.watchOnline) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button data-act="report">Show the report</button><button data-act="lab">Return to the lobby</button></div>`); return; }
-  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
+  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }
 // WATCH REPLAY (Daniel, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
 // played (play_session.rs, "replay_html"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
@@ -464,6 +464,8 @@ async function boot() {
     else {
       try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); localStorage.removeItem("bm_play_setup"); } catch (e) { /* storage off */ }
       if (setup) { S.setup = setup; setPhase("Starting the battle..."); }   // kept for Get Results (the stored copy is used up here so a reload does not start a second battle)
+      // a crashed batch battle played again (lab_results.js drawCrashes): that battle's own seed and number, so it goes the same way up to the crash
+      if (setup && setup.crash_replay) { seed = String(setup.crash_replay.seed); sim = setup.crash_replay.sim || 1; }
       // WATCH (the Lab's Watch: a team set to Human with no units): the bots' battle is shown as it is played (play_playback.js)
       if (setup && (setup.teams || []).some((t) => t.bot === "human") && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     }
@@ -474,7 +476,7 @@ async function boot() {
       if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
       GAME = r.game; COLOURS = r.colours || {};
       // from here the page writes the save: a resumed game carries on the list it was resumed from
-      SAVE.setup = setup; SAVE.seed = seed != null ? seed : r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
+      SAVE.setup = setup; SAVE.sim = sim; SAVE.seed = seed != null ? seed : r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
       SAVE.events = orders ? orders.events.slice() : []; SAVE.crash = (savedFile && savedFile.crash) || null;
       if (resume === "try") { SAVE.candidate = true; SAVE.from = savedFile.from || { kind: "live", step: 0 }; }   // a new timeline on trial: nothing is written to the save until the first answer is held (tt_layer.js)
       if (orders) { SAVE.marks = (savedFile.marks || []).slice(); SAVE.parent = savedFile.parent || null; SAVE.child = savedFile.child || null; }

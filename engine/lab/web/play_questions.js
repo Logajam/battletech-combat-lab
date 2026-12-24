@@ -141,12 +141,13 @@ async function send(answer) {
 async function loop() {
   while (!S.over) {
     let p; try { p = await api("play_poll", { wait_ms: 20000, feed_from: PB.got }); } catch (e) { setPhase("connection lost"); await new Promise((r) => setTimeout(r, 1500)); continue; }
-    if (p.error) { setPhase("error"); ask(`<div class="err">${esc(p.error)}</div>`); return; }
+    // the engine stopping comes with an `error` too: it is taken first, or it would read as an ordinary error and nothing would be kept
+    if (p.error && p.state !== "failed") { setPhase("error"); ask(`<div class="err">${esc(p.error)}</div>`); return; }
     // SPECTATOR PLAYBACK: the other team's moves and attacks since the last poll are shown one at a time before the question or the end (play_playback.js)
     if (p.feed) await pbTake(p);
     if (p.state === "done" && PB.watch) { S.log = []; S.shown = []; S.queue = []; S.fresh = []; }   // a watched battle: the end's log is the whole battle's, shown again from the start
     if (p.state === "waiting") continue;
-    if (p.state === "failed") { setPhase("the engine stopped"); ask(`<div class="err">The engine stopped: ${esc(p.error)}</div>`); S.over = true; return; }
+    if (p.state === "failed") { gameCrashed(p.error); return; }   // after the steps above: the battle is shown up to where it stopped
     if (p.state === "done") { finish(p.end); return; }
     if (p.seq === S.seq && S.req) { await new Promise((r) => setTimeout(r, 300)); continue; }
     S.seq = p.seq;
