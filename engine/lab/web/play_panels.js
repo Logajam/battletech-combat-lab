@@ -783,6 +783,8 @@ function tabHeat(u) {
 function tabFlags(u) {
   const f = [];
   if (u.destroyed) f.push(["destroyed", "err"]); if (u.shutdown) f.push(["shut down", "err"]); if (u.prone) f.push(["prone", "warn"]);
+  { const h = (u.ut || {}).host, on = h && unit(h[0]); if (on && h[1] !== "towed") f.push([`${h[1] === "swarm" ? "swarming" : "riding"} ${on.name}`, "warn"]); }
+  if (!u.kind && PT.cargo(u).length) f.push([`carrying ${PT.cargo(u).map((x) => x.name).join(", ")}`, "warn"]);
   if (u.kind) for (const x of PT.flags(u)) f.push([x[0].toLowerCase(), /IMMOBILE|STUNNED|KILLED|SWARMED/.test(x[0]) ? "err" : ""]);
   if (u.moved) f.push([`${PT.modeWord(u, u.move_mode || "moved")}${u.tmm != null ? " · TMM +" + u.tmm : ""}`, ""]); else if (u.moved != null) f.push(["not moved yet", ""]);   // null: not known (a watched battle, a past step of REC)
   f.push([`faces ${u.facing}${PT.other(u) ? (PT.turretDir(u) ? ` · turret to ${PT.turretDir(u)}` : "") : u.twist ? " · torso twisted" : ""}`, ""]);
@@ -937,6 +939,11 @@ function tabActivated(u) {
   // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for the gear a physical attack uses. Spikes and lances need none (a charge always uses them).
   if (e && e.modes && e.modes.vibro && e.modes.vibro.has) real.push(`<div class="p38eq"><span>Vibroblade</span><button class="sm ${e.modes.vibro.on ? "on" : ""}" data-act="sw-vibro" data-u="${u.id}" data-v="${e.modes.vibro.on ? 0 : 1}">${e.modes.vibro.on ? "Active" : "Off"}</button><span class="why">${e.modes.vibro.on ? "full damage, heat per attack" : "reduced damage, no heat"}</span></div>`);
   if (e && e.modes && e.modes.blade && e.modes.blade.has) real.push(`<div class="p38eq"><span>Retractable blade</span><button class="sm ${e.modes.blade.extend ? "on" : ""}" data-act="sw-blade" data-u="${u.id}" data-v="${e.modes.blade.extend ? 0 : 1}">${e.modes.blade.extend ? "Extend on a hit" : "Keep retracted"}</button><span class="why"></span></div>`);
+  if (e && e.modes && e.modes.tool && e.modes.tool.has) real.push(`<div class="p38eq"><span>Front ${esc(e.modes.tool.has)}</span><button class="sm ${e.modes.tool.strike ? "on" : ""}" data-act="sw-tool" data-u="${u.id}" data-v="${e.modes.tool.strike ? 0 : 1}">${e.modes.tool.strike ? "Charge with it" : "Ram"}</button><span class="why"></span></div>`);
+  for (const [key, label, on, off] of [["sweep", "Mines in its hex", "Clear them", "Leave them"], ["implants", "Suicide implants", "Fire this turn", "Hold"], ["charge_pause", "Armor capacitors", "Resting", "Charging"]]) {
+    const m = e && e.modes && e.modes[key];
+    if (m && m.has) real.push(`<div class="p38eq"><span>${label}</span><button class="sm ${m.on ? "on" : ""}" data-act="sw-${key}" data-u="${u.id}" data-v="${m.on ? 0 : 1}">${m.on ? on : off}</button><span class="why"></span></div>`);
+  }
   if (e && e.modes && e.modes.shield && e.modes.shield.has) real.push(`<div class="p38eq"><span>Shield</span><button class="sm ${e.modes.shield.mode === "auto" ? "on" : ""}" data-act="sw-shield" data-u="${u.id}" data-v="${e.modes.shield.mode === "auto" ? "choose" : "auto"}">${e.modes.shield.mode === "auto" ? "Automatic" : "Choose"}</button><span class="why">${e.modes.shield.mode === "auto" ? "raised every attack phase" : "asked each attack phase"}</span></div>`);
   for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why"></span></div>`);
   // THE COMMAND CONSOLE (Core p.203; Daniel, 2026-12-12): "a spot in the weapon's tab with a dropdown letting you pick which pilot. Show each pilot's skill and

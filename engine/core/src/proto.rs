@@ -51,12 +51,41 @@ pub struct ProtoData {
     pub burning: i64,
     /// the Point it belongs to: its members move and declare fire together (TW p.184)
     pub point: Option<i64>,
+    /// a magnetic clamp: it rides any 'Mech (IO p.66)
+    pub clamps: bool,
+    /// the 'Mech it rides and whether on its back; see carriers.rs
+    pub aboard: Option<(usize, bool)>,
+    /// the turn it came off its carrier, when it does nothing more
+    pub thrown: Option<i64>,
+    /// electric discharge armor (IO pp.64-65), and the turns its capacitors still need before the next discharge
+    pub edp: bool,
+    pub charging: i64,
+    /// a glider's flight (IO pp.99-100): it flies the whole battle at the level that clears the map, as flying infantry does; None: not a glider, or
+    /// a glider brought down
+    pub glider: Option<crate::craft::Craft>,
 }
+
+/// The WiGE MP a glider needs to stay up (IO p.99).
+const GLIDER_STALL: i64 = 4;
+
+/// Turns the capacitors take to charge after a discharge.
+const RECHARGE: i64 = 6;
 
 impl ProtoData {
     pub fn to_json(&self) -> Value {
-        json!({"kind": "proto", "tons": self.tons, "quad": self.quad, "booster": self.booster, "melee_system": self.melee_system, "wing": self.wing, "boxes": self.boxes,
-            "shaken": self.shaken, "burning": self.burning, "point": self.point})
+        let mut v = json!({"kind": "proto", "tons": self.tons, "quad": self.quad, "booster": self.booster, "melee_system": self.melee_system, "wing": self.wing, "boxes": self.boxes,
+            "shaken": self.shaken, "burning": self.burning, "point": self.point});
+        // only a ProtoMech that can ride writes these
+        if self.clamps {
+            (v["clamps"], v["aboard"], v["thrown"]) = (json!(true), json!(self.aboard), json!(self.thrown));
+        }
+        if let Some(c) = self.glider {
+            v["glider"] = c.to_json();
+        }
+        if self.edp {
+            (v["edp"], v["charging"]) = (json!(true), json!(self.charging));
+        }
+        v
     }
     pub fn from_json(v: &Value) -> ProtoData {
         let flag = |k: &str| v[k].as_bool().unwrap_or(false);
@@ -74,6 +103,12 @@ impl ProtoData {
             shaken: flag("shaken"),
             burning: v["burning"].as_i64().unwrap_or(0),
             point: v["point"].as_i64(),
+            clamps: flag("clamps"),
+            aboard: v["aboard"].as_array().and_then(|a| Some((a[0].as_u64()? as usize, a[1].as_bool()?))),
+            thrown: v["thrown"].as_i64(),
+            glider: crate::craft::Craft::from_json(&v["glider"]),
+            edp: flag("edp"),
+            charging: v["charging"].as_i64().unwrap_or(0),
         }
     }
     /// Boxes crossed off at a location (the main gun has none).
@@ -148,17 +183,19 @@ pub fn parse(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, Str
     let quad = match motion.as_str() {
         "biped" => false,
         "quad" => true,
-        "wige" => return Err("glider ProtoMechs are not modelled yet".into()),
+        "wige" => false,
         other => return Err(format!("{} ProtoMechs are not modelled", other)),
     };
+    let glides = motion == "wige";
     let whole = |tag: &str| -> Result<i64, String> { Ok(number(text, tag)?.unwrap_or(0.0) as i64) };
     let tons = whole("tonnage")?;
     if !(2..=15).contains(&tons) {
         return Err(format!("a ProtoMech of {} tons", tons));
     }
+    let mut edp = false;
     match whole("armor_type")? {
         42 | 0 => {}
-        18 => return Err("electric discharge armor is not modelled yet".into()),
+        18 => edp = true,
         n => return Err(format!("ProtoMech armor of type {} is not modelled", n)),
     }
     let armor: Vec<i64> = block(text, "armor").ok_or("no <armor> in the file")?.iter().map(|s| s.parse::<i64>().map_err(|_| format!("<armor> holds {:?}", s))).collect::<Result<_, _>>()?;
@@ -213,10 +250,10 @@ pub fn parse(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, Str
         m.armor_type.insert(l.to_string(), ArmorType::Standard);
     }
 
-    let mut data = ProtoData { tons, quad, booster: false, melee_system: false, wing: false, boxes: [0; 5], shaken: false, burning: 0, point: None };
+    let mut data = ProtoData { tons, quad, booster: false, melee_system: false, wing: false, boxes: [0; 5], shaken: false, edp, charging: 0, glider: None, burning: 0, point: None, clamps: false, aboard: None, thrown: None };
     let mut special = Default::default();
     let mut unknown: Vec<String> = Vec::new();
-    let mut idle: Vec<String> = Vec::new();
+    let idle: Vec<String> = Vec::new();
     for (tag, loc) in [
         ("Head Equipment", HEAD),
         ("Torso Equipment", TORSO),
@@ -254,7 +291,11 @@ pub fn parse(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, Str
                     data.wing = true;
                     continue;
                 }
-                "protomagneticclamp" => idle.push(name.clone()),
+                "protomagneticclamp" => {
+                    data.clamps = true;
+                    continue;
+                }
+                "clanelectricdischargeprotomech" | "electricdischargeprotomech" => continue, // the armor itself (`<armor_type>`)
                 _ => {}
             }
             let name = if shots.is_some() { bin_name(&name) } else { name };
@@ -275,6 +316,9 @@ pub fn parse(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, Str
             slots.push(slot);
         }
         m.crits.insert(loc.to_string(), slots);
+    }
+    if glides {
+        data.glider = Some(crate::craft::Craft { on: true, ..crate::craft::Craft::new(false, m.base_walk_mp) });
     }
     if !unknown.is_empty() {
         unknown.sort();
@@ -469,6 +513,12 @@ pub fn strike(b: &mut Battle, u: UnitId, damage: i64, dtype: DamageType, tag: &s
     let table = if special { "Special ProtoMech Hit Location Table" } else { "ProtoMech Hit Location Table" };
     let Some(loc) = location_for(&b.units[u], roll, special) else {
         b.log(format!("      {}{} roll {}: a near miss - no damage (TW p.185).", tag, table, roll));
+        // ...but it finds a glider's wings (IO p.99)
+        if b.units[u].proto().is_some_and(|d| d.glider.is_some()) {
+            b.units[u].base_walk_mp = (b.units[u].base_walk_mp - 1).max(0);
+            b.log("      The wings are hit all the same: 1 MP less (IO p.99).");
+            stall(b, u);
+        }
         return None;
     };
     b.log(format!("      {}{} roll {}: {}.", tag, table, roll, loc));
@@ -636,6 +686,65 @@ pub fn critical_roll(b: &mut Battle, u: UnitId, loc: &str, modifier: i64) {
         return;
     }
     cross(b, u, loc, if n == 3 { boxes_of(loc) - b.units[u].proto().unwrap().crossed(loc) } else { n });
+    if loc == TORSO && b.units[u].proto().is_some_and(|d| d.edp) && !b.is_destroyed(u) {
+        b.log("      Ruptured capacitors: 5 more damage to the Torso (IO p.65).");
+        apply_damage(b, u, TORSO, Num::I(5), "armor", DamageType::Energy);
+    }
+}
+
+/// Is it charging its capacitors this turn? A person may rest them (`charge_pause`), which wakes the energy weapons and stops the count.
+fn charging(b: &Battle, u: UnitId) -> bool {
+    let m = &b.units[u];
+    let paused = m.side_name.as_ref().and_then(|n| b.player.unit(n)).and_then(|c| c.charge_pause) == Some(true);
+    !paused && m.proto().is_some_and(|d| d.charging > 0)
+}
+
+/// A glider in the air that no longer has the 4 MP to stay there comes down (IO p.100): 8+ to land it, else 2 damage a level in 5-point clusters,
+/// and on the ground it has 1 MP (p.99).
+pub fn stall(b: &mut Battle, u: UnitId) {
+    let Some(level) = b.units[u].proto().and_then(|d| d.glider).and_then(|c| c.aloft()) else { return };
+    if walk_mp(&b.units[u]) >= GLIDER_STALL || b.is_destroyed(u) {
+        return;
+    }
+    let ground = b.units[u].hex.as_deref().and_then(|h| b.board.hexes.get(h)).map_or(0, |i| i.surface_level.unwrap_or(i.level));
+    let fallen = (level - ground).max(0);
+    let legs = b.units[u].proto().unwrap().crossed(LEGS);
+    b.units[u].proto_mut().unwrap().glider = None;
+    b.units[u].base_walk_mp = 1;
+    let roll = b.roll_2d6();
+    let down = roll >= 8 && legs < boxes_of(LEGS);
+    let nm = b.units[u].name_of();
+    b.log(format!("      {} can no longer stay up: landing roll {} (needs 8) - {} (IO p.100).", nm, roll, if down { "it lands" } else { "it crashes" }));
+    if !down && fallen > 0 {
+        new_attack(b, u);
+        groups(b, u, 2 * fallen, DamageType::Impact, "");
+    }
+}
+
+/// A turn of charging goes by.
+pub fn end_turn(b: &mut Battle, u: UnitId) {
+    if charging(b, u) {
+        if let Some(d) = b.units[u].proto_mut() {
+            d.charging -= 1;
+        }
+    }
+}
+
+/// A frenzy that lands with the armor charged: a 'Mech's taser at -2 on its effect roll, or 1 more damage to a platoon (2 to augmented men) (IO p.64).
+/// Returns the extra damage.
+pub fn discharge(b: &mut Battle, u: UnitId, target: UnitId) -> i64 {
+    if !b.units[u].proto().is_some_and(|d| d.edp && d.charging == 0) {
+        return 0;
+    }
+    b.units[u].proto_mut().unwrap().charging = RECHARGE;
+    let nm = b.units[u].name_of();
+    b.log(format!("    {}'s armor discharges (IO p.64).", nm));
+    if b.units[target].is_platoon() {
+        return if b.units[target].infantry().is_some_and(|d| d.shunt || d.sharp || d.myomer) { 2 } else { 1 };
+    }
+    let turn = b.units[u].turn_number;
+    crate::advanced_weapons::taser_strike(b, u, target, turn, -2);
+    0
 }
 
 /// Infernos: every three missiles of the phase take a location, near misses aside (TW p.142).
@@ -649,6 +758,7 @@ pub fn infernos(b: &mut Battle, u: UnitId, missiles: i64) {
 
 /// After every phase: what the infernos did, and a fresh page for the pilot.
 pub fn end_of_phase(b: &mut Battle, u: UnitId) {
+    stall(b, u);
     let Some(d) = b.units[u].proto_mut() else { return };
     d.shaken = false;
     let n = std::mem::take(&mut d.burning) / 3;
@@ -718,9 +828,17 @@ pub fn condition_parts(b: &Battle, u: UnitId) -> Parts {
 pub fn conditions(b: &Battle, u: UnitId) -> Option<(i64, HashSet<ItemId>, String)> {
     let m = &b.units[u];
     let d = m.proto()?;
+    // no attack while riding, nor in the turn it comes off (TW pp.224, 226)
+    if crate::carriers::of(m).is_some() || crate::anti_mech::thrown_now(m) {
+        return None;
+    }
     let mut out: HashSet<ItemId> = HashSet::default();
     if !d.quad && d.crossed(RIGHT_ARM) >= 2 && d.crossed(LEFT_ARM) >= 2 {
         out.extend(at(m, MAIN_GUN)); // nothing left to hold it (TW p.186)
+    }
+    // the energy weapons are dead while the capacitors charge (IO p.65)
+    if charging(b, u) {
+        out.extend((0..m.items.len()).filter(|&w| m.items[w].damage_type.as_deref() == Some("Energy")));
     }
     let parts = condition_parts(b, u);
     let note = parts.iter().map(|(l, n)| format!("{} {:+}", l, n)).collect::<Vec<_>>().join(", ");

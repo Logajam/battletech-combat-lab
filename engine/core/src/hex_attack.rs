@@ -403,7 +403,10 @@ pub fn effective_round(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound) ->
     // the 18+ hex rule is the LAUNCHER's (p.182), whatever round it carries (Daniel, 2026-12-06: "the artillery does not care what ammo is loaded, only that
     // the round goes down range"): the round travels with the shot and has its own effect when it lands (artillery.rs `land_round`)
     if r.plan.kind == "artillery" && ctx.distance >= crate::artillery::DISTANT_MIN && wp::is_arrow(b, ctx.attacker, w) {
-        return HexRound { munition: r.munition.clone(), kind: r.kind.clone(), plan: ShotPlan::with_kind("distant") };
+        let kind = wp::artillery_kind(b, ctx.attacker, w).unwrap_or("ARROWIV");
+        let mut plan = ShotPlan::with_kind("distant");
+        plan.guidance.tn += wp::artillery_extra_tn(kind);
+        return HexRound { munition: r.munition.clone(), kind: r.kind.clone(), plan };
     }
     r.clone()
 }
@@ -421,8 +424,12 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
         // pp.182: Gunnery + 4 (in plan.tn) + indirect modifiers; no range, target movement or immobile modifier. 7-17 hexes here;
         // a plain round at 18+ is the distant shot (effective_round), which has no upper limit.
         let (lo, hi) = wp::ARROW_RANGE;
-        if plan.kind != "distant" && !(lo..=hi).contains(&ctx.distance) {
-            return Err(format!("an artillery shot at a hex here is {}-{} hexes", lo, hi));
+        let kind = wp::artillery_kind(b, a, w).unwrap_or("ARROWIV");
+        if plan.kind != "distant" && (wp::is_cruise(kind) || !(lo..=hi).contains(&ctx.distance)) {
+            return Err(if wp::is_cruise(kind) { format!("a cruise missile flies {}+ hexes", crate::artillery::DISTANT_MIN) } else { format!("an artillery shot at a hex here is {}-{} hexes", lo, hi) });
+        }
+        if plan.kind == "distant" && ctx.distance > wp::distant_reach(kind) {
+            return Err(format!("out of its {} hexes", wp::distant_reach(kind)));
         }
         // a homing round rolls only when it arrives, on a flat 4+ (p.190): that is its number
         if wp::is_homing_round(&round.munition) {
@@ -787,6 +794,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
             if let Ok(t) = hex_geometry::parse_hex_label(&ctx.hex) {
                 b.blast_aim(t);
             }
+            crate::artillery::wide_blast(b, attacker, w);
             crate::artillery::area_strike(b, attacker, ctx.a_hex, at, dmg, splash, None);
         }
         return;

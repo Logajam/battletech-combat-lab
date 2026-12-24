@@ -452,25 +452,37 @@ HANDLERS.choice = (r) => {
 // (or the hex first and then the boxes) to lay a minefield there; the start and end hexes of the unit's move glow with a hazard stripe. A unit with four
 // dispensers can lay two in one hex and two in the other. Commit fires what is selected; with nothing selected it skips. A dispenser is used once a turn and
 // holds two shots in all; a spent device greys out.
+// Battle armor lays with one trooper a turn (TO:AUE p.137), each with its own kind of mine: the grid shows one dispenser, and a box beside it that steps
+// through the troopers. Command-detonated mines that may be set off now have a box each (TO:AR p.177).
 S.dev = null;
-const devSummary = () => { const d = S.dev; if (!d) return ""; const out = []; if (d.chaff != null) out.push("chaff pod"); if (d.mines.size) out.push(`${d.mines.size} mine${d.mines.size > 1 ? "s" : ""}`); return out.join(" + "); };
+const devSummary = () => { const d = S.dev; if (!d) return ""; const out = []; if (d.chaff != null) out.push("chaff pod"); if (d.mines.size) out.push(`${d.mines.size} mine${d.mines.size > 1 ? "s" : ""}`); if (d.det.size) out.push(`detonate ${[...d.det].join(", ")}`); return out.join(" + "); };
 HANDLERS.device = (r) => {
-  S.dev = { chaff: null, mines: new Map(), sel: null, hex: r.mine_hexes.length === 1 ? r.mine_hexes[0] : null };
+  S.dev = { chaff: null, mines: new Map(), sel: null, hex: r.mine_hexes.length === 1 ? r.mine_hexes[0] : null, pick: r.mines[0], det: new Set() };
   ask(""); toast(`${r.name}: tap a striped hex, then a mine dispenser (or a chaff pod), add more if you like, then hold Commit. Nothing selected: skip.`);
 };
 // the device boxes of the grid: each of the unit's devices (chaff, mine dispenser, booby trap), the rest of the weapons greyed
 function devBoxes() {
   const r = S.req, d = S.dev; if (!r || !d) return [];
   // only the devices of this step: the booby trap and the ordinary weapons are not shown in the TAG phase (Daniel, 2026-12-10)
-  return (S.wlist[r.unit] || []).filter((w) => w.device === "chaff" || w.device === "mine").map((w) => {
+  const boxes = (S.wlist[r.unit] || []).filter((w) => w.device === "chaff" || w.device === "mine" && (!r.suits || w.id === d.pick)).map((w) => {
     const kind = w.device, live = kind === "chaff" ? r.chaff.includes(w.id) : kind === "mine" ? r.mines.includes(w.id) : false;
     const on = kind === "chaff" ? d.chaff === w.id : kind === "mine" ? d.mines.has(w.id) : false;
     const st = !live ? "out" : on ? "on" : d.sel === w.id ? "foc" : "rdy";
     const label = kind === "chaff" ? "CHAFF" : kind === "mine" ? "MINE" : shortName(w.name);
     const extra = kind === "mine" && on ? `<span class="to">&rarr; ${esc(d.mines.get(w.id))}</span>` : kind === "mine" && w.shots_left != null ? `<span class="to">${w.shots_left}</span>` : "";
-    return `<div class="wb ${st}${d.sel === w.id ? " foc" : ""}" data-act="${live && (kind === "chaff" || kind === "mine") ? "devbox" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? "" : " (used up)"}">${label}${extra}</div>`;
+    return `<div class="wb ${st}${d.sel === w.id ? " foc" : ""}" data-act="${live && (kind === "chaff" || kind === "mine") ? "devbox" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${kind === "mine" && r.mine_kinds[w.id] ? ": " + esc(r.mine_kinds[w.id]) : ""}${live ? "" : " (used up)"}">${label}${extra}</div>`;
   });
+  if (r.suits && r.mines.length > 1) boxes.push(`<div class="wb rdy" data-act="devmode" title="Which trooper lays, and what its dispenser holds">${esc(r.mine_kinds[d.pick])}</div>`);
+  for (const h of r.detonate) boxes.push(`<div class="wb ${d.det.has(h) ? "on" : "rdy"}" data-act="devdet" data-v="${h}" title="Set off the command-detonated mines in ${h}">DETONATE<span class="to">${h}</span></div>`);
+  return boxes;
 }
+// the next trooper's dispenser; a hex already chosen for the last one goes with it
+function devMode() {
+  const r = S.req, d = S.dev, next = r.mines[(r.mines.indexOf(d.pick) + 1) % r.mines.length], hex = d.mines.get(d.pick);
+  d.mines.delete(d.pick); if (hex) d.mines.set(next, hex); if (d.sel === d.pick) d.sel = next; d.pick = next;
+  chrome(); redraw();
+}
+function devDetonate(h) { const d = S.dev; if (!d.det.delete(h)) d.det.add(h); chrome(); redraw(); }
 // a box of the grid was pressed
 function devBox(id) {
   const r = S.req, d = S.dev, w = (S.wlist[r.unit] || []).find((x) => x.id === id); if (!w) return;

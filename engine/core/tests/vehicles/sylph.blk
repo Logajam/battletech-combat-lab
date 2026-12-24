@@ -17,7 +17,7 @@
 
 #Saved from version 0.51.01 on 2026-07-12
 <UUID>
-019f583e-a346-7e3d-951b-60bbb2c1b4a0
+019f583e-a34a-7fb7-8dd7-3a0514c1d3be
 </UUID>
 
 <UnitType>
@@ -29,15 +29,15 @@ Sylph Battle Armor
 </Name>
 
 <Model>
-(Sqd4)
+
 </Model>
 
 <mul id:>
-3146
+8951
 </mul id:>
 
 <mul2_id>
-8YRVGQXSYE
+M5CPJQKAF0
 </mul2_id>
 
 <year>
@@ -86,17 +86,15 @@ BABattleClaw:LA
 <Trooper 4 Equipment>
 </Trooper 4 Equipment>
 
+<Trooper 5 Equipment>
+</Trooper 5 Equipment>
+
+<Trooper 6 Equipment>
+</Trooper 6 Equipment>
+
 <slotless_equipment>
 BAVTOL
 </slotless_equipment>
-
-<systemModels>
-CHASSIS:Unknown
-ENGINE:Unknown
-ARMOR:Unknown
-COMMUNICATIONS:Unknown
-TARGETING:Unknown
-</systemModels>
 
 <source>
 TR:3058U
@@ -115,7 +113,7 @@ biped
 </armor>
 
 <Trooper Count>
-4
+5
 </Trooper Count>
 
 <weightclass>

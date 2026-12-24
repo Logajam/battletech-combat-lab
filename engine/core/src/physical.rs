@@ -1113,11 +1113,17 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         }
         let (an, tname) = (name_of(b, attacker), name_of(b, target));
         let before = (hp_of(b, target), b.is_destroyed(target));
+        if hit && o.name == crate::proto::FRENZY && b.units[target].infantry().is_none() {
+            crate::proto::discharge(b, attacker, target);
+        }
         if b.log.ev.on {
             b.event_actor(Some((attacker, o.name.clone())));
         }
         if hit && b.units[target].infantry().is_some() {
-            let dmg = o.damage.f() as i64;
+            let mut dmg = o.damage.f() as i64;
+            if o.name == crate::proto::FRENZY {
+                dmg += crate::proto::discharge(b, attacker, target);
+            }
             b.log(format!("    {} hits {} for {}.", o.name, tname, dmg));
             crate::infantry_fire::new_attack(b, target);
             if (o.name == crate::proto::FRENZY || o.name == THRASH) && b.units[target].is_platoon() {

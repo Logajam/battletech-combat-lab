@@ -328,8 +328,14 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
 fn land_round(b: &mut Battle, s: &PendingStrike, at: (i64, i64)) {
     if s.munition == "standard" || !crate::hex_munitions::land(b, s.attacker, s.weapon, &s.munition, at) {
         b.blast_aim(s.impact);
+        wide_blast(b, s.attacker, s.weapon);
         area_strike(b, s.attacker, s.from, at, s.damage, s.splash, None);
     }
+}
+
+/// The piece whose shell comes down next reaches farther than the hexes beside its own (`area_strike` takes the rings).
+pub fn wide_blast(b: &mut Battle, by: UnitId, w: ItemId) {
+    b.blast_far = crate::weapon_profiles::artillery_kind(b, by, w).map_or(&[], crate::weapon_profiles::far_rings);
 }
 
 /// Area-effect damage landing on `impact` (pp.182-183): `damage` to every unit standing in the hex, `splash` to every unit
@@ -342,6 +348,16 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
     // HYBRID_BUILDINGS: the floor it bursts on inside, the aimed unit's own
     let floor = skip.or(b.buildings.burst_on).map_or(0, |t| b.units[t].floor);
     let impact = hex_geometry::ground(impact);
+    let far = std::mem::take(&mut b.blast_far);
+    let out_to = |d: i64| -> i64 { if d >= 2 { far.get(d as usize - 2).copied().unwrap_or(0) } else { 0 } };
+    if b.board.interiors && !far.is_empty() {
+        let mut labels: Vec<String> = b.board.hexes.keys().filter(|l| hex_geometry::parse_hex_label(l).is_ok_and(|x| out_to(hex_distance(impact, x)) > 0)).cloned().collect();
+        labels.sort();
+        for l in labels {
+            let hit = out_to(hex_distance(impact, hex_geometry::parse_hex_label(&l).unwrap()));
+            crate::buildings::strike(b, by, &l, hit);
+        }
+    }
     if b.board.interiors {
         for (i, l) in crate::hex_munitions::hex_and_ring(b, impact).into_iter().enumerate() {
             let hit = if i == 0 && hex_geometry::parse_hex_label(&l) == Ok(impact) { damage } else { splash };
@@ -371,6 +387,7 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         let (mut amount, origin, where_) = match d {
             0 => (damage, from, "in the impact hex"),
             1 => (splash, impact, "next to the impact"),
+            _ if out_to(d) > 0 => (out_to(d), impact, "in the blast"),
             _ => continue,
         };
         if amount <= 0 || origin == xy {

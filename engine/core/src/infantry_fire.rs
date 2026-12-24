@@ -94,7 +94,7 @@ pub fn stands_to_fire(b: &mut Battle, u: UnitId) -> Option<(crate::ranged_combat
 /// Of a declaration with field guns and the men's own weapons in it, the half worth less is dropped (TO:AUE p.123); None: it had only one of them.
 pub fn one_crew(m: &Mech, weapons: &mut Vec<ItemId>, worth: &mut dyn FnMut(ItemId) -> f64) -> Option<&'static str> {
     let d = m.infantry()?;
-    let once = |w: &ItemId| d.gun(*w).is_some_and(|g| g.special == Special::Once);
+    let once = |w: &ItemId| d.gun(*w).is_some_and(|g| g.special.alone());
     if let Some(w) = weapons.iter().copied().find(once) {
         // disposable weapons or everything else (TO:AUE p.116)
         let rest: f64 = weapons.iter().filter(|w| !once(w)).map(|w| worth(*w)).sum();
@@ -124,6 +124,77 @@ pub fn one_crew(m: &Mech, weapons: &mut Vec<ItemId>, worth: &mut dyn FnMut(ItemI
 /// The field guns, which do not fire into their own hex (TO:AUE p.123).
 pub fn barred_here(m: &Mech) -> Vec<ItemId> {
     m.infantry().map_or(Vec::new(), |d| d.pieces.iter().map(|p| p.item).collect())
+}
+
+/// Pop-up mines go only under a 'Mech or a vehicle on the ground, in the suits' own hex (TW p.229).
+pub fn mines_barred(b: &Battle, u: UnitId, target: UnitId) -> Vec<ItemId> {
+    let (m, t) = (&b.units[u], &b.units[target]);
+    let Some(d) = m.infantry() else { return Vec::new() };
+    if m.hex == t.hex && t.infantry().is_none() && t.proto().is_none() && t.airborne().is_none() {
+        return Vec::new();
+    }
+    d.guns.iter().filter(|g| g.special == Special::PopUp).map(|g| g.item).collect()
+}
+
+/// What a pop-up mine's number lacks against the unit's other weapons: it is 8, not the Gunnery Skill, and the suits' movement does not count; the
+/// target's movement and the terrain do, as for any shot (TW p.229).
+pub fn mine_number(m: &Mech, w: ItemId) -> i64 {
+    if gun(m, w).is_some_and(|g| g.special == Special::PopUp) { 8 - m.gunnery - crate::combat::amm_of(m, &m.move_mode) } else { 0 }
+}
+
+pub fn is_bomb(m: &Mech, w: ItemId) -> bool {
+    gun(m, w).is_some_and(|g| g.special == Special::Bomb)
+}
+
+/// A bomb rack drops with the Gunnery Skill and nothing else (TW p.228); None: not one.
+pub fn flat_number(m: &Mech, w: ItemId) -> Option<i64> {
+    is_bomb(m, w).then_some(m.gunnery)
+}
+
+/// Bomb racks need the squad in the air over the target's hex, exactly one level above the ground (TW p.228): the height a person picks when moving
+/// it (types_choice.rs "Level").
+pub fn bombs_barred(b: &Battle, u: UnitId, target: UnitId) -> Vec<ItemId> {
+    let m = &b.units[u];
+    let Some(d) = m.infantry() else { return Vec::new() };
+    let ground = m.hex.as_deref().and_then(|h| b.board.hexes.get(h)).map_or(0, |h| h.level);
+    let over = m.hex == b.units[target].hex && d.craft.filter(|c| !c.water).and_then(|c| c.aloft()) == Some(ground + 1);
+    if over { Vec::new() } else { d.guns.iter().filter(|g| g.special == Special::Bomb).map(|g| g.item).collect() }
+}
+
+/// Everything on the ground in `impact` and the six hexes around it, but the squad itself.
+fn under_the_bombs(b: &Battle, u: UnitId, impact: (i64, i64)) -> impl Iterator<Item = UnitId> + '_ {
+    (0..b.units.len()).filter(move |&x| x != u && !b.units[x].destroyed && !b.units[x].aloft() && crate::forces::hex_xy(b, x).is_some_and(|xy| crate::los::hex_distance(impact, xy) <= 1))
+}
+
+/// The drop, hit or miss: cluster bombs of 2 a trooper on the hex and its six neighbours; a miss scatters one hex (TW pp.228, 246).
+pub fn drop_bomb(b: &mut Battle, u: UnitId, w: ItemId, hit: bool) {
+    let n = gun(&b.units[u], w).map_or(0, |g| if g.salvo > 0 { g.salvo } else { infantry::firing(&b.units[u], g) });
+    let Some(mut at) = b.units[u].hex.clone() else { return };
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    if !hit {
+        let die = b.pick_number(6);
+        match crate::movement_attacks::neighbour(&at, die - 1) {
+            Some(x) if b.board.hexes.contains_key(&x) => at = x,
+            _ => {
+                b.log(format!("    {}'s bombs miss and fall off the map (TW p.228).", name));
+                return;
+            }
+        }
+        b.log(format!("    {}'s bombs miss: 1D6 {}, they scatter to {} (TW p.228).", name, die, at));
+    }
+    b.log(format!("    {}'s bombs burst in {}: {} damage to everything there and in the hexes around it (TW pp.228, 246).", name, at, 2 * n));
+    let Ok(xy) = crate::hex_geometry::parse_hex_label(&at) else { return };
+    if b.board.interiors {
+        for l in crate::hex_munitions::hex_and_ring(b, xy) {
+            crate::buildings::strike(b, u, &l, 2 * n);
+        }
+    }
+    crate::hex_munitions::clear_by_blast(b, &at);
+    for t in under_the_bombs(b, u, xy).collect::<Vec<_>>() {
+        // front or back, by a die (TW p.246)
+        let side = if b.pick_number(6) <= 3 { "front" } else { "rear" };
+        ar::resolve_area(b, t, 2 * n, side, ar::Cover::No);
+    }
 }
 
 /// The compact Narcs of battle armor.
@@ -173,6 +244,7 @@ pub fn condition_parts(b: &Battle, u: UnitId) -> Parts {
     let mut p: Parts = Vec::new();
     put(&mut p, "haywire pod", if crate::electronics::haywire_on(&b.units[u]) { 1 } else { 0 });
     put(&mut p, "taser feedback", i64::from(b.units[u].infantry().is_some_and(|d| d.feedback.is_some())));
+    put(&mut p, "pheromones", i64::from(b.units[u].infantry().is_some_and(|d| d.has("impaired"))));
     p
 }
 
@@ -187,6 +259,11 @@ pub fn conditions(b: &Battle, u: UnitId) -> Option<(i64, HashSet<ItemId>, String
     // no disposable weapons under water (TO:AUE p.153)
     out.extend(d.guns.iter().filter(|g| g.special == Special::Once && d.craft.is_some_and(|c| c.depth().is_some_and(|x| x > 0))).map(|g| g.item));
     out.extend(d.tools.iter().filter(|t| !infantry::tool_works(m, t)).map(|t| t.item));
+    // clearing mines takes the place of its weapon attack (TO:AUE p.153)
+    if clearing(b, u) {
+        out.extend(d.guns.iter().map(|g| g.item));
+        out.extend(d.pieces.iter().map(|p| p.item));
+    }
     // field guns fire only where they have stood all turn, and only with their crew (TO:AUE p.123)
     let moved = m.move_fc > 0 || m.mp_spent > 0;
     out.extend(d.pieces.iter().filter(|p| moved || !infantry::manned(m, p.item)).map(|p| p.item));
@@ -267,6 +344,11 @@ pub fn fire(b: &mut Battle, u: UnitId, w: ItemId) -> String {
     if let Some(t) = shocker {
         n = t as i64;
     }
+    // pop-up mines: as many as the player sends (TW p.229), else all that can go
+    let mines = gun(&b.units[u], w).filter(|g| g.special == Special::PopUp).map(|g| {
+        let most = infantry::mines_ready(&b.units[u], g);
+        b.units[u].side_name.as_ref().and_then(|n| b.player.unit(n)).and_then(|c| c.shots.get(&w)).copied().map_or(most, |k| k.min(most))
+    });
     let Some(d) = b.units[u].infantry_mut() else { return String::new() };
     let Some(g) = d.guns.iter_mut().find(|g| g.item == w) else { return String::new() };
     g.salvo = n;
@@ -274,6 +356,11 @@ pub fn fire(b: &mut Battle, u: UnitId, w: ItemId) -> String {
         g.carriers.retain(|c| *c != t);
         g.shots = Some(g.carriers.len() as i64);
         return format!("trooper {} firing, {} tasers left", t, g.carriers.len());
+    }
+    if let (Some(k), Some(s)) = (mines, g.shots.as_mut()) {
+        g.salvo = k;
+        *s -= k;
+        return format!("{} mines up, {} left", k, s);
     }
     match g.shots.as_mut() {
         Some(s) => {
@@ -322,7 +409,14 @@ pub fn expected_damage(b: &Battle, u: UnitId, w: ItemId) -> Option<f64> {
     let n = infantry::firing(m, g);
     Some(match g.fire {
         Fire::Volley { per, .. } => if g.weak { 0.0 } else { (per * expected_cluster(b, n)).round() },
+        Fire::Suit { .. } if m.items[w].name.starts_with("Tube Artillery") => (3 * n) as f64,
         Fire::Suit { .. } if g.special == Special::Taser => if n > 0 { TASER_WORTH } else { 0.0 },
+        Fire::Suit { .. } if g.special == Special::Bomb => {
+            // worth dropping only when it catches more enemies than friends
+            let xy = crate::forces::hex_xy(b, u)?;
+            let net: i64 = under_the_bombs(b, u, xy).map(|x| if b.units[x].team == m.team { -1 } else { 1 }).sum();
+            (2 * n * net.max(0)) as f64
+        }
         Fire::Suit { each, rack } => each as f64 * expected_cluster(b, n * rack.max(1)),
     })
 }
@@ -344,6 +438,7 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
             let (hits, how) = cluster(b, n, 0, false);
             let close = b.units[attacker].infantry().is_some_and(|d| d.myomer) && crate::hex_share::together(b, attacker, target);
             let per = if close { per + 0.14 } else { per }; // triple-strength implants (IO p.81)
+            let per = per + b.units[attacker].infantry().filter(|_| crate::hex_share::together(b, attacker, target)).map_or(0.0, |d| d.limbs()); // prosthetic weapons (IO p.84)
             let mut damage = (per * hits as f64).round() as i64;
             if b.units[attacker].infantry().is_none() {
                 b.log(format!("    {} hit: one infantry weapon for {} (TW p.215).", name, damage));
@@ -389,6 +484,22 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
             }
             crate::advanced_weapons::taser_feedback(b, attacker, n as usize);
         }
+        Fire::Suit { .. } if g.special == Special::Bomb => drop_bomb(b, attacker, attack.weapon, true),
+        Fire::Suit { each, .. } if g.special == Special::PopUp => {
+            let (hits, how) = cluster(b, n, 0, false);
+            let loc = if b.units[target].vehicle().is_some() { "Front" } else { "Center Torso" };
+            b.log(format!("    {} hit: {} -> {} of {} mines go off under the {} for {} each (TW p.229).", name, how, hits, n, loc, each));
+            for _ in 0..hits {
+                if b.is_destroyed(target) || b.units[target].locations[loc].destroyed {
+                    break;
+                }
+                crate::damage_resolution::apply_damage(b, target, loc, crate::pyfmt::Num::I(each), "armor", kind);
+                // each mine also rolls for a critical hit, whatever its damage did
+                if !b.is_destroyed(target) && !b.units[target].locations[loc].destroyed {
+                    crate::damage_resolution::check_critical(b, target, loc, false, 0);
+                }
+            }
+        }
         Fire::Suit { each, rack: 0 } => {
             let (hits, how) = cluster(b, n, 0, false);
             b.log(format!("    {} hit: {} -> {} of {} suits hit for {} each (TW p.218).", name, how, hits, n, each));
@@ -412,7 +523,7 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
                 cull(b, target, killed, count, kind, &said);
                 return;
             }
-            let engaged = [attack.ams, attack.apds].into_iter().flatten().count() as i64;
+            let engaged = [attack.ams, attack.apds].into_iter().flatten().count() as i64 + i64::from(attack.screen != 0);
             let (hits, how) = cluster(b, n * rack, engaged * crate::ams::CLUSTER_MODIFIER + g.spread, engaged > 0);
             b.log(format!("    {} hit: {}{} -> {} of {} {} connect ({} dmg).", name, how, if engaged > 0 { " (anti-missile fire)" } else { "" }, hits, n * rack, if g.special == Special::Lbx { "pellets" } else { "missiles" }, hits * each));
             ar::apply_groups(b, target, hits * each, if each > 1 { each } else { LRM_GROUP }, kind, &attack.side, attack.cover, "");
@@ -713,8 +824,78 @@ pub fn infernos_on_suits(b: &mut Battle, u: UnitId, missiles: i64) {
     }
 }
 
+/// Minesweeping engineers in a hex with another side's mines, and told to clear them (they are, unless a person says not).
+fn clearing(b: &Battle, u: UnitId) -> bool {
+    let m = &b.units[u];
+    let told_not = m.side_name.as_ref().and_then(|n| b.player.unit(n)).and_then(|c| c.sweep) == Some(false);
+    !told_not && m.infantry().is_some_and(|d| d.has("sweeper")) && b.minefields.iter().any(|f| Some(f.hex.as_str()) == m.hex.as_deref() && f.clusters > 0 && m.team.as_deref() != Some(f.owner.as_str()))
+}
+
+/// The gear that acts at the end of the attacks: the mine clearing (9+ clears, 3 or less sets the field off: TO:AUE p.153), the gas effusers against
+/// enemy platoons in the hex (IO pp.79-80) and the suicide implants a person fires (IO p.83).
+fn specialists(b: &mut Battle, u: UnitId) {
+    if b.is_destroyed(u) || silent(&b.units[u]).is_some() {
+        return;
+    }
+    let Some(d) = b.units[u].infantry() else { return };
+    if d.gear.is_empty() {
+        return;
+    }
+    let (pheromone, toxin, suicide) = (d.has("pheromone"), d.has("toxin"), d.has("suicide"));
+    let name = b.units[u].name_of();
+    let Some(hex) = b.units[u].hex.clone() else { return };
+    if clearing(b, u) {
+        let team = b.units[u].team.clone();
+        let fields: Vec<usize> = (0..b.minefields.len()).filter(|&i| b.minefields[i].hex == hex && team.as_deref() != Some(b.minefields[i].owner.as_str()) && b.minefields[i].clusters > 0).collect();
+        for i in fields.into_iter().rev() {
+            let roll = b.roll_2d6();
+            let said = if roll >= 9 { "cleared" } else if roll <= 3 { "it goes off" } else { "it stays" };
+            b.log(format!("  [End] {} works on the minefield at {}: needs 9, rolled {} - {} (TO:AUE p.153).", name, hex, roll, said));
+            if roll >= 9 {
+                b.minefields.remove(i);
+            } else if roll <= 3 {
+                crate::hex_munitions::set_off(b, u, i);
+            }
+        }
+    }
+    let near: Vec<UnitId> = (0..b.units.len()).filter(|&v| v != u && b.units[v].team != b.units[u].team && !b.is_destroyed(v) && b.units[v].is_platoon() && crate::hex_share::together(b, u, v)).collect();
+    for v in near {
+        if pheromone && !b.units[v].infantry().is_some_and(|d| d.has("impaired")) {
+            let (roll, need) = (b.roll_2d6(), b.units[u].gunnery);
+            b.log(format!("  [End] {}'s pheromones reach {}: needs {}, rolled {} (IO p.80).", name, b.units[v].name_of(), need, roll));
+            if roll >= need {
+                b.units[v].infantry_mut().unwrap().gear.push("impaired".into());
+                b.log(format!("      {} is impaired: +1 on all it does from here on.", b.units[v].name_of()));
+            }
+        }
+        if toxin {
+            let (roll, need) = (b.roll_2d6(), b.units[u].gunnery);
+            let damage = (0.25 * alive(b, u) as f64).round();
+            b.log(format!("  [End] {}'s toxin reaches {}: needs {}, rolled {} (IO p.80).", name, b.units[v].name_of(), need, roll));
+            if roll >= need && damage >= 1.0 {
+                cull(b, v, damage, Count::Points, DamageType::AreaEffect, "toxin");
+            }
+        }
+    }
+    if suicide && b.units[u].side_name.as_ref().and_then(|n| b.player.unit(n)).and_then(|c| c.implants) == Some(true) {
+        let n = alive(b, u);
+        let damage = (0.57 * n as f64).round() as i64;
+        b.log(format!("  [End] {} fires its suicide implants: {} troopers, {} area-effect damage to everything in the hex (IO p.83).", name, n, damage));
+        let others: Vec<UnitId> = (0..b.units.len()).filter(|&v| v != u && !b.is_destroyed(v) && b.units[v].hex.as_deref() == Some(hex.as_str()) && !b.units[v].aloft()).collect();
+        cull(b, u, n as f64, Count::Troopers, DamageType::AreaEffect, "suicide implants");
+        for v in others {
+            ar::resolve_area(b, v, damage, "front", ar::Cover::No);
+        }
+    }
+}
+
+fn alive(b: &Battle, u: UnitId) -> i64 {
+    infantry::alive(&b.units[u])
+}
+
 /// The turn ends.
 pub fn end_turn(b: &mut Battle, u: UnitId) {
+    specialists(b, u);
     let turn = b.units[u].turn_number;
     infantry::end_packs(b, u);
     if b.units[u].infantry().and_then(|d| d.feedback).is_some_and(|t| turn >= t) {

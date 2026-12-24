@@ -320,6 +320,9 @@ impl Mech {
         if let Some(v) = self.ridden {
             put!("ridden", json!(v));
         }
+        if self.hauls > 0.0 {
+            put!("hauls", json!(self.hauls));
+        }
         if self.omni {
             put!("omni", json!(true));
         }
@@ -694,6 +697,7 @@ impl Mech {
         m.imp_mp = v.get("imp_mp").and_then(|x| x.as_i64());
         m.bola_hit_turn = v.get("bola_hit_turn").and_then(|x| x.as_i64());
         m.ridden = v.get("ridden").and_then(|x| x.as_bool());
+        m.hauls = v.get("hauls").and_then(|x| x.as_f64()).unwrap_or(0.0);
         m.omni = v.get("omni").and_then(|x| x.as_bool()).unwrap_or(false);
         m.shift = v.get("shift").filter(|x| !x.is_null()).map(|x| Box::new(crate::convert::Shift::from_json(x)));
         m.kind_data = v.get("unit_kind").filter(|x| !x.is_null()).map(|x| match x["kind"].as_str() {

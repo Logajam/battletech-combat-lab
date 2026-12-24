@@ -541,6 +541,18 @@ impl Mech {
             Some(KindData::Vehicle(_) | KindData::Proto(_)) | None => None,
         }
     }
+    /// The flight or swimming of a unit that has a second way of moving: flying and diving infantry (`craft`), and a glider ProtoMech.
+    #[inline]
+    pub fn craft(&self) -> Option<crate::craft::Craft> {
+        self.infantry().map_or_else(|| self.proto()?.glider, |d| d.craft)
+    }
+    pub fn craft_mut(&mut self) -> Option<&mut crate::craft::Craft> {
+        match self.kind_data.as_deref_mut() {
+            Some(KindData::Infantry(d)) => d.craft.as_mut(),
+            Some(KindData::Proto(d)) => d.glider.as_mut(),
+            _ => None,
+        }
+    }
     #[inline]
     pub fn proto(&self) -> Option<&crate::proto::ProtoData> {
         match self.kind_data.as_deref() {
@@ -569,7 +581,7 @@ impl Mech {
     /// The elevation it flies at; None for everything on the ground.
     #[inline]
     pub fn airborne(&self) -> Option<i64> {
-        self.vehicle().and_then(|v| v.airborne()).or_else(|| self.infantry()?.craft?.aloft()).or_else(|| crate::airmech::aloft(self))
+        self.vehicle().and_then(|v| v.airborne()).or_else(|| self.craft()?.aloft()).or_else(|| crate::airmech::aloft(self))
     }
 
     /// What it counts as where units share a hex (hex_share.rs).
@@ -586,7 +598,7 @@ impl Mech {
     /// Is it up where nothing on the ground touches it: a VTOL in the air? A WiGE skims one level up and shares its hex with what stands there.
     #[inline]
     pub fn aloft(&self) -> bool {
-        self.vehicle().is_some_and(|v| v.motive.rotor() && v.airborne().is_some()) || self.infantry().is_some_and(|d| d.craft.is_some_and(|c| c.aloft().is_some()))
+        self.vehicle().is_some_and(|v| v.motive.rotor() && v.airborne().is_some()) || self.craft().is_some_and(|c| c.aloft().is_some())
     }
 
     /// Does it have a heat track (TW p.158: vehicles do not)?
@@ -643,13 +655,14 @@ impl Mech {
                     }
                 }
             }
-            UnitKind::Infantry => match self.infantry().and_then(|d| d.craft).and_then(|c| c.at.map(|at| (c.water, at))) {
+            UnitKind::Infantry => match self.craft().and_then(|c| c.at.map(|at| (c.water, at))) {
                 Some((false, level)) => crate::los::Height { rides: crate::los::Rides::Air(level), ..VEHICLE_HEIGHT },
                 Some((true, 0)) => crate::los::Height { rides: crate::los::Rides::Afloat, ..VEHICLE_HEIGHT },
                 Some((true, depth)) => crate::los::Height { rides: crate::los::Rides::Sunk(depth), ..VEHICLE_HEIGHT },
                 None => crate::los::Height { rides: crate::hybrid_buildings::rides(self, VEHICLE_HEIGHT.rides), ..VEHICLE_HEIGHT },
             },
-            UnitKind::Proto => crate::los::Height { rides: crate::hybrid_buildings::rides(self, PROTO_HEIGHT.rides), ..PROTO_HEIGHT },
+            // (a glider in the air is 1 level tall like any ProtoMech, IO p.99)
+            UnitKind::Proto => crate::los::Height { rides: self.airborne().map_or_else(|| crate::hybrid_buildings::rides(self, PROTO_HEIGHT.rides), crate::los::Rides::Air), ..PROTO_HEIGHT },
         }
     }
     /// `height`, for a 'Mech that would stand or lie there (the bots look at places it is not in yet).

@@ -138,11 +138,43 @@ pub fn engage(b: &mut Battle, defender: UnitId, attacker: UnitId, attacks: &mut 
             hits.push(i);
         }
     }
+    for &i in &hits {
+        screen(b, defender, attacker, &mut attacks[i]);
+    }
     if hits.is_empty() || systems(b, defender).is_empty() {
         return;
     }
     do_engage(b, defender, attacker, attacks, &hits, defender_report, false);
     do_engage(b, defender, attacker, attacks, &hits, defender_report, true);
+}
+
+/// A battle armor squad's APDS covers its own side within 3 hexes, one missile attack a turn and no ammunition: -4 on the cluster roll for its own hex
+/// with 4 or more troopers (-3 with 2 or 3, -2 with 1), -3 / -2 / -1 for another at 1 / 2 / 3 hexes (IO pp.91-92). The nearest squad answers.
+/// STUB for every bot: it takes the first flight it can.
+fn screen(b: &mut Battle, defender: UnitId, attacker: UnitId, attack: &mut DeclaredAttack) {
+    if !engageable(b, attacker, attack.weapon) {
+        return;
+    }
+    let squad = (0..b.units.len())
+        .filter_map(|u| {
+            let m = &b.units[u];
+            let ready = m.team == b.units[defender].team && !m.destroyed && !crate::carriers::attached(b, u) && can_engage(m)
+                && m.infantry().is_some() && m.items.iter().any(|i| i.name == "BA APDS") && matches!(&m.ams_used, Some(serde_json::Value::Object(o)) if o.is_empty());
+            let far = if u == defender { 0 } else { crate::forces::distance(b, u, defender)? };
+            (ready && far <= 3).then_some((far, u))
+        })
+        .min();
+    let Some((far, u)) = squad else { return };
+    let n = crate::infantry::alive(&b.units[u]);
+    attack.screen = match far {
+        0 if n >= 4 => -4,
+        0 if n >= 2 => -3,
+        0 => -2,
+        d => d - 4,
+    };
+    b.units[u].ams_used = Some(serde_json::json!({ "screen": 1 }));
+    let (s, a) = (b.units[u].name_of(), b.units[attacker].items[attack.weapon].name.clone());
+    b.log(format!("  [AMS] {}'s APDS engages the {} aimed at {} ({:+} on its cluster roll; IO pp.91-92).", s, a, b.units[defender].name_of(), attack.screen));
 }
 
 fn do_engage(b: &mut Battle, defender: UnitId, attacker: UnitId, attacks: &mut [DeclaredAttack], hits: &[usize], rep: &mut SideReport, apds: bool) {

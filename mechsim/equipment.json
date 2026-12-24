@@ -2,8 +2,8 @@
   "_meta": {
     "source": "MegaMek equipment.txt export, regenerated via build_equipment_db.py",
     "schema_version": 1,
-    "entry_count": 727,
-    "alias_count": 7939,
+    "entry_count": 735,
+    "alias_count": 7955,
     "note": "Entries with verified=false are generic-padding placeholders (1 slot, crit-eligible, non-explosive, no damage type). Confirm and correct as encountered - see notes field. Pruned SMG etc.",
     "weapon_stat_fill_pass1": {
       "date": "2026-07-14",
@@ -24146,7 +24146,12 @@
       "shots_per_ton": null,
       "damage_per_shot": 0,
       "heat": 0,
-      "range": {"short": 5, "medium": 9, "long": 15, "min": 0},
+      "range": {
+        "short": 5,
+        "medium": 9,
+        "long": 15,
+        "min": 0
+      },
       "battle_value": 0,
       "tonnage": null,
       "special_rules": false,
@@ -27044,6 +27049,226 @@
       "special_rules_ref": null,
       "verified": true,
       "notes": "2026-12-23: ProtoMech launcher, from MegaMek (AmmoType). ProtoMechs track no heat."
+    },
+    "iscruisemissile50": {
+      "canonical_name": "ISCruiseMissile50",
+      "aliases": [
+        "ISCruiseMissile50",
+        "IS Cruise Missile/50",
+        "Cruise Missile/50"
+      ],
+      "category": "weapon",
+      "tech_base": "IS",
+      "slots": 55,
+      "crit_eligible": true,
+      "explosive": false,
+      "explosion_damage": null,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": null,
+      "heat": 50,
+      "range": {
+        "short": 1,
+        "medium": 2,
+        "long": 50
+      },
+      "battle_value": 601,
+      "tonnage": 55.0,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24).",
+      "rack_size": 50
+    },
+    "iscruisemissile50ammo": {
+      "canonical_name": "ISCruiseMissile50Ammo",
+      "aliases": [
+        "ISCruiseMissile50Ammo",
+        "IS Cruise Missile/50 Ammo",
+        "IS Ammo Cruise Missile/50"
+      ],
+      "category": "ammo",
+      "tech_base": "IS",
+      "slots": 1,
+      "crit_eligible": true,
+      "explosive": true,
+      "explosion_damage": 50,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": 50,
+      "heat": null,
+      "range": null,
+      "battle_value": null,
+      "tonnage": null,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24)."
+    },
+    "iscruisemissile70": {
+      "canonical_name": "ISCruiseMissile70",
+      "aliases": [
+        "ISCruiseMissile70",
+        "IS Cruise Missile/70",
+        "Cruise Missile/70"
+      ],
+      "category": "weapon",
+      "tech_base": "IS",
+      "slots": 80,
+      "crit_eligible": true,
+      "explosive": false,
+      "explosion_damage": null,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": null,
+      "heat": 70,
+      "range": {
+        "short": 1,
+        "medium": 2,
+        "long": 50
+      },
+      "battle_value": 1031,
+      "tonnage": 80.0,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24).",
+      "rack_size": 70
+    },
+    "iscruisemissile70ammo": {
+      "canonical_name": "ISCruiseMissile70Ammo",
+      "aliases": [
+        "ISCruiseMissile70Ammo",
+        "IS Cruise Missile/70 Ammo",
+        "IS Ammo Cruise Missile/70"
+      ],
+      "category": "ammo",
+      "tech_base": "IS",
+      "slots": 1,
+      "crit_eligible": true,
+      "explosive": true,
+      "explosion_damage": 70,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": 70,
+      "heat": null,
+      "range": null,
+      "battle_value": null,
+      "tonnage": null,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24)."
+    },
+    "iscruisemissile90": {
+      "canonical_name": "ISCruiseMissile90",
+      "aliases": [
+        "ISCruiseMissile90",
+        "IS Cruise Missile/90",
+        "Cruise Missile/90"
+      ],
+      "category": "weapon",
+      "tech_base": "IS",
+      "slots": 100,
+      "crit_eligible": true,
+      "explosive": false,
+      "explosion_damage": null,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": null,
+      "heat": 90,
+      "range": {
+        "short": 1,
+        "medium": 2,
+        "long": 50
+      },
+      "battle_value": 1530,
+      "tonnage": 100.0,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24).",
+      "rack_size": 90
+    },
+    "iscruisemissile90ammo": {
+      "canonical_name": "ISCruiseMissile90Ammo",
+      "aliases": [
+        "ISCruiseMissile90Ammo",
+        "IS Cruise Missile/90 Ammo",
+        "IS Ammo Cruise Missile/90"
+      ],
+      "category": "ammo",
+      "tech_base": "IS",
+      "slots": 1,
+      "crit_eligible": true,
+      "explosive": true,
+      "explosion_damage": 90,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": 90,
+      "heat": null,
+      "range": null,
+      "battle_value": null,
+      "tonnage": null,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24)."
+    },
+    "iscruisemissile120": {
+      "canonical_name": "ISCruiseMissile120",
+      "aliases": [
+        "ISCruiseMissile120",
+        "IS Cruise Missile/120",
+        "Cruise Missile/120"
+      ],
+      "category": "weapon",
+      "tech_base": "IS",
+      "slots": 120,
+      "crit_eligible": true,
+      "explosive": false,
+      "explosion_damage": null,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": null,
+      "heat": 120,
+      "range": {
+        "short": 1,
+        "medium": 2,
+        "long": 50
+      },
+      "battle_value": 2281,
+      "tonnage": 135.0,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24).",
+      "rack_size": 120
+    },
+    "iscruisemissile120ammo": {
+      "canonical_name": "ISCruiseMissile120Ammo",
+      "aliases": [
+        "ISCruiseMissile120Ammo",
+        "IS Cruise Missile/120 Ammo",
+        "IS Ammo Cruise Missile/120"
+      ],
+      "category": "ammo",
+      "tech_base": "IS",
+      "slots": 1,
+      "crit_eligible": true,
+      "explosive": true,
+      "explosion_damage": 120,
+      "damage_type": null,
+      "shots_per_ton": 1,
+      "damage_per_shot": 120,
+      "heat": null,
+      "range": null,
+      "battle_value": null,
+      "tonnage": null,
+      "special_rules": false,
+      "special_rules_ref": null,
+      "verified": false,
+      "notes": "TO:AUE pp.96-97; TO:AR pp.149-153 (tables). Heat, tonnage, slots: MegaMek weapons/artillery (fetched 2026-12-24)."
     }
   },
   "alias_map": {
@@ -34985,6 +35210,22 @@
     "clanstreaksrm-5": "clstreaksrm5",
     "clanstreaksrm5ammo": "clanstreaksrm5ammo",
     "clanammostreak-5": "clanstreaksrm5ammo",
-    "clstreaksrm5ammo": "clanstreaksrm5ammo"
+    "clstreaksrm5ammo": "clanstreaksrm5ammo",
+    "iscruisemissile50": "iscruisemissile50",
+    "cruisemissile50": "iscruisemissile50",
+    "iscruisemissile50ammo": "iscruisemissile50ammo",
+    "isammocruisemissile50": "iscruisemissile50ammo",
+    "iscruisemissile70": "iscruisemissile70",
+    "cruisemissile70": "iscruisemissile70",
+    "iscruisemissile70ammo": "iscruisemissile70ammo",
+    "isammocruisemissile70": "iscruisemissile70ammo",
+    "iscruisemissile90": "iscruisemissile90",
+    "cruisemissile90": "iscruisemissile90",
+    "iscruisemissile90ammo": "iscruisemissile90ammo",
+    "isammocruisemissile90": "iscruisemissile90ammo",
+    "iscruisemissile120": "iscruisemissile120",
+    "cruisemissile120": "iscruisemissile120",
+    "iscruisemissile120ammo": "iscruisemissile120ammo",
+    "isammocruisemissile120": "iscruisemissile120ammo"
   }
 }

@@ -96,6 +96,8 @@ pub struct DeviceOffer {
     pub chaff: Vec<ItemId>,
     pub mines: Vec<ItemId>,
     pub mine_hexes: Vec<String>,
+    /// hexes whose command-detonated mines this unit's side may set off now (TO:AR p.177)
+    pub detonate: Vec<String>,
 }
 
 /// A person's answer: the pod to fire, and/or the dispenser and hex to lay a minefield in.
@@ -104,6 +106,7 @@ pub struct DeviceAnswer {
     pub chaff: Option<ItemId>,
     /// dispensers and the hex each lays in (a dispenser is used once a turn; a unit with four can lay in two hexes, two each)
     pub mines: Vec<(ItemId, String)>,
+    pub detonate: Vec<String>,
 }
 
 /// Which kind of device an item is (the weapons grid shows them like weapons): "chaff", "mine" or "booby".
@@ -136,7 +139,10 @@ pub fn offer(b: &mut Battle, u: UnitId) -> Option<DeviceOffer> {
     }
     let chaff = ready_pods(b, u);
     let mines = crate::mine_dispenser::ready(b, u);
-    if chaff.is_empty() && mines.is_empty() {
+    let team = b.units[u].team.clone().unwrap_or_default();
+    let turn = b.units[u].turn_number;
+    let detonate = if b.units[u].side_name.as_deref().is_some_and(|n| b.player.is_player(n)) { crate::hex_munitions::may_detonate(b, &team, turn, None) } else { Vec::new() };
+    if chaff.is_empty() && mines.is_empty() && detonate.is_empty() {
         return None;
     }
     let mut mine_hexes: Vec<String> = Vec::new();
@@ -147,7 +153,7 @@ pub fn offer(b: &mut Battle, u: UnitId) -> Option<DeviceOffer> {
             }
         }
     }
-    Some(DeviceOffer { chaff, mines, mine_hexes })
+    Some(DeviceOffer { chaff, mines, mine_hexes, detonate })
 }
 
 /// A bot's use of its devices (a person's unit goes through `DeviceAnswer`): a pod when an enemy with missiles is within 21 hexes (a long LRM's
@@ -184,7 +190,13 @@ pub fn apply(b: &mut Battle, u: UnitId, ans: &DeviceAnswer) {
     if let Some(id) = ans.chaff {
         fire(b, u, id);
     }
-    for (id, hex) in &ans.mines {
+    let team = b.units[u].team.clone().unwrap_or_default();
+    for hex in &ans.detonate {
+        crate::hex_munitions::detonate(b, &team, hex, None);
+    }
+    // battle armor: one trooper lays a turn (TO:AUE p.137)
+    let most = if b.units[u].infantry().is_some() { 1 } else { ans.mines.len() };
+    for (id, hex) in ans.mines.iter().take(most) {
         crate::mine_dispenser::lay(b, u, *id, hex);
     }
 }

@@ -79,9 +79,20 @@ pub enum Special {
     Taser,
     /// a platoon's disposable weapons: every trooper's one shot, at three times the damage, in place of its own weapons (TO:AUE p.116)
     Once,
+    /// battle armor pop-up mines: each trooper's mine under a 'Mech or vehicle in its own hex, in place of its other weapons (TW p.229)
+    PopUp,
+    /// a battle armor bomb rack: dropped on the hex the flying squad is over, one use (TW p.228)
+    Bomb,
 }
 
-const SPECIALS: [(Special, &str); 5] = [(Special::None, ""), (Special::Lbx, "lbx"), (Special::Plasma, "plasma"), (Special::Taser, "taser"), (Special::Once, "once")];
+impl Special {
+    /// Fired in place of every other weapon the unit has.
+    pub fn alone(self) -> bool {
+        matches!(self, Special::Once | Special::PopUp)
+    }
+}
+
+const SPECIALS: [(Special, &str); 7] = [(Special::None, ""), (Special::Lbx, "lbx"), (Special::Plasma, "plasma"), (Special::Taser, "taser"), (Special::Once, "once"), (Special::PopUp, "popup"), (Special::Bomb, "bomb")];
 
 /// Equipment that works by the rules every unit has for it (a light TAG, a compact Narc): an ordinary item, and the suits that carry it.
 #[derive(Clone, Debug, PartialEq)]
@@ -144,6 +155,8 @@ pub struct InfantryData {
     pub magnets: bool,
     /// Inner Sphere suits with missile launchers on the body cannot jump while they carry them (TW p.214)
     pub burdened: bool,
+    /// ... and those launchers' weapons, which the squad may jettison (`jettison`)
+    pub drop: Vec<ItemId>,
     /// its Battle Value as built, before the skill factor (TM pp.314-317, as MegaMek's calculators read it)
     pub base_value: i64,
     /// the troopers this phase's attack has struck: each grouping strikes another one (TW p.219)
@@ -168,6 +181,23 @@ pub struct InfantryData {
     pub sharp: bool,
     /// triple-strength implants: it hits harder in its own hex (IO p.81)
     pub myomer: bool,
+    /// a battle armor Myomer Booster: every trooper adds to what a leg or swarm attack does (TO:AUE p.99)
+    pub boosted: bool,
+    /// its only jump is a Mechanical Jump Booster: no anti-'Mech attack in a turn it jumped (TO:AUE p.99)
+    pub mech_jump: bool,
+    /// a platoon's specialist gear and augmentations with a part in battle (`augment`): "sweeper", "pheromone", "toxin", "impaired", "suicide",
+    /// "grapple", "claws", and "limbs:<damage a trooper>" for enhanced prosthetics
+    pub gear: Vec<String>,
+}
+
+impl InfantryData {
+    pub fn has(&self, what: &str) -> bool {
+        self.gear.iter().any(|g| g == what)
+    }
+    /// what enhanced prosthetic weapons add for each trooper against a target in the platoon's own hex (IO p.84)
+    pub fn limbs(&self) -> f64 {
+        self.gear.iter().filter_map(|g| g.strip_prefix("limbs:")).filter_map(|n| n.parse::<f64>().ok()).sum()
+    }
 }
 
 /// A riding beast (TO:AUE p.106).
@@ -258,7 +288,7 @@ impl InfantryData {
         self.guns.iter().find(|g| g.item == w)
     }
     pub fn to_json(&self, addr: &dyn Fn(ItemId) -> String) -> Value {
-        json!({
+        let mut v = json!({
             "kind": "infantry", "suits": self.suits, "mechanized": self.mechanized.map(|m| m.name()), "motorized": self.motorized, "walk": self.walk,
             "guns": self.guns.iter().map(|g| g.to_json(addr)).collect::<Vec<_>>(), "strength": self.strength, "divisor": self.divisor, "dented": self.dented,
             "still": self.hiding.still, "range": self.hiding.range, "anti_mech": self.anti_mech, "trained": self.trained, "fireproof": self.fireproof, "weight": self.weight,
@@ -267,7 +297,20 @@ impl InfantryData {
             "pieces": self.pieces.iter().map(|p| json!([addr(p.item), p.crew, p.artillery])).collect::<Vec<_>>(),
             "tools": self.tools.iter().map(|t| json!([addr(t.item), t.carriers, t.shots])).collect::<Vec<_>>(), "packs": self.packs, "feedback": self.feedback,
             "craft": self.craft.map(|c| c.to_json()), "beast": self.beast.map(|x| x.name), "shunt": self.shunt, "sharp": self.sharp, "myomer": self.myomer,
-        })
+        });
+        // written only when set, so that older saves and logs stay as they were
+        for (key, set) in [("boosted", self.boosted), ("mech_jump", self.mech_jump)] {
+            if set {
+                v[key] = json!(true);
+            }
+        }
+        if !self.gear.is_empty() {
+            v["gear"] = json!(self.gear);
+        }
+        if !self.drop.is_empty() {
+            v["drop"] = json!(self.drop.iter().map(|i| addr(*i)).collect::<Vec<_>>());
+        }
+        v
     }
     pub fn from_json(v: &Value, item: &dyn Fn(&str) -> ItemId) -> InfantryData {
         let flag = |v: &Value, k: &str| v[k].as_bool().unwrap_or(false);
@@ -295,6 +338,8 @@ impl InfantryData {
             vibro_claws: int(v, "vibro_claws"),
             magnets: flag(v, "magnets"),
             burdened: flag(v, "burdened"),
+            gear: v["gear"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(String::from).collect(),
+            drop: v["drop"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(item).collect(),
             base_value: int(v, "base_value"),
             struck: list(&v["struck"]),
             burning: v["burning"].as_i64().unwrap_or(0),
@@ -307,6 +352,8 @@ impl InfantryData {
             shunt: flag(v, "shunt"),
             sharp: flag(v, "sharp"),
             myomer: flag(v, "myomer"),
+            boosted: flag(v, "boosted"),
+            mech_jump: flag(v, "mech_jump"),
             beast: v["beast"].as_str().and_then(|n| BEASTS.iter().find(|x| x.name == n)),
         }
     }
@@ -549,9 +596,7 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
         _ => return Err(format!("{} infantry is not modelled yet", motion)),
     };
     let towed = block(text, "Field Guns Equipment").unwrap_or_default();
-    if block(text, "prostheticEnhancement1").is_some() {
-        return Err("prosthetic limbs are not modelled".into());
-    }
+    let mut gear = limbs(text)?;
     let (mut shunt, mut sharp, mut comms) = (false, false, false);
     let (mut hide_armor, mut myomer) = (false, false);
     for implant in block(text, "augmentation").unwrap_or_default() {
@@ -562,6 +607,10 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
             "enh_mm_implants" | "mm_implants" | "cyber_imp_laser" | "cyber_imp_tele" => sharp = true,
             // probes and radios: nothing in a battle here asks for them
             "boost_comm_implant" | "cyber_imp_visual" | "cyber_imp_audio" => comms = true,
+            "gas_effuser_pheromone" => gear.push("pheromone".into()),
+            "gas_effuser_toxin" => gear.push("toxin".into()),
+            "suicide_implants" => gear.push("suicide".into()),
+            "pl_enhanced" | "pl_ienhanced" => {} // the limbs themselves are read above
             _ => return Err(format!("unmodeled implant: {}", implant)),
         }
     }
@@ -605,6 +654,10 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
             infrared |= marks(kit, 'i');
             dest |= marks(kit, 'd');
             unseen |= marks(kit, 'e');
+        } else if key == "lightminesweeper" {
+            if !gear.iter().any(|g| g == "sweeper") {
+                gear.push("sweeper".into());
+            }
         } else if IDLE_KIT.contains(&key.as_str()) {
             idle.push(line.clone());
         } else {
@@ -744,6 +797,7 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
         vibro_claws: 0,
         magnets: false,
         burdened: false,
+        drop: Vec::new(),
         base_value: worth.round() as i64,
         struck: Vec::new(),
         burning: 0,
@@ -757,8 +811,43 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
         shunt,
         sharp,
         myomer,
+        boosted: false,
+        mech_jump: false,
+        gear,
     };
     Ok(finish(m, data, items))
+}
+
+/// Enhanced prosthetic limbs (IO p.84): what each enhancement adds. Weapons add damage a trooper in the platoon's own hex (the book's +2 to swing the
+/// melee ones is not applied: the platoon rolls once); a grappler line and climbing claws help the anti-'Mech attack.
+fn limbs(text: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for slot in 1..=4 {
+        let Some(kind) = block(text, &format!("prostheticEnhancement{slot}")).and_then(|b| b.first().cloned()) else { continue };
+        let count = number(text, &format!("prostheticEnhancement{slot}Count"))?.unwrap_or(1.0);
+        let damage = match norm(&kind).as_str() {
+            "laser" => 0.11,
+            "ballistic" => 0.01,
+            "needler" => 0.04,
+            "shotgun" | "sonicstunner" | "smg" | "submachinegun" => 0.05,
+            "blade" => 0.02,
+            "shocker" => 0.04,
+            "vibroblade" | "rumal" | "garrote" | "rumalgarrote" => 0.14,
+            "climbingclaws" => {
+                out.push("claws".to_string());
+                0.02
+            }
+            "grappler" | "grapplerline" => {
+                out.push("grapple".to_string());
+                0.0
+            }
+            _ => return Err(format!("unmodeled prosthetic enhancement: {}", kind)),
+        };
+        if damage > 0.0 {
+            out.push(format!("limbs:{}", damage * count));
+        }
+    }
+    Ok(out)
 }
 
 /// Weights of guns the equipment table has no tonnage for (MegaMek's weapon classes).
@@ -809,23 +898,42 @@ pub fn serves_pieces(m: &Mech) -> bool {
 }
 
 /// Battle armor's weapons with rules of their own that are not built yet.
-const UNBUILT_SUIT: [&str; 1] = ["tubeartillery"];
+const UNBUILT_SUIT: [&str; 0] = [];
 /// Weapons without a part in the battle yet: the squad fights without them, and says so (INTEGRATION__BACKLOG.md C6c).
-const SILENT_SUIT: [&str; 5] = ["microbomb", "popupmine", "minelauncher", "minedispenser", "apds"];
 /// Battle armor equipment with nothing to do in a battle here. (Armor kinds are read from `armor_type`; manipulators from their own names.)
-const IDLE_SUIT: [&str; 31] = [
-    "bavtol", "baumu",
+const IDLE_SUIT: [&str; 18] = [
     "baapmount", "basearchlight", "hhsearchlight", "baextendedlifesupport", "bacuttingtorch", "basalvagearm", "bacargolifter", "bamea", "baparafoil", "baindustrialdrill", "isbaspaceoperationsadaptation",
-    "missionequipmentstorage", "isbaremotesensordispenser", "isbaheatsensor", "bapowerpack", "babattlemechniu", "bajumpjet", "bajumpbooster", "bapartialwing", "bamechanicaljumpbooster", "clbamyomerbooster",
-    "bamagneticclamp", "isimprovedsensors", "climprovedsensors", "isbalightactiveprobe", "isbaecm", "clbaecm", "baisangelecmsuite", "camosystem",
+    "missionequipmentstorage", "isbaremotesensordispenser", "isbaheatsensor", "bapowerpack", "babattlemechniu", "bajumpjet",
+    "bamagneticclamp",
 ];
+
+/// Battle armor equipment that IS played, by `parse_suits`: VTOL and underwater jets (the flight and swimming of the file's motion type), the boosters and
+/// partial wing (their MP), the camo system (harder to hit when it has moved little, TW p.228).
+const APPLIED_SUIT: [&str; 7] = ["bavtol", "baumu", "bajumpbooster", "bapartialwing", "bamechanicaljumpbooster", "clbamyomerbooster", "camosystem"];
 
 /// Of these, what has no use on a daylight battlefield with no airdrop and no salvage: it changes nothing, so a unit with it is played whole. The rest
 /// would change a battle and wait to be built (the unit list says so, and the website leaves those units out).
-const HARMLESS_SUIT: [&str; 14] = [
-    "basearchlight", "hhsearchlight", "baextendedlifesupport", "isbaspaceoperationsadaptation", "basalvagearm", "bacargolifter", "bacuttingtorch", "baindustrialdrill",
+const HARMLESS_SUIT: [&str; 16] = [
+    "bamea", "isbaheatsensor", "basearchlight", "hhsearchlight", "baextendedlifesupport", "isbaspaceoperationsadaptation", "basalvagearm", "bacargolifter", "bacuttingtorch", "baindustrialdrill",
     "baparafoil", "missionequipmentstorage", "bapowerpack", "babattlemechniu", "bamagneticclamp", "isbaremotesensordispenser",
 ];
+
+/// The name the rules for 'Mech electronics know a suit's gear by (TW p.228; TO:AUE p.110 for C3): an ECM suite (its field is the squad's own hex,
+/// `electronics::field_radius`), an active probe, improved sensors (a probe of 2 hexes), or the squad's C3 Slave or C3i computer.
+fn suit_electronics(key: &str) -> Option<&'static str> {
+    if key == "isbaapds" {
+        return Some("BA APDS"); // the squad's anti-missile system (ams.rs `screen`; IO pp.91-92)
+    }
+    Some(match key {
+        _ if key.contains("angelecm") => "BA Angel ECM Suite",
+        _ if key.ends_with("baecm") => "BA ECM Suite",
+        _ if key.contains("improvedsensors") => "BA Improved Sensors",
+        _ if key.contains("activeprobe") => "BA Light Active Probe",
+        _ if key.contains("c3i") => "BA C3i Computer",
+        _ if key.contains("bac3") || key.contains("isbc3") || key == "battlearmorc3" => "BA C3 Slave",
+        _ => return None,
+    })
+}
 
 /// (the armor's name, the rule it follows, its hiding, does it resist fire)
 fn suit_armor(code: i64) -> Result<(&'static str, ArmorType, Hiding, bool), String> {
@@ -938,17 +1046,37 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
     let mut idle: Vec<String> = Vec::new();
     let mut tools: Vec<Tool> = Vec::new();
     let mut rifles: Option<(&'static Value, Vec<usize>)> = None;
+    let mut electronics: Vec<&'static str> = Vec::new();
+    // pop-up mines: a line for each launcher (empty: one on every trooper); mine dispensers: who carries each (empty: every trooper)
+    let mut popups: Vec<Option<usize>> = Vec::new();
+    let mut drop: Vec<ItemId> = Vec::new();
+    let mut dispensers: Vec<Option<usize>> = Vec::new();
+    let mut bombs: Vec<Option<usize>> = Vec::new();
     // the same weapon on the same place of several suits is one attack (TW p.218); two on one suit are two
     let mut placed: Vec<(String, String, Option<usize>, usize)> = Vec::new();
     for l in &lines {
-        if l.key.contains("ammo") && (feeds(&l.name).is_some() || l.key.contains("narc") || l.key.contains("taser") || SILENT_SUIT.iter().any(|x| l.key.contains(x))) {
+        if l.key.contains("ammo") && (feeds(&l.name).is_some() || l.key.contains("narc") || l.key.contains("taser") || l.key.contains("minelauncher") || l.key.contains("minedispenser") || l.key.contains("microbomb") || l.key.contains("tubeartillery")) {
             continue; // counted below
         }
         if l.key.contains("detachableweaponpack") {
             continue; // what it holds is a line of its own
         }
-        if SILENT_SUIT.iter().any(|x| l.key.contains(x)) {
-            idle.push(l.name.clone());
+        if l.key.contains("minelauncher") || l.key.contains("popupmine") {
+            popups.push(l.trooper);
+            continue;
+        }
+        if l.key.contains("microbomb") {
+            bombs.push(l.trooper);
+            continue;
+        }
+        if l.key.contains("minedispenser") {
+            dispensers.push(l.trooper);
+            continue;
+        }
+        if let Some(name) = suit_electronics(&l.key) {
+            if !electronics.contains(&name) {
+                electronics.push(name); // the squad's, however many suits carry it
+            }
             continue;
         }
         if let Some((_, w)) = suit_weapon(&l.name) {
@@ -994,8 +1122,14 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
             let each = if missile { if l.key.contains("srm") { 2 } else { 1 } } else if special == Special::Lbx { 1 } else { w["damage"].as_i64().unwrap() };
             let bv = w["bv"].as_f64().map(|x| x as i64);
             let name = w["name"].as_str().unwrap();
-            let range = WeaponRange { min: Some(n(0)), short: n(1), medium: n(2), long: n(3) };
+            // the tube gun is artillery (TO:AUE p.96; `weapon_profiles::artillery_of`): its ranges are the artillery's, its rounds counted by the squad's volley
+            let tube = l.key.contains("tubeartillery");
+            let range = if tube { WeaponRange { min: Some(0), short: 17, medium: 17, long: 17 } } else { WeaponRange { min: Some(n(0)), short: n(1), medium: n(2), long: n(3) } };
+            let rounds = tube.then(|| lines.iter().filter(|a| a.key.contains("tubeartilleryammo") && (a.trooper.is_none() || a.trooper == l.trooper)).map(|a| a.shots).sum::<i64>());
             items.push(weapon_item(name, damage_word(w), range, each, None, bv));
+            if !clan && missile && l.place == "Body" {
+                drop.push(items.len() - 1);
+            }
             let vsp = l.key.contains("vsp");
             let tn = if vsp { 0 } else if l.key.contains("pulse") { if l.key.contains("er") && !l.key.contains("micropulse") { -1 } else { -2 } } else if l.key.contains("heavy") && l.key.contains("laser") { 1 } else if ["barl", "mrm", "taser"].iter().any(|k| l.key.contains(k)) { 1 } else { 0 };
             guns.push(Gun {
@@ -1009,7 +1143,7 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
                     Special::Plasma => "plasma".into(),
                     _ => against(w["names"][0].as_str().unwrap()).to_string(),
                 },
-                shots: if special == Special::Taser { Some(1) } else if missile { Some(if w["once"] == json!(true) { 1 } else { 0 }) } else { None },
+                shots: if tube { rounds } else if special == Special::Taser { Some(1) } else if missile { Some(if w["once"] == json!(true) { 1 } else { 0 }) } else { None },
                 on_arm: ["LA", "RA", "APM"].contains(&l.place.as_str()),
                 flame: l.key.contains("flamer"),
                 weak: false,
@@ -1021,8 +1155,11 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
         } else if let Some(w) = platoon_weapon(&l.name) {
             let r = rifles.get_or_insert((w, Vec::new()));
             r.1.extend(l.trooper.filter(|t| !r.1.contains(t)));
-        } else if l.key.contains("manipulator") || l.key.contains("claw") || l.key.contains("glove") || IDLE_SUIT.contains(&l.key.as_str()) || l.key.contains("bac3") || l.key.contains("isbc3") || l.key == "battlearmorc3" {
+        } else if l.key.contains("manipulator") || l.key.contains("claw") || l.key.contains("glove") || IDLE_SUIT.contains(&l.key.as_str()) || APPLIED_SUIT.contains(&l.key.as_str()) {
             if !l.key.contains("claw") && !l.key.contains("manipulator") && !l.key.contains("glove") && !["bajumpjet", "baapmount"].contains(&l.key.as_str()) {
+                if APPLIED_SUIT.contains(&l.key.as_str()) {
+                    continue;
+                }
                 idle.push(l.name.clone());
             }
         } else if !["advanced", "mimetic", "fireresistant", "stealth", "laserreflective", "reactive", "standard"].iter().any(|a| l.key.contains(a)) {
@@ -1067,6 +1204,61 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
         });
     }
 
+    // one attack for the whole squad, of as many mines as the player sends (TW p.229)
+    if !popups.is_empty() {
+        let mines: i64 = popups.iter().map(|t| if t.is_none() { troopers as i64 } else { 1 }).sum();
+        let mut who: Vec<usize> = if popups.contains(&None) { Vec::new() } else { popups.iter().flatten().copied().collect() };
+        who.sort_unstable();
+        who.dedup();
+        items.push(weapon_item("Pop-Up Mine", "Ballistic", WeaponRange { long: 1, medium: 1, min: Some(0), short: 1 }, 4, None, None));
+        guns.push(Gun {
+            item: items.len() - 1,
+            fire: Fire::Suit { each: 4, rack: 0 },
+            carriers: who,
+            tn: 0,
+            vsp: false,
+            against: "direct".into(),
+            shots: Some(mines),
+            on_arm: false,
+            flame: false,
+            weak: false,
+            salvo: 0,
+            spread: 0,
+            special: Special::PopUp,
+            pack: false,
+        });
+    }
+    // bomb racks: one drop apiece, the whole squad's together
+    if !bombs.is_empty() {
+        items.push(weapon_item("Bomb Rack", "Ballistic", WeaponRange { long: 1, medium: 1, min: Some(0), short: 1 }, 2, None, None));
+        guns.push(Gun {
+            item: items.len() - 1,
+            fire: Fire::Suit { each: 2, rack: 0 },
+            carriers: bombs.iter().flatten().copied().collect(),
+            tn: 0,
+            vsp: false,
+            against: "direct".into(),
+            shots: Some(bombs.iter().filter(|t| t.is_none_or(|t| Some(t) == bombs[0])).count() as i64),
+            on_arm: false,
+            flame: false,
+            weak: false,
+            salvo: 0,
+            spread: 0,
+            special: Special::Bomb,
+            pack: false,
+        });
+    }
+    // one dispenser on every trooper it names (all of them for a squad's line), so that each may carry its own kind of mine (TO:AUE p.137)
+    let dispensers: Vec<usize> = dispensers.into_iter().flat_map(|t| t.map_or_else(|| (1..=troopers).collect(), |t| vec![t])).collect();
+    for who in dispensers {
+        items.push(Equipment::new("BA Mine Dispenser", 1, false, None, false, None, false, None, Some("equipment".to_string()), None, None, Some(0), None, Some(0.0), None));
+        tools.push(Tool { item: items.len() - 1, carriers: vec![who], shots: None });
+    }
+    // electronics stand beside the guns (nothing counts on their places), and the 'Mech rules find them by name
+    for name in &electronics {
+        items.push(Equipment::new(name, 1, false, None, false, None, false, None, Some("equipment".to_string()), None, None, Some(0), None, Some(0.0), None));
+    }
+
     // movement (MegaMek's BattleArmor.getWalkMP / getJumpMP for the devices)
     let mut walk = whole("cruiseMP")?;
     let mut jump = whole("jumpingMP")?;
@@ -1077,11 +1269,13 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
     } else if has("bamechanicaljumpbooster") {
         walk += 1;
     }
-    if jump == 0 && craft.is_none() && has("bamechanicaljumpbooster") {
+    let jets = jump > 0;
+    if jump == 0 && craft.is_none_or(|c| c.water) && has("bamechanicaljumpbooster") {
         jump = 1;
     }
     if jump > 0 {
-        jump += i64::from(has("bapartialwing")) + i64::from(has("bajumpbooster"));
+        // (a Jump Booster adds nothing to a mechanical booster's jump, TO:AUE p.98)
+        jump += i64::from(has("bapartialwing")) + i64::from(jets && has("bajumpbooster"));
     }
     let burdened = !clan && lines.iter().any(|l| l.place == "Body" && !l.key.contains("ammo") && suit_weapon(&l.name).is_some_and(|w| w.1["type"] == json!("M")));
     if has("camosystem") {
@@ -1175,6 +1369,7 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
         vibro_claws,
         magnets: has("babattleclawmagnets"),
         burdened: burdened || tools_laden,
+        drop,
         base_value: worth.round() as i64,
         struck: Vec::new(),
         burning: 0,
@@ -1188,6 +1383,10 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
         shunt: false,
         sharp: false,
         myomer: false,
+        boosted: has("clbamyomerbooster"),
+        // (a suit with jets of its own jumps on those: the booster's jump neither adds to theirs nor replaces it)
+        mech_jump: has("bamechanicaljumpbooster") && !jets && jump > 0,
+        gear: Vec::new(),
     };
     Ok(finish(m, data, items))
 }
@@ -1258,9 +1457,45 @@ pub fn walk_mp(m: &Mech, d: &InfantryData) -> i64 {
     d.walk.max(1)
 }
 
-/// Suits with missile launchers on the body drop them to jump (TW p.214): here, once those are empty.
+/// A Mechanical Jump Booster does nothing for a jump down: the squad lands as after a fall (TO:AUE p.98), 1 point a trooper for every two
+/// levels or part of them, a fall being two levels or more (TW pp.151-152).
+pub fn booster_fall(b: &mut Battle, u: UnitId, from: &str) {
+    let m = &b.units[u];
+    if m.move_mode != "Jump" || !m.infantry().is_some_and(|d| d.mech_jump) || b.is_destroyed(u) {
+        return;
+    }
+    let level = |h: &str| b.board.hexes.get(h).map(|x| x.level);
+    let Some(down) = level(from).zip(b.units[u].hex.as_deref().and_then(level)).map(|(a, z)| a - z).filter(|d| *d >= 2) else { return };
+    let points = (down + 1) / 2;
+    b.log(format!("  [Movement] {} jumps down {} levels, which its mechanical boosters do not soften: it falls, {} a trooper (TO:AUE p.98; TW p.151).", b.units[u].name_of(), down, points));
+    crate::infantry_fire::blast(b, u, points);
+}
+
+/// The most pop-up mines the squad can send up at once: one a trooper still in action, while it has them.
+pub fn mines_ready(m: &Mech, g: &Gun) -> i64 {
+    firing(m, g).min(g.shots.unwrap_or(0))
+}
+
+/// Suits with missile launchers on the body cannot jump or climb a 'Mech until the launchers are empty or jettisoned (TW p.214, TM p.254).
 pub fn may_jump(d: &InfantryData) -> bool {
-    !d.packs && (!d.burdened || d.guns.iter().filter(|g| g.special != Special::Taser).all(|g| g.shots.is_none_or(|n| n <= 0)) && d.tools.iter().all(|t| t.shots.is_none_or(|n| n <= 0)))
+    !d.packs && (!d.burdened || d.guns.iter().filter(|g| d.drop.contains(&g.item)).all(|g| g.shots.is_none_or(|n| n <= 0)) && d.tools.iter().all(|t| t.shots.is_none_or(|n| n <= 0)))
+}
+
+/// Does the squad still carry missiles it may drop?
+pub fn may_jettison(m: &Mech) -> bool {
+    m.infantry().is_some_and(|d| d.guns.iter().any(|g| d.drop.contains(&g.item) && g.shots.is_none_or(|n| n > 0)))
+}
+
+/// The player may announce it at any time (TW p.214): the launchers on the body go, with what is in them. The bots never do (they fire them empty).
+pub fn jettison(b: &mut Battle, u: UnitId) {
+    if !may_jettison(&b.units[u]) {
+        return;
+    }
+    let d = b.units[u].infantry_mut().unwrap();
+    for g in d.guns.iter_mut().filter(|g| d.drop.contains(&g.item)) {
+        g.shots = Some(0);
+    }
+    b.log(format!("  {} jettisons its missile launchers (TW p.214).", b.units[u].name_of()));
 }
 
 /// Can this piece of ordinary equipment still be used (somebody who carries it is alive, and it has a round)? True for anything that is none.

@@ -147,6 +147,10 @@ pub fn hostile_field(mech: &Mech) -> bool {
 /// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (Daniel, 2026-12-09) or an Electronic Warfare
 /// Equipment (TO:AUE p.123: 3 hexes for its probe and its ECM).
 pub fn field_radius(mech: &Mech) -> i64 {
+    // battle armor's suite screens the squad's own hex only (TW p.228)
+    if mech.infantry().is_some() {
+        return 0;
+    }
     let live = live_ecm(mech);
     if !live.is_empty() && live.iter().all(|s| crate::equipment_systems::is_nova(&mech.items[*s]) || crate::equipment_systems::is_ew_equipment(&mech.items[*s])) { crate::equipment_systems::NOVA_RANGE } else { 6 }
 }

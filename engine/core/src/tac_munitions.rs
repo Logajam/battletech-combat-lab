@@ -192,7 +192,7 @@ pub fn swarm_on(b: &mut Battle, attacker: UnitId, w: ItemId, first: UnitId, tn: 
         let facing = crate::hex_geometry::compass_to_facing(&b.units[sec].facing).unwrap();
         let side = crate::attack_resolution::attack_side_on(b, sec, a_hex, crate::hex_geometry::parse_hex_label(b.units[sec].hex.as_deref().unwrap()).unwrap(), facing, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
         // the target's anti-missile systems engage as they would any hit; a chaff cloud over it counts as one more
-        let mut atk = crate::attack_resolution::DeclaredAttack { weapon: w, target: sec, tn: tn2, roll, hit: true, side: side.clone(), aimed_at: None, cover, ams: None, apds: None, fire: Some(plan.clone()), pod_value: 0.0 };
+        let mut atk = crate::attack_resolution::DeclaredAttack { weapon: w, target: sec, tn: tn2, roll, hit: true, side: side.clone(), aimed_at: None, cover, ams: None, apds: None, screen: 0, fire: Some(plan.clone()), pod_value: 0.0 };
         let mut rep = crate::attack_resolution::SideReport::default();
         crate::ams::engage(b, sec, attacker, std::slice::from_mut(&mut atk), &mut rep);
         let systems = atk.ams.is_some() as i64 + atk.apds.is_some() as i64 + crate::chaff::engages(b, attacker, w, sec) as i64;

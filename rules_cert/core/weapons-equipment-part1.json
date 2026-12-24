@@ -146,7 +146,7 @@
     "tests/hex_attack.rs"
    ],
    "record": "c2ecb4db69",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-CHAPTER-CONTENTS",
@@ -446,7 +446,7 @@
    ],
    "note": "Close shots scatter half the miss, distant ones all of it; the hex stays secret. Thumper and Sniper launchers use these rules too (the owner, 2026-10-21).",
    "record": "62e2672e70",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-ARTILLERY-CANNONS",
@@ -462,7 +462,7 @@
    ],
    "proof": "read",
    "record": "fc6baa3de9",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-AUTOCANNONS-GENERAL",
@@ -1515,7 +1515,7 @@
     "tests/ammo_options.rs"
    ],
    "record": "2f294f9cfc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-MUNITIONS-GENERAL",
@@ -1624,7 +1624,7 @@
    ],
    "proof": "read",
    "record": "2e1d291f1e",
-   "at": "2026-12-22-e5c19d3e"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-AC-AP-AMMO",
@@ -1847,7 +1847,7 @@
    "note": "Densities, joining fields and scatter are right; only LRM launchers can carry it.",
    "gap": "round-lists",
    "record": "0dd4fd21d6",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-24-43425378"
   },
   {
    "id": "CR-WEQ1-NARC-PODS-GENERAL",

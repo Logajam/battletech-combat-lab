@@ -2,8 +2,10 @@
 //! uses the most. Off unless the `btsim` program is built with `--features memtag`: only then is `Tagged` its global allocator; without it
 //! `scope` is a one-instruction store that nothing reads.
 //!
+//! ```text
 //!     cargo build --release -p btsim --features memtag
 //!     BTSIM_MEMTAG=1 target/release/btsim SCENARIO --battles 1 --max-turns 3     (the table goes to stderr when the run ends)
+//! ```
 //!
 //! A block remembers the tag that was current when it was allocated (a 16-byte header). `scope("name")` sets the current tag until its guard
 //! drops. The table is the live bytes by tag at the highest total seen: who ALLOCATED what is still held, not who is using it.

@@ -104,6 +104,11 @@ fn taser_column(b: &Battle, target: UnitId) -> &'static str {
 
 /// A Taser hit (pp.157-158) - after its 1 point of damage.
 pub fn taser_hit(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
+    taser_strike(b, attacker, target, turn, 0);
+}
+
+/// `taser_hit` with `adjust` added to the effect roll (a discharging ProtoMech's armor: -2, IO p.64).
+pub fn taser_strike(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64, adjust: i64) {
     if b.is_destroyed(target) {
         return;
     }
@@ -121,7 +126,7 @@ pub fn taser_hit(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
     }
     let column = taser_column(b, target);
     let (need, turns) = if suit { (if column == "BattleMech" { 12 } else { 11 }, SUIT_TASER_TURNS) } else { (taser_column_shutdown_roll(column), taser_turns(column)) };
-    let roll = b.roll_2d6();
+    let roll = b.roll_2d6() + adjust;
     let until = turn + turns;
     let name = b.units[target].side_name.clone().unwrap_or_default();
     if roll >= need {

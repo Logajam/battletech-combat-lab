@@ -710,6 +710,14 @@ pub fn choose_bin_munition(b: &mut Battle, u: UnitId, location: &str, slot: usiz
             return;
         }
     };
+    // a mine dispenser's kind of mine, for both its shots (TO:AUE p.137)
+    if crate::mine_dispenser::is_dispenser(b, u, id) {
+        if crate::mine_dispenser::MINE_KINDS.contains(&munition) {
+            b.units[u].items[id].munition = Some(munition.to_string());
+            b.log(format!("  {}: a mine dispenser loaded with {} mines (chosen in the unit's setup).", name, crate::mine_dispenser::words(munition)));
+        }
+        return;
+    }
     if bin_current(b, u, id) == munition {
         return; // already loaded so: nothing changes
     }

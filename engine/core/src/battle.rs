@@ -184,6 +184,8 @@ pub struct Battle {
     pub assaults: Vec<(UnitId, UnitId, crate::anti_mech::Assault)>,
     /// the last blow a vehicle took: what infantry inside takes with a Cargo/Infantry critical hit (TW p.194)
     pub blow: (i64, crate::mech_state::DamageType),
+    /// the damage two, three... hexes out from the next shell to land (`artillery::wide_blast`; taken by `area_strike`)
+    pub blast_far: &'static [i64],
     /// did the move being made end before its planned hex (a fall, a slide): nobody gets off then (TW p.225)
     pub cut_short: bool,
     /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
@@ -407,6 +409,7 @@ impl Battle {
             fire_declared: Vec::new(),
             assaults: Vec::new(),
             blow: (0, crate::mech_state::DamageType::Physical),
+            blast_far: &[],
             cut_short: false,
             decl_math: Vec::new(),
             minefields: Vec::new(),

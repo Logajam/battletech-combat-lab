@@ -276,6 +276,8 @@ pub struct Mech {
     pub omni: bool,
     /// battle armor rides on its outside: does it slow the unit by a Walking or Cruising MP (`carriers`, TW p.227)?
     pub ridden: Option<bool>,
+    /// tons of ProtoMechs it carries outside, after an OmniMech's allowance (IO p.66): it is slowed as by cargo (TW p.261)
+    pub hauls: f64,
     /// what only a unit that is NOT a BattleMech has (unit_kind.rs): None on every 'Mech, so `Mech::kind` is read from it
     pub kind_data: Option<Box<crate::unit_kind::KindData>>,
     /// a 'Mech that changes form (convert.rs); None for every other
@@ -654,6 +656,7 @@ impl Mech {
         let mut m = Mech {
             omni: false,
             ridden: None,
+            hauls: 0.0,
             kind_data: None,
             shift: None,
             mech_type: mech_type.to_string(),
@@ -885,6 +888,10 @@ pub fn ground_limit(mech: &Mech) -> crate::terrain_rules::GroundLimit {
     }
     if let Some(d) = mech.infantry() {
         return crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::infantry::ground_limit(d) };
+    }
+    if let Some(c) = mech.proto().and_then(|d| d.glider) {
+        let climb = c.at.map_or(0, |a| (a - c.plan).abs());
+        return crate::terrain_rules::GroundLimit { value: 1, mover: crate::terrain_rules::Mover::Flyer { level: c.plan, climb }, ..crate::terrain_rules::max_level_change(false, false) };
     }
     if mech.proto().is_some() {
         // one level a hex (TW p.184)
@@ -1263,9 +1270,20 @@ pub fn compute_walk_mp(mech: &Mech) -> i64 {
     legs_walk_mp(mech)
 }
 
+/// Unprotected cargo (TW p.261): up to a quarter of the carrier's weight costs 3 MP or half, whichever is less; more costs half.
+pub fn hauled(mech: &Mech, mp: i64) -> i64 {
+    if mech.hauls <= 0.0 {
+        mp
+    } else if mech.hauls <= mech.mass.unwrap_or(0) as f64 / 4.0 {
+        (mp - 3).max(mp / 2)
+    } else {
+        mp / 2
+    }
+}
+
 /// What its legs give a 'Mech, whatever else it may turn into.
 pub fn legs_walk_mp(mech: &Mech) -> i64 {
-    0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0) - if mech.bola_hit_turn.is_some() { 1 } else { 0 } - (mech.ridden == Some(true)) as i64)
+    hauled(mech, 0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0) - if mech.bola_hit_turn.is_some() { 1 } else { 0 } - (mech.ridden == Some(true)) as i64))
 }
 
 fn has_modular_armor(mech: &Mech) -> bool {
@@ -1473,6 +1491,9 @@ pub fn leg_aes_working(mech: &Mech) -> bool {
 
 /// Current effective jump MP.
 pub fn compute_jump_mp(mech: &Mech) -> i64 {
+    if mech.hauls > 0.0 {
+        return 0; // no jumping with cargo (TW p.261)
+    }
     // vehicular jump jets need a working engine (TO:AUE p.161); a stunned crew does no more than cruise (TW p.195)
     if mech.vehicle().is_some_and(|v| is_immobile(mech) || v.trailer || !v.tow.train.is_empty() || v.stunned(mech.turn_number)) {
         return 0;
