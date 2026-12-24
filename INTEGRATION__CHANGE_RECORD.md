@@ -1,3 +1,21 @@
+### 2026-12-24 (CR-BACKLOG-AUDIT) - The backlog checked against what is built; the Arrow IV map display confirmed (REVIEW PENDING (higher-level model))
+
+The owner, 2026-12-24: "They also work.  Probably need to check the backlog vs current features."
+
+- **Confirmed working, off the PLAY TEST LIST:** the Arrow IV's range lines, the camera on the targeted hex, the target marker, its explosions and sound.
+  New keeper K14 (`check_web_hexfire.py`, `check_web_watch.py`, `owner_reports_1220.rs`); the blast's look and sound stay under K13.
+- **Removed as built:** the whole Section 0 "soon" list (batches 1-5, CR-SOON1 to 6); the shield question in the Movement Phase; starting states (P35);
+  the mortar spot at a hex (P21 c); move cost and risks in the Hex tab; the install icon (P40); the relay's guess limit, the content security policy and
+  the crate scan (paranoia F2, F1, F8); observer seats; "Trust but verify" and the paranoia check; CI on GitHub (D5); vehicles and the other unit types
+  as "planned" (C6); the chain whip grapple (C4); the bots' Arrow IV spot question.
+- **Removed as dropped by Daniel on 2026-12-12 (its purge was still owed):** homing blind fire, the superheavy split items, the REC layer reload and size,
+  the reconnect test by the manual path, the deployment open calls, Mordel.Net's terms, P38f, Esc deselect.
+- **Moved:** the AMS heat line and sealed declarations to Parked; the Artemis / MML ammunition choice and a Nova CEWS re-check to Rules checks.
+- Not re-checked: the bugs that only a play session can show, the bot, research and art sections, and the REVIEW QUEUE.
+
+### 2026-12-24 (CR-ARROW-AMMO-CLOSED) - The Arrow IV ammunition bug comes off the list
+The owner, 2026-12-24: "Arrow IV has been working properly the last I checked." The bug of 2026-12-06 (the ammunition choice gone on the launcher's next turn) was never reproduced. No code changed.
+
 ### 2026-12-24 (CR-FOUR-BUGS) - Four bugs from the list (REVIEW PENDING (higher-level model))
 The owner, 2026-12-24: "there are at least 2 bugs in the backlog that need to be corrected."
 1. **A bot's out-of-date to-hit number.** CAUSE: a vehicle with a hit stabilizer adds its movement modifier a second time (TW p.195), read from the move being tried, and the kept prices and fire estimates were not filed by it. Now they are (`vehicle_fire::stabilizer_stamp`: `Planner`, `move_eval`, `move_select`). The stopping battle now finishes, and 2,000 more with `BTSIM_CHECK_CACHES` gave no stale price (one in 267 before). 'Mech battles unchanged.

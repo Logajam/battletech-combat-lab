@@ -135,6 +135,18 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: ba95e2196b4e
 - Status: built; approved by the owner
 
+### K14 - The Arrow IV on the map: range lines, the camera on the targeted hex, the target marker
+- The owner (2026-12-21): "artillery needs its 6 hex minimum range and its 17 hex near range marked on the map when selected"; the camera should
+  "focus on the hex that was targeted rather than the explosion itself"; of the target icon, "I'd leave it up until the attack lands".
+- Confirmed working by the owner, 2026-12-24: "They also work."
+- Promise: a selected Arrow IV shows its minimum and near range lines; when a shell lands the playback camera looks at the hex it was aimed
+  at; a player's own target marker stays on the map until that shell's explosion plays. (The explosion's look and sound are keeper K13.)
+- Test: web tests/check_web_hexfire.py::K14
+- Test: web tests/check_web_watch.py::K14
+- Test: rust engine/core/tests/owner_reports_1220.rs::a_scattered_blast_names_the_hex_it_was_aimed_at
+- Fingerprint: adcc734b4b92
+- Status: confirmed
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step
