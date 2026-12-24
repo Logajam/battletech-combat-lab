@@ -36,12 +36,7 @@ Its items are worked from that file; finished items go to the Change Record as u
 - **A few charges have no route** (found 2026-12-24, on `main` too): `ranged_combat::path_to` finds none for a charge the bot is offered. SEEN: a Saladin at 0805 facing N on level clear ground, target at 0814, the stop 0914 facing SW (Walk, 4 hexes, 8 MP). What the game then does was not checked.
 - **Atlas HD model: thumb meets the knee ring at the last degree of the elbow (82)** (found 2026-12-23 by `lowpoly_articulate.py`, which used to stop at 75). Art only. The Commando and Catapult HD models have older clips too (run the tool).
 - THE MEGAMEK BRIDGE DOES NOT KNOW THE MP LEFT AFTER A MINE (found 2026-12-23, `btsim --bridge-parity`; 'Mechs too, on `main`): a unit that a mine stopped is asked for a new move with the MP it has left, and the snapshot (`bridge.rs` `state_json`) does not carry that number, so the bot in the bridge plans with the whole turn's MP. The bridge is parked.
-- **Homing: the game goes back to the unit that just fired (Daniel, 2026-12-07; wording corrected 2026-12-09):** once a unit commits its fire plan, it is done for the phase. The bug: after a unit assigned and committed an attack with homing artillery and then picked the round's target from the list of TAG-designated targets, the game went BACK to that same unit (as if it were owed a second attack phase) instead of moving on. Not reproduced; needs his saved game from that moment (Menu > Save). Look at the re-posted declaration / further-target question after the homing answer (`play_session.rs`, `attack_resolution.rs` ~1900-1990 `ranged_acted` / `resolve_homing`, `hex_attack.rs` `fire_with`, the page's `homing` handler).
 - **TN breakdowns, what is left (Daniel, 2026-12-07; the rest built 2026-12-10, P39e):** a PSR from a caller that has not named its items (rare terrain cases) shows one "modifiers for this roll" line; the Hex tab / unit card TN boxes show only the number.
-**Online play** (Daniel, 2026-12-01, first real test, PC host + phone)
-- DRIFT: the two games drifted apart in short order. Claude's fix (one line for a person's queries, only accepted queries
-  sent, a fingerprint per question) is built but NOT confirmed by Daniel. If it recurs, the saved game file and what he did
-  just before are the evidence.
 **Known gaps from the switch prune** (Daniel, 2026-12-03)
 - DOMINO DODGE FOR A PERSON: Core p.114 lets the controlling player step aside after a passed domino PSR. The bots never
   do (as MegaMek's); offering it to a person needs a hazard warning on the play page first. `DOMINO_DODGE` stays a visible
@@ -49,8 +44,6 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 **Engine and bots**
 - DRAWN ROUTES, what is left (2026-12-13; stand-up moves and charges now take waypoints, CR-SOON4): a jump still takes the shortest path (Daniel: "for now"); a jump's choice among its equally short paths is not built.
-- CRASHED BATTLE REPLAY (E7 (b)): a crashed battle is listed in "Crashed battles" with its seed and message, but its replay
-  does not play up to the crash (needs a history that survives the panic).
 
 ---
 
@@ -457,9 +450,12 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-CRASH-SAVE** (2026-12-24): a crashed game is kept, saved and reported; finished games save to a file. `play.js` `gameCrashed`, `lab_results.js` `replayCrash`.
+- **CR-LOWPOLY-SECOND-TEN, CR-LOWPOLY-LOOK5** (2026-12-24, art): ten more unseen 'Mechs and 17 mended ones, all rated and passed by the owner. CR-LOWPOLY-CHECKLIST (same day): the parts checklist. NEXT for the art: a batch sorted by how many views each 'Mech has, the first one built with the checklist answered BEFORE measuring (its real test); then `lowpoly_hashed.py` reworked to answer the five questions and the checklist.
+- **CR-LOWPOLY-FIRST-TRY** (2026-12-24, art): ten unseen 'Mechs, first try, shared blocks only; rated by the owner (`reference_art/OWNER_REVIEW.md`); the eight he did not call good were rebuilt with `tools/lowpoly_pairs.py`. NEXT, his words: "Next true test is the next set of models made from scratch" (measure pairs BEFORE the first build). Still to fix from his second look at the 29: Annihilator, Caesar, Exterminator, Shogun, Fenris, Koshi.
+- **(cr-lowpoly-3050-rework) LOW-POLY REWORK OF TRO 3050 2026-12-24**: `tools/lowpoly_generic.py` `splayed` (are limbs right in the moving poses too, on every unit?), `lowpoly_sheet.py` `build`; Change Record CR-LOWPOLY-3050-REWORK. NEXT: the owner's look on the tap page. The Mercury, the Black Hawk, the Dragonfly (Viper), the Mad Cat and the Vulture were rebuilt after that page was made, from drawings the owner found; all five changed since judge round 8.
 - **(cr-backlog-audit) THE BACKLOG CHECKED AGAINST WHAT IS BUILT 2026-12-24**: was anything taken out that is not built? Change Record CR-BACKLOG-AUDIT; keeper K14.
 - **(cr-four-bugs) FOUR BUGS FROM THE LIST 2026-12-24**: `fire_modes.rs` `Planner::moving` and `vehicle_fire::stabilizer_stamp` (does any other kept fire estimate read the live move mode?), `move_attacks.rs` `MoverIndex` (the MP limit for a charge after a step back; pavement is taken conservatively); Change Record CR-FOUR-BUGS.
-- **(cr-lowpoly-3050-rework) LOW-POLY REWORK OF TRO 3050 2026-12-24**: `tools/lowpoly_generic.py` `splayed` (are limbs right in the moving poses too, on every unit?), `lowpoly_sheet.py` `build`; Change Record CR-LOWPOLY-3050-REWORK. NEXT: the owner's look on the tap page; the Mercury has one drawing only and wants a five-view sheet.
 - **(cr-lowpoly-3050) FIRST DRAFTS FOR TRO 3050 2026-12-24**: `tools/lowpoly_ref.py` `read_mtf` (does any other weapon line still slip through?), the new forms in `tools/lowpoly_generic.py`; Change Record CR-LOWPOLY-3050. NEXT: two blind judges, then the owner.
 - **(cr-hydra-keep-range) HYDRA KEEPS THE RANGE 2026-12-23**: `hydra_range.rs` `standoff` (are `KEPT_AT`, `LEAST_FIRE` and `LEAK` fair on a small map, where there is less room to back away?) and `typical_turn`, `hydra.rs` `playout` (`fear` / `feared`); Change Record CR-HYDRA-KEEP-RANGE.
 - **(cr-lowpoly-owner-review) LOW-POLY 'MECHS AFTER THE OWNER'S LOOK 2026-12-23**: `tools/lowpoly_generic.py` `rack`, `Extras`, `tipped` (is the mirroring of right-side parts sound for every form?), `lowpoly_sheet.py` (the name clash check); Change Record CR-LOWPOLY-OWNER-REVIEW.
@@ -808,7 +804,7 @@ confirmed feature is kept from quietly disappearing later.
 - (2026-12-22, CR-LONG-RUNS-2; needs the site published) Try: start a long run (over 10 seconds), close the tab in the middle, open the site again: a line offers Continue.
 - (2026-12-22, CR-SAVED-MAP-LIST; needs the site published) Try: Map list, double-click a saved map: it joins the list under its name; run a few battles and look at Results by map.
 - (2026-12-22, CR-RESULTS-BREAKDOWN; needs the site published) Try: a run over a map list; read the two tables and the columns on a phone; Copy summary into a chat; open the spreadsheet file.
-- (2026-12-21, CR-OWNER-REPORTS-4) Try: Standard / Homing / Standard / Homing bins: the grid names the next Standard bin; a torso critical's report shows "1D6 (upper block), 1D6 (slot)"; Menu > Troubleshooting > Snapshot saves one file. Open: the owner picks sounds from INTEGRATION__SOUND_LIST.md.
+- (2026-12-21, CR-OWNER-REPORTS-4) Try: a torso critical's report shows "1D6 (upper block), 1D6 (slot)"; Menu > Troubleshooting > Snapshot saves one file. Open: the owner picks sounds from INTEGRATION__SOUND_LIST.md.
 - (2026-12-21, CR-ENTRY-FACINGS) Try: walking on to a hex that two edge hexes reach (the level 2 hill 0312, from 0111 or 0113): tap it with no waypoint set; the turn arrows at the destination offer both facings.
 - (2026-12-20, CR-OWNER-REPORTS-3) Try: a tap on another unit on the map in the fire step switches the weapons grid; a jump sounds like a launch; the Menu's "Camera follows" has two toggles; a bin that empties hands on to the next; a prone unit's Commit says "Stand still"; a click outside the report closes it and the Report button opens at the newest lines; a spotter that holds fire adds only +1.
 
@@ -823,9 +819,6 @@ confirmed feature is kept from quietly disappearing later.
 - Online rejoin (2026-12-12; needs the site published): start an online game, play a turn, then close the browser on BOTH devices (swipe it away on the phone, close all on the PC). Wait (30 minutes is the real test), open BattleROM on one, later on the other: each should go back into the game by itself and reconnect with nothing typed. Also try: Leave in the Menu, then Host / Join (it should offer to go back); a second tab of the same game (it should leave the game alone).
 - Twist or flip before TAG (2026-12-12): a TAG unit with an enemy just outside its front arc; at the TAG step tap a twist arrow or the curved arm-flip arrow, TAG, then check the fire phase keeps that twist or flip and offers no other. A unit with flipped arms shows FLIP and a small rear marker; does the arrow read as "flip arms"?
 - Report a problem (2026-12-11): the button on the front page's info line, in the Viewer's bar and in the game's Menu (Game > Report a problem). Press it on a phone and a PC: does GitHub open with the details filled in, and does the game file download? Without a GitHub account: do Copy report and Download report work, including inside Messenger?
-- TAG at an empty hex (published 2026-12-07 after two fixes): with an Arrow IV, artillery cannons, Thunder ammo or LRM 15/20 on the team; tap a hex, Commit, then fire a homing round at it.
-- The homing question: several TAG targets, several rounds; the report stays held until the question is answered. In a live and an online game.
-- A distant homing round arriving on a later turn.
 - Mines: a mined hex offered for TAG when an LRM 15 or 20 is on the team.
 - Back up in the Move tab; a tap on a back-only hex backs into it.
 - "Last updated" beside ALPHA in the title bar (browser build only).

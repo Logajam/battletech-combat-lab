@@ -46,10 +46,10 @@ try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }
 const phaseKey_ = (k, r) => (k === "shield" || k === "choice" ? (r && r.phase === "Physical" ? "phys" : r && r.phase === "Movement" ? "move" : "fire") : ["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move");
 // `from`, on a timeline that is not kept yet (tt_layer.js makeBranch): {kind, step} = where the battle it came from is ("live": an unfinished game, still in bm_save; "over": a
 // finished one, which no save holds, so play.html?resume=over shows it again; "watch": a bot battle still being watched, which nothing keeps, so play.html?resume=watch plays it again; "replay": the Lab's Replay tab) and the step of it being changed
-const SAVE = { crash: null, from: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
+const SAVE = { crash: null, sim: 1, from: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
-  if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { battlerom_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver && !S.crashed)) return null;   // a crashed game is kept: it is the bug report
+  return { battlerom_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), ...(SAVE.sim > 1 ? { sim: SAVE.sim } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 // THE SAVE'S TEXT, WITHOUT WRITING THE WHOLE GAME AGAIN (code review 2026-12-17): every answer wrote the saved game, and an online game writes at once, so
@@ -129,7 +129,7 @@ function forwardToChild() {
   location.href = "play.html?resume=1";
 }
 function saveToFile() {
-  saveNow(); const f = saveFile(); if (!f) { toast("Nothing to save yet."); return; }
+  saveNow(); const f = saveFile(true); if (!f) { toast("Nothing to save yet."); return; }   // a FINISHED game too (the owner, 2026-12-24): opened again it can be gone back into
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
   a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.battlerom-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
@@ -140,17 +140,29 @@ function saveToFile() {
 function problemCard() {
   const rows = [["Page", "play page" + (FRAMED ? " (in the setup page's frame)" : "")],
     ["Game mode", ONL ? `online, ${ONL.role || "?"}, link ${ONL.peer ? ONL.peer.state : "?"}` : "local"],
-    ["Turn and phase", S.over ? "battle over" : String(S.phaseText || "starting").replace(/<[^>]*>/g, "")],
+    ["Turn and phase", S.crashed ? "the game crashed" : S.over ? "battle over" : String(S.phaseText || "starting").replace(/<[^>]*>/g, "")],
     ["Dice seed", SAVE.seed != null ? String(SAVE.seed) : "none yet"],
-    ["Crash recorded", SAVE.crash ? `${SAVE.crash.kind} refused after ${SAVE.crash.after} answers: ${SAVE.crash.error.slice(0, 120)}` : "none"],
+    ["Crash recorded", SAVE.crash ? `${SAVE.crash.kind === "engine" ? "the engine stopped" : SAVE.crash.kind + " refused"} after ${SAVE.crash.after} answers: ${SAVE.crash.error.slice(0, 120)}` : "none"],
     ["Answers recorded", `${SAVE.events.length}${SAVE.parent ? ", on a branch (time travel)" : ""}`],
     ["View", `${typeof MV !== "undefined" && MV.mode === "3d" ? "tabletop (3D)" : "map"}, look ${O.look || "?"}`]];
   const has = !!saveFile(true);
-  PROBLEM = { title: "Problem in a game: ", extra: rows, attach: has ? "(Drag the game file here: it plays the battle again exactly. Menu: Save game to a file, or the button on the Report a problem card.)" : "(Drag a screenshot here if it helps.)" };
+  PROBLEM = { title: S.crashed ? "Crashed game: " : "Problem in a game: ", extra: rows, attach: has ? "(Drag the game file here: it plays the battle again exactly. Menu: Save game to a file, or the button on the Report a problem card.)" : "(Drag a screenshot here if it helps.)" };
   const url = window.BUGREPORT ? BUGREPORT.url(PROBLEM) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
-  showCard(`<b>Report a problem</b><div class="msg">This opens a new issue on BattleROM's GitHub page (a free GitHub account is needed) with the build, your browser and screen, the turn, the dice seed and the page's recent errors filled in. Nothing personal is included, and nothing is sent until you press Submit there.</div>${has ? '<div class="msg">The game file lets the battle be played again exactly: download it and drag it into the issue.</div>' : ""}
+  showCard(`${S.crashed ? '<b>The game crashed</b><div class="err">This is a bug. Please download the game file and report it.</div>' : "<b>Report a problem</b>"}<div class="msg">This opens a new issue on BattleROM's GitHub page (a free GitHub account is needed) with the build, your browser and screen, the turn, the dice seed and the page's recent errors filled in. Nothing personal is included, and nothing is sent until you press Submit there.</div>${has ? '<div class="msg">The game file lets the battle be played again exactly: download it and drag it into the issue.</div>' : ""}
     <div class="row"><a class="go" href="${esc(url)}" target="_blank" rel="noopener">Open the report on GitHub</a>${has ? '<button data-act="save-file">Download the game file</button>' : ""}${ONL ? '<button data-act="online-log">Download the online log</button>' : ""}${window.PERFREC && PERFREC.has() ? '<button data-act="perf-download">Download the performance report</button>' : ""}</div>
     ${window.BUGREPORT ? '<div class="msg"><b>No GitHub account?</b> Copy the report or download it, then send it to the person who invited you to play, along with the game file.</div><div class="row"><button data-act="report-copy">Copy report</button><button data-act="report-download">Download report</button></div>' : ""}`);
+}
+// A CRASHED GAME (the owner, 2026-12-24: "the system needs to be robust enough to allow a crashed game to be saved so it can be sent in as a bug report.
+// Automatic recomendation for a bug report if a crashed game is detected"): the answers up to the one that stopped the engine stay in the list, so the
+// saved file plays the crash again; the report card opens by itself.
+function gameCrashed(error) {
+  if (S.crashed) return;
+  S.over = true; S.crashed = true;
+  SAVE.crash = { kind: "engine", error: String(error).slice(0, 500), after: SAVE.events.length };
+  saveNow();
+  setPhase("the game crashed");
+  ask(`<div class="err">The engine stopped: ${esc(error)}</div>`);
+  problemCard();
 }
 // THE SNAPSHOT (the owner, 2026-12-21: "Trouble shooting might need a snapshot button. A way to save the state of the game as it is right now, and include the exact
 // graphics and camera information. I'm getting a visual bug where the screen went green. Having a single button to get a single report might be useful"): Menu >
@@ -269,6 +281,7 @@ async function api1(name, body) {
   if (own) SAVE.events.push({ answer: JSON.parse(JSON.stringify(body.answer)) });
   const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
     : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
+  if (r && r.crashed) { gameCrashed(r.error); return r; }   // the engine is gone: the answer or look that did it stays in the list
   // THE CRASH RECORD (Soon plan Batch 5, Daniel 2026-12-12: "keep the crashing step and its error in the saved game for issue reports"): a step the engine
   // refused leaves the event list (a resume must not replay it) but is kept here, with the error, as a separate record that is never replayed; the next step
   // the engine takes clears it. Report a problem plus the saved file then holds the very moment that broke.

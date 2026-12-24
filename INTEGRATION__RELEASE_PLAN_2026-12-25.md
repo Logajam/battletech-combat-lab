@@ -115,6 +115,8 @@ STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub bi
 - 12/24: YouTube upload: title, description, timestamps, repo and site links drafted for Daniel; he publishes (a public post).
 - 12/25: final publish, release.
 
+**Video is skipped** (the owner, 2026-12-24: "we're skipping video related items"): the demo video, the YouTube draft and the upload are out.
+
 ## Where it stands (Wed 12/16, 15:45Z)
 - Done: A1 guess limit, A2/A3 metering, A4 names and battlerom.com (CR-DOMAIN, every publish writes the CNAME); B1 CI on GitHub Actions (green,
   about 25 min a run; slow-runner timing still fails a website check now and then); C2 hex logo and installable app (CR-HEXLOGO); C3 abbreviations

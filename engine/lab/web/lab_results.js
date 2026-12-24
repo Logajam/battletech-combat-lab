@@ -262,18 +262,21 @@ function openReport(e) {
   $("report").hidden = false;
 }
 
-// crashed battles stay visible: seed, what happened, where; "Replay" plays the same battle again (it crashes again, and says so)
+// crashed battles stay visible: seed, what happened, where; "Replay" plays the same battle again on the play page, watched, up to where it crashes; the
+// page then offers the game file and the report (a replay record made here would be lost with the engine that crashed)
+function replayCrash(c) {
+  const s = lab.runSetup;
+  const chosen = { ...s, battles: 1, teams: [...s.teams, { name: "Spectator", bot: "human", units: [] }], crash_replay: { seed: c.seed, sim: c.sim, error: c.crashed } };
+  try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { setStatus("This browser will not let the page hand the battle over (storage is off)."); return; }
+  if (!window.open("play.html", "_blank")) openPlay("play.html");   // a new tab, so this run's results stay open
+}
 function drawCrashes(list) {
   const box = $("crashes");
   box.hidden = !list.length;
   if (!list.length) return;
   box.innerHTML = `<fieldset><legend class="err">Crashed battles (${list.length})</legend><table class="leaves"><thead><tr><th class="num">#</th><th>Seed</th><th>Map</th><th>Zones</th><th>What happened</th><th></th></tr></thead><tbody>${list.map((c) => `<tr><td class="num">${c.sim}</td><td>${esc(c.seed)}</td><td>${esc(String(c.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${c.zones ? esc(Object.entries(c.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td><td>${esc(c.crashed)}</td>
     <td><button class="btn small" data-replay="${c.sim}">Replay</button> <button class="btn small" data-repro="${esc(c.seed)}" title="Copy what is needed to play it again on the command line">Copy seed</button></td></tr>`).join("")}</tbody></table></fieldset>`;
-  box.querySelectorAll("[data-replay]").forEach((b) => b.addEventListener("click", async () => {
-    const r = await api("history", { run: lab.run, sim: +b.dataset.replay });
-    setStatus(r.error ? r.error : "That battle did not crash this time");
-    if (!r.error) openReplay({ run: lab.run, sim: +b.dataset.replay });
-  }));
+  box.querySelectorAll("[data-replay]").forEach((b) => b.addEventListener("click", () => replayCrash(list.find((c) => String(c.sim) === b.dataset.replay))));
   box.querySelectorAll("[data-repro]").forEach((b) => b.addEventListener("click", () => { try { navigator.clipboard.writeText(b.dataset.repro); } catch (e) { /* no clipboard */ } setStatus(`Seed ${b.dataset.repro} (battle seed: use it with Load by seed, or btsim --seed with the run's seed and battle number)`); }));
 }
 

@@ -323,7 +323,7 @@
           if (this.qwait && this.qn === this.qgot) { this.qwait(m.reply); this.qwait = null; }
         }
         else if (m.ev === "done") this.end = m.end;
-        else if (m.ev === "failed") this.failed = m.error;
+        else if (m.ev === "failed") { this.failed = m.error; if (this.qwait) { this.qwait({ error: m.error, crashed: true }); this.qwait = null; } }
         const w = this.waiters; this.waiters = []; w.forEach((f) => f());
       };
       this.worker.postMessage({ cmd: "start", module: S.module, defaults: S.defaults, files: filesFor(setup), setup, seed, sab: this.sab, resume: resume || null, sim: sim || 1 });

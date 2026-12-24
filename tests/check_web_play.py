@@ -422,6 +422,31 @@ const POLICY = (r) => {
   }
   // a target answer nobody tapped is right only as the plan's "no more targets" straight after its own declaration
   solo.auto = sent.filter((x, i) => x.kind === 'target' && !x.tap && !(i > 0 && sent[i - 1].kind === 'declaration' && sent[i - 1].unit === x.unit)).length;
+  // KEEPER K16 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // ---- A CRASHED GAME (the owner, 2026-12-24): the engine stopping is kept in a saved file with its error and the report card opens by itself; a crashed
+  // batch battle's Replay plays that battle (its own seed and number) on the play page, watched
+  await page.close();
+  page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(base + "/index.html");
+  await page.evaluate((s) => { localStorage.setItem("bm_play_setup", JSON.stringify(s)); localStorage.removeItem("bm_save"); }, SOLO);
+  await page.goto(base + "/play.html");
+  await page.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 120000 });
+  out.crashGame = await page.evaluate(async () => {
+    const real = api; api = async (n, b) => (n === "play_poll" ? { state: "failed", error: "test panic" } : real(n, b));
+    await loop(); api = real;
+    const card = document.getElementById("card").innerText, f = saveFile(), kept = JSON.parse(localStorage.getItem("bm_save") || "null");
+    return { told: /The game crashed/.test(card) && /report/i.test(card), link: !!document.querySelector('#card a[href*="issues/new"]'), dl: !!document.querySelector('#card [data-act="save-file"]'),
+      file: !!(f && f.crash && f.crash.kind === "engine" && /test panic/.test(f.crash.error)), kept: !!(kept && kept.crash) };
+  });
+  await page.goto(base + "/index.html");
+  const CRASH_BOTS = { ...SOLO, teams: SOLO.teams.map((t) => ({ ...t, bot: "gladiator" })) };
+  await page.evaluate((s) => { localStorage.removeItem("bm_save"); lab.runSetup = s; window.open = () => ({}); replayCrash({ seed: "12345", sim: 2, crashed: "test panic" }); }, CRASH_BOTS);
+  await page.goto(base + "/play.html");
+  await page.waitForFunction(() => window.__bm && SAVE.seed != null, null, { timeout: 120000 });
+  out.crashReplay = await page.evaluate(() => ({ seed: String(SAVE.seed), sim: SAVE.sim, watched: PB.watch }));
+  await page.evaluate(() => localStorage.removeItem("bm_save"));
+  // KEEPER K16 end
   mark("6 resume");
   // ---- 6: SAVE AND RESUME (P15). Play a dozen answers, read the save the page keeps in this browser, open play.html?resume=1 in a NEW page: the
   // battle is played back to where it stopped and the SAME question is asked again, the units where they were; then the game is played to its
@@ -468,6 +493,18 @@ const POLICY = (r) => {
   for (let i = 0; i < 400 && !endOver; i++) { const before = await page2.evaluate(() => window.__bm.seq); if ((await stepOnce(page2)) === "over") break; await page2.waitForFunction((b) => (window.__bm.req && window.__bm.seq !== b) || window.__bm.over, before, { timeout: 120000 }); endOver = await page2.evaluate(() => !!window.__bm.over); }
   await page2.waitForTimeout(600);
   out.resume = { welcome, bare, mid, back, saved, over: endOver, dropped: await page2.evaluate(() => localStorage.getItem("bm_save") === null) };
+  // KEEPER K17 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // a FINISHED game saves to a file, and opened again it is over again with every question there to go back to (the owner, 2026-12-24)
+  if (endOver) {
+    const f = await page2.evaluate(() => saveFile(true));
+    await page2.goto(base + "/index.html");
+    await page2.evaluate((f) => localStorage.setItem("bm_save", JSON.stringify(f)), f);
+    await page2.goto(base + "/play.html?resume=1");
+    await page2.waitForFunction(() => window.__bm && window.__bm.over, null, { timeout: 120000 });
+    out.finished = await page2.evaluate(() => ({ marks: SAVE.marks.length, again: !!saveFile(true), button: !!document.querySelector('#ask [data-act="save-file"]') }));
+    await page2.evaluate(() => localStorage.removeItem("bm_save"));
+  }
+  // KEEPER K17 end
   mark("7 timetravel");
   // ---- 7: TIME TRAVEL (P4). Play a dozen answers, open the time-travel list, go back to an earlier question: a NEW page resumes with that question
   // asked again, the list before it unchanged, a reseed where the timeline starts, the old game kept as the parent; Back to the earlier timeline
@@ -883,6 +920,12 @@ def main():
         report(pg["over"] and {"deploy", "target"} <= set(pg["kinds"]) and bool({"movement", "move_order"} & set(pg["kinds"])), f"the real play page played a whole battle by taps (questions seen: {sorted(pg['kinds'])}; at the end: {pg.get('lastKind')})")
         cr = out.get("crashRec") or {}
         report(cr.get("err") and cr.get("same") and cr.get("rec") and cr.get("inFile") and cr.get("notReplayed"), f"a step the engine refuses is kept in the saved game as a crash record, not as an answer to replay (Batch 5) ({cr})")
+        fg = out.get("finished") or {}
+        report(fg.get("marks", 0) > 0 and fg.get("again") and fg.get("button"), f"a finished game saves to a file and opens again with its questions there to go back to ({fg})")
+        cg = out.get("crashGame") or {}
+        report(all(cg.get(k) for k in ("told", "link", "dl", "file", "kept")), f"a crashed game is kept, can be saved to a file and asks for a report ({cg})")
+        rp = out.get("crashReplay") or {}
+        report(rp.get("seed") == "12345" and rp.get("sim") == 2 and rp.get("watched"), f"a crashed batch battle's Replay plays that battle on the play page ({rp})")
         report(not out["errors"], "no page error" + (": " + "; ".join(out["errors"][:3]) if out["errors"] else ""))
         print(f"(the browser played two battles in {took:.0f} s)")
         print("SECTIONS (start, s): " + ", ".join(f"{n} {t}" for n, t in out.get("marks", [])))

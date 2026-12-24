@@ -1,14 +1,15 @@
-# BattleTech Monte Carlo Simulator
+# BattleROM
 
-Headless batch simulator: two mechs (`.mtf` files) fight on a hex board,
+BattleTech battles in your browser: play them yourself, against a bot or a friend online, or let the bots fight many
+battles and read the results. Underneath is a Monte Carlo simulator: mechs (`.mtf` files) fight on a hex board,
 turn by turn, many times over, and the results are summarized. Any number of
 mechs on any number of teams can fight too (a lance against a lance, a company,
-a free for all, a three-way battle): set them up in the Combat Lab, or in a settings file for `btsim`.
+a free for all, a three-way battle): set them up in BattleROM, or in a settings file for `btsim`.
 
 **Status: alpha.** An early, unfinished version: expect bugs, and treat results as work in progress.
-**Try Combat Lab in your browser** (your own computer plays the battles; nothing is sent anywhere):
-https://logajam.github.io/battletech-combat-lab/ . Bugs and ideas: the issue page of this repository, or the
-"Suggestion / bug report" button inside Combat Lab.
+**Play it at https://battlerom.com/** (your own computer plays the battles; nothing is sent anywhere
+unless you play online or link an account). Bugs and ideas: the issue page of this repository, or the
+"Suggestion / bug report" button on the site.
 
 ## Run it
 
@@ -31,7 +32,7 @@ in this repository's history); its recorded answers are kept as the frozen answe
 | `mechsim/` | The equipment tables the engine reads (`equipment.json`, `equipment_bv.json`) |
 | `data/` | `.board` maps (16x17 Grassland, 50x50 BigBlank) and `.mtf` mechs (test mechs, plus real units from `meks.zip` for the AMS / Artemis / Narc / ECM / weapon-use reference battles) |
 | `data/maps.zip` | Daniel's MegaMek map pack (346 `.board` maps, 192 of them 16x17). |
-| `data/meks.zip` | 4,227 MegaMek `.mtf` units by source book (4,204 load - ultralights and superheavies since 2026-10-28; the 23 LAMs don't). Pick any of them in the Combat Lab |
+| `data/meks.zip` | 4,227 MegaMek `.mtf` units by source book (ultralights and superheavies load; LAMs only with Combined Arms on). Pick any of them in BattleROM |
 | (rules) | The page cites in the code refer to the BattleTech rulebooks (Catalyst Game Labs). Their text is not in this repository: the project reads them from a separate private rules library |
 | `engine/` | The Rust engine (sessions 22-25): `btsim` plays batches of a scenario folder (`engine/target/release/btsim SCENARIO_DIR --battles N`, or `--setup SETTINGS.json` to build the scenario in Rust from settings; `--hydra TEAM`, `--caspar TEAM`, `--set KEY=VALUE`, `--max-turns`, `--stream FILE`) . Four bots: Gladiator (this project's), Princess (a MegaMek clone); Hydra, the third bot, is Rust only (`INTEGRATION__HYDRA.md`); so is CASPAR, the fourth (MegaMek's Mutual Support bot, `engine/core/src/caspar.rs`, `INTEGRATION__BOTS.md` "CASPAR"). Its own reference battles: `engine/reference/` (`python tests/check_rust_reference.py`). MegaMek bridge (`INTEGRATION__MEGAMEK_BRIDGE.md`): `btsim decide`, the bots deciding from snapshots of a game, checked by `python tests/check_bridge_parity.py`. `--history N` writes battles 1..N as replay pages (`replays/`). `--events` records each battle's events (`INTEGRATION__EVENTS.md`), searched with `tools/search_events.py` or the replay page's Search events panel |
 | `engine/lab/` | Combat Lab (`INTEGRATION__COMBAT_LAB_SPECS.md` CL3-CL5): `engine/target/release/combatlab` starts a local server and opens the Lab in the browser - set up teams from every unit in `data/` and `data/meks.zip`, pick a board, run a batch, read the results, watch any battle. Checked by `python tests/check_lab_server.py` |

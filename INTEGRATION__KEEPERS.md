@@ -31,7 +31,7 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Test: rust engine/core/tests/keepers.rs::keeper_k1_a_person_tags_an_empty_hex
 - Test: web tests/check_web_hexfire.py::K1
 - Fingerprint: 5df41793c5a6
-- Status: built; on the PLAY TEST LIST
+- Status: confirmed by the owner, 2026-12-24 ("Those all work too")
 
 ### K2 - Artillery does not target units
 - Daniel (2026-12-03): "Artillery usually can't target units ... normal targeting of units is not permitted."
@@ -53,7 +53,7 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Test: rust engine/core/tests/homing_hex.rs::a_homing_round_with_no_tagged_target_fails_and_nothing_happens
 - Test: rust engine/core/tests/homing_hex.rs::a_designated_target_more_than_eight_hexes_from_the_hex_is_not_found
 - Fingerprint: 6f7bbe78c059
-- Status: built
+- Status: confirmed by the owner, 2026-12-24 ("Those all work too")
 
 ### K5 - The player assigns each homing round to a TAG-designated target
 - Daniel (2026-12-06): "the question format is an appropriate way to give players agency": one question per round, every designated
@@ -62,7 +62,7 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Test: rust engine/core/tests/homing_hex.rs::a_single_designated_target_is_assigned_without_a_question
 - Test: web tests/check_web_hexfire.py::K5
 - Fingerprint: bdbac7219638
-- Status: built; on the PLAY TEST LIST
+- Status: confirmed by the owner, 2026-12-24 ("Those all work too")
 
 ### K6 - Homing may go to a hex nobody sees (option HOMING_BLIND_FIRE, on by default)
 - Daniel (2026-12-06, item 7): homing rounds may be fired at a hex the firer cannot see, with no spotter; a standard round still needs one.
@@ -146,6 +146,28 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Test: rust engine/core/tests/owner_reports_1220.rs::a_scattered_blast_names_the_hex_it_was_aimed_at
 - Fingerprint: adcc734b4b92
 - Status: confirmed
+
+### K15 - The weapons grid names the ammunition bin that will be drawn from
+- The owner (2026-12-21): bins Standard / Homing / Standard / Homing, Standard chosen, the first Standard bin empty: the grid named the wrong bin.
+- Confirmed working by the owner, 2026-12-24: "Those all work too".
+- Promise: the bin shown as in use is one of the round chosen (the next live Standard bin), the same one the shot is drawn from.
+- Test: rust engine/core/tests/owner_reports_1220.rs::the_bin_in_use_is_of_the_round_chosen
+- Fingerprint: b4b34382bad1
+- Status: confirmed
+
+### K16 - A crashed game is never lost
+- The owner (2026-12-24): a crashed game must be able to be saved and sent in as a bug report, with the report recommended by itself.
+- Promise: an engine crash is kept in the saved game and the report card opens with the game file; a crashed battle's Replay plays that battle.
+- Test: web tests/check_web_play.py::K16
+- Fingerprint: 173261b2fdc4
+- Status: built
+
+### K17 - A finished game can be saved and gone back into
+- The owner (2026-12-24): "even a finished game should be saveable. if only to be able to open it again so you can meddle."
+- Promise: a finished game saves to a file, and opening it gives the game over again with its questions there to go back to.
+- Test: web tests/check_web_play.py::K17
+- Fingerprint: 6688682201b8
+- Status: built
 
 ## Tombstones
 

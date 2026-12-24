@@ -21,7 +21,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `boardart.js` (0): 
 - `mapview.js` (0): 
 - `online.js` (0): 
-- `play.js` (52): `$`, `qs`, `GAME`, `COLOURS`, `R`, `SQ3`, `NS`, `DIR`, `esc`, `LOCAB`, `LOOKS`, `pref`, `setPref`, `O`, `boostCol`, `modeCol`, `modeDash`, `BAND`, `S`, `svg`, `el`, `SAVE_KEY`, `phaseKey_`, `SAVE`, `saveFile`, `SAVE_TEXT`, `textOf`, `listText`, `saveText`, `saveNow`, `saveSoon`, `dropSave`, `timeTravelCard`, `branchFrom`, `backToParent`, `forwardToChild`, `saveToFile`, `problemCard`, `snapshotNow`, `perfCard`, `PROBLEM`, `FRAMED`, `OWNER`, `ONL`, `toLab`, `REMOTE_APPLY`, `ENGINE_LINE`, `QUERY_LINE`, `isLook`, `api`, `api1`, `query`
+- `play.js` (53): `$`, `qs`, `GAME`, `COLOURS`, `R`, `SQ3`, `NS`, `DIR`, `esc`, `LOCAB`, `LOOKS`, `pref`, `setPref`, `O`, `boostCol`, `modeCol`, `modeDash`, `BAND`, `S`, `svg`, `el`, `SAVE_KEY`, `phaseKey_`, `SAVE`, `saveFile`, `SAVE_TEXT`, `textOf`, `listText`, `saveText`, `saveNow`, `saveSoon`, `dropSave`, `timeTravelCard`, `branchFrom`, `backToParent`, `forwardToChild`, `saveToFile`, `problemCard`, `gameCrashed`, `snapshotNow`, `perfCard`, `PROBLEM`, `FRAMED`, `OWNER`, `ONL`, `toLab`, `REMOTE_APPLY`, `ENGINE_LINE`, `QUERY_LINE`, `isLook`, `api`, `api1`, `query`
 - `play_map.js` (73): `parse`, `isIn`, `gnd`, `hexText`, `MV`, `centre`, `pts`, `T3`, `t3get`, `t3name`, `t3next`, `LINE_SCALE_MAX`, `at`, `P`, `HP`, `sc`, `lsc`, `hexName`, `neighbours`, `dist`, `unit`, `isHexKey`, `hexOfKey`, `tgtOf`, `gDyn`, `buildMap`, `focusOn`, `fit`, `zoom`, `look`, `HOLD_SLOP`, `LONG_MS`, `MAPBUSY`, `resetControls`, `cancelPress`, `unitTap`, `hexTap`, `showCard`, `teamColour`, `short`, `sideFrac`, `fracOf`, `PL_DIRS`, `PL_RINGS`, `segCross`, `rectCirc`, `segCirc`, `unitCircles`, `PL_HOMES`, `placeCard`, `attacksOfLatestTurn`, `netWave`, `drawSensors`, `POD_FLAG`, `podsOf`, `drawHexPods`, `drawNetLines`, `drawAttackLines`, `cardF`, `SPRITE_FACE`, `spritesAsked`, `loadSprites`, `spriteHref`, `LV_MIN`, `levelPlate`, `levelMark`, `BAR`, `drawUnits`, `placardFocus`, `drawPhysTargets`, `fracs`, `inMovement`, `movedMark`
 - `play_fx.js` (25): `FX`, `fxNear`, `FX_ECM`, `FX_PRB`, `fxB`, `fxO`, `fxH`, `fxSelected`, `fxPerim`, `fxCorner`, `fxOff`, `fxPoly`, `fxEdgeLine`, `fxWallBand`, `fxRimBand`, `fxPath`, `fxDashes`, `fxTick`, `fxCube`, `fxLabel`, `fxLine`, `fxHot`, `fxEcm`, `fxProbe`, `drawFieldFx`
 - `play_types.js` (1): `PT`
@@ -46,7 +46,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab_units.js` (82): `drawTeams`, `teamBv`, `drawStrip`, `canSpectate`, `spectating`, `drawSpare`, `selectTeam`, `addTeam`, `updatePickerTitle`, `placePicker`, `openPicker`, `closePicker`, `COARSE`, `HOLD_MS`, `HOLD_SLOP`, `hintOnce`, `onLongPress`, `commitMode`, `drawCommit`, `startNow`, `readyFlag`, `paintReadyFlags`, `HOLD_STRAY`, `wireCommit`, `LAYOUT_KEY`, `zTop`, `raiseWindow`, `saveLayout`, `narrow`, `clampNum`, `classOf`, `CLASS_SHAPES`, `classIcon`, `UNIT_PARTS`, `unitParts`, `SKILL_MIN`, `SKILL_MAX`, `skillStepper`, `wireSteppers`, `teamPanel`, `addUnits`, `addFiles`, `colResize`, `fitZoneLines`, `drawAddTo`, `setTeamCount`, `estimate`, `browse`, `ADV_KEY`, `PRESET_KEY`, `ADV_EMPTY`, `adv`, `availability`, `RANGES`, `store`, `fetchStore`, `weaponLabel`, `NAME_ALIAS`, `nameKey`, `advNeedsFacts`, `typeKey`, `uniqueTypes`, `unique`, `selectHtml`, `checksHtml`, `wlistLabels`, `attachDrop`, `buildAdvanced`, `drawAdvWeapons`, `loadAvailability`, `wantOf`, `passes`, `advCount`, `advPresets`, `initBrowser`, `COLS`, `EYE`, `STRING_SORTS`, `drawBrowser`, `pickedChanged`, `wireDialogMove`, `wireBrowserWindow`
 - `lab_options.js` (46): `loadOptions`, `OPTIONS_STORE`, `optValue`, `isParent`, `optionRow`, `BOT_FOLDERS`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
 - `lab_map.js` (35): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `gridParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `listedName`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `gridProblem`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
-- `lab_results.js` (37): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `watchRun`, `drawKept`, `keptPressed`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
+- `lab_results.js` (38): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `watchRun`, `drawKept`, `keptPressed`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `replayCrash`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
 - `lab_breakdown.js` (13): `boardName`, `mapName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
 - `lab_editor.js` (85): `EMPTY`, `LOC_RE`, `ARMOR_KEYS`, `KEY_OF`, `STRUCT_ROWS`, `SHEET_POS`, `slotCap`, `FIXED`, `isFixed`, `ACTUATORS`, `ENGINES`, `GYROS`, `E`, `COCKPITS`, `STRUCTURES`, `ARMORS`, `MYOMERS`, `CONFIGS`, `configOf`, `ARM_TO_LEG`, `LEG_TO_ARM`, `QUAD_NAMES`, `TECHBASES`, `SHEET`, `newSheet`, `createSheetWindow`, `equipment`, `normName`, `stripTags`, `lookupEq`, `loadEquipment`, `pretty`, `PHYSICAL_RE`, `folderOf`, `FOLDERS`, `ammoBase`, `ammoFits`, `Mtf`, `sheetTons`, `engineRating`, `engineKind`, `engineFree`, `gyroKind`, `cockpitKind`, `sinkInfo`, `isClanTech`, `sinkItem`, `isSinkSlot`, `sinkSlotSize`, `isJetSlot`, `STRUCT_SLOT`, `isStructSlot`, `allSlots`, `itemsOf`, `PREFER`, `placeRun`, `takeEmpty`, `clearNamed`, `rebuildEngineGyro`, `rebuildCockpit`, `convertConfig`, `expectedStructSlots`, `MASC_PLACEHOLDER`, `addToTray`, `maybeTrayForTypes`, `sheetChecks`, `placeMany`, `openSheet`, `evalSheet`, `sheetBv`, `opts`, `drawSheet`, `sheetChanged`, `wireSheet`, `dropOn`, `dropOnTray`, `slotClick`, `useDesign`, `modifiedEntry`, `BV_ASKED`, `askMissingBv`, `fillMissingBv`, `closeSheet`, `wireRaise`, `wireSheetWindow`
 - `lab_start.js` (7): `lastUpdated`, `autoResume`, `start`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
@@ -62,38 +62,38 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 
 - `entry_look`
   - sent: play_panels.js:981
-  - special-cased: play.js:232
+  - special-cased: play.js:244
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:1137, core/src/seat_link.rs:100
 - `history`
   - sent: tt_layer.js:105
-  - special-cased: play.js:232
+  - special-cased: play.js:244
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:456, wasm/src/lib.rs:325
 - `los_from`
-  - sent: play_questions.js:1383
-  - special-cased: play.js:232
+  - sent: play_questions.js:1384
+  - special-cased: play.js:244
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:1097, core/src/seat_link.rs:100
 - `path`
-  - sent: play_questions.js:795, play_questions.js:796
+  - sent: play_questions.js:796, play_questions.js:797
   - special-cased: -
   - rust: core/src/play_session.rs:2583
 - `phys_look`
   - sent: play_panels.js:994
-  - special-cased: play.js:232
+  - special-cased: play.js:244
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:1123, core/src/seat_link.rs:100
 - `preview`
-  - sent: play_questions.js:1028
+  - sent: play_questions.js:1029
   - special-cased: -
   - rust: core/src/play_session.rs:1697
 - `reach`
-  - sent: play_questions.js:352, play_questions.js:680
+  - sent: play_questions.js:353, play_questions.js:681
   - special-cased: -
   - rust: -
 - `set`
-  - sent: play_questions.js:1536, play_questions.js:1543
+  - sent: play_questions.js:1537, play_questions.js:1544
   - special-cased: -
   - rust: core/src/play_session.rs:1699
 - `spot`
-  - sent: play_questions.js:546
+  - sent: play_questions.js:547
   - special-cased: -
   - rust: core/src/play_session.rs:1712
 - `switches`
@@ -101,15 +101,15 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
   - special-cased: -
   - rust: core/src/play_session.rs:1086
 - `takeover`
-  - sent: play_questions.js:157
-  - special-cased: play.js:232
+  - sent: play_questions.js:158
+  - special-cased: play.js:244
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:654, core/src/seat_link.rs:100
 - `types`
   - sent: play_types.js:177
   - special-cased: -
   - rust: -
 - `way`
-  - sent: play_controls.js:398, play_questions.js:703, play_questions.js:711, play_questions.js:790
+  - sent: play_controls.js:398, play_questions.js:704, play_questions.js:712, play_questions.js:791
   - special-cased: -
   - rust: -
 
@@ -122,11 +122,11 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `atk-pick`: handler play_controls.js:197; sent -
 - `auto-w`: handler play_controls.js:201; sent play_panels.js:894
 - `back-parent`: handler play_controls.js:120; sent -
-- `bin`: handler play_controls.js:186; sent play_questions.js:435
+- `bin`: handler play_controls.js:186; sent play_questions.js:436
 - `bin-pick`: handler play_controls.js:203; sent -
 - `booby`: handler play_controls.js:190; sent play_panels.js:555
 - `booby-cfm`: handler play_controls.js:191; sent play_controls.js:432
-- `boost`: handler play_controls.js:178; sent play_questions.js:362
+- `boost`: handler play_controls.js:178; sent play_questions.js:363
 - `branch`: handler play_controls.js:118; sent play.js:101
 - `bug-report`: handler play_controls.js:128; sent -
 - `camfollow`: handler play_controls.js:240; sent play_panels.js:1095
@@ -143,7 +143,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `dice`: handler play_controls.js:236; sent -
 - `edge`: handler play_controls.js:161; sent play.html:509, play.html:510
 - `eject-go`: handler play_controls.js:195; sent play_controls.js:358
-- `end-go`: handler play_controls.js:196; sent play_questions.js:1568
+- `end-go`: handler play_controls.js:196; sent play_questions.js:1569
 - `entry`: handler play_controls.js:216; sent play_panels.js:114
 - `ev-details`: handler play_controls.js:130; sent play_report.js:358
 - `flush`: handler play_controls.js:208; sent play_panels.js:83
@@ -153,15 +153,15 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `get-results`: handler play_controls.js:274; sent play_report.js:20
 - `heat-cfm`: handler play_controls.js:192; sent play_controls.js:438
 - `help`: handler play_controls.js:251; sent -
-- `homing`: handler play_controls.js:187; sent play_questions.js:427
+- `homing`: handler play_controls.js:187; sent play_questions.js:428
 - `iclose`: handler play_controls.js:165; sent play.html:517
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:832, play_types.js:168
 - `ids`: handler play_controls.js:238; sent -
 - `ihead`: handler play_controls.js:166; sent play.html:517, play.html:518
 - `inspect`: handler play_controls.js:125; sent play_panels.js:193, tt_layer.js:392
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:1066
-- `jump-boost`: handler play_controls.js:179; sent play_questions.js:368
-- `lab`: handler play_controls.js:258; sent play_questions.js:275, play_report.js:19, play_report.js:20, play_report.js:459 (+4)
+- `jump-boost`: handler play_controls.js:179; sent play_questions.js:369
+- `lab`: handler play_controls.js:258; sent play_questions.js:276, play_report.js:19, play_report.js:20, play_report.js:459 (+4)
 - `labels`: handler play_controls.js:254; sent -
 - `look`: handler play_controls.js:231; sent -
 - `los`: handler play_controls.js:252; sent -
@@ -178,16 +178,16 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `online-info`: handler play_controls.js:267; sent -
 - `online-leave`: handler play_controls.js:273; sent -
 - `online-log`: handler play_controls.js:268; sent play.js:152
-- `online-reconnect`: handler play_controls.js:272; sent play_questions.js:200
+- `online-reconnect`: handler play_controls.js:272; sent play_questions.js:201
 - `opt`: handler play_controls.js:172; sent play_panels.js:767, play_panels.js:808, play_panels.js:810, play_panels.js:1124 (+2)
 - `options`: handler play_controls.js:174; sent -
 - `p38subj`  **NO HANDLER**: handler -; sent play_panels.js:1014
 - `pb`: handler play_controls.js:156; sent play_panels.js:1224
-- `perf-copy`: handler play_controls.js:249; sent play.js:191
-- `perf-download`: handler play_controls.js:250; sent play.js:152, play.js:191
+- `perf-copy`: handler play_controls.js:249; sent play.js:203
+- `perf-download`: handler play_controls.js:250; sent play.js:152, play.js:203
 - `perf-rec`: handler play_controls.js:244; sent -
 - `perf-show`: handler play_controls.js:248; sent -
-- `pick`: handler play_controls.js:184; sent play_questions.js:447
+- `pick`: handler play_controls.js:184; sent play_questions.js:448
 - `prop`: handler play_controls.js:217; sent play_panels.js:103, play_panels.js:108
 - `ptn`: handler play_controls.js:156; sent play_panels.js:1224
 - `rate-w`: handler play_controls.js:200; sent play_panels.js:891
@@ -199,14 +199,14 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `reset-controls`: handler play_controls.js:115; sent -
 - `rgrip`: handler play_controls.js:168; sent play_report.js:376
 - `rings`: handler play_controls.js:253; sent -
-- `save-file`: handler play_controls.js:266; sent play.js:152
+- `save-file`: handler play_controls.js:266; sent play.js:152, play_report.js:20
 - `selcard`: handler play_controls.js:164; sent play.html:507
-- `shield`: handler play_controls.js:182; sent play_questions.js:441, play_questions.js:442
+- `shield`: handler play_controls.js:182; sent play_questions.js:442, play_questions.js:443
 - `snapshot`: handler play_controls.js:247; sent -
 - `snd`: handler play_controls.js:241; sent -
 - `sndv`: handler play_controls.js:242; sent -
-- `spot`: handler play_controls.js:180; sent play_panels.js:120, play_panels.js:1128, play_panels.js:1129, play_questions.js:553
-- `spot-ok`: handler play_controls.js:181; sent play_questions.js:553
+- `spot`: handler play_controls.js:180; sent play_panels.js:120, play_panels.js:1128, play_panels.js:1129, play_questions.js:554
+- `spot-ok`: handler play_controls.js:181; sent play_questions.js:554
 - `stand`: handler play_controls.js:176; sent -
 - `stand-eject`: handler play_controls.js:177; sent play_panels.js:809
 - `standup`: handler play_controls.js:141; sent play_panels.js:112, play_panels.js:809
@@ -223,11 +223,11 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `sw-cool`: handler play_controls.js:209; sent -
 - `sw-crew`: handler play_controls.js:221; sent -
 - `sw-pod`  **NO HANDLER**: handler -; sent play_controls.js:33
-- `sw-power`: handler play_controls.js:223; sent play_questions.js:1574, play_questions.js:1576
+- `sw-power`: handler play_controls.js:223; sent play_questions.js:1575, play_questions.js:1577
 - `sw-rad`: handler play_controls.js:210; sent play_controls.js:39
 - `sw-shield`: handler play_controls.js:183; sent play_panels.js:940
 - `sw-sinks`: handler play_controls.js:228; sent play_controls.js:16
-- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:96, play_questions.js:1560
+- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:96, play_questions.js:1561
 - `sw-unjam1`: handler play_controls.js:225; sent play_controls.js:24
 - `sw-vibro`: handler play_controls.js:219; sent play_panels.js:938
 - `t3`: handler play_controls.js:255; sent play_panels.js:1165
@@ -256,9 +256,9 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_`: play.js:21, play.js:22
 - `bm_last_played`: lab_start.js:234, lab_start.js:236, lab_start.js:239
 - `bm_play_result`: lab_start.js:231, play_report.js:53
-- `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:46, play_report.js:449, play_report.js:452, play_report.js:465
+- `bm_play_setup`: lab_results.js:40, lab_results.js:47, lab_results.js:270, play_report.js:46, play_report.js:449, play_report.js:452, play_report.js:465
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
-- `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:28, tt_layer.js:464
+- `bm_replay`: lab_results.js:467, lab_start.js:256, play_report.js:28, tt_layer.js:464
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:541
 - `bm_try`: play_report.js:458, tt_layer.js:438, tt_layer.js:514, tt_layer.js:521, tt_layer.js:534, tt_layer.js:542
 - `cvd`: play.js:26, play_controls.js:232
@@ -295,8 +295,8 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 
 - `O.look`: play.js:147, play_controls.js:231, play_panels.js:1102, play_panels.js:1162, play_report.js:418
 - `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:232, play_map.js:179, play_panels.js:1103, play_panels.js:1163 (+3)
-- `O.rings`: play_controls.js:253, play_panels.js:1103, play_panels.js:1163, play_questions.js:1337
-- `O.los`: play_controls.js:252, play_panels.js:1103, play_panels.js:1163, play_questions.js:1367
+- `O.rings`: play_controls.js:253, play_panels.js:1103, play_panels.js:1163, play_questions.js:1338
+- `O.los`: play_controls.js:252, play_panels.js:1103, play_panels.js:1163, play_questions.js:1368
 - `O.dbg`: play_controls.js:237, play_panels.js:234, play_panels.js:243, play_panels.js:1107, play_panels.js:1164
 - `O.ids`: play_controls.js:238, play_panels.js:262, play_panels.js:1107, play_panels.js:1164
 - `O.labels`: play_controls.js:254, play_map.js:45, play_panels.js:1103, play_panels.js:1163, play_questions.js:44
