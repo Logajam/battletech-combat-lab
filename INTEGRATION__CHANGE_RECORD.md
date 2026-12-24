@@ -1,3 +1,8 @@
+## CR-LOWPOLY-OLDER-TEN (2026-12-24) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Start the first ten". Ten of the roughly 35 old models he passed without a remark, rebuilt from their drawings: parts checklist first, accepted tables closed. Black Knight, Cataphract, Falcon, Flea, Hatamoto-Chi,
+Hermes, Highlander, Hornet, Kintaro, Mongoose. All ten check clean (under 800 triangles, every gun there). No accepted model changed: they wait on his tap page as blind pairs, with the King Crab and Raven before and after his remarks.
+- New shared shapes: body `van`, extra `tank`. Seven more pictures from his folder. Everything in `reference_art/experiments/older_ten/README.md`.
+
 ## CR-BUILDING-LOOKS (2026-12-24) REVIEW PENDING (higher-level model)
 The owner: "How would you suggest changing the building art to show off the different tiers of buildings? Also, how do we animate a building collapse?" then "Build the building features requested."
 - **Cause of every class looking alike:** in the 3D view a building's walls stood just inside the hex's own column, which reaches the roof, so only the windows showed, over the level's colour. The walls now stand just outside it.
@@ -26,6 +31,7 @@ Art side project (private). The owner on the King Crab: two of its drawings show
 right mirrored, solved together for the points and both cameras (17 points, 4.4 pixels off on average; `reference_art/stereo/`).
 - CAUSE of the tall torso: height and depth cannot be told apart in one drawing, and the first table read the deck's slope as height. The two drawings alone do not fix how far it tips forward: with the treeline as horizon the deck is steep, without it
   the front edge comes out level and the deck flat. The table is the MIDDLE of the two answers (a choice, not a measurement); the feet are set a little further back than measured.
+- LATER the same day, the owner: "You can see its hip poking out on the right side near the back of the torso." CAUSE: the hip was assumed under the middle, never looked for. Hip ball now at the back, knee a little in front of it. The distances are estimates: legs are posed differently in the two drawings, so the stereo tool cannot measure them (tried: the knee 38 pixels off).
 - Body form `carapace` redrawn from it, new forearm form `pincer`; Raven's knees bent, arms raised. All 132 models check clean.
 
 ## CR-LOWPOLY-RETEST (2026-12-24) REVIEW PENDING (higher-level model)
