@@ -4,7 +4,7 @@
 function finish(end) {
   if (ONL) {
     // ONLINE WATCHERS: the host's lobby sends the end on to everyone watching (what this page's end shows: no replay record, no order list)
-    if (ONL.feedEnd && !PB.watch) { try { ONL.feedEnd({ units: end.units, effects: end.effects, log: end.log, winner: end.winner, turns: end.turns, decisions: end.decisions }); } catch (e) { console.error(e); } }
+    if (ONL.feedEnd && !PB.watch) { try { ONL.feedEnd({ units: end.units, effects: end.effects, log: end.log, winner: end.winner, turns: end.turns, decisions: end.decisions, capped: !!(end.line && end.line.capped) }); } catch (e) { console.error(e); } }
     try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ }
   }
   S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
@@ -16,6 +16,12 @@ function finish(end) {
   S.end = end; dropSave();
   redraw();
   if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
+  // ON THE TURN LIMIT the board is destroyed first and the card waits for it (play_playback.js, pbBarrage). Everything above (the record, the saved
+  // game, the watchers' end) is done already: leaving the page in the middle loses nothing.
+  if (end.capped || (end.line && end.line.capped)) { pbBarrage().catch((e) => console.error(e)).then(() => endCard(end)); return; }
+  endCard(end);
+}
+function endCard(end) {
   if (S.watchOnline) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button data-act="report">Show the report</button><button data-act="lab">Return to the lobby</button></div>`); return; }
   ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }

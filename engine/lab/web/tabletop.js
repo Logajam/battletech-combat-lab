@@ -388,7 +388,7 @@
     V.tilesS.userData.ids = sIds; s.set(1, 1, 1);
     for (const m in V.caps) { const mesh = V.caps[m], ids = []; let n = 0; for (const i of mesh.userData.all) { if (ghost.has(i)) continue; const h = list[i]; p.set(h.x, h.top - sunk(h), h.z); m4.compose(p, q, s); mesh.setMatrixAt(n, m4); mesh.setColorAt(n, V.tileCol[i]); ids[n++] = i; } mesh.count = n; mesh.userData.ids = ids; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     V.tilesS.count = ns; V.tilesG.count = ng; V.tilesS.instanceMatrix.needsUpdate = V.tilesG.instanceMatrix.needsUpdate = true; if (V.tilesS.instanceColor) V.tilesS.instanceColor.needsUpdate = true; if (V.tilesG.instanceColor) V.tilesG.instanceColor.needsUpdate = true;
-    { const q2 = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, "YXZ"); for (const ps of V.propSets || []) { ps.items.forEach((it, i) => { if (ghost.has(it.h.i)) s.set(0, 0, 0); else s.set(it.sx, it.sy, it.sz); q2.setFromEuler(eul.set(0, it.ry || 0, it.rz || 0)); p.set(it.x, it.y, it.z); const fl = V.falls && V.falls.get(it.h.i);
+    { const q2 = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, "YXZ"); for (const ps of V.propSets || []) { ps.items.forEach((it, i) => { if (ghost.has(it.h.i) || (V.razed && V.razed.has(it.h.i))) s.set(0, 0, 0); else s.set(it.sx, it.sy, it.sz); q2.setFromEuler(eul.set(0, it.ry || 0, it.rz || 0)); p.set(it.x, it.y, it.z); const fl = V.falls && V.falls.get(it.h.i);
       if (fl) { const base = it.h.top - (it.h.bh || 0); p.set(it.x + fl.dx, base + (it.y - base) * (1 - fl.f), it.z + fl.dz); s.y *= 1 - fl.f; }
       m4.compose(p, q2, s); ps.mesh.setMatrixAt(i, m4); ps.mesh.setColorAt(i, it.col); }); ps.mesh.instanceMatrix.needsUpdate = true; if (ps.mesh.instanceColor) ps.mesh.instanceColor.needsUpdate = true; } }
   };
@@ -403,8 +403,9 @@
       V.falls.set(h.i, { f, dx: Math.sin(t * 97) * shake, dz: Math.cos(t * 131) * shake });
       for (const e of [V.bldEdges, V.gridLines]) { const at = e && e.at.get(h.i);   // the roof's edge and its grid outline come down with it
         if (at !== undefined) { const a = e.line.geometry.attributes.position, base = h.top - h.bh; for (let k = at; k < at + 36; k += 3) a.array[k + 1] = base + (e.y0[k + 1] - base) * (1 - f); a.needsUpdate = true; } }
-      let puffs = V.dust.children.filter((m) => m.userData.hex === l);
+      let puffs = (V.puffs || (V.puffs = new Map())).get(l) || [];
       if (!puffs.length) for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(puffG, new THREE.MeshLambertMaterial({ color: k % 3 ? 0xb3a996 : 0x8f877a, transparent: true, opacity: 0, depthWrite: false })); m.userData = { hex: l, k }; m.renderOrder = 7; V.dust.add(m); puffs.push(m); }
+      V.puffs.set(l, puffs);
       const d = Math.max(0, Math.min(1, (t - 0.2) / 0.8));
       for (const m of puffs) { const k = m.userData.k, an = k * 2.4 + hash(h.c, k), out = R * (0.55 + 0.75 * d * (0.5 + hash(k, h.r))), size = R * (0.16 + 0.36 * d) * (0.7 + 0.6 * hash(h.r, k));
         m.position.set(h.x + Math.cos(an) * out, h.top - h.bh + size * 0.6 + d * R * 0.55 * hash(k, k + h.c), h.z + Math.sin(an) * out); m.scale.set(size, size * 0.75, size); m.material.opacity = d > 0 && t < 1 ? 0.85 * Math.min(1, d * 5) * (1 - d * d) : 0; }
@@ -412,7 +413,9 @@
     if (t >= 1) V.clearDust();
     V.ghostKey = "#"; V.request();
   };
-  V.clearDust = () => { if (!V.dust) return; for (const m of [...V.dust.children]) { m.material.dispose(); V.dust.remove(m); } };
+  // hexes whose standing props are gone (the last barrage); null puts every one back
+  V.raze = (labels) => { if (!V.M) return; if (!labels) V.razed = null; else { if (!V.razed) V.razed = new Set(); for (const l of labels) { const h = V.M.hexes.get(l); if (h) V.razed.add(h.i); } } V.ghostKey = "#"; V.request(); };
+  V.clearDust = () => { if (V.puffs) V.puffs.clear(); if (!V.dust) return; for (const m of [...V.dust.children]) { m.material.dispose(); V.dust.remove(m); } };
   const holo2 = () => ST.skin === "holo";
   // THE PLACE INSIDE A BUILDING ("0810i", CORE_BUILDINGS): the building's hex with its top at the ground instead of the roof
   V.hexOf = (l) => { if (!V.M || !l) return undefined; const h = V.M.hexes.get(l); if (h || l[l.length - 1] !== "i") return h; const g = V.M.hexes.get(l.slice(0, -1)); if (!g || !g.bld) return g;
@@ -531,6 +534,7 @@
       // spectator playback: the point a fraction t of the way from hex a to hex b, at once (every frame while an attack line grows)
       lookBetween(a, b, t) { const A = V.hexOf(a), B = V.hexOf(b); if (!A || !B || V.free) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
       collapse(labels, t) { V.collapse(labels, t); },
+      raze(labels) { V.raze(labels); },
       camGet() { const c = V.cam; return { tx: c.tx, ty: c.ty, tz: c.tz, dist: c.dist }; },
       camSet(c) { if (V.free) return; V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.ty = c.ty || 0; V.cam.dist = c.dist; clampT(); }); V.request(); },
       // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently

@@ -121,7 +121,7 @@ function act0(t, kind, info = {}) {
     }
     case "reset-controls": resetControls(); UI.menu = false; drawMenu(); return;
     case "menu": if (kind === "long") openInsp("Options", null, null, "a long press on Menu"); else { UI.menu = !UI.menu; drawMenu(); layoutPanels(); } return;
-    case "rec": TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until Modify replaces it
+    case "rec": pbBarrageUndo(); TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until Modify replaces it
     case "branch": $("card").style.display = "none"; branchFrom(+d.at); return;
     case "fwd-child": UI.menu = false; drawMenu(); forwardToChild(); return;
     case "back-parent": UI.menu = false; drawMenu(); backToParent(); return;

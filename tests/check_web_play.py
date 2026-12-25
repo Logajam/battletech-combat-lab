@@ -450,6 +450,23 @@ const POLICY = (r) => {
   // KEEPER K20 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
   out.rac = await page.evaluate(() => [6, 8, 11, 20, 35].flatMap((w) => [wnFit("CLRotaryAC5", w), wnFit("ISRotaryAC2", w)]).filter((x, i) => x !== (i % 2 ? "RAC 2" : "RAC 5")));
   // KEEPER K20 end
+  // KEEPER K21 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  {
+    const ep = await ctx.newPage();
+    ep.on('pageerror', (e) => errors.push(String(e)));
+    await ep.goto(base + "/index.html");
+    const END = { teams: [{ name: "Red", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf" }] }, { name: "Blue", bot: "gladiator", units: [{ unit: "Awesome AWS-8Q.mtf" }] },
+      { name: "Watch", bot: "human", units: [] }], board: "16x17_Grassland_1.board", battles: 1, seed: 3, max_turns: 2 };
+    await ep.evaluate((s) => { localStorage.setItem("bm_play_setup", JSON.stringify(s)); localStorage.removeItem("bm_save"); }, END);
+    await ep.goto(base + "/play.html");
+    await ep.waitForFunction(() => typeof PB !== 'undefined' && PB.blasts.length > 0, null, { timeout: 180000, polling: 50 });
+    const t0 = Date.now();
+    await ep.waitForFunction(() => !PB.busy && /Battle over/.test(document.body.textContent), null, { timeout: 60000, polling: 100 });
+    out.barrage = await ep.evaluate(() => ({ onMap: S.units.filter((u) => u.hex && !(PB.wiped && PB.wiped.has(u.hex))).length, capped: !!(S.end.line && S.end.line.capped), winner: S.end.winner, lost: Object.keys(S.end.destroyed || {}).length, standing: S.end.units.filter((u) => u.hex && !u.destroyed).length }));
+    out.barrage.ms = Date.now() - t0;
+    await ep.close();
+  }
+  // KEEPER K21 end
   mark("6 resume");
   // ---- 6: SAVE AND RESUME (P15). Play a dozen answers, read the save the page keeps in this browser, open play.html?resume=1 in a NEW page: the
   // battle is played back to where it stopped and the SAME question is asked again, the units where they were; then the game is played to its
@@ -926,6 +943,8 @@ def main():
         fg = out.get("finished") or {}
         report(fg.get("marks", 0) > 0 and fg.get("again") and fg.get("button"), f"a finished game saves to a file and opens again with its questions there to go back to ({fg})")
         report(out.get("rac") == [], f"a Rotary autocannon is RAC 2 / RAC 5 at every width (others: {out.get('rac')})")
+        bg = out.get("barrage") or {}
+        report(bg.get("onMap") == 0 and bg.get("capped") and bg.get("winner") == "Draw" and bg.get("standing") == 2 and bg.get("ms", 99999) < 8000, f"a live game on the turn limit is wiped off the board in under 7 s, and its result keeps both units alive ({bg})")
         cg = out.get("crashGame") or {}
         report(all(cg.get(k) for k in ("told", "link", "dl", "file", "kept")), f"a crashed game is kept, can be saved to a file and asks for a report ({cg})")
         rp = out.get("crashReplay") or {}

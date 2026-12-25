@@ -1,3 +1,11 @@
+## CR-LAST-BARRAGE (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: a live game (played or watched) that exceeds the turn limit gets "a board wipe event in the last end phase": artillery on every hex in a flower pattern, "10,000 damage", "Enough extra blasts are thrown in to break up the obvious pattern", random order, "no more then 7 seconds", buildings begin to fall when their blast's damage lands; "never counted for stats".
+- **Page only** (`play_playback.js` `pbBarrage`, called by `play_report.js` `finish` before the Battle over card). The engine has closed the battle and its record first, so nothing can be counted. No damage is rolled: whatever a blast touches is gone (10,000 kills anything).
+- 7-hex flowers tile the board, half as many again at random, shuffled; strikes start over 4.5 s, about 6 s in all. Units vanish and trees go as the damage lands, buildings fall with `tabletop.js` `collapse`, and are rubble afterwards. Skip ends it; Go back in time puts the board back. Online watchers see it (`capped` on the fed end). Replays and Lab batches: none.
+- At most 320 fireballs are drawn on a huge stitched map (every strike still counts on screen); blast and collapse sounds are spaced 0.14 s apart.
+- `tabletop.js`: `raze` (a hex's standing props go), dust kept by hex so hundreds of falling buildings stay fast.
+- Keeper K21.
+
 ## CR-3D-PUBLIC (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "I want all the models on the public site, The unit viewer and editor on the public site, The camera updates on the public site. The last task for the camera side is also the orbit option."
 - **Models:** `engine/lab/web/unit_models/`, one file a chassis, fetched when a unit is first shown: the 569 drawn models and, for the 162 chassis without one, the body made from the name. 15 MB in all, about 20 KB a 'Mech. Every 'Mech on the 3D board is now a figure. Written by `tools/lowpoly_web.py`; the drawings, the tables' sources and the Python tools stay private.

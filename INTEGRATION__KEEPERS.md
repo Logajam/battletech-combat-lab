@@ -190,6 +190,13 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: 8313a23f5815
 - Status: built
 
+### K21 - The turn limit ends in a barrage, which counts for nothing
+- The owner (2026-12-25): "When watching or playing a game that exceeds the turn limit, trigger a board wipe event in the last end phase." "Blasts are played in a random order. The players get to watch everything get destroyed." "no more then 7 seconds". "This only applies to live games, and the damage and destruction is never counted for stats in the results tab."
+- Promise: a played or watched game ending on the turn limit is destroyed on screen in under 7 seconds; its result and records are what they were before the barrage.
+- Test: web tests/check_web_play.py::K21
+- Fingerprint: 771161fc9aee
+- Status: built
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step

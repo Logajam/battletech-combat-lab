@@ -424,7 +424,7 @@ function levelMark(layer, u, L, x, y, col) {
 const BAR = { a: "#6fbf86", aLost: "#f28b82", s: "#8fb2d4", sLost: "#a3262a", h: "#ff7a3c" };
 function drawUnits(layer) {
   const placed = [], lines = [];
-  const list = S.units.filter(PT.onMap);
+  const list = S.units.filter(PT.onMap).filter((u) => !(PB.wiped && u.hex && PB.wiped.has(gnd(u.hex))));
   // a placard is the same size on the screen at any zoom in the flat map: k = map units per screen pixel
   const d3 = MV.is3d(), uh = MV.unitHeight(), k0 = MV.k(); MV.markScale();
   // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes

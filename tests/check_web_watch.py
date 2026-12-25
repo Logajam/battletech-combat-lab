@@ -83,7 +83,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(await page.evaluate(() => { const T = S.units.map((u) => u.team); S.units[1].team = 'Third'; const a = [wteam('L'), wteam('R')]; teamStep('R', 1); const b = [wteam('L'), wteam('R')]; teamStep('R', 1); const c = wteam('R'); S.units.forEach((u, i) => { u.team = T[i]; }); UI.wteam = null; return a.concat(b, c).join(); }) === 'Red,Third,Red,Blue,Third', 'with three teams a wing goes round the teams the other wing does not show');
   ok(await page.evaluate(() => { const w = PB.watch, m = S.myTeam; PB.watch = false; const t = tabRow().join(), k = tabKey(); PB.watch = w; return t + '|' + k; }) === 'Hex,Status,Weapons,Armor,Crits|move', 'a game with a player in it has no Team tab');
   await page.evaluate(() => { UI.insp.open = 0; UI.last = null; }); await page.setViewportSize({ width: 1100, height: 750 });
-  await page.waitForFunction(() => S.over, null, { timeout: 240000 });
+  await page.waitForFunction(() => S.over && !PB.busy && /Battle over/.test(document.getElementById('ask').textContent), null, { timeout: 240000 });
+  await page.evaluate(() => pbBarrageUndo());      // this battle ends on its turn limit: the checks below want the board as the game left it
   // THE EXPLOSIONS (the owner, 2026-12-19): the three styles are played on the live page, each over a hex, and drawn (circles / a ring in the top layer)
   const bl = await page.evaluate(async () => {
     const hex = S.units[0].hex, heard = [], hook = PB.blast; PB.blast = (e) => heard.push(e.style + ':' + e.n);

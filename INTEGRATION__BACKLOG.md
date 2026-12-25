@@ -476,6 +476,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-LAST-BARRAGE** (2026-12-25): the turn-limit barrage (`play_playback.js` `pbBarrage`, `tabletop.js` `raze`), keeper K21.
 - **CR-3D-PUBLIC** (2026-12-25): `V.draw` / `V.isUnder` (glass from below, put back after), `V.free` at every camera move the game makes, `slide`, `readOwn` and the `storage` event in `unit_figs.js`, `unit_preview.js`, what `warbook.js` takes from localStorage and the address.
 - **CR-WARBOOK-DRAWN** (2026-12-25, art): `mech_table.js`, `wearable` (what a pasted code may change).
 - **CR-WARBOOK-CRAB** (2026-12-25, art): `REST`, `SHELL`, the turn and shift of the top half at the end of `build`.
@@ -845,6 +846,7 @@ reports it again if it is wrong. Claude adds an item when it ships something no 
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
+- (2026-12-25, CR-LAST-BARRAGE; needs the site published) Try: set Max turns to 2 or 3, then Watch or Play to the limit. Watch it on your phone and listen.
 - (2026-12-25, CR-3D-PUBLIC; needs the site published) Try: a game with your own force (every 'Mech in 3D); the eye on a unit, Edit Warbook, change it, Save, look at it in a game; the two new map buttons, Orbit and Free camera, also from below; the same on your phone.
 - (2026-12-25, CR-PHONE-SHEET-HINT; needs the site published) Try on your phone: open a unit with the eye icon and scroll the critical tables; tap Run once and watch the hint.
 - (2026-12-25, CR-MAP-PICKER; needs the site published) Try on your phone: the Map tab's + buttons, the shorter names, the position note; is any map you use missing?
