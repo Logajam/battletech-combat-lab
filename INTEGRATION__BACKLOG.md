@@ -123,6 +123,8 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ### 2b. Website, online play, sharing and downloads
 
+- **`battllerom.com` (two l's) for the experimental version** (the owner, 2026-12-25: "Tempted to link Battllerom.com to the experimental version"; "save the idea for later"). The domain is in the Cloudflare account; it would serve Combat Lab's copy of the site. `battlerom.com` stays on BattleROM.
+
 - P6 (rest). MULTIPLAYER ONLINE (the owner, 2026-12-07: what is built is taken as working; new problems get reported again). Built: seats (`seat_link.rs`), the page side
   (`online.js`, `lab_online.js`), the room-code relay (deployed: `play.battlerom.com`), automatic reconnect (P31 / P39f, tested by
   `check_web_online.py`). Left: the real two-device test (the online bugs in Section 1) and a real-device reconnect test (the relay was

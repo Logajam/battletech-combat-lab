@@ -5,6 +5,9 @@ The owner: "Set up an agent in charge of scrubbing."
 - Left on purpose: the copyright lines (`CREDITS.md`, the About box), fingerprinted keeper test code, unit and picture names that are other people's data, and the GitHub account name in paths.
 - Certified rules: CR-CMB2-HIT-LOCATION-BUILDINGS renewed (a log line's wording only); the rules already due stay due.
 
+## CR-MODEL-CREDIT (2026-12-25)
+The owner: "yes, add the credit line". `CREDITS.md` now says what the 3D models are, their licence (CC BY-NC-SA 4.0, the modelling only) and who owns the designs.
+
 ## CR-SAME-LIST (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "It won't let me connect internet phone to downloaded PC because the unit lists differ." / "Unlock the phone's list."
 - Cause: the website left out units with unmodeled equipment and boards other than playable 16x17 ones; the download carried everything, and online play asks for equal lists.
