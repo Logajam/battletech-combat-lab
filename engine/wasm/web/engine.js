@@ -126,8 +126,18 @@
     while (players.length < n) players.push(await Player.start());
     return players.slice(0, n);
   }
-  let historian = null;   // one more worker, for replays
-  const getHistorian = async () => historian || (historian = await Player.start());
+  // Replays have workers of their own. Several questions at once (the mass replay; the owner, 2026-12-25: "I think its replaying them 1 at a time in the
+  // browser") each get an idle one, up to READERS: every core the runs would use, but no more than six, since each holds a whole engine.
+  const READERS = Math.min(autoThreads(0, false), 6);
+  const readers = [];     // {player: a promise of its Player, busy: questions out}
+  const reader = () => {
+    let r = readers.find((x) => !x.busy);
+    if (!r && readers.length < READERS) readers.push(r = { player: Player.start(), busy: 0 });
+    return r || readers.reduce((a, b) => (b.busy < a.busy ? b : a));
+  };
+  const getHistorian = () => (readers[0] || reader()).player;
+  // the extra ones end once they are idle; the first stays for single replays
+  async function releaseReaders() { for (let i = readers.length - 1; i > 0; i--) if (!readers[i].busy) { const [r] = readers.splice(i, 1); (await r.player).stop(); } }
 
   // ------------------------------------------------------------ what a setup needs
   function idsOf(setup) {
@@ -287,8 +297,11 @@
     let setup;
     if (req.run != null) { setup = setups.get(req.run); if (!setup) return { error: "no such run" }; }
     else setup = req.setup;
-    const h = await getHistorian();
-    const record = await h.ask("history", { defaults: S.defaults, files: filesFor(setup), request: { setup, sim: req.sim || 1, seed: req.seed } });
+    const r = reader();
+    r.busy++;
+    let record;
+    try { record = await (await r.player).ask("history", { defaults: S.defaults, files: filesFor(setup), request: { setup, sim: req.sim || 1, seed: req.seed } }); }
+    finally { r.busy--; }
     replays.clear();
     if (!record.error) replays.set(key, record);
     return record;
@@ -491,5 +504,5 @@
     return (await h.ask("page", { request: { record: rec } })).html;
   }
 
-  window.LAB_WASM = { api, replayHtml };
+  window.LAB_WASM = { api, replayHtml, readers: READERS, releaseReaders };
 })();

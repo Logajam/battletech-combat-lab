@@ -490,7 +490,7 @@ function drawPbBlasts(layer) {
   for (const b of PB.blasts) {
     if (!(b.t > 0)) continue;   // not started yet (a phase's blasts start one after another)
     const [cx, cy] = at(b.hex, 0); if (cx == null) continue;
-    const [px] = P(b.hex, 1, 0), hr = Math.max(PB_BLAST_MIN_HEX, Math.abs(px - cx) || sc(b.hex) * 30), three = typeof MV !== "undefined" && MV.is3d && MV.is3d();
+    const three = typeof MV !== "undefined" && MV.is3d && MV.is3d(), [px] = P(b.hex, 1, 0), hr = b.tied ? (three ? sc(b.hex) * R : Math.abs(px - cx)) : Math.max(PB_BLAST_MIN_HEX, Math.abs(px - cx) || sc(b.hex) * 30);
     for (const p of blastPieces(b)) {
       const x = cx + p.dx * hr, y = cy + p.dz * hr * (three ? 0.5 : 1) - (three ? p.up * hr : 0), r = Math.max(0.5, p.r * hr);
       if (p.ring) el("ellipse", { cx: x, cy: y, rx: r, ry: three ? r * 0.5 : r, fill: "none", stroke: "#ffd98a", "stroke-opacity": p.a, "stroke-width": Math.max(1.5, hr * 0.08), "pointer-events": "none" }, layer);
@@ -512,21 +512,22 @@ const PB_END_DRAWN = 320;      // at most this many fireballs are drawn (a huge 
 const PB_END_SOUND_GAP = 140;  // ms between two blast (or collapse) sounds: hundreds at once would only be noise
 // PB.wiped: the hexes struck (null = none). A layer over the picture only: the units, the board's effects and everything read from them stay as the battle
 // ended, so Go back in time, the report and a saved game see no difference (play_map.js leaves a unit on a struck hex undrawn).
-async function pbBarrage(seed) {
+async function pbBarrage(seed, ends) {
   if (!S.board || !S.board.hexes) return;
   const labels = Object.keys(S.board.hexes); if (!labels.length) return;
   while (PB.busy || PB.q.length) await new Promise((r) => setTimeout(r, 100));   // the last turn's own playback first
   PB.busy = true; PB.skip = false; PB.paused = false; PB.anim = null;
   if (typeof closeReport === "function" && typeof repOpen === "function" && repOpen()) closeReport();   // the board is the show
+  PB.dl = []; PB.hl = []; syncDeclared(PB.dl, PB.hl);      // the last turn's attack lines go: what they ran between is about to
   const wiped = PB.wiped = new Set();
   const tt3 = () => (MV.is3d && MV.is3d() ? MV.tabletop() : null);
-  const { SPREAD, HIT, FALL } = BoardArt.BARRAGE, plan = BoardArt.barrage(labels, seed), drawn = Math.max(1, plan.length / PB_END_DRAWN);
+  const { SPREAD, HIT, FALL } = BoardArt.BARRAGE, plan = BoardArt.barrage(labels, seed, ends), drawn = Math.max(1, plan.length / PB_END_DRAWN);
   plan.forEach((b, i) => { b.seen = Math.floor(i / drawn) !== Math.floor((i - 1) / drawn); b.seed = i * 7 + 3; });
   const len = pbBlastLen({ style: "big", n: 1 }), end = SPREAD + HIT + FALL;
   const falling = new Map(), ground = [];   // hexes struck; buildings coming down: hex -> when it began; all the buildings met
   let done = 0, last = performance.now(), sound = -1e9, crash = -1e9;
   try {
-    MV.fit(); pbBar(true);
+    pbBar(true);                              // the camera stays where the player has it (the owner: "let them walk with the current camera settings")
     while (done < end && !PB.skip) {
       for (const b of plan) {
         if (!b.sounded && done >= b.from) { b.sounded = true; if (done - sound >= PB_END_SOUND_GAP) { sound = done; pbHook(PB.blast, { hex: b.hex, style: "big", n: 1, ms: len }); } }
@@ -540,7 +541,7 @@ async function pbBarrage(seed) {
         }
         if (tt3()) tt3().raze(flat);          // trees, rocks and the like go with the hit; a building falls
       }
-      PB.blasts = plan.filter((b) => b.seen && done > b.from && done < b.from + len).map((b) => ({ hex: b.hex, style: "big", n: 1, seed: b.seed, t: (done - b.from) / len }));
+      PB.blasts = plan.filter((b) => b.seen && done > b.from && done < b.from + len).map((b) => ({ hex: b.hex, style: "big", n: 1, tied: true, seed: b.seed, t: (done - b.from) / len }));
       // a building stops short of 1 (tabletop.js would clear every building's dust there)
       PB.falls = [...falling].filter(([, from]) => done - from <= FALL + 100).map(([l, from]) => ({ hex: l, n: 1, t: Math.min(0.999, (done - from) / FALL) }));
       drawMap();
@@ -552,8 +553,7 @@ async function pbBarrage(seed) {
     if (PB.wiped === wiped) {
       for (const l of labels) wiped.add(l);
       const down = labels.filter((l) => S.board.hexes[l].b || (S.board.hexes[l].f || {}).building).map((l) => [l, BoardArt.groundOf(S.board.hexes[l]), 1]);
-      const kept = ((S.effects && S.effects.down) || []).filter(([l]) => !down.some((d) => d[0] === l));
-      MV.setEffects({ fires: [], mines: [], smoke: [], down: [...kept, ...down] });
+      MV.setWiped(down);                          // held over every later redraw of the battle's own effects
       if (tt3()) tt3().raze(labels.filter((l) => !down.some((d) => d[0] === l)));
     }
     pbBar(false); redraw();
@@ -564,7 +564,7 @@ function pbBarrageUndo() {
   if (!PB.wiped) return;
   PB.wiped = null; PB.skip = PB.busy;          // still falling: stop it
   if (MV.is3d && MV.is3d()) MV.tabletop().raze(null);
-  MV.setEffects(S.effects || { fires: [], mines: [], smoke: [] }, true); redraw();
+  MV.setWiped(null); redraw();
 }
 // THE PLAYBACK BAR: pause / play, one action at a time while paused, the speed, skip the rest, and whether the camera follows
 function pbBar(on) {

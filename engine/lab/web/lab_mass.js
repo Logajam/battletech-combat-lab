@@ -3,8 +3,9 @@
 // You can select the games to include from the list of games played out."). The picked battles are played on ONE 3D board at the same time, each
 // unit a see-through piece, so games doing the same thing stack up solid and games that part come apart. Nothing is worked out again on screen:
 // each battle's history (`history`, the same record a single replay reads) is cut down to what moves, fires and dies, then read like a script.
-// The games are kept in step by TURN and PHASE: in turn 3, every game's first 'Mech to move goes at once, then every second one; then all the
-// weapons fire together, then the physical attacks, then the turn ends. A game with fewer movers waits for the others.
+// The games are kept in step by TURN and PHASE. MOVEMENT IS BY UNIT (the owner, 2026-12-25: "The same unit is being animated sequentially ... which ever
+// unit is moved first on a turn, all of those units would be played at once"): one beat a unit, in which every game moves its copy of it, whenever in its
+// own turn that game did. Then all the weapons fire together, then the physical attacks, then the turn ends.
 // Not shown: buildings coming down in play (each game knocks down different ones, and there is one board), smoke, fire and mines.
 // THE BARRAGE (the owner, 2026-12-25: "Barrage should be in each individual game"): every game that reached the turn limit is wiped off the board after its
 // last turn. They all reach it at the same beat, so one barrage serves them; it is seeded from the set's first battle (boardart.js `barrage`), its units
@@ -82,24 +83,27 @@ window.MassReplay = (function () {
     return { sim, names, start, turns, winner: rec.result.winner, last: rec.result.turns, capped: rec.result.winner === "Draw" && rec.result.turns >= ((lab.runSetup || {}).max_turns || 100) };
   }
 
-  // the games onto one clock: every turn has as many movement beats as its busiest game, then fire, physical and the turn's end
+  // the games onto one clock: every turn has a movement beat for each unit that moves in any game, then fire, physical and the turn's end
   function timeline(games) {
     const beats = [], maxTurn = Math.max(...games.map((g) => g.turns.length - 1));
     const state = games.map((g) => g.start), frames = games.map(() => []), done = games.map(() => null);
     let clock = 0;
     for (let t = 1; t <= maxTurn; t++) {
-      const moves = Math.max(0, ...games.map((g) => (g.turns[t] ? g.turns[t].move.length : 0)));
-      const slots = [];
-      for (let i = 0; i < moves; i++) slots.push(["move", i]);
+      // the units in the order they are first moved: every game's first mover (the first game's ahead), then the second movers not yet listed, and so on
+      const moves = Math.max(0, ...games.map((g) => (g.turns[t] ? g.turns[t].move.length : 0))), order = [];
+      for (let i = 0; i < moves; i++) for (const g of games) { const m = g.turns[t] && g.turns[t].move[i]; if (m && m.unit !== undefined && !order.includes(m.unit)) order.push(m.unit); }
+      const slots = order.map((u) => ["move", u]);
       slots.push(["fire"]);
       if (games.some((g) => g.turns[t] && g.turns[t].phys && g.turns[t].phys.shots.length)) slots.push(["phys"]);
       slots.push(["end"]);
-      for (const [kind, i] of slots) {
+      for (const [kind, u] of slots) {
         const b = beats.length;
         games.forEach((g, n) => {
-          const T = g.turns[t], piece = !T ? null : kind === "move" ? T.move[i] : T[kind];
-          const from = state[n], to = piece ? piece.state : from;
-          frames[n][b] = { from, to, unit: piece && kind === "move" ? piece.unit : -1, path: piece ? piece.path : null, jump: !!(piece && piece.jump), shots: piece && piece.shots ? piece.shots : [] };
+          const T = g.turns[t], piece = !T ? null : kind === "move" ? T.move.find((m) => m.unit === u) : T[kind];
+          const from = state[n];
+          // a movement beat changes the one unit; whatever else its step did shows with the fire that follows
+          const to = !piece ? from : kind === "move" ? from.map((x, i) => (i === u ? piece.state[i] : x)) : piece.state;
+          frames[n][b] = { from, to, unit: piece && kind === "move" ? u : -1, path: piece ? piece.path : null, jump: !!(piece && piece.jump), shots: piece && piece.shots ? piece.shots : [] };
           state[n] = to;
           // the last thing a game does ends it
           if (done[n] === null && (!T ? t > g.last : kind === "end" && t >= g.turns.length - 1)) done[n] = b;
@@ -123,11 +127,29 @@ window.MassReplay = (function () {
     if (!window.Tabletop) await loadScript("tabletop.js");
     if (!window.MECH_SPRITES) await loadScript("mechsprites.js").catch(() => {});
     if (!window.MECH_SPRITE_MAP) await loadScript("spritemap.js").catch(() => {});
+    // the 3D 'Mechs (the desktop Lab does not serve them: its pieces stay pictures)
+    if (!window.UNIT_MODELS) await loadScript("unit_models.js").catch(() => {});
+    if (!window.UnitFigs) await loadScript("unit_figs.js").catch(() => {});
+  }
+
+  // A 'MECH'S MODEL AS ONE SHAPE (unit_figs.js `shapes`, its pieces at rest and joined): hundreds of figures can only be drawn as instances of one mesh a
+  // unit, so they glide from hex to hex and do not work their legs
+  function modelShape(key) {
+    const list = UnitFigs.shapes(key), byName = Object.fromEntries(list.map((q) => [q.name, q])), root = list.find((q) => !q.parent || !byName[q.parent]);
+    const points = [], normals = [], tones = [];
+    for (const q of list) {
+      const move = q === root ? [0, 0, 0] : q.at.map((v, i) => v - root.at[i]);
+      const pos = q.g.getAttribute("position").array, nor = q.g.getAttribute("normal").array, col = q.g.getAttribute("color").array;
+      for (let i = 0; i < pos.length; i++) { points.push(pos[i] + move[i % 3]); normals.push(nor[i]); tones.push(col[i]); }
+    }
+    const g = new THREE.BufferGeometry();
+    for (const [name, data] of [["position", points], ["normal", normals], ["color", tones]]) g.setAttribute(name, new THREE.Float32BufferAttribute(data, 3));
+    return g;
   }
 
   // Every game's pieces are INSTANCES: one mesh of hex bases for them all, and one mesh of pictures for each unit of the setup. (The play page's
   // own unit drawing makes new meshes whenever a unit moves; hundreds of pieces cannot be drawn that way.)
-  function pieces(tt, rec, games, colours) {
+  function pieces(tt, rec, games, colours, keys) {
     const V = tt.three, names = games[0].names, teams = [...new Set(names.map((n) => rec.teams[n]))];
     const colour = names.map((n) => new THREE.Color(colours[rec.teams[n]] || colourOf(rec.teams[n])));
     const radius = names.map((n) => R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((rec.mechs[n].tons || 50) - 20) / 80))));
@@ -136,8 +158,10 @@ window.MassReplay = (function () {
     const bases = new THREE.InstancedMesh(baseGeo, new THREE.MeshLambertMaterial(see()), games.length * names.length);
     bases.frustumCulled = false; bases.renderOrder = 20; V.scene.add(bases);
     const picGeo = new THREE.PlaneGeometry(1, 72 / 84); picGeo.rotateX(-Math.PI / 2);
-    const pics = names.map((n) => {
-      const m = new THREE.InstancedMesh(picGeo, new THREE.MeshBasicMaterial(Object.assign(see(), { map: V.pictureOf(rec.mechs[n].name) })), games.length);
+    const pics = names.map((n, u) => {
+      // a unit with a model stands as that figure on a thin base; the others (vehicles, and 'Mechs without one) keep the picture on a thick base
+      const m = keys[u] ? new THREE.InstancedMesh(modelShape(keys[u]), new THREE.MeshLambertMaterial(Object.assign(see(), { vertexColors: true, color: new THREE.Color(0xffffff).lerp(colour[u], 0.3) })), games.length)
+        : new THREE.InstancedMesh(picGeo, new THREE.MeshBasicMaterial(Object.assign(see(), { map: V.pictureOf(rec.mechs[n].name) })), games.length);
       m.frustumCulled = false; m.renderOrder = 21; V.scene.add(m); return m;
     });
     games.forEach((g, n) => names.forEach((_, u) => bases.setColorAt(n * names.length + u, colour[u])));
@@ -153,12 +177,13 @@ window.MassReplay = (function () {
     // the barrage's fireballs: an orange ball and a hot core inside it, a strike
     const MAX_FIRE = 320, ball = (color, opacity) => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }), MAX_FIRE); m.frustumCulled = false; m.renderOrder = 27; m.count = 0; V.scene.add(m); return m; };
     const fire = [ball(0xff7a1a, 0.55), ball(0xffd24a, 0.75)];
-    return { V, names, teams, colour, radius, bases, pics, lines, blasts, fire, MAX_SHOTS, MAX_BLASTS, MAX_FIRE, meshes: [bases, ...pics, lines, blasts, ...fire] };
+    const tall = names.map((n) => { const t = Math.max(10, rec.mechs[n].tons || 50); return t > 100 ? 3 * Math.cbrt(Math.min(t, 200) / 200) : 2 * Math.cbrt(t / 100); });   // in levels, as unit_figs.js
+    return { V, names, teams, colour, keys, tall, radius, bases, pics, lines, blasts, fire, MAX_SHOTS, MAX_BLASTS, MAX_FIRE, meshes: [bases, ...pics, lines, blasts, ...fire] };
   }
 
   const ease = (p) => p * p * (3 - 2 * p);
   let spare = null;                                                    // three.js is loaded only when a replay is opened: these are made then
-  function scratch() { if (!spare) spare = { m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }; return spare; }
+  function scratch() { if (!spare) spare = { m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), e: new THREE.Euler() }; return spare; }
 
   // where a unit of one game is, p of the way through its beat: {x, y (the foot), z, turn (degrees), prone} or null (not on the board)
   function place(V, f, u, p) {
@@ -215,7 +240,7 @@ window.MassReplay = (function () {
   }
 
   function draw() {
-    const { V, names, radius, bases, pics, lines, blasts, colour, MAX_SHOTS, MAX_BLASTS } = P.pieces, { beats, frames, done } = P.line;
+    const { V, names, keys, tall, radius, bases, pics, lines, blasts, colour, MAX_SHOTS, MAX_BLASTS } = P.pieces, { beats, frames, done } = P.line;
     const S = scratch(), baseH = V.baseH;
     let b = 0, hi = beats.length - 1;
     while (b < hi) { const mid = (b + hi + 1) >> 1; if (beats[mid].at <= P.t) b = mid; else hi = mid - 1; }
@@ -237,9 +262,18 @@ window.MassReplay = (function () {
         const w = where[u], i = n * names.length + u;
         if (!w || gone >= 1) { hide(bases, i); hide(pics[u], n); }
         else {
-          const h = (w.prone ? baseH / 2 : baseH) * (1 - gone), r = radius[u] * (1 - gone * 0.5);
-          put(bases, i, w.x, w.y + h / 2, w.z, 0, r, h, r);
-          put(pics[u], n, w.x, w.y + h + 0.6, w.z, w.turn, r * 2.1, 1, r * 2.1);
+          const r = radius[u] * (1 - gone * 0.5);
+          if (keys[u]) {
+            const h = R * 0.08, s = ((baseH / 2) * tall[u] - h) / 10 * (1 - gone);   // the crown at the figure's height over the tile
+            put(bases, i, w.x, w.y + h / 2, w.z, 0, r, h * (1 - gone), r);
+            const an = w.turn * D2R, down = w.prone ? 1 : 0, back = down * 4.6 * s;      // prone: flat on its front, in the middle of its base
+            S.e.set(down * 86 * D2R, (180 - w.turn) * D2R, 0, "YXZ"); S.q.setFromEuler(S.e);
+            S.p.set(w.x - Math.sin(an) * back, w.y + h + down * 1.1 * s, w.z + Math.cos(an) * back); S.s.set(s, s, s); S.m.compose(S.p, S.q, S.s); pics[u].setMatrixAt(n, S.m);
+          } else {
+            const h = (w.prone ? baseH / 2 : baseH) * (1 - gone);
+            put(bases, i, w.x, w.y + h / 2, w.z, 0, r, h, r);
+            put(pics[u], n, w.x, w.y + h + 0.6, w.z, w.turn, r * 2.1, 1, r * 2.1);
+          }
         }
         if (f.to[u][3] && !f.from[u][3] && p > 0.7 && p < 1 && burst < MAX_BLASTS) {
           const h = V.hexOf(f.to[u][0] || f.from[u][0]), k = (p - 0.7) / 0.3;
@@ -319,7 +353,8 @@ window.MassReplay = (function () {
           if (mine === loading) what.textContent = `Reading battles: ${++read} of ${sims.length}`;
         }
       };
-      await Promise.all(Array.from({ length: window.LAB_WASM ? 1 : 4 }, worker));
+      await Promise.all(Array.from({ length: window.LAB_WASM ? LAB_WASM.readers : 4 }, worker));
+      if (window.LAB_WASM) LAB_WASM.releaseReaders();      // each holds a whole engine
       if (mine !== loading) return;
       // one board only: a run over several maps shows the games on the first picked battle's map
       const games = recs.filter((r) => r.hexes === recs[0].hexes).map((r) => r.script);
@@ -333,13 +368,15 @@ window.MassReplay = (function () {
       const labels = Object.keys(head.board.hexes), buildings = labels.filter((l) => head.board.hexes[l].b);
       const tt = Tabletop.create(host, { settings: { cut: false, fx: false } });
       tt.setBoard(head.board);
-      P = { tt, games, line: timeline(games), pieces: pieces(tt, head, games, head.colours || {}), t: 0, speed: +$("mass-speed").value, clear: $("mass-clearover").checked, playing: false, dirty: true };
+      const keys = await Promise.all(games[0].names.map((n) => (window.UnitFigs && !head.mechs[n].kind ? UnitFigs.ready(head.mechs[n].name) : null)));
+      if (mine !== loading) { tt.dispose(); return; }
+      P = { tt, games, line: timeline(games), pieces: pieces(tt, head, games, head.colours || {}, keys), t: 0, speed: +$("mass-speed").value, clear: $("mass-clearover").checked, playing: false, dirty: true };
       const rubble = Object.assign({}, head.board, { hexes: Object.assign({}, head.board.hexes) });
       for (const l of buildings) {
         const h = head.board.hexes[l], f = Object.fromEntries(Object.entries(h.f || {}).filter(([n]) => n !== "building" && n !== "fire" && !n.startsWith("bldg_")));
         rubble.hexes[l] = { l: BoardArt.groundOf(h), f: Object.assign(f, { rubble: "1" }) };
       }
-      P.barrage = { plan: BoardArt.barrage(labels, seed), buildings, isBuilding: new Set(buildings), fallen: new Map(), razed: 0, down: false, standing: head.board, rubble };
+      P.barrage = { plan: BoardArt.barrage(labels, seed, BoardArt.sides(head)), buildings, isBuilding: new Set(buildings), fallen: new Map(), razed: 0, down: false, standing: head.board, rubble };
       $("mass-time").max = P.line.length; $("mass-time").value = 0;
       const see = Math.round(100 * Math.max(0.25, Math.min(1, 1.8 / Math.sqrt(games.length))));
       $("mass-see").value = see; opacity(see / 100);
@@ -356,7 +393,7 @@ window.MassReplay = (function () {
     $("page-mass").hidden = true;
     if (!P) return;
     cancelAnimationFrame(P.raf);
-    for (const m of P.pieces.meshes) { P.tt.three.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+    for (const m of P.pieces.meshes) { P.tt.three.scene.remove(m); if (!m.geometry.userData.keep) m.geometry.dispose(); m.material.dispose(); }
     P.tt.dispose();
     P = null;
   }

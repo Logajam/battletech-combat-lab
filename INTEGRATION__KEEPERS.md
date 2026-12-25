@@ -192,12 +192,30 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 
 ### K21 - The turn limit ends in a barrage, which counts for nothing
 - The owner (2026-12-25): "When watching or playing a game that exceeds the turn limit, trigger a board wipe event in the last end phase." "Blasts are played in a random order. The players get to watch everything get destroyed." "no more then 7 seconds". "This only applies to live games, and the damage and destruction is never counted for stats in the results tab."
+- The owner (2026-12-25, later): "go from team 1's starting side to team 2's starting side using curtain fire. Just a wave of explosions that go across the map with buildings falling behind them." (replaces the random order: T4)
 - Promise: a played or watched game ending on the turn limit is destroyed on screen in under 7 seconds; its result and records are what they were before the barrage.
 - Test: web tests/check_web_play.py::K21
 - Fingerprint: 771161fc9aee
 - Status: built
 
+### K22 - A road is drawn only where it connects
+- The owner (2026-12-25): "The hexes are drawing every exit to pavement for a road. Lets only draw roads if the road connects to another matching exit on a road."
+- Promise: a road on the flat map or the 3D board reaches a side only if the neighbour's road leaves by the matching side (at the map's edge, by a listed exit). Pavement alone never draws one.
+- Test: web tests/check_web_play.py::K22
+- Fingerprint: d3e0bdcb5ae7
+- Status: built
+
+### K23 - The barrage's ruins stay
+- The owner (2026-12-25): "Buildings should stay dead in the battle over phase."
+- Promise: after the barrage no building stands again on any later redraw of the finished battle.
+- Test: web tests/check_web_play.py::K23
+- Fingerprint: f877034b4954
+- Status: built
+
 ## Tombstones
+
+### T4 - A barrage whose blasts fall in random order
+- Replaced 2026-12-25 (the owner): "random artillery board wipe doesn't work." Curtain fire from team 1's side to team 2's (K21).
 
 ### T1 - The Mech / Hex toggle button in the TAG step
 - Replaced 2026-12-07 (Daniel): the TAG step follows the fire phase's tap cycle (first tap the unit, the next tap its hex), and empty hexes

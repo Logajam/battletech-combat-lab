@@ -28,7 +28,7 @@
     const W = board.width, H = board.height, hexes = new Map(), list = [];
     for (const label of Object.keys(board.hexes).sort()) {
       const b = board.hexes[label], f = b.f || {}, [c, r] = parse(label), [x, z] = centre(c, r);
-      const h = { c, r, l: label, lev: b.l || 0, x, z, i: list.length, woods: num(f.woods), foliage: 0, water: num(f.water), wet: has(f, "water"), road: has(f, "road") ? { mask: null } : null, pav: has(f, "pavement"),
+      const h = { c, r, l: label, lev: b.l || 0, x, z, i: list.length, woods: num(f.woods), foliage: 0, water: num(f.water), wet: has(f, "water"), road: has(f, "road") ? { mask: b.x === undefined ? null : b.x } : null, pav: has(f, "pavement"),
         magma: num(f.magma), rough: has(f, "rough"), haz: has(f, "hazardous_liquid"), jungle: num(f.jungle), sand: has(f, "sand"), swamp: has(f, "swamp"), mud: has(f, "mud"),
         rubble: has(f, "rubble"), ice: has(f, "ice"), snow: has(f, "snow"), fire: num(f.fire), smoke: 0, mines: false, limb: false, bldcf: has(f, "bldg_cf") ? num(f.bldg_cf) : 90,
         bld: b.b ? { h: b.core ? b.core.levels : has(f, "bldg_elev") ? num(f.bldg_elev) : 2, cls: (b.core && b.core.class) || OLD_BLD[num(f.building)] || "medium" } : null, tag: null };
@@ -233,7 +233,9 @@
     const minT = Math.min(0, ...list.map((h) => (h.lev - h.water) * HZh)); bot = Math.min(bot, minT - R * 0.3);
     V.bot = bot; V.maxTop = 0; for (const h of list) { h.ground = (h.lev - h.water) * HZh; h.surf = h.lev * HZh; h.top = Math.max(bot + R * 0.2, h.ground); h.ov = h.water ? Math.max(h.surf, h.top) : h.top; if (h.top > V.maxTop) V.maxTop = h.top; }
     const apoR = R * SQ3 / 2, ramps = [], rampAt = new Map(), rampH = new Map();
-    for (const h of list) { h.exits = []; if (!h.road) continue; if (h.road.mask != null) { for (let d = 0; d < 6; d++) if ((h.road.mask >> d) & 1) h.exits.push((d + 4) % 6); } else nbrs(h.l).forEach((n, i) => { const o = V.M.hexes.get(n); if (o && (o.road || o.pav)) h.exits.push(i); }); }
+    // the sides each road is drawn to (boardart.js `roadSides`), turned into this view's order of neighbours (nbrs: SE first)
+    for (const h of list) { h.exits = []; if (!h.road) continue; const near = nbrs(h.l), beside = [0, 1, 2, 3, 4, 5].map((d) => { const o = V.M.hexes.get(near[(d + 4) % 6]); return !o ? undefined : o.road ? o.road.mask : false; });
+      h.exits = BoardArt.roadSides(h.road.mask, beside).map((d) => (d + 4) % 6); }
     for (const h of list) { if (!h.road) continue; nbrs(h.l).forEach((n, i) => { const o = V.M.hexes.get(n); if (!o || !o.road || o.top <= h.top + 0.5) return; const step = o.top - h.top; if (step > HZh * 1.35 + 1) return; if (!(h.exits.includes(i) || o.exits.includes((i + 3) % 6))) return;
         const drop = ST.bevel ? R * 0.13 : 0, rise = step - drop, r = { L: h, H: o, i, step, rise, drop, len: Math.min(apoR * 0.9, Math.max(R * 0.3, rise)) }; ramps.push(r); rampAt.set(h.i + ":" + i, r); rampH.set(o.i + ":" + ((i + 3) % 6), r); }); }
     const D0 = R * 0.13, DI = R * 0.17; V.D0 = D0;
@@ -267,8 +269,8 @@
     const roadP = [], roadC = [], pavP = [], curbP = [], apo = R * SQ3 / 2, edgeMid = (h, i) => { const th = Math.PI / 3 * i + Math.PI / 6; return [h.x + Math.cos(th) * apo, h.z + Math.sin(th) * apo]; };
     for (const h of list) {
       if (h.pav) { const y = h.top + 0.7; fanAt(pavP, h, 0.96, y); nbrs(h.l).forEach((n, i) => { const o = V.M.hexes.get(n); if (o && o.pav) return; const t0 = Math.PI / 3 * i, t1 = Math.PI / 3 * (i + 1); flat(curbP, h.x + R * 0.9 * Math.cos(t0), h.z + R * 0.9 * Math.sin(t0), h.x + R * 0.9 * Math.cos(t1), h.z + R * 0.9 * Math.sin(t1), R * 0.07, y + 0.3); }); }
-      if (h.road) { const y = h.top + 1.1, ex = []; if (h.road.mask != null) { for (let d = 0; d < 6; d++) if ((h.road.mask >> d) & 1) ex.push((d + 4) % 6); } else nbrs(h.l).forEach((n, i) => { const o = V.M.hexes.get(n); if (o && (o.road || o.pav)) ex.push(i); });
-        for (const i of ex) { const m = edgeMid(h, i), rp = rampAt.get(h.i + ":" + i);
+      if (h.road) { const y = h.top + 1.1;
+        for (const i of h.exits) { const m = edgeMid(h, i), rp = rampAt.get(h.i + ":" + i);
           if (rp) { const th = Math.PI / 3 * i + Math.PI / 6, sx = m[0] - Math.cos(th) * rp.len, sz = m[1] - Math.sin(th) * rp.len, yh = rp.H.top - rp.drop + 1.1; flat(roadP, h.x, h.z, sx, sz, R * 0.34, y); flat(roadP, sx, sz, m[0], m[1], R * 0.34, y, yh); flat(roadC, h.x, h.z, sx, sz, R * 0.045, y + 0.25); flat(roadC, sx, sz, m[0], m[1], R * 0.045, y + 0.25, yh + 0.25); }
           else if (rampH.get(h.i + ":" + i)) { const rh = rampH.get(h.i + ":" + i), th = Math.PI / 3 * i + Math.PI / 6, sx = m[0] - Math.cos(th) * R * 0.17, sz = m[1] - Math.sin(th) * R * 0.17; flat(roadP, h.x, h.z, sx, sz, R * 0.34, y); flat(roadP, sx, sz, m[0], m[1], R * 0.34, y, y - rh.drop); flat(roadC, h.x, h.z, sx, sz, R * 0.045, y + 0.25); flat(roadC, sx, sz, m[0], m[1], R * 0.045, y + 0.25, y - rh.drop + 0.25); }
           else { flat(roadP, h.x, h.z, m[0], m[1], R * 0.34, y); flat(roadC, h.x, h.z, m[0], m[1], R * 0.045, y + 0.25); } } fanAt(roadP, h, 0.2, y); } }

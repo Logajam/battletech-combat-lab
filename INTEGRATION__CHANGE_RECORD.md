@@ -6,6 +6,27 @@ The owner: a live game (played or watched) that exceeds the turn limit gets "a b
 - `tabletop.js`: `raze` (a hex's standing props go), dust kept by hex so hundreds of falling buildings stay fast.
 - Keeper K21.
 
+## CR-MASS-MODELS (2026-12-25) REVIEW PENDING (higher-level model)
+The owner, on the mass replay: "Its also using sprites instead of models."
+- A unit with a 3D model stands as its figure on a thin base (`lab_mass.js` `modelShape`: the model's pieces at rest, joined, one instanced mesh a unit, so hundreds stay quick). The figures glide and turn; their legs do not walk. Vehicles and 'Mechs without a model, and the desktop Lab, keep the pictures.
+- Tried in headless Chromium, browser build, 4 battles, no page errors. Not tried: speed with 100 battles of 25 units on a real graphics chip.
+
+## CR-CURTAIN-FIRE (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "random artillery board wipe doesn't work. Lets have it go from team 1's starting side to team 2's starting side using curtain fire ... Buildings should stay dead in the battle over phase ... the explosions don't seem to be tied to the map ... turn off the cut to a zoomed out view". And on the mass replay: "I think its replaying them 1 at a time in the browser."
+- **Curtain fire** (`boardart.js` `barrage`, `sides`): the strikes cross the map from the first team's starting side to the second's (west to east where unknown). Live games and the mass replay.
+- **Ruins stay.** Cause: the board view re-applied the battle's own effects on the next redraw. `mapview.js` `setWiped` lays the ruins over them.
+- **Blast size.** Cause: a smallest on-screen size made barrage blasts larger than their hexes when zoomed out. Barrage blasts are now sized by the map alone; other weapons keep the minimum.
+- **Camera:** no longer zooms out to fit.
+- **Mass replay loading** (browser): up to six replay workers, was one; the extra ones end after loading.
+- **Mass replay movement is by unit.** Cause: beats were by turn order (every game's first mover together), so copies of one unit moved one after another when games ordered them differently. Now one beat a unit, all copies at once.
+- Also: the standalone replay page loads `boardart.js` before the 3D view (CR-ROAD-EXITS broke its 3D button; caught by the checks).
+
+## CR-ROAD-EXITS (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "The hexes are drawing every exit to pavement for a road. Lets only draw roads if the road connects to another matching exit on a road."
+- **Cause:** board files list the sides a road leaves by (`road:1:36`), but the engine passed the pages only the first number, so they joined every road or pavement neighbour.
+- **Fix:** `history.rs` `board` sends the exits as `"x"`; `boardart.js` `roadSides` is the one rule for the flat map and the 3D board. A road whose file lists no exits (about a quarter) joins any neighbouring road, never bare pavement. Keeper K22.
+- Pictures only: the rules and the battles are unchanged.
+
 ## CR-MASS-BARRAGE (2026-12-25) REVIEW PENDING (higher-level model)
 The owner, on the demo video: "Barrage should be in each individual game. the 75% comes from tuning the number of turns in the simulation run. Figure use the first run in a set's Seed to determine the randomnes of the barage's timing and additional Blasts."
 - **Mass replay:** every game that reached the turn limit is wiped off the board after its last turn (they all reach it at the same beat, so one barrage serves them); the city comes down and ends as rubble; the time slider runs it both ways. A game decided earlier has no barrage.

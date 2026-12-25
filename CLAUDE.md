@@ -119,6 +119,9 @@ GitHub logistics.
     the Lab server: no reference battles, no cargo tests; the owner, 2026-12-18: "I'd be happy to include 4 and 5 too"),
     which is what the public `checks` workflow picks by itself (`run_checks.py --print-level`). **Every publish runs `--full`**
     (`tools/publish_web_lab.py --push` runs it first; `--skip-checks` only when the same commit's full run just passed).
+    **Numeric setting changes may skip the checks** (the owner, 2026-12-25: "Authorization to skip the checks granted for numeric setting changes."):
+    a change that only alters the value of a number (a timing, a count, a size) may be merged and published without them (`--skip-checks`). Say so
+    in the report. Anything that also changes how the code works is checked as above.
     `check_web_online.py` gets ONE retry; the first failure is printed as `NOTE: RETRY` lines on every run, never hidden.
     A merge of docs, records or task write-ups alone runs nothing (Daniel, 2026-11-20: "only run the suite if the code
     changed"). All must pass. A new bot call (`BotSet`

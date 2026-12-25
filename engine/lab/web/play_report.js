@@ -4,7 +4,7 @@
 function finish(end) {
   if (ONL) {
     // ONLINE WATCHERS: the host's lobby sends the end on to everyone watching (what this page's end shows: no replay record, no order list)
-    if (ONL.feedEnd && !PB.watch) { try { ONL.feedEnd({ units: end.units, effects: end.effects, log: end.log, winner: end.winner, turns: end.turns, decisions: end.decisions, capped: !!(end.line && end.line.capped), seed: end.seed }); } catch (e) { console.error(e); } }
+    if (ONL.feedEnd && !PB.watch) { try { ONL.feedEnd({ units: end.units, effects: end.effects, log: end.log, winner: end.winner, turns: end.turns, decisions: end.decisions, capped: !!(end.line && end.line.capped), seed: end.seed, sides: BoardArt.sides(end.replay) }); } catch (e) { console.error(e); } }
     try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ }
   }
   S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
@@ -18,7 +18,7 @@ function finish(end) {
   if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
   // ON THE TURN LIMIT the board is destroyed first and the card waits for it (play_playback.js, pbBarrage). Everything above (the record, the saved
   // game, the watchers' end) is done already: leaving the page in the middle loses nothing.
-  if (end.capped || (end.line && end.line.capped)) { pbBarrage(end.seed || 1).catch((e) => console.error(e)).then(() => endCard(end)); return; }
+  if (end.capped || (end.line && end.line.capped)) { pbBarrage(end.seed || 1, end.sides || BoardArt.sides(end.replay)).catch((e) => console.error(e)).then(() => endCard(end)); return; }
   endCard(end);
 }
 function endCard(end) {

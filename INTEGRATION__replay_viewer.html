@@ -794,7 +794,7 @@ table.locs tr.gone td { color: var(--muted); text-decoration: line-through; }
       is3d = false; if (tt) { tt.dispose(); tt = null; } if (host) { host.remove(); host = null; }
       map.classList.remove("tt"); svg.setAttribute("viewBox", flatBox); terrain.style.display = ""; $("view3d").classList.remove("on"); show(idx); return Promise.resolve();
     }
-    return Promise.resolve().then(function () { return window.THREE || loadScript("three.min.js"); }).then(function () { return window.Tabletop || loadScript("tabletop.js"); })
+    return Promise.resolve().then(function () { return window.THREE || loadScript("three.min.js"); }).then(function () { return window.BoardArt || loadScript("boardart.js"); }).then(function () { return window.Tabletop || loadScript("tabletop.js"); })
       .then(function () { return window.MECH_SPRITES || loadScript("mechsprites.js").catch(function () {}); }).then(function () {
         var c = document.createElement("canvas"); var gl = c.getContext("webgl") || c.getContext("experimental-webgl"); if (!gl) throw new Error("no WebGL");
         host = document.createElement("div"); host.className = "tt-host"; map.classList.add("tt"); map.insertBefore(host, svg);

@@ -73,7 +73,7 @@
       }
       if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
       drawLabels();
-      if (mv.keepEff) mv.setEffects(mv.keepEff, true);
+      if (mv.keepEff) mv.setEffects(mv.liveEff, true);
     };
     // the terrain is painted by the same code as the Lab's map preview (boardart.js), into an image under the interactive layer
     const paintTerrain = () => {
@@ -81,6 +81,7 @@
       for (const label of Object.keys(brd.hexes)) {
         const h = brd.hexes[label], f = {};
         for (const [k, v] of Object.entries(h.f || {})) f[k] = [String(v)];
+        if (f.road && h.x !== undefined) f.road.push(String(h.x));
         if (h.b) { f.building = []; if (h.core) f.bldg_class = [h.core.class]; }
         hexes.set(parse(label).join(","), { level: h.l || 0, f });
       }
@@ -216,7 +217,12 @@
     // close in the minefields show their mines and damage box, far out only the hazard triangle (a hex is about 30 screen pixels across the middle
     // at the switch)
     mv.setDetail = () => { if (!mv.layers || !mv.layers.fx) return; const close = R / mv.k() >= 30; for (const e of mv.layers.fx.querySelectorAll(".mine-det")) e.style.display = close ? "" : "none"; for (const e of mv.layers.fx.querySelectorAll(".mine-sym")) e.style.display = close ? "none" : ""; };
+    // THE LAST BARRAGE's ruins (the owner, 2026-12-25: "Buildings should stay dead in the battle over phase"): [hex, level, rubble] laid over whatever
+    // effects the page sets after, until setWiped(null). The battle's own data is not touched.
+    mv.setWiped = (down) => { mv.wipedDown = down; mv.setEffects(mv.liveEff || {}, true); };
     mv.setEffects = (eff, force) => {
+      mv.liveEff = eff || {};
+      if (mv.wipedDown) eff = { fires: [], mines: [], smoke: [], down: [...((eff && eff.down) || []).filter(([l]) => !mv.wipedDown.some((d) => d[0] === l)), ...mv.wipedDown] };
       const k = JSON.stringify(eff || {}); if (!force && k === mv.keepEffKey) return; mv.keepEffKey = k; mv.keepEff = eff || {}; applyDown(mv.keepEff.down);
       if (mv.layers && mv.layers.fx) { const L = mv.layers.fx; L.innerHTML = ""; const e = mv.keepEff;
         for (const [h, d] of e.smoke || []) sprite(L, "smoke", h, d);   // smoke first: fire and mines show through it

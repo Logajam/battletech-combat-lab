@@ -6,7 +6,7 @@
 //! {"sim", "seed" (text: seeds pass JavaScript's exact-integer limit),
 //!  "mechs": {label: {name, bot, tons, gunnery, piloting, max_hp, locations, max: {loc: [armor, rear, structure]}}},
 //!  "teams": {label: team}, "team_order": [team, ...],
-//!  "board": {width, height, hexes: {label: {"l": level, "f": {feature: first param}, "b": 1 if a building}}},
+//!  "board": {width, height, hexes: {label: {"l": level, "f": {feature: first param}, "b": 1 if a building, "x": the sides a road leaves by}}},
 //!  "steps": [{"turn", "phase", "state": {label: UNIT STATE}, "log": [lines since the last step]}],
 //!  "result": {"winner", "turns", "causes": {label: cause of death or null}}}
 //! UNIT STATE = {hex, facing, twist, prone, shutdown, destroyed, heat, hp, pilot_hits,
@@ -347,6 +347,10 @@ pub fn board(b: &Battle) -> Value {
         let mut hex = json!({"l": h.surface_level.unwrap_or(h.level), "f": feats});
         if h.building {
             hex["b"] = json!(1);
+        }
+        // the sides a road leaves by (the board file's `road:1:36`: bit 0 = north, clockwise), for the pictures; a road without them joins any road beside it
+        if let Some(x) = h.features.get("road").and_then(|v| v.get(1)).and_then(|s| s.trim().parse::<i64>().ok()) {
+            hex["x"] = json!(x);
         }
         // CORE_BUILDINGS: its Core class, levels, ground level, Threshold and Destroy Check number, and whether it is a wall
         if let Some(x) = &h.bld {

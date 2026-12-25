@@ -8,19 +8,28 @@
   const LEVEL_RAMP = { "-3": "#2f4d2c", "-2": "#3e6335", "-1": "#55803f", 0: "#76a35a", 1: "#98b865", 2: "#bfc86e", 3: "#dbc77a", 4: "#d2ad6a", 5: "#c4915c", 6: "#b07a52", 7: "#9c6a4b", 8: "#8a5c46", 9: "#c9b6ab", 10: "#e6ddd8", 11: "#ffffff" };
   const levelColour = (l) => LEVEL_RAMP[Math.max(-3, Math.min(11, l))];
   // paint the hexes of `cells` ([{board: {hexes: Map "col,row" -> {level, f}}, ox, oy}]) into the 2D context g, hexes of radius R
+  // THE SIDES A ROAD IS DRAWN TO (the owner, 2026-12-25: "Lets only draw roads if the road connects to another matching exit on a road"), shared by the flat
+  // map and the 3D board (tabletop.js). Sides run 0 = north, clockwise. `mine` = the hex's exit mask (the board file's `road:1:36`), null when the file gives
+  // none (it then joins any road beside it). `beside` = the six neighbours: undefined = off the map (a listed exit runs out to the edge), false = no road,
+  // else that road's mask or null.
+  const roadSides = (mine, beside) => [0, 1, 2, 3, 4, 5].filter((d) => {
+    if (mine !== null && !((mine >> d) & 1)) return false;
+    const o = beside[d];
+    return o === undefined ? mine !== null : o !== false && (o === null || !!((o >> ((d + 3) % 6)) & 1));
+  });
+  // a road feature's exit mask: [type, mask] from a board file or the engine; null without one
+  const roadMask = (road) => (road.length > 1 ? +road[1] : null);
+
   function paintHexes(g, cells, R) {
     const centre = (c, r) => [R + (c - 1) * 1.5 * R, (SQ / 2) * R + (r - 1) * SQ * R + (c % 2 === 0 ? (SQ / 2) * R : 0)];
     const path = (x, y, k) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; g.lineTo(x + k * R * Math.cos(a), y + k * R * Math.sin(a)); } g.closePath(); };
     const showLevels = R >= 11;
-    // ROADS RUN BETWEEN HEXES (2026-12-19, the owner on the 2D map: "hexes with dots in them, but not the connections"). The board export gives a hex's
-    // features by their first parameter only, so which sides a road leaves by (the exit mask of the board file, `road:1:36`) is not known here: like the 3D
-    // tabletop (tabletop.js), a road joins the road or pavement hexes beside it. Every hex of every board in `cells` is looked up by its place on the whole
-    // map, so a road also crosses the join of two boards.
+    // ROADS RUN BETWEEN HEXES (2026-12-19, the owner on the 2D map: "hexes with dots in them, but not the connections"), by `roadSides` below. Every hex of
+    // every board in `cells` is looked up by its place on the whole map, so a road also crosses the join of two boards.
     const all = new Map();
     for (const { board, ox, oy } of cells) for (const [key, hex] of board.hexes) { const [c0, r0] = key.split(",").map(Number); all.set(`${c0 + ox},${r0 + oy}`, hex.f); }
     // the six neighbours of a hex, east-side clockwise from the north: this map's even columns stand half a hex lower (`centre` above)
     const sideOf = (c, r) => (c % 2 === 0 ? [[c, r - 1], [c + 1, r], [c + 1, r + 1], [c, r + 1], [c - 1, r + 1], [c - 1, r]] : [[c, r - 1], [c + 1, r - 1], [c + 1, r], [c, r + 1], [c - 1, r], [c - 1, r - 1]]);
-    const paved = (f) => f && (f.road || f.pavement);
     for (const { board, ox, oy } of cells) {
       for (const [key, hex] of board.hexes) {
         const [c0, r0] = key.split(",").map(Number), c = c0 + ox, r = r0 + oy, [x, y] = centre(c, r), f = hex.f;
@@ -32,11 +41,11 @@
         if (f.magma) { g.fillStyle = "rgba(220,60,10,.7)"; path(x, y, 1); g.fill(); }
         if (f.hazardous_liquid) { g.fillStyle = "rgba(130,40,170,.6)"; path(x, y, 1); g.fill(); }
         if (f.pavement) { g.fillStyle = "rgba(110,110,110,.55)"; path(x, y, 1); g.fill(); }
-        else if (f.road) {
-          // the road: a band from the middle to the middle of each side that has a road or pavement beside it, and a round joint in the middle
+        if (f.road) {
+          // the road: a band from the middle to the middle of each side it connects by, and a round joint in the middle
           g.strokeStyle = "rgba(95,95,100,.9)"; g.lineWidth = Math.max(1.2, R * 0.34); g.lineCap = "butt";
-          sideOf(c, r).forEach(([nc, nr], i) => {
-            if (!paved(all.get(`${nc},${nr}`))) return;
+          const beside = sideOf(c, r).map(([nc, nr]) => { const o = all.get(`${nc},${nr}`); return o === undefined ? undefined : o.road ? roadMask(o.road) : false; });
+          roadSides(roadMask(f.road), beside).forEach((i) => {
             const a = Math.PI / 3 * i - Math.PI / 2;   // the side's direction: i = 0 is the north side, then clockwise
             g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * (SQ / 2) * R, y + Math.sin(a) * (SQ / 2) * R); g.stroke();
           });
@@ -61,12 +70,25 @@
     if (cls === "civilian") { g.beginPath(); g.moveTo(l, t); g.lineTo(x, y); g.lineTo(l + bw, t); g.moveTo(l, t + bh); g.lineTo(x, y); g.lineTo(l + bw, t + bh); g.stroke(); }
     if (cls === "hardened" || cls === "Castle Brian") { g.fillStyle = edge; const s = R * (cls === "hardened" ? 0.22 : 0.3); for (const cx of [l, l + bw]) for (const cy of [t, t + bh]) g.fillRect(cx - s / 2, cy - s / 2, s, s); }
   }
-  // THE LAST BARRAGE's strikes (the owner, 2026-12-25), one plan for the live page (play_playback.js) and the mass replay (lab_mass.js). The flower of 7
-  // hexes (a hex and its six neighbours) tiles the board with no gap and no overlap; one more in eight falls at random (the owner: "a few random ones to break up the grid"), and all are shuffled.
-  // SEEDED: "Figure use the first run in a set's Seed to determine the randomnes of the barage's timing and additional Blasts."
-  // Times in ms: the strikes start over SPREAD, a blast's damage lands HIT into it, a building then takes FALL to come down (under 6 s in all).
+  // THE LAST BARRAGE's strikes, one plan for the live page (play_playback.js) and the mass replay (lab_mass.js). CURTAIN FIRE (the owner, 2026-12-25: "go
+  // from team 1's starting side to team 2's starting side using curtain fire. Just a wave of explosions that go across the map with buildings falling behind
+  // them"): a strike covers a hex and its six neighbours, which tile the board with no gap; one more in eight falls at random ("a few random ones to break up
+  // the grid"), and each lands when the wave reaches it. SEEDED: "use the first run in a set's Seed to determine the randomnes".
+  // Times in ms: the wave crosses in SPREAD, a blast's damage lands HIT into it, a building then takes FALL to come down (under 6 s in all).
   const TIMES = { SPREAD: 4500, HIT: 225, FALL: 1200, BLAST: 1125 };
-  function barrage(labels, seed) {
+  const flat = (c, r) => [1.5 * c, Math.sqrt(3) * (r + (c % 2 ? 0 : 0.5))];   // a hex's place, in hex radii
+  // where the first two teams of a replay record started: [from, to] places, or null
+  function sides(record) {
+    const start = record && (record.steps || []).find((s) => s.k === "deploy"); if (!start) return null;
+    const teams = record.team_order || [...new Set(Object.values(record.teams || {}))];
+    const middle = (team) => {
+      const at = Object.entries(start.state).filter(([n, u]) => record.teams[n] === team && u.hex).map(([, u]) => { const h = u.hex.replace(/i$/, ""), k = h.length / 2; return flat(+h.slice(0, k), +h.slice(k)); });
+      return at.length ? [0, 1].map((i) => at.reduce((sum, q) => sum + q[i], 0) / at.length) : null;
+    };
+    const from = middle(teams[0]), to = middle(teams[1]);
+    return from && to ? [from, to] : null;
+  }
+  function barrage(labels, seed, ends) {
     let state = 2166136261; for (const ch of String(seed)) state = Math.imul(state ^ ch.charCodeAt(0), 16777619);
     const random = () => { state = (state + 0x6d2b79f5) | 0; let x = Math.imul(state ^ (state >>> 15), 1 | state); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
     const half = labels[0].length / 2, on = new Set(labels), at = new Map(labels.map((l) => [(+l.slice(0, half)) + "," + (+l.slice(half)), l]));
@@ -76,17 +98,19 @@
     const out = [], sorted = [...labels].sort();
     for (let c = 0; c <= w + 1; c++) for (let r = 0; r <= h + 1; r++) {
       const s = r - Math.floor((c - 1) / 2); if ((((c + 3 * s) % 7) + 7) % 7) continue;
-      const hit = flower(c, r); if (hit.length) out.push({ hex: at.get(c + "," + r) || hit[0], hit });
+      const hit = flower(c, r); if (hit.length) out.push({ hex: at.get(c + "," + r) || hit[0], hit, place: flat(c, r) });
     }
-    for (let k = Math.ceil(out.length / 8); k > 0; k--) { const l = sorted[Math.floor(random() * sorted.length)]; out.push({ hex: l, hit: flower(+l.slice(0, half), +l.slice(half)) }); }
-    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
-    const step = TIMES.SPREAD / out.length;
-    out.forEach((b, i) => { b.from = (i + random()) * step; });      // the timing is uneven too
-    return out;
+    for (let k = Math.ceil(out.length / 8); k > 0; k--) { const l = sorted[Math.floor(random() * sorted.length)], c = +l.slice(0, half), r = +l.slice(half); out.push({ hex: l, hit: flower(c, r), place: flat(c, r) }); }
+    // the wave's heading: from the first team's start to the second's; west to east where that is unknown or they started together
+    let dx = ends ? ends[1][0] - ends[0][0] : 1, dy = ends ? ends[1][1] - ends[0][1] : 0;
+    if (Math.hypot(dx, dy) < 3) { dx = 1; dy = 0; }
+    const along = out.map((b) => b.place[0] * dx + b.place[1] * dy), near = Math.min(...along), span = Math.max(...along) - near || 1;
+    out.forEach((b, i) => { b.from = ((along[i] - near) / span) * (TIMES.SPREAD - 250) + random() * 250; });   // a ragged front, not a ruled line
+    return out.sort((a, b) => a.from - b.from);
   }
 
   // the level a building's hex stands on: a board's `l` is its ROOF (history.rs `board`), and rubble lies on the ground
   const groundOf = (hex) => (hex.core ? hex.core.ground : hex.l - (+((hex.f || {}).bldg_elev) || 2));
 
-  window.BoardArt = { levelColour, paintHexes, barrage, BARRAGE: TIMES, groundOf };
+  window.BoardArt = { levelColour, paintHexes, barrage, sides, BARRAGE: TIMES, groundOf, roadSides };
 })();

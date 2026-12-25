@@ -467,6 +467,37 @@ const POLICY = (r) => {
     await ep.close();
   }
   // KEEPER K21 end
+  // KEEPER K22 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // a road from the engine's own board reaches only a side its neighbour's road leaves by too: hex 0601 of Business District is `road:1:18` (NE, SW)
+  {
+    const rp = await ctx.newPage();
+    rp.on('pageerror', (e) => errors.push(String(e)));
+    await rp.goto(base + "/index.html");
+    out.roads = await rp.evaluate(async () => {
+      const text = (await api("board", { id: "maps/Map Pack City/City Districts/16x17 Business District.board" })).text;
+      const b = parseBoardText(text), hex = b.hexes.get("6,1");
+      return { listed: hex.f.road, none: BoardArt.roadSides(18, [undefined, false, false, false, false, false]), matched: BoardArt.roadSides(18, [false, 1 << 4, false, false, 1 << 1, false]),
+        both: BoardArt.roadSides(63, [false, 1 << 4, false, false, false, false]), edge: BoardArt.roadSides(9, [undefined, false, false, false, false, false]) };
+    });
+    await rp.close();
+  }
+  // KEEPER K22 end
+  // KEEPER K23 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  {
+    const cp = await ctx.newPage();
+    cp.on('pageerror', (e) => errors.push(String(e)));
+    await cp.goto(base + "/index.html");
+    const CITY = { teams: [{ name: "Red", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf" }] }, { name: "Blue", bot: "gladiator", units: [{ unit: "Awesome AWS-8Q.mtf" }] },
+      { name: "Watch", bot: "human", units: [] }], board: "maps/Map Pack City/City Districts/16x17 Business District.board", battles: 1, seed: 3, max_turns: 1 };
+    await cp.evaluate((s) => { localStorage.setItem("bm_play_setup", JSON.stringify(s)); localStorage.removeItem("bm_save"); }, CITY);
+    await cp.goto(base + "/play.html");
+    await cp.waitForFunction(() => typeof PB !== 'undefined' && PB.blasts.length > 0, null, { timeout: 180000, polling: 50 });
+    await cp.waitForFunction(() => !PB.busy && /Battle over/.test(document.body.textContent), null, { timeout: 60000, polling: 100 });
+    out.ruins = await cp.evaluate(async () => { MV.setEffects(S.effects || {}); redraw(); await new Promise((r) => setTimeout(r, 1500)); MV.setEffects(S.effects || {});
+      return { standing: Object.values(S.board.hexes).filter((h) => h.b).length, rubble: Object.values(S.board.hexes).filter((h) => h.f.rubble).length }; });
+    await cp.close();
+  }
+  // KEEPER K23 end
   mark("6 resume");
   // ---- 6: SAVE AND RESUME (P15). Play a dozen answers, read the save the page keeps in this browser, open play.html?resume=1 in a NEW page: the
   // battle is played back to where it stopped and the SAME question is asked again, the units where they were; then the game is played to its
@@ -945,6 +976,10 @@ def main():
         report(out.get("rac") == [], f"a Rotary autocannon is RAC 2 / RAC 5 at every width (others: {out.get('rac')})")
         bg = out.get("barrage") or {}
         report(bg.get("onMap") == 0 and bg.get("capped") and bg.get("winner") == "Draw" and bg.get("standing") == 2 and bg.get("ms", 99999) < 8000, f"a live game on the turn limit is wiped off the board in under 7 s, and its result keeps both units alive ({bg})")
+        rd = out.get("roads") or {}
+        report(rd.get("listed") == ["1", "18"] and rd.get("none") == [] and rd.get("matched") == [1, 4] and rd.get("both") == [1] and rd.get("edge") == [0], f"a road is drawn only to a side its neighbour's road leaves by too, or off the map by a listed exit ({rd})")
+        ru = out.get("ruins") or {}
+        report(ru.get("standing") == 0 and ru.get("rubble", 0) > 20, f"after the barrage the buildings stay down on the battle-over screen ({ru})")
         cg = out.get("crashGame") or {}
         report(all(cg.get(k) for k in ("told", "link", "dl", "file", "kept")), f"a crashed game is kept, can be saved to a file and asks for a report ({cg})")
         rp = out.get("crashReplay") or {}
