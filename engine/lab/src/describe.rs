@@ -12,7 +12,9 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
     let field = |key: &str| {
         text.lines().find_map(|l| (l.len() >= key.len() && l.is_char_boundary(key.len()) && l[..key.len()].eq_ignore_ascii_case(key)).then(|| l[key.len()..].trim().to_string())).unwrap_or_default()
     };
-    let name = format!("{} {}", field("chassis:"), field("model:")).trim().to_string();
+    // an old-layout file has no "chassis:" line: its name and model are the bare second and third lines (mtf_parser.rs reads them so; the list showed such a unit with no name)
+    let (chassis, model) = if text.lines().any(|l| l.get(..8).is_some_and(|k| k.eq_ignore_ascii_case("chassis:"))) { (field("chassis:"), field("model:")) } else { let mut l = text.lines().skip(1).map(|l| l.trim().to_string()); (l.next().unwrap_or_default(), l.next().unwrap_or_default()) };
+    let name = format!("{} {}", chassis, model).trim().to_string();
     let num = |key: &str| field(key).parse::<i64>().ok();
     // Mekbay-style details (CL13), read straight from the file's header and tables: no engine needed
     // every "<location> armor:N" line, front and rear alike; the key's case varies between files ("LA Armor" / "LA armor":
@@ -41,7 +43,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             break;
         }
     }
-    let base = json!({"id": id, "name": name, "chassis": field("chassis:"), "clanname": field("clanname:"), "model": field("model:"), "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
+    let base = json!({"id": id, "name": name, "chassis": chassis, "clanname": field("clanname:"), "model": model, "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
         "config": field("config:"), "role": field("role:"), "rules": num("rules level:"), "book": field("source:"),
         "walk": num("walk mp:"), "jump": num("jump mp:"), "armor": armor, "sinks": sink_n, "sink_kind": sink_kind,
         "engine": field("engine:"), "armor_type": field("armor:"), "structure": field("structure:"),

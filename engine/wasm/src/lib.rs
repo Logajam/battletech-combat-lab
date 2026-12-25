@@ -259,7 +259,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
         }
         "save_run" => {
             let run = run_of(req)?;
-            Ok(run.export(serde_json::Map::new(), req["head"] == true))
+            Ok(run.export(serde_json::Map::new(), req["head"] == true, &req["filter"]))
         }
         "load_run" => {
             let f = &req["file"];

@@ -8,18 +8,41 @@
   const TWIST_MS = 350, TURN_MS = 220, FALL_MS = 450, SETTLE_MS = 160;   // the torso, a turn of the whole 'Mech, going down / getting up, legs coming together after the last step
   const SWING = 30, BEND = 48, TUCK = 28;                                // degrees: the hip's swing each way, the knee's bend as a foot comes forward, both knees in a jump
   const STRIDE3 = 1.1, RAISE3 = 1.3, SINK3 = 0.65;                       // three legs, out and down like a table's: how far a foot goes each way, how high it is lifted, how far the body sinks so that the hindmost foot still reaches (model units, the 'Mech is 10 tall)
-  const LEGS = ["L", "R", "C"];                                          // the order they step in (the owner, 2026-12-24: "left right middle is the classic cadence")
+  const STRIDE4 = 1, RAISE4 = 0.9, SINK4 = 0.35, CROUCH4 = 0.5;           // four legs: the same, and how far the body comes down (share of the hips' height) when it is prone: it lies down on its belly
+  const STRIDE2 = 1.7, SINK2 = 0.45, LEVEL2 = 0.25;                      // two legs whose hips are far behind or ahead of the feet (the King Crab): swung stiffly one foot would stand in the air (by more than LEVEL2), so they are placed like three
+  // the legs and the turn each steps in. Three: left, right, middle (the owner, 2026-12-24: "left right middle is the classic cadence"). Four: a trot, the front leg of one side with the hind leg of the other
+  const LEGS = [["L", 0], ["R", 1], ["C", 2], ["FL", 1], ["FR", 0]];
   // the chassis name as the model file has it (tools: FNV-1a, 32 bit)
   const hash = (s) => { let h = 0x811c9dc5; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; return h.toString(16).padStart(8, "0"); };
-  const found = new Map(), built = new Map();
+  const found = new Map(), built = new Map(), plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ""), full = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), OTHER = /^(II|III|IIC|LAM|Mk)$/;
+  // THE LOOKS THE PLAYER SAVED IN THE WARBOOK (warbook.html; the owner, 2026-12-25: "they can save it as a recipe attatched to a specific name"): plain name -> the model's pieces, kept in this browser. A look
+  // saved for a full name goes before one for the chassis, and both before the stock model
+  let own = {}; const readOwn = () => { try { own = JSON.parse(localStorage.getItem("warbook_models") || "{}") || {}; } catch (e) { own = {}; } if (window.UNIT_MODELS) for (const k of Object.keys(window.UNIT_MODELS.models)) if (k.startsWith("own:")) delete window.UNIT_MODELS.models[k]; };
+  readOwn();
   // "Name ABC-1D" -> its model's key: the longest run of whole words from the start that has one, unless a "II" or "IIC" follows (another chassis)
   const keyOf = (mech) => {
     if (found.has(mech)) return found.get(mech);
     const M = window.UNIT_MODELS, w = String(mech || "").split(/\s+/); let key = null;
-    if (M) for (let n = w.length; n > 0 && !key; n--) { const k = hash(w.slice(0, n).join("").toLowerCase().replace(/[^a-z0-9]/g, "")); if (M.models[k]) { key = /^(II|III|IIC|LAM)$/.test(w[n] || "") ? null : k; break; } }
+    if (M) for (let n = w.length; n > 0; n--) { const p = full(w.slice(0, n).join("")); if (Object.hasOwn(own, p) && !(n < w.length && OTHER.test(w[n]))) { key = "own:" + p; M.models[key] = own[p]; found.set(mech, key); return key; } }
+    const at = (k) => (M.models[k] ? k : M.files && k in M.files ? M.files[k] : null);   // "" in `files`: a chassis known to have none, so that it does not wear one of a shorter name ("Spirit Walker", the Spirit's)
+    if (M) for (let n = w.length; n > 0 && !key; n--) { const k = hash(plain(w.slice(0, n).join(""))); if (at(k) === "") break; if (at(k)) { key = OTHER.test(w[n] || "") ? null : at(k); break; } }
     found.set(mech, key); return key;
   };
   const bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  // A MODEL FETCHED WHEN IT IS FIRST NEEDED: `files` (chassis hash -> the name of its file in unit_models/) lists models that did not come with the page. Until its file is here a unit
+  // keeps its token; then every board is drawn anew and the page is told ("unit-model"). A file that does not come is not asked for again.
+  const asked = new Map(), boards = new Set();
+  const fetchModel = (key) => {
+    if (asked.has(key)) return asked.get(key);
+    const got = fetch("unit_models/" + key + ".json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => { window.UNIT_MODELS.models[key] = m; redo();
+      window.dispatchEvent(new CustomEvent("unit-model", { detail: key })); }).catch(() => {});
+    asked.set(key, got); return got;
+  };
+  const redo = () => { for (const V of boards) { if (V.disposed) { boards.delete(V); continue; } if (!V.M) continue; V.buildUnits(); V.request(); } };
+  // the warbook, open in another window, saved or deleted a look: every board and picture here wears it at once
+  window.addEventListener("storage", (e) => { if (e.key !== "warbook_models" && e.key !== null) return; readOwn(); found.clear(); for (const k of [...built.keys()]) if (k.startsWith("own:")) built.delete(k); redo(); window.dispatchEvent(new CustomEvent("unit-looks")); window.dispatchEvent(new CustomEvent("unit-model")); });
+  // the key of a unit's model once its file is here; null: it has none
+  const ready = async (mech) => { const k = keyOf(mech); if (k && !window.UNIT_MODELS.models[k]) await fetchModel(k); return k && window.UNIT_MODELS.models[k] ? k : null; };
   // a model's pieces as shapes, made once and shared by every unit that wears it (`keep`: tabletop.js disposeGroup leaves them alone)
   const shapes = (key) => {
     if (built.has(key)) return built.get(key);
@@ -39,7 +62,8 @@
   function attach(V, R, ST) {
     const T = window.THREE, X = new T.Vector3(1, 0, 0), Q = new T.Quaternion(), P = new T.Vector3(), E = new T.Vector3(), BASE = R * 0.08, figs = (V.figs = new Map());   // unit id -> where it is shown now, where it is going, and its joints
     V.figBase = BASE; V.figPace = 0; V.figMoves = 0;
-    V.figured = (u) => (ST.models === false || u.kind || u.pic ? null : keyOf(u.mech));
+    boards.add(V);
+    V.figured = (u) => { const k = ST.models === false || u.kind || u.pic ? null : keyOf(u.mech); if (k && !window.UNIT_MODELS.models[k]) { fetchModel(k); return null; } return k; };
     // HOW TALL IT STANDS (the owner, 2026-12-24: "20 tonners as just barely 2 levels tall, 100 ton mechs exactly 2 levels tall, and a 200 ton mech exactly 3 levels tall"; the first art project's
     // law): mass goes with the cube of height, inside the rules' band. 20 tons 1.17 levels (just into the second), 55: 1.64, 100: 2; a superheavy 125: 2.56, 200: 3. The LOOK only: the rules
     // count every 'Mech as two levels and every superheavy as three (los.rs). A body may reach past its base (the owner, the same day)
@@ -85,10 +109,13 @@
       for (const p of shapes(key)) { const q = p.name === "pelvis" ? hips : new T.Group(), o = p.parent && J[p.parent];
         q.userData.at = p.at; if (o) { q.position.set(...p.at.map((v, i) => v - o.userData.at[i])); o.add(q); }
         J[p.name] = q; q.add(new T.Mesh(p.g, paint), new T.LineSegments(p.e, ink)); }
-      // the legs: where each joint is, the way it folds (a middle joint that points back folds the other way), and for one of three the level line it is raised about
-      const three = !!J.hip_C, legs = LEGS.filter((s) => J["ankle_" + s]).map((s) => { const [H, K, A] = ["hip_", "knee_", "ankle_"].map((k) => new T.Vector3(...J[k + s].userData.at)), out = Math.atan2(A.x, A.z);
-        const thigh = K.clone().sub(H), shin = A.clone().sub(K), bend = three ? K.clone().sub(H).negate().cross(shin).normalize() : null;   // bend: the line the knee of a three-legged one folds about
-        return { hip: J["hip_" + s], knee: J["knee_" + s], ankle: J["ankle_" + s], H, A, thigh, shin, out, bend, open: thigh.clone().negate().angleTo(shin), back: K.z < (H.z + A.z) / 2 - 0.05 ? -1 : 1 }; });
+      // the legs: where each joint is, the way it folds (a middle joint that points back folds the other way), and for one of three or four the line its knee folds about
+      const three = !!J.hip_C, four = !!J.hip_FL, legs = LEGS.filter(([s]) => J["ankle_" + s]).map(([s, ph]) => { const [H, K, A] = ["hip_", "knee_", "ankle_"].map((k) => new T.Vector3(...J[k + s].userData.at)), out = Math.atan2(A.x, A.z);
+        const thigh = K.clone().sub(H), shin = A.clone().sub(K), bend = three || four ? K.clone().sub(H).negate().cross(shin) : null;   // bend: the line the knee folds about, for a leg whose foot is put in its place
+        if (bend) { if (bend.length() < 0.01) bend.copy(X); bend.normalize(); }
+        const high = (a) => A.clone().sub(H).applyAxisAngle(X, a * SWING * D2R).y;
+        return { ph, off: Math.abs(high(1) - high(-1)), hip: J["hip_" + s], knee: J["knee_" + s], ankle: J["ankle_" + s], H, K, A, thigh, shin, out, bend, open: thigh.clone().negate().angleTo(shin), back: K.z < (H.z + A.z) / 2 - 0.05 ? -1 : 1 }; });
+      if (legs.length === 2 && legs.some((g) => g.off > LEVEL2)) for (const g of legs) { g.bend = g.K.clone().sub(g.H).negate().cross(g.shin); if (g.bend.length() < 0.01) g.bend.copy(X); g.bend.normalize(); }
       const to = { x: h.x, y: h.top, z: h.z, yaw: FACE[u.facing] || 0, twist: u.torso ? near((FACE[u.torso] || 0) - (FACE[u.facing] || 0)) : 0, down: u.prone ? 1 : 0 };
       const id = u.id, was = u.ghost ? null : figs.get(id), now = performance.now(), f = was && was.key === key ? was : { key, at: { ...to }, tw: {}, foot: -1, step: 0, swing: [0, 0, 0], hold: to.yaw };
       // from where it is shown to where the page now says it is: a step takes the playback's time for one hex; a change with no move playing (an undo, a new turn's state) is there at once
@@ -101,10 +128,10 @@
           // THREE LEGS DO NOT TURN WITH THEIR FEET (the owner, 2026-12-24: "tripods don't really turn with their feet, they just turn their torso and move forward"): a turn is the
           // torso's alone, the stance keeps the way it stands (`hold`), and the first step is taken by whichever leg is on the left of the new way ahead
           if (three && !f.step) { const off = (g) => Math.abs(near(g.out / D2R + (to.yaw - f.hold) - 60)); f.foot = f.legs.indexOf([...f.legs].sort((a, b) => off(a) - off(b))[0]) - 1 + f.legs.length; }
-          const n = f.legs.length, k = moved ? 1 : 0.35, from = f.swing.slice(); f.foot = (f.foot + 1) % n;
+          const n = three ? 3 : 2, k = moved ? 1 : 0.35, from = f.swing.slice(); f.foot = (f.foot + 1) % n;
           f.step = { t0: now, ms: ms || V.figPace, k, from, to: from.map((v, i) => (i === f.foot ? k : Math.max(-k, v - 2 * k / (n - 1)))) }; } }
       f.to = to; f.legs = legs; f.fly = null; f.root = root; f.body = body; f.J = J; f.r = r; f.s = s;
-      f.pull = three ? Math.max(0, reach(key) - r * 0.84 / s) : 0;   // three legs stand wide: on the small base of a shared hex the feet are drawn in, so that they stay on it and off the neighbours'
+      f.pull = three || four ? Math.min(three ? 9 : 1, Math.max(0, reach(key) - r * 0.84 / s)) : 0;   // three legs stand wide (four are long, and may stand over a little): on the small base of a shared hex the feet are drawn in, so that they stay on it and off the neighbours'
       if (!u.ghost) figs.set(id, f);
       pose(f, now);
     };
@@ -122,26 +149,27 @@
       const { J, at, to } = f, fly = f.fly; let x = at.x, y = at.y, z = at.z;
       if (fly) { x = fly.x; y = fly.y; z = fly.z; }
       f.root.position.set(x - to.x, y - to.y, z - to.z);
-      const three = f.legs.length === 3, stand = three ? f.hold : at.yaw, ahead = near(at.yaw - stand) * D2R, sink = three ? SINK3 * Math.max(...f.swing.map(Math.abs)) : 0;   // stand: the way the hips and the legs face
+      const three = f.legs.length === 3, four = f.legs.length === 4, placed = !!f.legs[0]?.bend, STRIDE = four ? STRIDE4 : three ? STRIDE3 : STRIDE2, flat = four ? 0 : at.down, stand = three ? f.hold : at.yaw, ahead = near(at.yaw - stand) * D2R, sink = placed ? (four ? SINK4 : three ? SINK3 : SINK2) * Math.max(...f.swing.map(Math.abs)) : 0;   // stand: the way the hips and the legs face
       if (J.waist_turn) J.waist_turn.rotation.y = -at.twist * D2R - ahead;
       let drop = 0;
       if (f.legs.length) { let low = Infinity;
-        f.legs.forEach((g, i) => { const up = i === f.foot ? lift : 0;
-          if (g.bend) {   // ONE OF THREE: the foot is put where it belongs (on the ground, or lifted to step) and the hip and the knee follow it there
-            P.copy(g.A).sub(g.H); P.x -= Math.sin(g.out) * f.pull; P.z -= Math.cos(g.out) * f.pull; if (fly) P.add(E.set(-Math.sin(g.out) * 0.9, -0.5, -Math.cos(g.out) * 0.9)); else P.add(E.set(-Math.sin(ahead) * STRIDE3 * f.swing[i], RAISE3 * up + sink, Math.cos(ahead) * STRIDE3 * f.swing[i]));
+        f.legs.forEach((g) => { const up = g.ph === f.foot ? lift : 0;
+          if (g.bend) {   // ONE THAT IS PLACED (three or four legs, and a few of two): the foot is put where it belongs (on the ground, or lifted to step) and the hip and the knee follow it there
+            P.copy(g.A).sub(g.H); P.x -= Math.sin(g.out) * f.pull; P.z -= Math.cos(g.out) * f.pull; if (fly) P.add(!three ? E.set(0, 0.8, 0) : E.set(-Math.sin(g.out) * 0.9, -0.5, -Math.cos(g.out) * 0.9));
+            else P.add(E.set(-Math.sin(ahead) * STRIDE * f.swing[g.ph], (three ? RAISE3 : RAISE4) * up + sink + (four ? CROUCH4 * at.down * (g.H.y - g.A.y) : 0), Math.cos(ahead) * STRIDE * f.swing[g.ph]));
             const a = g.thigh.length(), b = g.shin.length(), d = Math.min(P.length(), (a + b) * 0.999), open = Math.acos(Math.max(-1, Math.min(1, (a * a + b * b - d * d) / (2 * a * b))));
             g.knee.quaternion.setFromAxisAngle(g.bend, open - g.open); E.copy(g.shin).applyQuaternion(g.knee.quaternion).add(g.thigh).normalize();
             g.hip.quaternion.setFromUnitVectors(E, P.normalize());
           } else {        // ONE OF TWO: rotation about x > 0 swings a hanging leg back
-            g.hip.quaternion.setFromAxisAngle(X, (fly ? -TUCK * 0.6 : -SWING * f.swing[i]) * D2R); g.knee.quaternion.setFromAxisAngle(X, g.back * (fly ? TUCK : BEND * up) * D2R);
+            g.hip.quaternion.setFromAxisAngle(X, (fly ? -TUCK * 0.6 : -SWING * f.swing[g.ph]) * D2R); g.knee.quaternion.setFromAxisAngle(X, g.back * (fly ? TUCK : BEND * up) * D2R);
           }
           Q.copy(g.hip.quaternion).multiply(g.knee.quaternion); g.ankle.quaternion.copy(Q).invert();   // the sole stays level
           low = Math.min(low, g.H.y + P.copy(g.thigh).applyQuaternion(g.hip.quaternion).y + P.copy(g.shin).applyQuaternion(Q).y - g.A.y); });
         drop = -low; }                                         // the lowest foot stays on the base
       const b = f.body; b.children[0].position.y = drop;
-      // prone: flat on its front, in the middle of its base
-      b.rotation.set(at.down * 86 * D2R, (180 - stand) * D2R, 0, "YXZ");
-      const an = stand * D2R, back = at.down * 4.6 * f.s; b.position.set(to.x - Math.sin(an) * back, to.y + BASE + at.down * 1.1 * f.s, to.z + Math.cos(an) * back);
+      // prone: flat on its front, in the middle of its base; on four legs it only lies down
+      b.rotation.set(flat * 86 * D2R, (180 - stand) * D2R, 0, "YXZ");
+      const an = stand * D2R, back = flat * 4.6 * f.s; b.position.set(to.x - Math.sin(an) * back, to.y + BASE + flat * 1.1 * f.s, to.z + Math.cos(an) * back);
       return busy;
     }
     // before every frame (tabletop.js render): true = another frame is wanted
@@ -153,5 +181,5 @@
     // how far a figure is shown from the hex the page has it in (world units), for the marks the page draws round its base
     V.figShift = (id) => { const f = figs.get(id); return f && f.root ? f.root.position : null; };
   }
-  window.UnitFigs = { attach, keyOf };
+  window.UnitFigs = { attach, keyOf, ready, shapes };
 })();

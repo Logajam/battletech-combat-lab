@@ -1,3 +1,96 @@
+## CR-3D-PUBLIC (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "I want all the models on the public site, The unit viewer and editor on the public site, The camera updates on the public site. The last task for the camera side is also the orbit option."
+- **Models:** `engine/lab/web/unit_models/`, one file a chassis, fetched when a unit is first shown: the 569 drawn models and, for the 162 chassis without one, the body made from the name. 15 MB in all, about 20 KB a 'Mech. Every 'Mech on the 3D board is now a figure. Written by `tools/lowpoly_web.py`; the drawings, the tables' sources and the Python tools stay private.
+- **The warbook** is the site's page `warbook.html` (`warbook.js`, `mech_build.js`, `mech_table.js`, `mech_blocks.js`, `warbook_units.json`, `warbook_drawn.json`), in the Lab's light style, under the site's content policy.
+- **View unit and Configure unit** show a still picture of the 'Mech (`unit_preview.js`; "a static unit preview image") with "Edit Warbook" beside it, which opens the editor in a window of its own. An edited or added unit opens too: its file goes along.
+- **A saved look is worn in the game**: `unit_figs.js` reads the looks kept in this browser (localStorage `warbook_models`), a full name before the chassis, both before the stock model; open windows change at once. Only this browser sees them: an online opponent sees the stock model.
+- **Free camera** (map controls, camera sign; the mass replay; the warbook): no limits, nothing but the hand moves it, never remembered. From below the ground, what stands on it and the bases are glass, the units solid, and a tap is no order. Off, or the fit button: back.
+- **Orbit** (the turning arrow beside it): 12 degrees a second round what the camera looks at, until a hand turns or moves it. This was P43's "Free orbit option for the camera".
+- Found on the way: a unit file in the old layout (the Asymptote II) had no name in the Lab's list, since `describe.rs` read only the `chassis:` line; it now reads the bare second and third lines as the engine does.
+- Checks: `check_web_warbook.py` (new), the camera and the models in `check_web_tabletop.py`, the warbook in `check_web_csp.py`.
+- Not tried: a real phone, a real graphics chip, a company-sized battle in figures.
+
+## CR-WARBOOK-DRAWN (2026-12-25) REVIEW PENDING (higher-level model)
+**The warbook opens the drawn models with the values they were made from** (the owner: "the warbook should be able to show the values used to make the models, and then be able to modify them").
+- A 'Mech with a drawn model (569: 132 accepted, 437 first drafts) opens as that model, its table of sizes (`reference_art/sizes/`, `drafts/sizes/`) under six tabs: body, head, legs, arms (a four-legged one's front legs), parts, guns. Every shape, size, joint, part, antenna and gun mouth can be changed; parts can be added and taken off.
+  "Look" switches to the body its name rolls. A saved recipe or a code keeps only what was changed. A drawn model's own overlaps are not warned of, only what a change made worse.
+- `mech_table.js` (now in `engine/lab/web`) is `lowpoly_sheet.build` + `lowpoly_generic.build` in the browser. `python -I tools/lowpoly_warbook.py check_tables`: 569 built, 0 differ from Python's. Three first drafts (Antlion, Copper, Valiant) come out a little different from their kept files, which are older than a change to a block.
+- **Body height presses the body down from above**, onto the hips (the owner, with a hood-bodied Titan at the lowest height: "What's with that spine? Also I was expecting it to squish down from the top to make it more pancake shaped"). It had lifted the underside, which left the waist post bare. Head, arms and guns come down with it; at full height nothing changes.
+- **Closer looks** (the owner: "also need to be able to zoom in more when editing"): the page has its own camera, five times nearer than its first view and from above, level, or below, where the ground and the base turn to glass (the owner: "Just let me look at it from below, make the ground and hex transparent"); the wheel zooms on what is under the pointer; a right or shift drag, or two fingers, move the view; double click or "Reset view" brings it back.
+  "Free camera" takes every limit off and stays where it is put (the owner: "an override button so you can get the shots you want, even if there is a chance the graphics break").
+- Not on the page: which joints are drawn, a missing upper arm, arms turned outward, the angle of a tripod's legs.
+- **"Test the other models"**: how near do the ROLLED body's controls come to the 132 accepted ones? `lowpoly_warbook.py fit` (`fits.jsonl`, 18 seconds of search each): an average outline overlap of 82% (the name's own roll: 54%); 30 at 85% or more, 10 under 75% (worst: Scorpion 64%, Valkyrie 69%, Goliath 69%, Mad Cat Mk II 70%). By part: body 76%, legs 75%, arms 57%.
+
+## CR-WARBOOK-CRAB (2026-12-25) REVIEW PENDING (higher-level model)
+**The warbook can make a King Crab** (the owner: "What is the combination of settings that would recreate the king crab?"; "Add the crab controls"). Before: no setting could; a search for the best match reached an outline overlap of 63 / 54 / 62% (front / side / top) with the accepted model. Now 84 / 89 / 91%.
+- **New:** the body type "Flat shell (crab)" (the shared blocks `carapace`, `windscreen`; `pincer` and `cup` for the hands) and 12 sliders: body height, body back / forward, nose up / down, hips back / forward, hips raised, knees back / forward, knee height, feet back / forward, shoulders back / forward,
+  forearm length, forearm raised, hand size; most of the old ones reach further. All at rest in `REST`, and the shell is on the menu only: a name still rolls what it did.
+- **The recipe** is on the page under "Ready made" (`reference_art/warbook/recipes.json`: name, unit, recipe). It warns that an arm meets a thigh in a full twist while walking; the accepted model does that too (87% of the smaller part).
+- **Mended:** the browser's face finder lost the middle of the one block that lists points twice (`carapace`); the check compares surfaces now, not only sizes. A weapon with no flat place at all goes small on the outermost point (Python stopped there, the browser left the gun out).
+- **Checked:** 4,828 bodies built both ways, 0 differ; the clash finders differ in 28 of 1,206: recipes only, the King Crab among them, where an overlap is right at the limit or the two name another neighbour. The official units: 0 clashes, 0 problems.
+
+## CR-WARBOOK (2026-12-25) REVIEW PENDING (higher-level model)
+**The warbook, step 1** (the owner: "A mech viewer and customization capability. Control proportions via sliders/numeric values. Have drop down menus for different parts ... they can save it as a recipe attatched to a specific name"; "The name for this feature is the warbook"). PRIVATE art tool; the game and the website are unchanged.
+- **The builder now also runs in the browser:** `reference_art/warbook/mech_build.js` = `tools/lowpoly_hashed.py` + `tools/lowpoly_clash.py` in JavaScript, about 4 ms a body. The Python is the original; `python -I tools/lowpoly_warbook.py check` builds every unit file and 600 random recipes both ways:
+  4,827 'Mechs, 0 differ, 1 recipe with a part on an exact tie laid a grid step aside; the clash finders agree in all 1,200 compared. To get there the search for a free place (`Relief`) had to stop depending on the last digit of a sum (a hair of slack, depths rounded).
+- **The page** (`reference_art/warbook/index.html`): any unit file by name or an own .mtf; 14 menus, 11 sliders with numbers, reroll, undo, the original beside it, walk / twist / jump, a warning that names the parts that run into each other; saved by name (a full name beats a chassis name), or copied as a short code.
+- **New in the builder:** signature parts (hatchet, axe, saw, shield, dish, wings, shoulder spikes, kneecaps) and stance, foot size, shoulder height, arm length, arms out (`REST`). A rolled body has none of them, so a name still rolls what it did; whether the roll may pick a signature part is the owner's call.
+- **Limits:** with every slider anywhere, about 1 recipe in 10 has a clash (the page says so and lets it be) and 1 in 600 had a loose gun on a very thick arm.
+
+## CR-HASHED-CLASH (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "Build the hashed models into the private test. Then look for cases where blocks clash so we can avoid those." Art side project, private; nothing on the website changed.
+- **Clash finder** `tools/lowpoly_clash.py`: every hashed 'Mech standing and in two strides with the torso turned; parts through each other, crowded, hidden, or hung over an edge; and which choice of blocks is behind each. All 4,227 unit files in about a minute.
+- **Before:** 460 of 1,409 (every third file). **Now:** 0 of 4,227. Causes, each mended where it arose: weapons were laid by formula wherever they fell (now each looks for a free, flat place on the surface: `Relief`); shoulder guns shared the place of fins, antenna and head;
+  hanging arms met wide thighs; four-legged ones stood too short to step; jets stood in the backpack. Shoulder pads cap the arm instead of lying on it.
+- **Blocks:** the hash now picks from today's library, about as often as the drawn 'Mechs use each; what the owner sent back is out. So nearly every made-up body looks different from the 2026-12-24 ones.
+- **Test page:** a made-up body for all 732 chassis but one (the Gladiator-B, which wears the Gladiator's model): 162 without a model, 569 beside their real one ("Swap"). All 1,300 pass the walking test but the five real ones already known.
+
+- **1000 random names** (the owner: "Create 1000 strings of random letters and numbers and feed them into the hash function as if they were names"): `tools/lowpoly_clash.py random 1000 [seed]`, each name with some real unit's tonnage and weapons. 1000 names, 1000 different sets of blocks,
+  every choice drawn as often as it should be. First run: 3 clashes no official unit shows (weapons behind a four-legged one's head, an arm touching a shoulder gun) and an antenna on far too many turrets and pods; mended, those two plans got more bodies and their own list of extras.
+  Now 0 clashes and 0 faults in three sets of 1000, and in the 4,227 unit files. The name is read as its letters and digits only, so spelling with or without a hyphen gives the same body. On the test page: "1000 random names".
+  For the build in the page: `name_hash` (the file's name) keeps only a to z and 0 to 9, so names in another script would share one file; key a made-up body by the whole name.
+
+## CR-WALK-TEST (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "Build private test": every 3D 'Mech there is (569), walking, before he decides whether they go on the website. The website itself still has the five.
+- **Four legs walk** (`unit_figs.js`): the front leg of one side steps with the hind leg of the other, the feet are put in their places as with three legs, a twist turns the body only, prone lies down on the belly. A two-legged one whose hips are far behind or ahead of its feet
+  walks the same way: swung stiffly, one foot stood in the air.
+- **Models on demand:** `UNIT_MODELS.files` names models that are fetched when a unit first needs one (`unit_models/<hash>.json`); the token stands until it is there. The public `unit_models.js` lists none, so nothing changes on the site.
+- **Names:** the exporter takes the chassis from the unit file. A chassis known to have no model no longer wears one of a shorter name.
+- **Private:** `tools/lowpoly_web.py page DIR` builds the test page (`reference_art/walk_test/`); `mass_test.js` there walks, twists, jumps and lays down all 569 and measures the feet.
+## CR-PHONE-SHEET-HINT (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: the unit view from the unit selector "is having its critical hit table crushed and unable to open on phones"; the hold-to-start hint "doesn't clear ... Need an X next to that message to make the bar go away or a timer."
+- **Sheet, cause:** the read-only sheet's two-column rule (`lab.css`, `.dialog.sheet:not(.editing) .sheet-scroll`) outranked the phone's one-column rule, so the five-column critical table got a sliver. Not the movable-window code. On a phone the sheet is now one column and the tables two across.
+- **Hint:** the message bar shows an × (a tap anywhere on it clears it, as before); the three hold-the-button hints also go after 5 seconds. Other errors stay until tapped.
+
+## CR-MAP-PICKER (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: maps under "Building no basement" "can be removed. So can project maps. they're duplicates. So can maps that are the same, they just have different names. Keep the shorter name." Names lose their size; the name column narrows for a "+" button; a note beside Random map says which place is selected, places numbered left to right, row by row.
+- **Hidden, not deleted** (`catalog.rs` `hide_repeats`): a board marked "hidden" is left out of the list, the size filter and Random map, and still loads by id (saved runs and setups, reference battles). Hidden: the 57 basement-set boards, 9 project boards, 5 copies with other names. The website's list goes from 183 to 136 boards.
+- **Checked:** the 9 project boards are identical (size, levels, terrain) to map-pack boards. The blank 50x50 has no copy and stays. None of the 57 basement boards had an identical copy elsewhere: they were removed on the owner's word, not as duplicates.
+- The default board is now the map pack's "16x17 Grassland 1" (the same hexes).
+- Map page: names without sizes, "+" on each row (double-click still works), "Position N of M is selected", and a number on each place of the grid.
+
+## CR-FIND-INITIATIVE (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "My idea is to load a saved run file, that only has games with the initiative we want." Then: "Go with 1." And: "Part of the demo video is to tell the actual settings used to make the demo. So now we're making the tools needed to get the settings we actually want."
+- **Recorded:** each battle's line holds `initiative`, the team that won it (moved last) on each turn (`orchestrator.rs` `play_turn`, `results.rs`). Recording only: the battles play as before.
+- **Find battles:** "Initiative" (a team wins it, or "the same as one battle's") on turns 1 to N (`runs.rs` `matches`). The list shows the first eight turns' winners as coloured squares.
+- **Save listed battles:** a run file of the listed battles only (`save_run` takes `filter`), with `picked`: how many there were to choose from, and by what. Opening it says so. Crashed battles are left out of such a file.
+- Runs saved before this have no initiative and match no such condition.
+- Tried in the browser build, 200 battles: Red on turns 1 to 3 found 34, the saved file reopened with 34, all replayed together; five checked against their event records. `cargo test -p combatlab initiative`.
+
+## CR-MASS-REPLAY (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "Basic specs of mass replay is to simultaneously play back the events from multiple completed games at once. Its an option in the results tab. You can select the games to include from the list of games played out."
+- **Results tab:** a tick box on every battle in the list, "Tick all listed" (what Find has picked), "Replay together". At most 100 battles.
+- **The replay** (`lab_mass.js`, new; website only): each picked battle's history is read and cut down to moves, fire and deaths; all play on one 3D board as see-through pieces, in step by turn and phase (a game with fewer movers waits). Play / pause, a time slider, speed, how solid the pieces are, "Clear finished games", a count of the games still running and who won the finished ones; the camera by hand.
+- **Not in it:** buildings coming down (one board cannot show every game's), smoke, fire, mines, sound; games fought on another map than the first ticked one are left out, and the page says how many. The trailer plan's opening, speed ramp, finale and orbit (`reference_art/trailer/`) are not built.
+- `tabletop.js` `pictureOf`: the unit's picture, for pieces drawn outside its own unit code.
+- Tried by hand in headless Chromium: 12 battles on the desktop Lab, 50 in the browser build (about 12 s to load there), no page errors; the finished count matched the battle list (45 / 5). Not tried: a phone, a company-sized fight, a map with buildings.
+
+## CR-ART-HANDOFF (2026-12-25) REVIEW PENDING (higher-level model)
+Art side project (private). The owner: "Hard pause. go ahead and make sure our entire process is documented well enough that a fresh session could pick it up and run with it."
+- `reference_art/START_HERE.md`: goal, where it stands, what waits on him, the redo pass step by step, lessons, small list, which paper says what. `CLAUDE.md`, the backlog and the art folder's own pages point to it.
+- What lived only in one session's scratch folder is in the repo now: `tools/lowpoly_redo.py` (list, brief, cost, accept, voting page), `drafts/look/` (the page, its units, its test), `drafts/REDO_PROMPT.md`, `drafts/verdicts.json` (latest verdict of all 437), `drafts/reports/`, `reference_art/public_sync.py`.
+- What the project did on 2026-12-24 and 25: all 437 'Mechs with a picture drafted; 31 redone; the skeleton fit (`tools/lowpoly_pose.py`) built and tried. Verdicts: `drafts/REVIEW.md`.
+
 ## CR-PRIVATE-NAMES (2026-12-24) REVIEW PENDING (higher-level model)
 - **Cause:** `publish_public.public_files` read `git ls-tree` without `-z`, so a name with non-English characters came quoted and escaped and did not match `PRIVATE_PATHS`. Two drawings in `reference_art/` were listed as public by a hand copy for the public checks; the copy stopped on them and nothing private was pushed. `publish_public.py` itself would have refused to publish.
 - **Fix:** the list is read with `-z`.

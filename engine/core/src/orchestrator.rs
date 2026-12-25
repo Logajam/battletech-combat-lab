@@ -2050,6 +2050,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     let alive_teams = forces::team_names(b, &alive);
     let die_before = b.initiative_die.clone();
     let order = forces::turn_initiative_order(b, &alive_teams);
+    play.result.initiative.extend(order.last().cloned());
     if !die_before.is_empty() {
         let held: Vec<String> = die_before.iter().map(|(t, v)| format!("{} +{}", t, v)).collect();
         b.log(format!("  Initiative Die (p.39): {} (in the rolls below).", held.join(", ")));

@@ -30,7 +30,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `play_playback.js` (63): `PB`, `PB_HEX`, `PB_MOVE_CAP`, `PB_JUMP`, `PB_LEAD`, `PB_SPEEDS`, `PB_SWING_MAX`, `PB_HOLD`, `PB_LINE_HEX`, `PB_LINE_MIN`, `PB_LINE_MAX`, `PB_OLD_LINE_HEX`, `PB_OLD_LINE_MIN`, `PB_OLD_LINE_MAX`, `PB_SHOW_MIN`, `PB_SHOW_MAX`, `PB_SHOW_WEAPON`, `pbAttackTimes`, `PB_FACES`, `pbUnit`, `pbHeld`, `pbFrame`, `pbFollow`, `pbSettle`, `pbWait`, `pbFollows`, `pbSetFollow`, `pbGate`, `pbTake`, `pbDrain`, `pbApply`, `pbWatchDecl`, `pbBoot`, `pbSet`, `pbMove`, `pbHook`, `pbGrow`, `pbDecl`, `PB_BLAST_STAGGER`, `PB_BLAST_MIN_HEX`, `PB_BLAST_MS`, `pbBlastLen`, `PB_RIPPLE_N`, `PB_RIPPLE_GAP`, `pbShotBlasts`, `pbMineBlasts`, `pbHexBlasts`, `pbNewBlast`, `pbStrikeLanded`, `pbBlast`, `pbFallLen`, `pbCollapse`, `drawPbFalls`, `pbAttack`, `pbHold`, `PB_PHYS`, `pbCardHtml`, `pbHoldHtml`, `drawPbLine`, `blastPieces`, `drawPbBlasts`, `pbBar`, `pbPlace`
 - `play_sound.js` (21): `SND_DIR`, `SND_VOICES`, `SND_LEVELS`, `SND`, `sndLoadClips`, `sndUnlock`, `sndLevel`, `sndSet`, `sndNextVol`, `sndPlay`, `sndTone`, `sndNoise`, `sndThump`, `sndClick`, `SND_SYNTH`, `sndStepVoice`, `sndEvents`, `SND_MENU_TOGGLES`, `sndLastKey`, `sndBefore`, `sndMapTap`
 - `play_controls.js` (39): `munName`, `rangeText`, `dmgText`, `equipBody`, `coolantRow`, `radicalRow`, `novaSwitch`, `propPick`, `setSwitch`, `jettison`, `press`, `HOLD_MS`, `sendUnjam`, `act`, `act0`, `WASD`, `wasdStep`, `typing`, `stepStrip`, `chipTap`, `ctxAct`, `optAct`, `planWarning`, `warnText`, `commitNow`, `chargeAns`, `moveLuck`, `boostPlan`, `BOOST_RISK`, `boostHtml`, `luckLines`, `boobyConfirm`, `heatConfirm`, `confirmMove`, `clearPlan`, `clearAll`, `toggleWeapon`, `unassign`, `afterAssign`
-- `play_report.js` (53): `finish`, `watchReplay`, `teamDrivers`, `getResults`, `SEC`, `GROUP`, `secOf`, `REF`, `NO_REFS`, `noRefs`, `feedLog`, `releaseLog`, `esc2`, `RAN`, `repWeapon`, `fmtLine`, `fmtLineAs`, `PHASE_NAME`, `RESOLVE_END`, `NAMES`, `NAMES_KEY`, `nameTable`, `outlineFor`, `nameHtml`, `reportHtml`, `reportHtmlRaw`, `fmtDamage`, `EV_SKIP`, `eventsOf`, `EV_MOVE`, `EV_HIT`, `eventText`, `eventFlags`, `fmtText`, `hasDetails`, `EV_OPEN`, `eventRow`, `eventsHtml`, `EV_LISTS`, `evDetails`, `renderReport`, `repName`, `syncRepBtn`, `openReport`, `closeReport`, `inReport`, `outPress`, `toggleReport`, `applyLook`, `boot`, `onlineWatchBoot`, `onlineBoot`, `__bm`
+- `play_report.js` (54): `finish`, `watchReplay`, `teamDrivers`, `getResults`, `SEC`, `GROUP`, `secOf`, `REF`, `NO_REFS`, `noRefs`, `feedLog`, `releaseLog`, `esc2`, `RAN`, `repWeapon`, `fmtLine`, `fmtLineAs`, `PHASE_NAME`, `RESOLVE_END`, `NAMES`, `NAMES_KEY`, `nameTable`, `outlineFor`, `nameHtml`, `reportHtml`, `reportHtmlRaw`, `fmtDamage`, `EV_SKIP`, `eventsOf`, `EV_MOVE`, `EV_HIT`, `eventText`, `eventFlags`, `fmtText`, `hasDetails`, `EV_OPEN`, `eventRow`, `eventsHtml`, `EV_LISTS`, `evDetails`, `renderReport`, `repName`, `syncRepBtn`, `openReport`, `closeReport`, `inReport`, `outPress`, `toggleReport`, `applyLook`, `camButtons`, `boot`, `onlineWatchBoot`, `onlineBoot`, `__bm`
 - `tt_layer.js` (1): `TT`
 - `perf_rec.js` (0): 
 
@@ -45,11 +45,13 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab_types.js` (1): `UT`
 - `lab_units.js` (82): `drawTeams`, `teamBv`, `drawStrip`, `canSpectate`, `spectating`, `drawSpare`, `selectTeam`, `addTeam`, `updatePickerTitle`, `placePicker`, `openPicker`, `closePicker`, `COARSE`, `HOLD_MS`, `HOLD_SLOP`, `hintOnce`, `onLongPress`, `commitMode`, `drawCommit`, `startNow`, `readyFlag`, `paintReadyFlags`, `HOLD_STRAY`, `wireCommit`, `LAYOUT_KEY`, `zTop`, `raiseWindow`, `saveLayout`, `narrow`, `clampNum`, `classOf`, `CLASS_SHAPES`, `classIcon`, `UNIT_PARTS`, `unitParts`, `SKILL_MIN`, `SKILL_MAX`, `skillStepper`, `wireSteppers`, `teamPanel`, `addUnits`, `addFiles`, `colResize`, `fitZoneLines`, `drawAddTo`, `setTeamCount`, `estimate`, `browse`, `ADV_KEY`, `PRESET_KEY`, `ADV_EMPTY`, `adv`, `availability`, `RANGES`, `store`, `fetchStore`, `weaponLabel`, `NAME_ALIAS`, `nameKey`, `advNeedsFacts`, `typeKey`, `uniqueTypes`, `unique`, `selectHtml`, `checksHtml`, `wlistLabels`, `attachDrop`, `buildAdvanced`, `drawAdvWeapons`, `loadAvailability`, `wantOf`, `passes`, `advCount`, `advPresets`, `initBrowser`, `COLS`, `EYE`, `STRING_SORTS`, `drawBrowser`, `pickedChanged`, `wireDialogMove`, `wireBrowserWindow`
 - `lab_options.js` (46): `loadOptions`, `OPTIONS_STORE`, `optValue`, `isParent`, `optionRow`, `BOT_FOLDERS`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
-- `lab_map.js` (35): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `gridParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `listedName`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `gridProblem`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
-- `lab_results.js` (38): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `watchRun`, `drawKept`, `keptPressed`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `replayCrash`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
+- `lab_map.js` (38): `mapLabel`, `addBoard`, `addSavedMap`, `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `gridParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `listedName`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `gridProblem`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
+- `lab_results.js` (43): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `watchRun`, `drawKept`, `keptPressed`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `replayCrash`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `INIT_SHOWN`, `initiativeMarks`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `readInitiative`, `filterWords`, `saveListed`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
 - `lab_breakdown.js` (13): `boardName`, `mapName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
+- `unit_preview.js` (1): `UnitPreview`
+- `lab_mass.js` (1): `MassReplay`
 - `lab_editor.js` (85): `EMPTY`, `LOC_RE`, `ARMOR_KEYS`, `KEY_OF`, `STRUCT_ROWS`, `SHEET_POS`, `slotCap`, `FIXED`, `isFixed`, `ACTUATORS`, `ENGINES`, `GYROS`, `E`, `COCKPITS`, `STRUCTURES`, `ARMORS`, `MYOMERS`, `CONFIGS`, `configOf`, `ARM_TO_LEG`, `LEG_TO_ARM`, `QUAD_NAMES`, `TECHBASES`, `SHEET`, `newSheet`, `createSheetWindow`, `equipment`, `normName`, `stripTags`, `lookupEq`, `loadEquipment`, `pretty`, `PHYSICAL_RE`, `folderOf`, `FOLDERS`, `ammoBase`, `ammoFits`, `Mtf`, `sheetTons`, `engineRating`, `engineKind`, `engineFree`, `gyroKind`, `cockpitKind`, `sinkInfo`, `isClanTech`, `sinkItem`, `isSinkSlot`, `sinkSlotSize`, `isJetSlot`, `STRUCT_SLOT`, `isStructSlot`, `allSlots`, `itemsOf`, `PREFER`, `placeRun`, `takeEmpty`, `clearNamed`, `rebuildEngineGyro`, `rebuildCockpit`, `convertConfig`, `expectedStructSlots`, `MASC_PLACEHOLDER`, `addToTray`, `maybeTrayForTypes`, `sheetChecks`, `placeMany`, `openSheet`, `evalSheet`, `sheetBv`, `opts`, `drawSheet`, `sheetChanged`, `wireSheet`, `dropOn`, `dropOnTray`, `slotClick`, `useDesign`, `modifiedEntry`, `BV_ASKED`, `askMissingBv`, `fillMissingBv`, `closeSheet`, `wireRaise`, `wireSheetWindow`
-- `lab_start.js` (7): `lastUpdated`, `autoResume`, `start`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
+- `lab_start.js` (8): `lastUpdated`, `autoResume`, `start`, `saveRunFile`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
 - `manual.js` (0): 
 - `custom_units.js` (0): 
 - `online.js` (0): 
@@ -67,7 +69,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:105
   - special-cased: play.js:244
-  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:458, wasm/src/lib.rs:325
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:467, wasm/src/lib.rs:325
 - `los_from`
   - sent: play_questions.js:1398
   - special-cased: play.js:244
@@ -163,7 +165,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `inspect`: handler play_controls.js:132; sent play_panels.js:193, tt_layer.js:392
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:1075
 - `jump-boost`: handler play_controls.js:186; sent play_questions.js:371
-- `lab`: handler play_controls.js:272; sent play_questions.js:278, play_report.js:19, play_report.js:20, play_report.js:459 (+4)
+- `lab`: handler play_controls.js:272; sent play_questions.js:278, play_report.js:19, play_report.js:20, play_report.js:463 (+4)
 - `labels`: handler play_controls.js:268; sent -
 - `look`: handler play_controls.js:245; sent -
 - `los`: handler play_controls.js:266; sent -
@@ -261,13 +263,13 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `battlerom.mordel.key`: lab_log.js:96
 - `battlerom.relay`: online.js:48
 - `bm_`: play.js:21, play.js:22
-- `bm_last_played`: lab_start.js:234, lab_start.js:236, lab_start.js:239
-- `bm_play_result`: lab_start.js:231, play_report.js:53
-- `bm_play_setup`: lab_results.js:40, lab_results.js:47, lab_results.js:270, play_report.js:46, play_report.js:449, play_report.js:452, play_report.js:465
+- `bm_last_played`: lab_start.js:244, lab_start.js:246, lab_start.js:249
+- `bm_play_result`: lab_start.js:241, play_report.js:53
+- `bm_play_setup`: lab_results.js:40, lab_results.js:47, lab_results.js:273, play_report.js:46, play_report.js:453, play_report.js:456, play_report.js:469
 - `bm_q3d`: tabletop.js:83, tabletop.js:90
-- `bm_replay`: lab_results.js:467, lab_start.js:256, play_report.js:28, tt_layer.js:464
+- `bm_replay`: lab_results.js:520, lab_start.js:266, play_report.js:28, tt_layer.js:464
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:541
-- `bm_try`: play_report.js:458, tt_layer.js:438, tt_layer.js:514, tt_layer.js:521, tt_layer.js:534, tt_layer.js:542
+- `bm_try`: play_report.js:462, tt_layer.js:438, tt_layer.js:514, tt_layer.js:521, tt_layer.js:534, tt_layer.js:542
 - `cvd`: play.js:26, play_controls.js:246
 - `dbg`: play.js:25, play.js:26, play_controls.js:251
 - `dbg_reset`: play.js:25
@@ -295,9 +297,12 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `t_relief`: play_map.js:16
 - `t_skin`: play_map.js:16
 - `t_trees`: play_map.js:16
-- `view`: play_controls.js:271, play_report.js:427
+- `view`: play_controls.js:271, play_report.js:431
+- `warbook`: warbook.js:116, warbook.js:165
+- `warbook_models`: unit_figs.js:20, warbook.js:116
+- `warbook_open`: unit_preview.js:28, warbook.js:167
 - `wl`: play_controls.js:180, play_panels.js:8
-- `zc`: play_report.js:424, play_report.js:425
+- `zc`: play_report.js:428, play_report.js:429
 
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 

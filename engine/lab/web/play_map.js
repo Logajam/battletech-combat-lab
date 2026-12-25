@@ -112,7 +112,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   for (const t of [svg, window]) { t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up); }
   const reset = () => { ptrs.clear(); MV.pinchEnd(); cancel(); };
   window.addEventListener("blur", reset); document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
-  svg.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  svg.addEventListener("click", (e) => { if (MV.under()) { e.stopPropagation(); e.preventDefault(); } if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   // the sound of a tap on the map, in every phase (play_sound.js): after the drag check above, so a pan makes none
   svg.addEventListener("click", (e) => { if (!e.defaultPrevented) sndMapTap(e); }, true);
   svg.addEventListener("contextmenu", (e) => { if (MV.mode === "3d") e.preventDefault(); });   // right-drag orbits the 3D view: no browser menu there
@@ -127,7 +127,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     if (hex) hexTap(hex);
   });
 })();
-$("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("zfit").onclick = () => { S.lastFocus = null; fit(); };
+$("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("zfit").onclick = () => { const free = MV.free(); MV.free(false); S.lastFocus = null; fit(); if (free) MV.free(true); };   // with the free camera on it is the way back to the whole board
 // a tap on a unit on the map (H1, L2): in the attack phases an enemy is the target (its hex's tap cycle); in Movement the mover's own hex turns
 // it in place, a unit to choose from becomes the mover, an enemy goes to the Last line (with Charge / Death from above beside it)
 function unitTap(id) {

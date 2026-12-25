@@ -24,7 +24,7 @@ const PORT = +process.argv[2];
 const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const b = await chromium.launch();
-  for (const page_ of ['index.html', 'play.html']) {
+  for (const page_ of ['index.html', 'play.html', 'warbook.html']) {
     const page = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
     const errs = [], viol = [];
     page.on('pageerror', (e) => errs.push(String(e)));
@@ -50,7 +50,7 @@ const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
 
 def static():
     bad = []
-    for f in ("index.html", "play.html"):
+    for f in ("index.html", "play.html", "warbook.html"):
         h = open(os.path.join(WEBSRC, f), encoding="utf-8").read()
         m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', h)
         if not m:

@@ -32,6 +32,7 @@ PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 # INTEGRATION__token / shell / structure_table and what goes with them = the earlier art project, the token generator (the owner,
 # 2026-12-23: "the models themselves or any art should not be public yet. The entire art department is a side project"). The
 # website's own pictures stay public, because the site shows them: its logo and icons, and MegaMek's sprites under their licence.
+# (the finished models in engine/lab/web/unit_models/ and the warbook page are public: the owner, 2026-12-25, "I want all the models on the public site")
 PRIVATE_PATHS = ["rules/", "reference_art/", "tools/lowpoly_", "tests/test_lowpoly_",
                  "INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table", "INTEGRATION__COMBAT_LAB_ART_SPECS",
                  "INTEGRATION__COMBAT_LAB_SKELETON", "data/token_", "tests/test_token_", "tools/token_", "tools/make_workbench_bundle.py",

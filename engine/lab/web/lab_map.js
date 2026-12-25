@@ -1,32 +1,50 @@
 // BATTLEROM page, part 4 of 7: Map page, map preview, starting zones. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- MAP page
+// a board's name without its size, which has its own column (the owner, 2026-12-25)
+const mapLabel = (b) => b.name.replace(/^\d+x\d+[ _-]*/, "").replace(/\s*\d+x\d+$/, "") || b.name;
+// a board or a saved map put into the map being built: the "+" button, or a double-click
+function addBoard(id) {
+  const m = lab.map;
+  lab.peek = null;
+  if (m.mode === "playlist") m.playlist.unshift(id);
+  else { m.cells[m.cell] = id; m.cell = (m.cell + 1) % m.cells.length; }
+  save(); drawBoards();
+}
+function addSavedMap(i) {
+  const m = lab.map, g = savedMaps()[i]; if (!g) return;
+  // building a map list: the saved map joins it as ONE entry, like a board (the owner, 2026-12-22: it "just went back to the stitched maps and filled them in")
+  if (m.mode === "playlist") {
+    const bad = gridProblem(g.cols, g.rows, g.cells);
+    if (bad) { setStatus(`"${g.name}" cannot be used: ${bad}`); return; }
+    const grid = []; for (let r = 0; r < g.rows; r++) grid.push(g.cells.slice(r * g.cols, (r + 1) * g.cols));
+    lab.peek = null; m.playlist.unshift(g.cells.length === 1 ? g.cells[0] : { name: g.name, grid });
+    save(); drawBoards(); return;
+  }
+  lab.peek = null; Object.assign(m, { mode: "stitch", cols: g.cols, rows: g.rows, cells: g.cells.map((c) => (lab.boardById.has(c) ? c : null)), cell: 0 });
+  save(); drawBoards();
+}
 function drawBoards() {
   const words = $("board-search").value.toLowerCase().split(/\s+/).filter(Boolean);
   const size = $("board-size").value;
-  const list = lab.boards.filter((b) => (!size || `${b.width}x${b.height}` === size) && words.every((w) => (b.name + " " + b.source).toLowerCase().includes(w)));
+  const list = lab.boards.filter((b) => !b.hidden && (!size || `${b.width}x${b.height}` === size) && words.every((w) => (b.name + " " + b.source).toLowerCase().includes(w)));
   const m = lab.map;
   const current = m.mode === "playlist" ? null : m.cells[m.cell];
   const body = $("boards").tBodies[0];
   // SAVED MAPS (the owner, 2026-12-21): grids kept with "Save this grid as a map" head the list; a double-click puts one back into the grid
   const saved = savedMaps().map((g, i) => ({ g, i })).filter(({ g }) => words.every((w) => g.name.toLowerCase().includes(w)));
-  const savedRows = saved.map(({ g, i }) => `<tr data-map="${i}" class="saved" title="A saved grid: double-click to ${m.mode === "playlist" ? "add it to the map list" : "use it"}"><td>${esc(g.name)} <button class="btn small" data-mapdel="${i}" title="Delete this saved map">&times;</button></td><td class="num">${g.cols}&times;${g.rows} boards</td><td>Saved map</td></tr>`).join("");
-  body.innerHTML = savedRows + list.slice(0, 400).map((b) => `<tr data-id="${esc(b.id)}" class="${b.id === current ? "on" : b.id === lab.peek ? "peek" : ""}"><td>${esc(b.name)}</td><td class="num">${b.width}&times;${b.height}</td><td>${esc(b.source)}</td></tr>`).join("")
-    || `<tr><td colspan="3" class="note">No board matches</td></tr>`;
-  // one click previews a board; a double-click chooses it (Daniel, 2026-11-17: "sometimes I want to see the preview of a map
+  const plus = (what) => `<td class="add"><button class="btn small" data-add title="Add ${what} to the ${m.mode === "playlist" ? "map list" : "selected position"}">+</button></td>`;
+  const savedRows = saved.map(({ g, i }) => `<tr data-map="${i}" class="saved" title="A saved grid: + or double-click to ${m.mode === "playlist" ? "add it to the map list" : "use it"}"><td class="name">${esc(g.name)} <button class="btn small" data-mapdel="${i}" title="Delete this saved map">&times;</button></td>${plus("this saved map")}<td class="num">${g.cols}&times;${g.rows} boards</td><td>Saved map</td></tr>`).join("");
+  body.innerHTML = savedRows + list.slice(0, 400).map((b) => `<tr data-id="${esc(b.id)}" class="${b.id === current ? "on" : b.id === lab.peek ? "peek" : ""}"><td class="name">${esc(mapLabel(b))}</td>${plus("this board")}<td class="num">${b.width}&times;${b.height}</td><td>${esc(b.source)}</td></tr>`).join("")
+    || `<tr><td colspan="4" class="note">No board matches</td></tr>`;
+  // one click previews a board; + or a double-click chooses it (Daniel, 2026-11-17: "sometimes I want to see the preview of a map
   // before adding it"). A board added to the map list goes on TOP, so the preview (the list's first map) shows it.
-  body.querySelectorAll("tr[data-map]").forEach((tr) => tr.addEventListener("dblclick", () => {
-    const g = savedMaps()[+tr.dataset.map]; if (!g) return;
-    // building a map list: the saved map joins it as ONE entry, like a board (the owner, 2026-12-22: it "just went back to the stitched maps and filled them in")
-    if (m.mode === "playlist") {
-      const bad = gridProblem(g.cols, g.rows, g.cells);
-      if (bad) { setStatus(`"${g.name}" cannot be used: ${bad}`); return; }
-      const grid = []; for (let r = 0; r < g.rows; r++) grid.push(g.cells.slice(r * g.cols, (r + 1) * g.cols));
-      lab.peek = null; m.playlist.unshift(g.cells.length === 1 ? g.cells[0] : { name: g.name, grid });
-      save(); drawBoards(); return;
-    }
-    lab.peek = null; Object.assign(m, { mode: "stitch", cols: g.cols, rows: g.rows, cells: g.cells.map((c) => (lab.boardById.has(c) ? c : null)), cell: 0 });
-    save(); drawBoards();
-  }));
+  // the + button's own clicks stay its own: neither a preview of the row nor, on two quick presses, a third board
+  body.querySelectorAll("[data-add]").forEach((btn) => {
+    const tr = btn.closest("tr");
+    btn.addEventListener("click", (e) => { e.stopPropagation(); if (tr.dataset.map !== undefined) addSavedMap(+tr.dataset.map); else addBoard(tr.dataset.id); });
+    btn.addEventListener("dblclick", (e) => e.stopPropagation());
+  });
+  body.querySelectorAll("tr[data-map]").forEach((tr) => tr.addEventListener("dblclick", () => addSavedMap(+tr.dataset.map)));
   body.querySelectorAll("[data-mapdel]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); const all = savedMaps(); all.splice(+b.dataset.mapdel, 1); savedMapsStore(all); drawBoards(); }));
   body.querySelectorAll("tr[data-id]").forEach((tr) => {
     tr.addEventListener("click", () => {
@@ -35,13 +53,10 @@ function drawBoards() {
       if (!tr.classList.contains("on")) tr.classList.add("peek");
       drawPreview();
     });
-    tr.addEventListener("dblclick", () => {
-      lab.peek = null;
-      if (m.mode === "playlist") m.playlist.unshift(tr.dataset.id);
-      else { m.cells[m.cell] = tr.dataset.id; m.cell = (m.cell + 1) % m.cells.length; }
-      save(); drawBoards();
-    });
+    tr.addEventListener("dblclick", () => addBoard(tr.dataset.id));
   });
+  // which place of the grid the next board goes into: places are numbered left to right, one row after the next
+  $("board-place").textContent = m.mode === "playlist" ? "Boards are added to the map list." : `Position ${m.cell + 1} of ${m.cells.length} is selected.`;
   $("map-stitch").checked = m.mode === "stitch";
   $("map-playlist").checked = m.mode === "playlist";
   $("stitch-box").hidden = m.mode !== "stitch";
@@ -175,7 +190,7 @@ async function drawPreview() {
   if (token !== previewToken) return;
   canvas.hidden = !parts; $("map-legend").hidden = !parts;
   const pb = lab.peek && lab.boardById.get(lab.peek);
-  $("board-chosen").innerHTML = pb ? `<p><b>Previewing ${esc(pb.name)}</b> (${pb.width}&times;${pb.height})<br><span class="note">Double-click it in the list to choose it; it is not chosen yet.</span></p>` : mapCheck().text;
+  $("board-chosen").innerHTML = pb ? `<p><b>Previewing ${esc(mapLabel(pb))}</b> (${pb.width}&times;${pb.height})<br><span class="note">Press its + or double-click it to choose it; it is not chosen yet.</span></p>` : mapCheck().text;
   if (!parts) return;
   paintMap(canvas, parts, lab.zonesOverlay ? lab.zonesOverlay() : null);
   $("map-legend").innerHTML = [-2, 0, 2, 4, 6, 8, 10].map((l) => `<span><i style="background:${levelColour(l)}"></i>${l === 10 ? "10+" : l}</span>`).join("") +
@@ -183,14 +198,14 @@ async function drawPreview() {
 }
 
 // a map list's entry in words: a board's name, or a saved map's own name
-const listedName = (x) => (x && x.grid ? x.name : (lab.boardById.get(x) || {}).name || x);
+const listedName = (x) => (x && x.grid ? x.name : (lab.boardById.has(x) ? mapLabel(lab.boardById.get(x)) : x));
 function drawPlaylist() {
   const m = lab.map, ol = $("playlist").tBodies[0];
   ol.innerHTML = m.playlist.length ? m.playlist.map((id, i) => {
     const b = lab.boardById.get(id);
     return `<tr><td class="n">${i + 1}.</td><td${id.grid ? ` title="${esc(mapName(id.name, { board: id }))}"` : ""}>${esc(listedName(id))}</td><td class="note">${id.grid ? `${id.grid[0].length}&times;${id.grid.length} boards` : b ? `${b.width}&times;${b.height}` : ""}</td>
       <td class="b"><button class="btn small" data-up="${i}" ${i ? "" : "disabled"} title="Earlier">&#9650;</button></td><td class="b"><button class="btn small" data-down="${i}" ${i < m.playlist.length - 1 ? "" : "disabled"} title="Later">&#9660;</button></td><td class="b"><button class="btn small" data-del="${i}" title="Remove">&times;</button></td></tr>`;
-  }).join("") : `<tr><td class="note">No maps yet: double-click boards or saved maps in the list.</td></tr>`;
+  }).join("") : `<tr><td class="note">No maps yet: press + on boards or saved maps in the list.</td></tr>`;
   const move = (i, to) => { const [x] = m.playlist.splice(i, 1); m.playlist.splice(to, 0, x); save(); drawBoards(); };
   ol.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.up, +b.dataset.up - 1)));
   ol.querySelectorAll("[data-down]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.down, +b.dataset.down + 1)));
@@ -300,7 +315,7 @@ function drawStitch() {
   g.style.gridTemplateColumns = `repeat(${m.cols}, minmax(0, 1fr))`;
   g.innerHTML = m.cells.map((id, i) => {
     const b = lab.boardById.get(id);
-    return `<button class="cell ${i === m.cell ? "on" : ""}" data-i="${i}">${b ? `${esc(b.name)}<br><span class="note">${b.width}&times;${b.height}</span>` : "<span class=\"note\">(choose)</span>"}</button>`;
+    return `<button class="cell ${i === m.cell ? "on" : ""}" data-i="${i}">${m.cells.length > 1 ? `<span class="place">${i + 1}</span>` : ""}${b ? `${esc(mapLabel(b))}<br><span class="note">${b.width}&times;${b.height}</span>` : "<span class=\"note\">(choose)</span>"}</button>`;
   }).join("");
   g.querySelectorAll(".cell").forEach((c) => c.addEventListener("click", () => { m.cell = +c.dataset.i; drawBoards(); }));
   const { text, ok } = mapCheck();
@@ -330,7 +345,7 @@ function mapCheck() {
   let w = 0, h = 0;
   for (let c = 0; c < m.cols; c++) w += at(0, c).width;
   for (let r = 0; r < m.rows; r++) h += at(r, 0).height;
-  if (m.cols * m.rows === 1) { const b = at(0, 0); return { ok: `${b.name} (${b.width}×${b.height})`, text: `<p><b>${esc(b.name)}</b><br>${b.width} &times; ${b.height} hexes<br>${esc(b.source === "project" ? "Project folder" : "Map pack: " + b.source)}</p>` }; }
+  if (m.cols * m.rows === 1) { const b = at(0, 0); return { ok: `${mapLabel(b)} (${b.width}×${b.height})`, text: `<p><b>${esc(mapLabel(b))}</b><br>${b.width} &times; ${b.height} hexes<br>${esc(b.source === "project" ? "Project folder" : "Map pack: " + b.source)}</p>` }; }
   return { ok: `${m.cols * m.rows} boards stitched (${w}×${h})`, text: `<p><b>${m.cols * m.rows} boards stitched together</b><br>${w} &times; ${h} hexes</p>` };
 }
 

@@ -93,7 +93,7 @@ async function start() {
   lab.units = u.units; lab.boards = b.boards;
   lab.units.forEach((x) => { if (!x.name.trim()) x.name = x.id.replace(/\.(mtf|blk)$/i, ""); lab.byId.set(x.id, x); });   // a unit file with no chassis/model line shows its file name
   lab.boards.forEach((x) => lab.boardById.set(x.id, x));
-  const sizes = [...new Set(lab.boards.map((x) => `${x.width}x${x.height}`))].sort((p, q) => parseInt(p) - parseInt(q) || p.localeCompare(q, undefined, { numeric: true }));
+  const sizes = [...new Set(lab.boards.filter((x) => !x.hidden).map((x) => `${x.width}x${x.height}`))].sort((p, q) => parseInt(p) - parseInt(q) || p.localeCompare(q, undefined, { numeric: true }));
   $("board-size").innerHTML = `<option value="">Any</option>` + sizes.map((s) => `<option>${s}</option>`).join("");
   restore();
   drawTeams();
@@ -186,28 +186,29 @@ async function start() {
   $("save-run").addEventListener("click", async () => {
     const file = await api("save_run", { run: lab.run });
     if (file.error) { setStatus(file.error); return; }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
-    a.download = `battlerom-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setStatus(`Saved ${file.stored} battles, ${file.crashed.length} crashes`);
+    if (lab.runPicked) file.picked = lab.runPicked;
+    saveRunFile(file);
   });
+  $("f-save").addEventListener("click", saveListed);
+  $("f-init").addEventListener("change", () => { $("f-init-like-label").hidden = $("f-init").value !== "like"; });
   $("open-run").addEventListener("click", () => $("open-run-input").click());
   $("open-run-input").addEventListener("change", async (e) => {
     const f = e.target.files[0]; if (!f) return;
     let file; try { file = JSON.parse(await f.text()); } catch (x) { setStatus("That is not a run file"); return; }
     const r = await api("load_run", { file });
     if (r.error) { setStatus(r.error); return; }
-    lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};
+    lab.run = r.run; lab.runSetup = r.setup; lab.filter = {}; lab.runPicked = file.picked || null;
+    $("bar").style.width = "100%"; $("progress-text").textContent = `Opened from a file: ${(file.stored || 0).toLocaleString("en-US")} battles, seed ${r.setup.seed}`; $("cancel-btn").disabled = true;
     $("results-empty").hidden = true; $("results").hidden = false;
     if (confirm("Also put this run's setup (teams, map, zones, options) into the Units, Map and Options pages?")) applySetup(r.setup);
     show("results"); drawResults(); setStatus(`Opened ${f.name}`);
     e.target.value = "";
   });
   $("unit-stats-box").addEventListener("toggle", () => { if ($("unit-stats-box").open) loadUnitStats(); });
-  $("f-apply").addEventListener("click", () => { lab.filter = readFilter(); drawResults(); });
+  $("f-apply").addEventListener("click", async () => { const bad = await readInitiative(); if (bad) { setStatus(bad); return; } lab.filter = readFilter(); drawResults(); });
   $("f-clear").addEventListener("click", () => {
-    ["f-winner", "f-capped", "f-tmin", "f-tmax"].forEach((id) => { $(id).value = ""; });
+    ["f-winner", "f-capped", "f-tmin", "f-tmax", "f-init"].forEach((id) => { $(id).value = ""; });
+    lab.initOrder = null; $("f-init-like-label").hidden = true;
     $("f-units").innerHTML = ""; lab.filter = {}; drawResults();
   });
   $("replay-seed-btn").addEventListener("click", () => {
@@ -219,6 +220,15 @@ async function start() {
   if (DEMO && DEMO.autorun) runBatch();
   openPlayedGame();
   openStoredReplay();
+}
+
+// a run file handed to the browser to keep
+function saveRunFile(file) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+  a.download = `battlerom-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setStatus(`Saved ${file.stored} battles, ${file.crashed.length} crashes`);
 }
 
 // GET RESULTS (bug B21, Daniel 2026-11-22: when the battle is over the commit button becomes "Get Results", which switches to the results
@@ -243,7 +253,7 @@ async function openPlayedGame() {
   if (file.setup) for (const t of file.setup.teams || []) if (!t.drivers) t.drivers = [];
   const r = await api("load_run", { file });
   if (r.error) { if (fresh) setStatus("The played game could not be opened: " + r.error); return; }
-  lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};
+  lab.run = r.run; lab.runSetup = r.setup; lab.filter = {}; lab.runPicked = null;
   $("results-empty").hidden = true; $("results").hidden = false;
   lab.playedReplay = file.replay ? { record: file.replay, orders: file.played_orders || null, setup: file.played_setup || null } : null;
   drawResults();

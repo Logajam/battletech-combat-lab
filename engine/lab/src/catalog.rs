@@ -156,8 +156,8 @@ fn signature(data: &Path) -> Value {
         }
     }
     // bump the list number whenever the engine's reading of a unit or its BV changes: the cache does not see code changes
-    // (list 8, 2026-11-20: the BV reads its own view of the unit file; list 10, 2026-12-09: equipment named once, by the engine's own name)
-    parts.push(format!("engine {} list 18 bv-megamek", env!("CARGO_PKG_VERSION")));
+    // (list 8, 2026-11-20: the BV reads its own view of the unit file; list 10, 2026-12-09: equipment named once, by the engine's own name; list 19, 2026-12-25: an old-layout file has its name)
+    parts.push(format!("engine {} list 19 bv-megamek", env!("CARGO_PKG_VERSION")));
     json!(parts)
 }
 
@@ -233,10 +233,12 @@ fn index_boards(data: &Path) -> Vec<Value> {
             .unwrap_or((0, 0))
     };
     let mut out = Vec::new();
+    let mut maps = Vec::new();     // each board's terrain (`terrain_of`), in the list's order
     for p in loose(data, "board") {
         if let Ok(t) = fs::read_to_string(&p) {
             let (w, h) = size(&t);
             let id = p.file_name().unwrap().to_string_lossy().to_string();
+            maps.push(terrain_of(&t));
             out.push(json!({"id": id, "name": id.trim_end_matches(".board").replace('_', " "), "width": w, "height": h, "source": "project"}));
         }
     }
@@ -244,9 +246,56 @@ fn index_boards(data: &Path) -> Vec<Value> {
         let (w, h) = size(&text);
         let file = name.rsplit('/').next().unwrap_or(&name).to_string();
         let source = name.rsplit_once('/').map_or("", |(d, _)| d).to_string();
+        maps.push(terrain_of(&text));
         out.push(json!({"id": format!("{}{}", MAP_PREFIX, name), "name": file.trim_end_matches(".board"), "width": w, "height": h, "source": source}));
     }
+    hide_repeats(&mut out, &maps);
     out
+}
+
+/// What a board file plays as: its size, and each hex's level and terrain. The theme (a look) is not part of it.
+fn terrain_of(text: &str) -> String {
+    let mut size = String::new();
+    let mut hexes = Vec::new();
+    for line in text.lines() {
+        let mut p = line.split_whitespace();
+        match p.next() {
+            Some("size") => size = p.collect::<Vec<_>>().join("x"),
+            Some("hex") => {
+                let (at, level) = (p.next().unwrap_or(""), p.next().unwrap_or(""));
+                let mut features: Vec<&str> = line.split('"').nth(1).unwrap_or("").split(';').filter(|f| !f.is_empty()).collect();
+                features.sort_unstable();
+                hexes.push(format!("{} {} {}", at, level, features.join(";")));
+            }
+            _ => {}
+        }
+    }
+    hexes.sort_unstable();
+    format!("{}|{}", size, hexes.join("|"))
+}
+
+/// The map picker does not offer every board (the owner, 2026-12-25: the "buildingsnobasement" set "can be removed"; the project folder's "they're
+/// duplicates"; "maps that are the same, they just have different names. Keep the shorter name"). Such a board is marked "hidden", not dropped: a saved
+/// run, a saved setup or a reference battle that names it still finds it. A project board with no copy in the map pack (the blank 50x50) stays.
+fn hide_repeats(out: &mut [Value], maps: &[String]) {
+    let set = |b: &Value| b["source"].as_str().unwrap_or("").to_string();
+    // the copy that is offered: not from the project folder if another has it, then the shortest name
+    let rank = |b: &Value| (set(b) == "project", b["name"].as_str().map_or(0, str::len), b["id"].as_str().unwrap_or("").to_string());
+    let mut keep: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for i in 0..out.len() {
+        if set(&out[i]) == "buildingsnobasement" {
+            continue;
+        }
+        let at = keep.entry(maps[i].as_str()).or_insert(i);
+        if rank(&out[i]) < rank(&out[*at]) {
+            *at = i;
+        }
+    }
+    for i in 0..out.len() {
+        if keep.get(maps[i].as_str()) != Some(&i) || set(&out[i]) == "buildingsnobasement" {
+            out[i]["hidden"] = json!(true);
+        }
+    }
 }
 
 pub use crate::describe::{describe_unit, equipment_list, unit_bins, unit_c3, unit_console, unit_eval, unit_start, unit_structure};

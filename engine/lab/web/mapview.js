@@ -293,9 +293,12 @@
     mv.hexAt = (x, y) => (is3d() ? tt.hexAt(x, y) : null);                    // the hex under a client point (tabletop only; the flat view's hexes are elements)
     mv.project = (label, dx, dy, up) => (is3d() ? tt.project(label, dx, dy, up) : null);
     mv.preset = (n) => { if (is3d()) tt.preset(n); };
+    // the free camera (no limits; only the player's hand moves it) and the orbit; under() = seen from below the ground, where a tap is no order (tabletop.js)
+    mv.free = (on) => is3d() && tt.free(on); mv.orbit = (on) => is3d() && tt.orbit(on); mv.under = () => is3d() && tt.under(); mv.onOrbit = (f) => { if (tt) tt.onOrbit(f); };
     mv.cycleTilt = () => { if (is3d()) tt.cycleTilt(); };
     mv.setting = (patch) => { if (tt) tt.set(patch); };
     mv.tabletop = () => tt;
+    window.addEventListener("unit-model", () => { if (is3d() && hooks.rescale) hooks.rescale(); });   // a unit's 3D model has come (unit_figs.js): its marks move from a token's height to a figure's
     // ---- the mode: "top" (the flat SVG view) or "3d" (the tabletop). Resolves to the mode in force: "top" when the 3D view could not start.
     const loadScript = (src) => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("could not load " + src)); document.head.appendChild(s); });
     mv.setMode = async (mode, settings) => {

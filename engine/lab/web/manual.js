@@ -34,7 +34,7 @@
         "<b>Results by map</b> and <b>by starting side</b> split the same battles, to show whether one map or side decides the result. <b>Strength left when it won</b> shows whether the wins were narrow or easy.",
         "<b>Copy summary</b> puts the teams, bots, map, result and seed in a few lines of text; <b>Export for a spreadsheet</b> saves one row a battle.",
         "<b>How sure is it?</b> Each win rate comes with its range: where it could plausibly lie, allowing for luck. More battles narrow it. \"Too close to call\" means the lead could be chance. The result also belongs to the bots named under <b>Played by</b>: another bot can turn it round.",
-        "<b>Find battles</b> filters by winner, whether the turn cap was reached, how many turns, and conditions on single units.",
+        "<b>Find battles</b> filters by winner, whether the turn cap was reached, how many turns, who won initiative on the opening turns, and conditions on single units. <b>Save listed battles</b> makes a run file of just those, and ticked battles can be replayed together on one board.",
         "Choose a battle in the list to watch it again in the Viewer, log and all; Back returns to the list.",
         "A run can be saved to a file and opened again (Menu, Files)."]) },
     { id: "play", title: "Playing and watching a battle", html:

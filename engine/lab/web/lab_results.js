@@ -63,6 +63,7 @@ async function runBatch() {
 function watchRun(id, ofSetup) {
   lab.run = id;
   lab.runSetup = ofSetup;
+  lab.runPicked = null;
   lab.filter = {};
   $("results-empty").hidden = true;
   $("results").hidden = false;
@@ -170,6 +171,7 @@ async function drawResults() {
   clearTimeout(lab.countAgain);
   if (counting) { const of = lab.run; lab.countAgain = setTimeout(() => { if (lab.run === of) drawResults(); }, 50); }
   $("filter-note").textContent = counting ? `Counting: ${res.counted.toLocaleString("en-US")} of ${res.stored.toLocaleString("en-US")} battles looked at so far...` : filtered ? `${res.matching} of ${all.battles} battles match: the statistics below are theirs.` : `${all.battles} battles.`;
+  if (lab.runPicked) $("filter-note").textContent += ` This file holds battles picked from ${lab.runPicked.of.toLocaleString("en-US")} (${lab.runPicked.said}).`;
   const n = Math.max(1, s.battles);
   const teams = Object.entries(s.teams);
   $("winbar").innerHTML = teams.map(([name, t]) => `<div style="width:${100 * t.wins / n}%;background:${colourOf(name)}" title="${esc(name)}: ${t.wins} wins (${winRateText(t.wins, s.battles)})"></div>`).join("")
@@ -202,6 +204,7 @@ async function drawResults() {
   if ($("unit-stats-box").open) loadUnitStats();
   const tree = $("battle-tree");
   tree.innerHTML = "";
+  MassReplay.count();
   fillRange(tree, 1, total, res);
 }
 
@@ -367,6 +370,12 @@ function bucketFor(count) {
   return b;
 }
 
+const INIT_SHOWN = 8;
+function initiativeMarks(won) {
+  if (!won) return "";
+  return `<span title="${esc(won.map((t, i) => `${i + 1}: ${t}`).join(", "))}">` + won.slice(0, INIT_SHOWN).map((t) => `<span style="color:${colourOf(t)}">&#9632;</span>`).join("") + (won.length > INIT_SHOWN ? "&hellip;" : "") + "</span>";
+}
+
 async function fillRange(box, from, to, res) {
   const bucket = bucketFor(to - from + 1);
   res = res || await api("results", { run: lab.run, filter: lab.filter, from, to, bucket });
@@ -374,9 +383,10 @@ async function fillRange(box, from, to, res) {
     if (!res.battles.length) { box.innerHTML = `<div class="note leaf">No battles here${Object.keys(lab.filter).length ? " match" : " yet"}.</div>`; return; }
     const table = document.createElement("table");
     table.className = "leaves";
-    table.innerHTML = `<thead><tr><th class="num">#</th><th>Seed</th><th>Winner</th><th class="num">Turns</th><th class="num">Seconds</th><th>Map</th><th>Zones</th></tr></thead><tbody>` +
-      res.battles.map((b) => `<tr data-sim="${b.sim}"><td class="num">${b.sim}</td><td>${b.seed}</td><td><span style="color:${colourOf(b.winner)}">&#9632;</span> ${esc(b.winner)}${b.capped ? " (turn cap)" : ""}</td><td class="num">${b.turns}</td><td class="num">${b.seconds.toFixed(2)}</td><td>${esc(String(b.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${b.zones ? esc(Object.entries(b.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td></tr>`).join("") + "</tbody>";
+    table.innerHTML = `<thead><tr><th></th><th class="num">#</th><th>Seed</th><th>Winner</th><th class="num">Turns</th><th title="The team that won initiative on each of the first turns, turn 1 at the left">Initiative</th><th class="num">Seconds</th><th>Map</th><th>Zones</th></tr></thead><tbody>` +
+      res.battles.map((b) => `<tr data-sim="${b.sim}">${MassReplay.cell(b.sim)}<td class="num">${b.sim}</td><td>${b.seed}</td><td><span style="color:${colourOf(b.winner)}">&#9632;</span> ${esc(b.winner)}${b.capped ? " (turn cap)" : ""}</td><td class="num">${b.turns}</td><td>${initiativeMarks(b.initiative)}</td><td class="num">${b.seconds.toFixed(2)}</td><td>${esc(String(b.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${b.zones ? esc(Object.entries(b.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td></tr>`).join("") + "</tbody>";
     table.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => openReplay({ run: lab.run, sim: +tr.dataset.sim })));
+    MassReplay.wire(table);
     box.appendChild(table);
     return;
   }
@@ -405,6 +415,11 @@ function drawFilterForm(res) {
   const keepW = w.value;
   w.innerHTML = `<option value="">Any</option>` + teams.map((t) => `<option>${esc(t)}</option>`).join("") + `<option>Draw</option>`;
   w.value = keepW;
+  const who = $("f-init"), keepI = who.value;
+  who.innerHTML = `<option value="">Any</option>` + teams.map((t) => `<option value="team:${esc(t)}">${esc(t)} wins it</option>`).join("") + `<option value="like">The same as one battle's</option>`;
+  who.value = keepI;
+  if (!who.value) who.value = "";
+  $("f-init-like-label").hidden = who.value !== "like";
   if (res && res.units) lab.unitLabels = res.units;
 }
 
@@ -429,12 +444,50 @@ function readFilter() {
   if ($("f-capped").value) f.capped = $("f-capped").value === "yes";
   if ($("f-tmin").value !== "") f.min_turns = +$("f-tmin").value;
   if ($("f-tmax").value !== "") f.max_turns = +$("f-tmax").value;
+  if (lab.initOrder && $("f-init").value) f.initiative = lab.initOrder;
   const units = [...document.querySelectorAll("#f-units .cond")].map((r) => {
     const cause = r.querySelector(".c-cause").value, state = r.querySelector(".c-state").value;
     return r.dataset.exact !== undefined && r.dataset.exact === cause && state === "destroyed" ? { unit: r.querySelector(".c-unit").value, state, cause_is: cause } : { unit: r.querySelector(".c-unit").value, state, cause };
   });
   if (units.length) f.units = units;
   return f;
+}
+
+// THE INITIATIVE CONDITION: who must have won it on each of the first N turns, as a list of team names (runs.rs `matches`). "The same as one battle's"
+// reads that battle's own list. Worked out before the filter is read; "" or an error in words.
+async function readInitiative() {
+  lab.initOrder = null;
+  const who = $("f-init").value, n = Math.max(1, Math.floor(+$("f-init-turns").value || 1));
+  if (!who) return "";
+  if (who !== "like") { lab.initOrder = new Array(n).fill(who.slice(5)); return ""; }
+  const sim = Math.floor(+$("f-init-like").value);
+  if (!(sim >= 1)) return "Initiative: which battle number?";
+  const res = await api("results", { run: lab.run, filter: {}, from: sim, to: sim });
+  const won = ((res.battles || [])[0] || {}).initiative;
+  if (!won) return `Battle ${sim} has no initiative recorded`;
+  if (won.length < n) return `Battle ${sim} lasted only ${won.length} turns`;
+  lab.initOrder = won.slice(0, n);
+  return "";
+}
+// the conditions in words, for a file of listed battles
+function filterWords(f) {
+  const out = [];
+  if (f.initiative) out.push(`initiative on turns 1 to ${f.initiative.length}: ${f.initiative.join(", ")}`);
+  if (f.winner) out.push(`winner: ${f.winner}`);
+  if (f.capped !== undefined) out.push(f.capped ? "reached the turn cap" : "did not reach the turn cap");
+  if (f.min_turns !== undefined) out.push(`at least ${f.min_turns} turns`);
+  if (f.max_turns !== undefined) out.push(`at most ${f.max_turns} turns`);
+  for (const c of f.units || []) out.push(`${(lab.unitLabels || {})[c.unit] || c.unit} ${c.state || "either way"}${c.cause_is || c.cause ? ` (${c.cause_is || c.cause})` : ""}`);
+  return out.join("; ");
+}
+async function saveListed() {
+  const file = await api("save_run", { run: lab.run, filter: lab.filter });
+  if (file.error) { setStatus(file.error); return; }
+  if (!file.stored) { setStatus("No battle is listed: nothing to save"); return; }
+  // what these battles were picked from and by, carried along when a picked file is picked from again
+  const was = lab.runPicked, said = [was && was.said, filterWords(lab.filter)].filter(Boolean).join("; ");
+  if (said) file.picked = { of: was ? was.of : file.of, said };
+  saveRunFile(file);
 }
 
 // ---------------------------------------------------------------- REPLAY page
@@ -490,6 +543,7 @@ function demoMatches(l, f) {
   if (f.capped !== undefined && l.capped !== f.capped) return false;
   if (f.min_turns !== undefined && l.turns < f.min_turns) return false;
   if (f.max_turns !== undefined && l.turns > f.max_turns) return false;
+  if (f.initiative && !f.initiative.every((t, i) => (l.initiative || [])[i] === t)) return false;
   return (f.units || []).every((c) => {
     const u = l.units[c.unit] || {};
     if (c.state === "destroyed" && !u.destroyed) return false;
