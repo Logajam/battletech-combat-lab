@@ -11,6 +11,18 @@ The owner, on the mass replay: "Its also using sprites instead of models."
 - A unit with a 3D model stands as its figure on a thin base (`lab_mass.js` `modelShape`: the model's pieces at rest, joined, one instanced mesh a unit, so hundreds stay quick). The figures glide and turn; their legs do not walk. Vehicles and 'Mechs without a model, and the desktop Lab, keep the pictures.
 - Tried in headless Chromium, browser build, 4 battles, no page errors. Not tried: speed with 100 battles of 25 units on a real graphics chip.
 
+## CR-MANUAL-VOICE (2026-12-25) REVIEW PENDING (higher-level model)
+The owner sent an edited draft of the manual: "I have edited the first few manual entries."
+- Overview, Units, Map and Options are his text (small typos and capitals fixed); Results takes his heading and keeps the current list, which is newer than the draft's.
+- The sound line says it is off until turned on.
+
+## CR-MENU-CLEANUP (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "Menu clean up", '"Add Button to homescreen" Lets tell them what it does', the weapons-in-the-fire-phase option goes in the options window only, "Attack lines does not need 'the latest turn'", "Sound Default off. Volume 50%".
+- "Add to home screen" says under it, and in its pop-up, what it does.
+- The play Menu no longer has the "Weapons in the fire phase" section; the setting is in the options window (long press Menu), as before.
+- The Menu item reads "Attack lines".
+- Sound is off until turned on; volume starts at 50% (unchanged). A device where the Sound switch was already used keeps its choice.
+
 ## CR-CURTAIN-FIRE (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "random artillery board wipe doesn't work. Lets have it go from team 1's starting side to team 2's starting side using curtain fire ... Buildings should stay dead in the battle over phase ... the explosions don't seem to be tied to the map ... turn off the cut to a zoomed out view". And on the mass replay: "I think its replaying them 1 at a time in the browser."
 - **Curtain fire** (`boardart.js` `barrage`, `sides`): the strikes cross the map from the first team's starting side to the second's (west to east where unknown). Live games and the mass replay.

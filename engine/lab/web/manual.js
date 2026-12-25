@@ -9,27 +9,33 @@
   const root = document.getElementById("manual"); if (!root) return;
   const P = (s) => `<p>${s}</p>`, UL = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   const SECTIONS = [
-    { id: "overview", title: "Overview", open: true, html: P("BattleROM plays BattleTech battles on a hex board under the Core Rulebook, in the browser. Its motto is <b>Research. Observe. Meddle.</b>")
-      + UL(["<b>Research:</b> set up two or more teams, press Run, and let the computer players fight the same setup many times; the Results tab summarises how it went.",
-        "<b>Observe:</b> watch a battle between computer players, one action at a time, on the tabletop.",
-        "<b>Meddle:</b> take a team yourself (set its player to Human) and play against a computer player or another person online."])
-      + P("Tabs, left to right: <b>Manual</b> (this page), <b>Units</b> (teams and units; the page opens here), <b>Map</b>, <b>Options</b>, <b>Results</b>. Tap a heading below to open it.") },
-    { id: "units", title: "Units tab: teams, units and starting a battle", html:
-      UL(["<b>Teams:</b> the strip at the top shows one team at a time; the arrows step between teams, and more teams can be added.",
-        "<b>Player of a team:</b> each team has a player: Gladiator, Princess, Hydra, Caspar, BTTT, Duke (computer players, see Bots), or Human.",
-        "<b>Unit Browser:</b> search by name, and filter by source library and weight class. Select units and use Add to put them in a team, or load a unit from a file. Advanced search narrows by more fields, and can show only units the engine can load.",
-        "<b>Windows:</b> panels can be dragged out by their title bar into floating windows, resized at the corner, and put back by double-clicking the title.",
-        "<b>The big button at the bottom:</b> press and <b>hold</b> it to start. It reads <i>Run N</i> for a batch of computer-only battles, <i>Watch</i> for one battle you only watch, and <i>Play</i> when a team is Human. The Runs box beside it sets N (a game with a person in it is one battle). Estimate plays a few test battles to guess the run time.",
-        "<b>Host / Join:</b> play a network game (see Online play)."]) },
-    { id: "map", title: "Map tab: boards and starting zones", html:
-      UL(["<b>Boards stitched together</b> (the grid starts at one board; choose across and down, then place boards in the grid; <b>Save this grid as a map</b> keeps it at the head of the board list), or a <b>map list</b> the battles cycle through (in order or shuffled; a saved map can be one of its maps). Random map fills every place with boards of one size.",
-        "Click a board to preview it; double-click to choose it. Colours in the preview show height.",
-        "<b>Starting zones:</b> Core Rulebook (walk on from each team's side), switch sides each battle, fixed zones, rotate through zones, or a random zone each battle. 'Keep teams opposite' is for two teams only."]) },
-    { id: "options", title: "Options tab: rules switches, bot features, run settings", html:
-      UL(["<b>Game setup</b> holds the rule choices and the Run settings; <b>Bot features</b> holds the tuning switches of each computer player. A search box looks through all of it, and 'Reset all options to defaults' puts everything back.",
-        "<b>Run:</b> CPU threads (0 chooses automatically and leaves room for other programs; Full power uses every core and makes the rest of the computer slow until the run is done), random seed (empty = a new one each run; the same seed repeats a run), and the turn cap (a battle that reaches it is a draw).",
-        "A rule with only one working value is shown greyed out."]) },
-    { id: "results", title: "Results tab: what happened", html:
+    // the first five sections are the owner's own words (his draft of 2026-12-25): change them only as he says
+    { id: "overview", title: "Overview", open: true, html: P("BattleROM is a deterministic Monte Carlo mech damage simulator that has gotten wildly out of hand. With it you can:")
+      + UL(["Play against the bots.", "Watch the bots play each other.", "Run a few hundred battles and turn them into statistics.",
+        "Play against someone who is inconveniently far away. (Like the moon.)", "Use your own custom mechs.", "Time Travel."])
+      + P("<b>Research.</b> You have questions? We make up answers! Which mech is better? How often does that ammo explode? Are maps biased? Is that really enough Urbanmechs? Find out!")
+      + P("<b>Observe.</b> Read reports! Watch battles! Sometimes participate in battles!")
+      + P("<b>Meddle.</b> Did you lose the battle? Think you know where you went wrong? Why not go fix it?")
+      + P("But on Tuesday&hellip;") + "<ol><li>Add units.</li><li>Pick a map.</li><li>Hold Start.</li><li>See what happens.</li></ol>" },
+    { id: "units", title: "Units: Setting up for Mayhem", html:
+      P("<b>Teams:</b> you can have more than 2.")
+      + P("<b>Team windows:</b> pick a color, pick a name, pick a commander, and pick some mechs.")
+      + P("<b>Add unit:</b> go find the units you want to use. Search by name, filter the list, add a custom unit you made with MegaMek. Basic stuff really. MekBay does it better. It&rsquo;d be cool if you could look up your premade forces and custom units from MekBay. Oh wait, you can.")
+      + P("<b>The Commit Button:</b> hold the Commit Button to begin. The button tells you what it&rsquo;s about to do.")
+      + UL(["<b>Run N:</b> run N simulations between bots.", "<b>Watch:</b> watch one battle between bots.",
+        "<b>Play:</b> you have chosen to second guess the bots and take control yourself. Probably a good idea really.",
+        "<b>Ready:</b> now there&rsquo;s two of you&hellip;"])
+      + P("<b>Estimate:</b> runs a few quick battles to estimate how long the real run will take. (This was added for a reason&hellip;)")
+      + P("<b>Host / Join:</b> because sometimes you just need to lay the smackdown on someone out of reach.") },
+    { id: "map", title: "Maps: On Death Ground, Fight.", html:
+      P("This tab is mostly for people doing science rather than playing. Mostly. You still have to pick a map. Choose your map, or a pile of maps if you&rsquo;re running simulations.")
+      + P("<b>Starting zones:</b> most of the time, leave this on <b>Walk on</b>. It does exactly what the rulebook says. The other options exist for science.")
+      + UL(["<b>Switch sides:</b> removes map bias.", "<b>Fixed zones:</b> measures map bias.",
+        "<b>Rotate:</b> cycles through deployments, like West vs East, then North vs South.", "<b>Random:</b> because sometimes chaos is a control group."])
+      + P("There&rsquo;s also a map preview. Yay.") },
+    { id: "options", title: "Options tab: We have Rules for that.", html:
+      P("There are like no surprises here. Everything should be labeled as to what it does. I&rsquo;m going to go on break until somebody asks for another checkbox. Maybe come back later when more options are available.") },
+    { id: "results", title: "Results tab: Or why the calculator is crying&hellip;", html:
       UL(["After a run it shows the summary of the battles, and statistics for every unit (how they died, what was left, kills, each weapon).",
         "<b>Results by map</b> and <b>by starting side</b> split the same battles, to show whether one map or side decides the result. <b>Strength left when it won</b> shows whether the wins were narrow or easy.",
         "<b>Copy summary</b> puts the teams, bots, map, result and seed in a few lines of text; <b>Export for a spreadsheet</b> saves one row a battle.",
@@ -61,8 +67,8 @@
     { id: "view", title: "The map: 3D tabletop, flat view, looks and overlays", html:
       UL(["<b>Menu, View</b> (play page): switch between the tabletop (3D) and the flat top-down map, and turn on colour-blind mode, range rings for the selected weapon, the line-of-sight shade, hex numbers, attack lines of the latest turn, field effects (ECM, probes, network waves) and help notes on the panels.",
         "<b>Menu, Look:</b> the play page offers several colour looks (SL-HIS dark and light, Windows 95, Modern).",
-        "<b>Menu, Sound:</b> sound on or off and its volume; the game remembers the choice on this device. Movement, clicks and explosions have sounds; most are placeholders.",
-        "<b>Menu, Weapons in the fire phase:</b> the weapons are shown in a ring around the target or as a list."]) },
+        "<b>Menu, Sound:</b> sound is off until you turn it on, and the volume starts at 50%. The game remembers your choice on this device.",
+        "<b>Game options (long press Menu), Weapons in the fire phase:</b> the weapons are shown in a ring around the target or as a list."]) },
     { id: "online", title: "Online play and watching", html:
       UL(["<b>Host / Join</b> on the Units tab: one player hosts and shares a short room code, the other joins with it. Both see the same Units tab and each fills in their own team. Both press Ready (hold) to start.",
         "<b>Watching:</b> others can join a room as watchers and follow the battle live; one who joins late is brought up to date.",

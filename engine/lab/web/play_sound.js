@@ -28,7 +28,7 @@ const SND_DIR = "sounds/";
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
-  on: pref("snd", "1") === "1",               // the Menu's Sound switch (saved on this device)
+  on: pref("snd", "0") === "1",               // the Menu's Sound switch (saved on this device); OFF until turned on (the owner, 2026-12-25: "Sound Default off. Volume 50%")
   // percent, saved. The key is "sndv2" since 2026-12-21 (the owner: at 100 % in the game and 66 % on his computer the sound was loud enough; the old default, 25 %, played at
   // 6 % of full level because the level was squared; "Might start it off at 50%. Gives room for people to go louder or quieter."): a page that only ever had the old default
   // starts at 50, which plays at the level he found loud enough (sndLevel); a level chosen under the new key stays

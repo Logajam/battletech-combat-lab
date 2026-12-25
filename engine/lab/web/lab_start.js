@@ -50,7 +50,7 @@ function lastUpdated(v) {
         : chrome ? "Open Chrome's menu and pick <b>Cast, save, and share &gt; Install page as app</b>."
         : "Open your browser's menu and look for <b>Install</b> or <b>Add to Home screen</b>. If it has neither, this browser can't install BattleROM; Chrome and Edge can.";
       const d = openDialog("Add to home screen", "install");
-      d.querySelector(".dialog-body").innerHTML = `<p>${how}</p>`;
+      d.querySelector(".dialog-body").innerHTML = `<p>This puts a BattleROM icon on your device that opens it full screen, like an app.</p><p>${how}</p>`;
     });
   });
 })();
