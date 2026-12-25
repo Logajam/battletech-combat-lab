@@ -217,6 +217,8 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ### 2c. Engine rules (to build)
 
+- **Bridges, fuel tanks and elevators** (the owner, 2026-12-25: "Add a note to fix it some day"). Boards that have them are left out of the website and the download (`tools/board_filter.py`); building them brings those maps back.
+
 - P41. CORE CERTIFICATION GAPS (2026-12-22). The seven a player would notice are fixed (CR-CORE-SEVEN, the owner: "Fix all seven"). WAITING on the owner's
   word: the rarer gaps and the two rules calls under "What does not match the book" at the top of `INTEGRATION__CORE_CERTIFICATION.md` (data:
   `rules_cert/gaps.json`), each with cause, how often it is met and the size of the fix. Found while fixing: after a mine stops a move, the new plan may

@@ -18,6 +18,8 @@ What it does:
      4 + 4 bytes little-endian, as the desktop's unit pack), catalog.json (the lists), the pages and the module.
 """
 import argparse, gzip, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from board_filter import nonfunctional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # lines of a unit file that are only fluff: no engine code reads them (checked by tests/check_web_lab.py)
@@ -36,13 +38,6 @@ def ask(port, name, body=None):
 
 # terrain the engine reads but cannot play yet, and every terrain name it reads (engine/core/src/terrain_rules.rs
 # UNSUPPORTED_FEATURES, board_parser.rs KNOWN_FEATURE_NAMES: keep these in step with them)
-UNSUPPORTED_TERRAIN = {"bridge", "bridge_cf", "bridge_elev", "fuel_tank", "fuel_tank_cf", "fuel_tank_elev", "fuel_tank_magn", "elevator"}
-KNOWN_TERRAIN = {"woods", "jungle", "rough", "rubble", "sand", "mud", "swamp", "water", "road", "pavement", "building",
-                 "bldg_elev", "bldg_cf", "bldg_class", "bldg_armor", "bldg_basement_type", "bridge", "bridge_cf", "bridge_elev",
-                 "fuel_tank", "fuel_tank_cf", "fuel_tank_elev", "fuel_tank_magn", "magma", "hazardous_liquid", "fortified",
-                 "impassable", "elevator", "planted_fields", "arms", "legs", "ground_fluff", "foliage_elev", "fluff",
-                 "bldg_fluff", "road_fluff"}
-EXTRA_BOARDS = {"BigBlank.board"}          # kept whatever its size (the owner, 2026-11-17: "Add the 50x50 blank map")
 
 
 def main():
@@ -116,47 +111,17 @@ def main():
             return maps.read(i[len("maps/"):]).decode("utf-8", "replace")
         return open(os.path.join(data, i), encoding="utf-8", errors="replace").read()
 
-    # the website carries only units whose equipment the engine models (the owner, 2026-11-15: "any units with unmodeled equipment should
-    # be removed from the website version"; the desktop Lab keeps them all). The engine says so itself, in the `warnings` it
-    # gives each unit (engine/lab/src/describe.rs): an equipment item it does not know, an armor or structure type it does not
-    # model (industrial, commercial, primitive...), or equipment whose special rules are only partly modelled.
-    UNMODELED = ("unrecognized component", "unrecognized global armor type", "unrecognized armor type", "unrecognized structure type",
-                 "equipment with special rules not yet fully modeled", "no effect in play yet")
-    unmodeled = [u for u in units if u.get("ok") and any(k in w for w in u.get("warnings", []) for k in UNMODELED)]
+    # THE WEBSITE AND THE DOWNLOAD CARRY THE SAME UNITS AND BOARDS (the owner, 2026-12-25: "Unlock the phone's list."; "I'd keep the broken maps out
+    # of both"): online play between the two asks for equal lists. Every unit is in (those with equipment the engine does not model fight without
+    # it), and every board size; boards with terrain the engine does not play stay out (tools/board_filter.py, which the download uses too).
     # NOT ON THE PUBLIC LIST (the owner, 2026-12-25: "Need to remove the asymptote from the public list."): project files the desktop Lab and the tests keep
     NOT_ON_SITE = {"Asymptote II iJ Mpulse.mtf"}
     assert NOT_ON_SITE <= {u["id"] for u in units}, "a unit named in NOT_ON_SITE is gone or renamed"
-    skip = {u["id"] for u in unmodeled} | NOT_ON_SITE
-    playable = [u for u in units if u.get("ok") and u["id"] not in skip]
+    skip = NOT_ON_SITE
+    playable = [u for u in units if u["id"] not in skip]
     kept_units, kept_others = [u for u in playable if not u.get("kind")], [u for u in playable if u.get("kind")]
-    print(f"left out for unmodeled equipment: {len(unmodeled)} units ({sum(1 for u in unmodeled if u.get('kind'))} of them not 'Mechs)")
-    # boards: the standard 16x17 sheet (the owner, 2026-11-14), plus the 50x50 blank map (BigBlank, the owner 2026-11-17); and none
-    # with terrain the engine does not play yet (the owner, 2026-11-17: "Maps that have non functional bits (Bridges, elevators)
-    # should be excluded from the web version"): bridges, fuel tanks, elevators (engine/core/src/terrain_rules.rs
-    # UNSUPPORTED_FEATURES), or any terrain name the board reader does not know (board_parser.rs KNOWN_FEATURE_NAMES).
-    def nonfunctional(text):
-        found = set()
-        for line in text.splitlines():
-            parts = line.split('"')
-            if not line.startswith("hex ") or len(parts) < 2:
-                continue
-            for item in parts[1].split(";"):
-                name = item.split(":", 1)[0].strip().lower()
-                if name and (name in UNSUPPORTED_TERRAIN or name not in KNOWN_TERRAIN):
-                    found.add(name)
-        return found
-    sized = [b for b in boards if (b["width"], b["height"]) == (16, 17) or b["id"] in EXTRA_BOARDS]
-    dropped = {}
-    kept_boards = []
-    for b in sized:
-        bad = nonfunctional(board_text(b["id"]))
-        if bad:
-            for n in bad:
-                dropped[n] = dropped.get(n, 0) + 1
-        else:
-            kept_boards.append(b)
-    print(f"boards left out for terrain the engine does not play: {len(sized) - len(kept_boards)} ({', '.join(f'{k} {v}' for k, v in sorted(dropped.items()))})")
-    print(f"units {len(kept_units)} of {len(units)} (the rest the engine cannot play, or carry equipment it does not model); boards {len(kept_boards)} of {len(boards)} (16x17 and BigBlank only)")
+    kept_boards = [b for b in boards if not nonfunctional(board_text(b["id"]))]          # broken maps stay out of both (tools/board_filter.py)
+    print(f"units {len(kept_units) + len(kept_others)} of {len(units)}; boards {len(kept_boards)}")
     files, raw, stripped = [], 0, 0
     for u in kept_units:
         t = unit_text(u["id"])

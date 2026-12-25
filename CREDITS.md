@@ -2,7 +2,7 @@
 
 ## This project
 
-**BattleTech Monte Carlo simulator and Combat Lab.** Copyright (C) 2026 Thunder.
+**BattleTech Monte Carlo simulator (BattleROM).** Copyright (C) 2026 Thunder.
 
 - **The owner**: the project, its design and direction, the BattleTech rules calls, testing.
 - **Claude** (an AI model made by Anthropic): the implementation, written with the owner (the co-author lines in the
@@ -28,7 +28,7 @@ the BattleTech community. This project would not exist without their work.
   MegaMek Data, (C) 2025 by The MegaMek Team, licensed under **Creative Commons Attribution-NonCommercial-ShareAlike
   4.0 International** (CC BY-NC-SA 4.0): [`licenses/CC-BY-NC-SA-4.0.txt`](licenses/CC-BY-NC-SA-4.0.txt), or
   <https://creativecommons.org/licenses/by-nc-sa/4.0/>. They are used unchanged, each with its own notice header. They
-  may not be used for commercial purposes; because the Combat Lab download includes them, the download is
+  may not be used for commercial purposes; because the BattleROM download includes them, the download is
   non-commercial too.
 - **Equipment tables.** `mechsim/equipment.json` and `mechsim/equipment_bv.json` (weapon and equipment stats, Battle
   Values) were built from MegaMek's equipment data and source code; so was `mechsim/infantry.json` (infantry weapons, armor kits,
@@ -40,7 +40,7 @@ the BattleTech community. This project would not exist without their work.
   (CC BY-NC-SA 4.0, non-commercial); the file carries MegaMek's notice in its `_license` field.
 - **Unit images (sprites)** (2026-11-25): MegaMek's top-down unit images (35 of them, from `reference_art/megamek_sprites/`) are packed
   unchanged into `engine/lab/web/mechsprites.js` (`tools/make_mechsprites.py`) and shown as the picture on each unit's base in the 3D
-  tabletop view; they ship with the Combat Lab pages. They are (C) the MegaMek Team and the unit image artists, CC BY-NC-SA 4.0 (the owner,
+  tabletop view; they ship with the BattleROM pages. They are (C) the MegaMek Team and the unit image artists, CC BY-NC-SA 4.0 (the owner,
   2026-11-25: "licensed as allowed to be used for non commercial purposes, which is us"): non-commercial only, ShareAlike. The file keeps
   that notice in its header. Never relicense them; any download or copy carrying the file carries this credit. Own generic pictures for
   units without one are planned (the owner, 2026-11-25) and will replace the plain fallback figure.
@@ -110,6 +110,6 @@ is viewed (SIL Open Font License); they are not part of the download.
 with its own licence notice in the file's first lines. It draws the 3D tabletop view of the map (`tabletop.js`) and is downloaded by the
 play page only when that view is asked for. It is JavaScript the page loads, not a Rust library, so it is not in `THIRD_PARTY_LICENSES.txt`.
 
-**MekBay** (GPL-3.0-or-later, the MegaMek Team, <https://github.com/MegaMek/mekbay>) and **Mordel.Net** (<https://www.mordel.net>, whose owner published a REST API for other programs): the Combat Lab page can load a player's own custom units from them (`engine/lab/web/custom_units.js`). Mordel's is its documented API. For MekBay, its author blessed the idea but could not help, so the connection (its WebSocket messages, how a design is packed and checked) was worked out by reading MekBay's public source (branch `next`); no MekBay code is copied. The player's own key or user id is typed into the page, kept in that browser only and sent only to that site. Not affiliated with either project.
+**MekBay** (GPL-3.0-or-later, the MegaMek Team, <https://github.com/MegaMek/mekbay>) and **Mordel.Net** (<https://www.mordel.net>, whose owner published a REST API for other programs): the BattleROM page can load a player's own custom units from them (`engine/lab/web/custom_units.js`). Mordel's is its documented API. For MekBay, its author blessed the idea but could not help, so the connection (its WebSocket messages, how a design is packed and checked) was worked out by reading MekBay's public source (branch `next`); no MekBay code is copied. The player's own key or user id is typed into the page, kept in that browser only and sent only to that site. Not affiliated with either project.
 
 `engine/lab/web/mekbay_units.json` (made by `tools/make_mekbay_units.py`) copies only facts from MekBay's public unit catalog (MegaMek's unit data, <https://next.mekbay.com/online-assets/generated/>): each unit's catalog UUID and name, and a 'Mech's weight, so a MekBay force can be read. No unit file is copied.

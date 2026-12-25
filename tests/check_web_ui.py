@@ -188,12 +188,13 @@ const { chromium } = require('playwright');
     const drawn = await p.evaluate(() => { const c = document.getElementById("map-preview"); if (!c || !c.width) return 0;
       const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] + "," + d[i + 1] + "," + d[i + 2]); return seen.size; });
     check("the map preview is drawn", drawn > 3, `${drawn} colours sampled`);
-    // the web build's boards: 16x17 and the 50x50 blank, none with bridges / fuel tanks / elevators (the owner, 2026-11-17)
+    // the website carries the desktop program's lists, or the two cannot play each other online (the owner, 2026-12-25: "Unlock the phone's list.")
     const boards = await p.evaluate(async () => (await LAB_WASM.api("list_boards", {})).boards);
-    check("the 50x50 blank map is on the website", boards.some((b) => b.width === 50 && b.height === 50), boards.length + " boards");
+    const units = await p.evaluate(async () => (await LAB_WASM.api("list_units", {})).units.map((u) => u.id));
     const texts = await p.evaluate(async (ids) => { const out = []; for (const id of ids) out.push((await LAB_WASM.api("board", { id })).text || ""); return out; }, boards.map((b) => b.id));
     const broken = boards.filter((b, i) => /[";](bridge|elevator|fuel_tank)[a-z_]*:/.test(texts[i])).map((b) => b.name);
-    check("no website board has bridges, fuel tanks or elevators", !broken.length, broken.slice(0, 5).join(", "));
+    check("no website board has bridges, fuel tanks or elevators (the download's rule too)", !broken.length, broken.slice(0, 5).join(", "));
+    check("the website has every working board, and every unit but the Asymptote", boards.length > 250 && units.length > 4000 && !units.some((i) => /Asymptote/.test(i)), boards.length + " boards, " + units.length + " units");
     // one click previews, a double-click chooses
     await p.click("#map-stitch");
     const chosenBefore = await p.evaluate(() => lab.map.cells[lab.map.cell]);

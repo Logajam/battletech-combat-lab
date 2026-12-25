@@ -167,7 +167,7 @@ fn main() {
         None => (8765..8865).find_map(|p| TcpListener::bind(("127.0.0.1", p)).ok()).expect("combatlab: no free port"),
     };
     let url = format!("http://127.0.0.1:{}/", listener.local_addr().unwrap().port());
-    println!("Combat Lab is running at {}  (close this window to stop it)", url);
+    println!("BattleROM is running at {}  (close this window to stop it)", url);
     if !args.iter().any(|a| a == "--no-browser") {
         open_browser(&url);
     }
@@ -443,7 +443,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         "load_run" => {
             let f = &req["file"];
             if f["battlerom_run"] != 1 && f["combatlab_run"] != 1 {
-                return Err("this is not a Combat Lab run file".into());
+                return Err("this is not a BattleROM run file".into());
             }
             for (id, text) in f["unit_files"].as_object().into_iter().flatten() {
                 let target = lab.catalog.data.join(id);

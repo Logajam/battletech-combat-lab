@@ -253,6 +253,9 @@ GitHub logistics.
   `CREDITS.md` (MegaMek's data is CC BY-NC-SA 4.0: keep each file's header); never put rulebook text in the repo; after a
   change of Rust libraries run `python tools/third_party_licenses.py`. A download for anyone but the owner needs its source
   with it (PROJECT_MAP E5).
+- **battlerom.com is released from BattleROM** (the owner, 2026-12-25): `python tools/publish_battlerom.py --push`, only when he asks for a release
+  (less often than the other publishes). It commits the program, without research records or names, to `github.com/BattleROM/BattleROM` and replaces
+  the site there. `publish_web_lab.py` now only updates Combat Lab's own copy of the site, without the domain.
 - **Public copy** (the owner, 2026-11-13): work happens HERE (private). `github.com/Logajam/battletech-combat-lab` is the
   public face, updated only with `python tools/publish_public.py --push` (it strips `rules/` and personal emails from all
   history and checks before pushing); never push to it by hand. Its history was rewritten on 2026-12-23 to take the art out: a clone or

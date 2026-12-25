@@ -358,11 +358,9 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(m.units.length === 3 && m.units[0].g === 2 && m.units[0].p === 3 && m.units[1].suits === 3 && m.units[1].g === 4 && m.units[2].name === 'Atlas AS7-D' && m.units[2].g === 5, 'a share link that holds its units: ' + JSON.stringify(m.units));
   m = await paste('https://example.com/?units=' + tank); check(!m.units.length && /not a MekBay force link/.test(m.notes), 'another site\'s address is refused in words');
   check(/Linked: 3 custom units/.test(await p.textContent('#mb-status')), 'with Combined Arms on the account\'s own .blk design is in the list: ' + await p.textContent('#mb-status'));
-  // a unit this page's list leaves out (equipment the engine does not have; build_web_lab.py) is named, with the reason
+  // the website's list is the desktop program's (the owner, 2026-12-25: "Unlock the phone's list."): no unit of the table is left out
   const lost = await p.evaluate((o) => o.filter((x) => !lab.byId.has(x[1])), T.others);
-  check(lost.length > 0 && lost.length < T.others.length / 8, lost.length + ' of the ' + T.others.length + ' other units in the table are not in this page\'s list');
-  m = await paste('https://mekbay.com/?gs=cbt&units=' + lost[0][0]);
-  check(!m.units.length && /part of its equipment is not built here yet/.test(m.notes), 'such a unit is named with the reason: ' + m.notes);
+  check(!lost.length, 'every one of the ' + T.others.length + ' other units in the table is in this page\'s list: missing ' + lost.length);
   // ---- 6c. EVERY old name finds the unit that stands for it, as typed in full
   const noHit = await p.evaluate((rows) => rows.filter(([, to, name]) => { const u = lab.byId.get(to); return u && nameHit(u, nameWords(name)) === null; }).map((r) => r[2]), twins);
   check(!noHit.length && twins.length > 1800, 'all ' + twins.length + ' old names find the unit that stands for them' + (noHit.length ? ': NOT ' + noHit.length + ' ' + noHit.slice(0, 8).join('; ') : ''));

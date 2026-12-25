@@ -68,12 +68,12 @@ async function start() {
     lab.info = await api("info");
   } catch (e) {
     $("banner").hidden = false;
-    $("banner").textContent = "BattleROM's program is not running: start CombatLab, then reload this page.";
+    $("banner").textContent = "BattleROM's program is not running: start BattleROM, then reload this page.";
     return;
   }
   if (lab.info.missing_data) {
     $("banner").hidden = false;
-    $("banner").innerHTML = `<b>No units or boards found.</b> BattleROM comes in two parts: unzip the data part into the same folder as CombatLab.exe (the folder <code>data</code> must sit beside it), then close the black window and start CombatLab again.`;
+    $("banner").innerHTML = `<b>No units or boards found.</b> BattleROM comes in two parts: unzip the data part into the same folder as BattleROM.exe (the folder <code>data</code> must sit beside it), then close the black window and start CombatLab again.`;
   }
   if (DEMO) {
     $("mode").textContent = "DEMO";

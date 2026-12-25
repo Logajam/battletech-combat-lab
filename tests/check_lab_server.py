@@ -61,7 +61,7 @@ def main(argv):
                             env=dict(os.environ, BTSIM_ROOT=REPO_ROOT))
     failures = []
     try:
-        line = proc.stdout.readline()          # "Combat Lab is running at ..." once it listens
+        line = proc.stdout.readline()          # "BattleROM is running at ..." once it listens
         if "running" not in line:
             raise SystemExit("combatlab did not start: " + line + proc.stderr.read())
         lab = Lab(port)

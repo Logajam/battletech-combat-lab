@@ -5,6 +5,20 @@ The owner: "Set up an agent in charge of scrubbing."
 - Left on purpose: the copyright lines (`CREDITS.md`, the About box), fingerprinted keeper test code, unit and picture names that are other people's data, and the GitHub account name in paths.
 - Certified rules: CR-CMB2-HIT-LOCATION-BUILDINGS renewed (a log line's wording only); the rules already due stay due.
 
+## CR-SAME-LIST (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "It won't let me connect internet phone to downloaded PC because the unit lists differ." / "Unlock the phone's list."
+- Cause: the website left out units with unmodeled equipment and boards other than playable 16x17 ones; the download carried everything, and online play asks for equal lists.
+- The website now has every unit but the Asymptote (replaces 2026-11-15) and every board size; boards with bridges, fuel tanks or elevators stay out of the website AND now the download (`tools/board_filter.py`; "I'd keep the broken maps out of both").
+
+## CR-DOWNLOAD-NAME (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "The download is still named combat lab in the folders."
+- Cause: the packaging script predates the BattleROM name. The zip's folder, `BattleROM.exe`, README.txt, the start-up window's line and the page messages now say BattleROM (the source's `combatlab` crate keeps its name).
+
+## CR-BATTLEROM-HOME (2026-12-25) REVIEW PENDING (higher-level model)
+The owner: "Shouldn't battlerom.com come from the battlerom repo now? ... Let them find the most public repo." / "Can't be walled off, just inconvenient to find."
+- battlerom.com is now served from `BattleROM/BattleROM` (public; recreated once, after the update bot's pull requests from the first upload kept the old version reachable). DNS: `www` points at the organization; the domain is verified there.
+- New `tools/publish_battlerom.py` releases to it (program only, links rewritten, stops on any trace of the owner). `publish_web_lab.py` no longer writes the domain.
+
 ## CR-DOWNLOAD (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "Recompile the downloadable version, add a link to it in the front page menu near the 'Get a button' button."
 - Menu: "Download for Windows" under "Add to home screen" (`battlerom.com/BattleROM-windows.zip`). `publish_web_lab.py` builds it with `package_lab.py` at every publish.

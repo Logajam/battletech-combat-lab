@@ -21,7 +21,7 @@ import os, re, shutil, subprocess, sys, tempfile
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 WEB = os.path.join(REPO_ROOT, "web_lab")
-SITE_DOMAIN = "battlerom.com"
+SITE_DOMAIN = ""          # battlerom.com moved to BattleROM on 2026-12-25 (tools/publish_battlerom.py): a CNAME written here would fight it
 DOWNLOAD = "BattleROM-windows.zip"          # the desktop program, offered in the front page menu (engine/lab/web/index.html)
 AUTHOR = ["-c", "user.name=Logajam", "-c", "user.email=56737113+Logajam@users.noreply.github.com"]
 
@@ -61,7 +61,7 @@ def main(argv):
     packed = tempfile.mkdtemp(prefix="package_lab_")
     stamp = run(["git", "rev-parse", "--short", "HEAD"], REPO_ROOT).stdout.strip()
     subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "package_lab.py"), packed, "--version", stamp])
-    shutil.copy(os.path.join(packed, f"CombatLab-{stamp}.zip"), os.path.join(WEB, DOWNLOAD))
+    shutil.copy(os.path.join(packed, f"BattleROM-{stamp}.zip"), os.path.join(WEB, DOWNLOAD))
     shutil.rmtree(packed)
     # the checks: text files carry no email address; nothing but the expected files
     expected = {"manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "unit_figs.js", "unit_models.js", "unit_models", "warbook.html", "warbook.js", "mech_build.js", "mech_table.js", "mech_blocks.js", "unit_preview.js", "warbook_units.json", "warbook_drawn.json", "mechsprites.js", "spritemap.js", "sprites", "spritemap_units.js", "sprites_units", "units.pack.gz", "units.pack.b64.txt", "catalog_units.json", "sounds", "three.min.js", "playworker.js", "kept_runs.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_types.js", "play_types.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_mass.js", "lab_editor.js", "lab_start.js", "manual.js", "manual_dates.json", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "battlerom.wasm", "catalog.json", "data.pack.gz",
