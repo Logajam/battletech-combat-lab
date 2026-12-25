@@ -1,4 +1,4 @@
-// ONLINE PLAY RELAY, the logic (P6; Daniel, 2026-12-01: "those codes are long and annoying"). Used by worker.js (Cloudflare) and dev_server.js (tests).
+// ONLINE PLAY RELAY, the logic (P6; the owner, 2026-12-01: "those codes are long and annoying"). Used by worker.js (Cloudflare) and dev_server.js (tests).
 //
 // WHAT IT IS: a tiny SIGNALLING mailbox, nothing more. The host's page leaves its (long) connection code here and gets back a SHORT room code
 // (5 characters, no look-alikes); the guest types the short code, fetches the host's code, and leaves its reply; the host's page picks the
@@ -10,7 +10,7 @@
 //   POST /room/CODE/answer {answer} -> {ok: true}    the guest leaves its reply
 //   GET  /room/CODE/answer          -> {answer}      the host polls for it (404 until there is one)
 //
-// RECONNECT (P31; Daniel, 2026-12-10: "Go for automatic reconnect"): when a game's link drops, the SAME room is used again so nobody types a thing.
+// RECONNECT (P31; the owner, 2026-12-10: "Go for automatic reconnect"): when a game's link drops, the SAME room is used again so nobody types a thing.
 // The host's first POST also returns a secret `token` its page keeps. To reconnect, the host leaves a NEW offer with that token; the room counts
 // the offers (`gen`), forgets the old reply and lives on for a game's length (GAME_TTL_MS from the last use). The guest polls the room until
 // `gen` is higher than the one it joined, then leaves its reply for that `gen`.
@@ -19,7 +19,7 @@
 //   POST /room/CODE/answer {answer, gen}   -> {ok: true}    (409 if `gen` is not the room's latest)
 //   GET  /room/CODE/answer                 -> {answer, gen}
 //
-// REJOIN (Daniel, 2026-12-12: "Real trick is to have both players disconnect at the same time and still reconnect 30 minutes later"): a joined room
+// REJOIN (the owner, 2026-12-12: "Real trick is to have both players disconnect at the same time and still reconnect 30 minutes later"): a joined room
 // lives a DAY from its last use, and a page that is open keeps it alive (`touch`), so both players can close everything and come back much later.
 // The FIRST reply gives the guest its own secret (`guest`); every later reply must carry it, so only the player who joined can take the guest's seat
 // again (a third person with the room code, or the host's own second tab, cannot).
@@ -27,8 +27,8 @@
 //   POST /room/CODE/answer {answer, gen, guest}     -> {ok: true}          a later one (403 without the right secret)
 //   POST /room/CODE/touch  {token | guest}          -> {gen, joined}       "this game is still being played": the room's day starts again (403 / 404)
 //
-// GUESS LIMIT (paranoia check F2; Daniel, 2026-12-15: "What's a good guess limit and how do we decide?"). Room codes are 5 characters (32^5, about
-// 33.5 million; 7 for a few hours on 2026-12-15, then back to 5, Daniel: "we're not protecting anything important, just
+// GUESS LIMIT (paranoia check F2; the owner, 2026-12-15: "What's a good guess limit and how do we decide?"). Room codes are 5 characters (32^5, about
+// 33.5 million; 7 for a few hours on 2026-12-15, then back to 5, the owner: "we're not protecting anything important, just
 // discouraging casual interlopers"). Once a guest has joined, the room's two codes are read only with a secret: the host's reply poll carries
 // `?t=TOKEN`, the guest's reconnect poll `?g=GUEST` (a GET with no custom header, so no extra CORS request). The only reads open to anyone with the
 // room code are a waiting room's offer and its first reply, for 15 minutes. Those go past a GUARD per network address (`guard(ip)`, a Durable
@@ -38,7 +38,7 @@
 //   GET  /room/CODE?g=GUEST | ?t=TOKEN  -> {offer, gen}   a joined room's offer: only with a secret
 //   GET  /room/CODE/answer?t=TOKEN      -> {answer, gen}  the reply: only with the host's token
 //
-// WATCHERS (Daniel, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
+// WATCHERS (the owner, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
 // starting with more players then there are teams"; 2026-12-16: "Build it."). A room has up to MAX_WATCHERS watch SEATS besides the guest's. The
 // WATCHER makes the offer (the host does not know it is there); the host's page looks for seats waiting for a reply and answers each. The watcher's
 // own secret (`watcher`) is needed to read its reply or to leave a new offer (a reconnect); the host's token is needed to list the seats and answer.

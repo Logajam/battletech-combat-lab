@@ -7,19 +7,19 @@
 //! there FIRST and fall back to their own rule when the person has said nothing. A battle with no entry (every simulated
 //! battle) is exactly as before.
 //!
-//! Choices persist until changed: "Once the option is chosen it stays chosen" (Daniel, 2026-11-21). Keys are the unit's side
+//! Choices persist until changed: "Once the option is chosen it stays chosen" (the owner, 2026-11-21). Keys are the unit's side
 //! name and the weapon's item id (or name where the stub only has the name).
 use crate::equipment::ItemId;
 use crate::fasthash::{HashMap, HashSet};
 
 #[derive(Clone, Debug, Default)]
 pub struct UnitChoices {
-    /// pick up a club in this hex instead of firing (R15, pp.56, 79; Daniel, 2026-12-12): a person's unit never picks one up by itself
+    /// pick up a club in this hex instead of firing (R15, pp.56, 79; the owner, 2026-12-12): a person's unit never picks one up by itself
     pub club_pick: Option<bool>,
     /// the limb a prone unit props itself up on to fire (Core p.67, a quad's leg p.238): its weapons cannot fire (the owner, 2026-12-22). None, or a limb
     /// it no longer has: the one whose weapons are worth least
     pub prop: Option<String>,
-    /// the shield rule (p.195): "auto" raises it every attack phase, anything else asks (Daniel, 2026-12-12: default "choose")
+    /// the shield rule (p.195): "auto" raises it every attack phase, anything else asks (the owner, 2026-12-12: default "choose")
     pub shield_mode: Option<String>,
     /// Which command-console warrior ("A" / "B") the person wants as pilot (Core p.203, Weapons tab dropdown; Batch 4); None = leave it to the stub.
     pub console_pilot: Option<String>,
@@ -34,27 +34,27 @@ pub struct UnitChoices {
     /// PPCs whose capacitor is charged instead of firing (by name)
     pub charge: HashSet<String>,
     /// weapons (capacitor PPCs and bombast lasers, by name) that charge on their own whenever they are not fired and not charged yet
-    /// (Daniel, 2026-12-10: "an auto charge option that activates whenever you don't fire the weapon")
+    /// (the owner, 2026-12-10: "an auto charge option that activates whenever you don't fire the weapon")
     pub auto_charge: HashSet<String>,
     /// labelled systems ("MASC / supercharger", "radical heat sink system") the person switched on (true) or off (false)
     pub escalating: HashMap<String, bool>,
     /// coolant pods: Some(true) = flush a pod in this turn's Heat Phase, Some(false) = hold. A person's units never flush on
-    /// their own (None = hold); a bot's (no entry here) follow the engine's automatic rule. FLUSH (Daniel, 2026-12-09): chosen
+    /// their own (None = hold); a bot's (no entry here) follow the engine's automatic rule. FLUSH (the owner, 2026-12-09): chosen
     /// in the firing phase, for this turn only (cleared after the Heat Phase, with the radical heat sink switch).
     pub coolant: Option<bool>,
     /// the coolant pod the person chose to flush (otherwise the first unused one)
     pub coolant_pod: Option<ItemId>,
     /// the end-of-turn heat the person accepts (the page's heat tolerance, default 4): the End Phase question is asked only
-    /// when heat the person could not foresee pushes the unit above it (Daniel, 2026-12-09)
+    /// when heat the person could not foresee pushes the unit above it (the owner, 2026-12-09)
     pub heat_tolerance: Option<i64>,
     /// engine critical hits and outside heat when the Weapon Attack Phase began: what comes after it is heat the person could not
-    /// foresee (movement-phase heat is already on the heat widget; Daniel, 2026-12-09)
+    /// foresee (movement-phase heat is already on the heat widget; the owner, 2026-12-09)
     pub fire_engine_hits: Option<i64>,
     pub fire_outside_heat: Option<i64>,
     /// how many heat sinks to leave switched off, when the person set it
     pub sinks_off: Option<i64>,
     pub blue_shield: Option<bool>,
-    /// EQUIPMENT MODES (Daniel, 2026-12-12, soon plan Batch 2 item 2): the person's vibroblades on (true) or off (false), and whether a retractable
+    /// EQUIPMENT MODES (the owner, 2026-12-12, soon plan Batch 2 item 2): the person's vibroblades on (true) or off (false), and whether a retractable
     /// blade is extended in a punch that hits (true, the book's choice made once for the unit) or kept retracted. None = the stub's rule / always extend.
     pub vibro: Option<bool>,
     pub blade_extend: Option<bool>,
@@ -65,11 +65,11 @@ pub struct UnitChoices {
     /// a ProtoMech with discharge armor rests its capacitors and keeps its energy weapons (IO p.65)
     pub charge_pause: Option<bool>,
     pub implants: Option<bool>,
-    /// ACTIVATED GEAR (Core p.180; P38c, Daniel 2026-12-09): the state the person WANTS for each switchable system, by kind
+    /// ACTIVATED GEAR (Core p.180; P38c, the owner 2026-12-09): the state the person WANTS for each switchable system, by kind
     /// (`equipment_systems::ACTIVATED`). Before the unit's first move it applies at once (the game starts that way); afterwards it
     /// applies in the End Phase, when the rules let a system change.
     pub activated: HashMap<String, bool>,
-    /// NOVA CEWS NETWORK (Daniel, 2026-12-09): the network name this unit should be in (Some(None) = in none). Set before the
+    /// NOVA CEWS NETWORK (the owner, 2026-12-09): the network name this unit should be in (Some(None) = in none). Set before the
     /// first move it applies at once; afterwards in the End Phase, so the link works from the next turn.
     pub nova_net: Option<Option<String>>,
     /// VOLUNTARY SHUTDOWN (Core p.105; engine pass 2026-11-24): this Heat Phase's request, Some(true) = shut down, Some(false) =
@@ -77,7 +77,7 @@ pub struct UnitChoices {
     pub power_request: Option<bool>,
     /// shut down by choice: no restart is tried until the person asks for one (then the usual heat checks, p.105)
     pub held_off: bool,
-    /// AN AIMED SHOT the person chose (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14 I7; Core p.70): (target, location), at an
+    /// AN AIMED SHOT the person chose (the owner, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14 I7; Core p.70): (target, location), at an
     /// immobile target only. Set by the fire screen's queries before the target is answered; the declaration at that target uses it.
     pub aimed: Option<(usize, String)>,
     /// a vehicle's, infantry's or converting unit's choices for its next move (`types_choice`)

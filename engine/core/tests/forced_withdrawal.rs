@@ -1,4 +1,4 @@
-//! Forced withdrawal (Core p.230) with the Core list of crippling damage (Core p.228); code review G-B3, Daniel 2026-12-11: "Core
+//! Forced withdrawal (Core p.230) with the Core list of crippling damage (Core p.228); code review G-B3, the owner 2026-12-11: "Core
 //! list, switch off". Off: nothing happens. On: a crippled 'Mech withdraws (no standing still, ends closer to its home edge), leaves
 //! the battlefield from its home edge, and surrenders after two turns in a row it could not get closer.
 //! Input: the 2 v 2 mirror (Griffins and Hunchbacks) from engine/reference/scenarios.zip, on a flat open board.

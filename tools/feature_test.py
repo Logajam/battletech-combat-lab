@@ -1,15 +1,15 @@
-"""CONTROLLED FEATURE TESTS (session 30; Daniel, 2026-11-20): what one feature is worth in a 1 v 1, measured by editing it
+"""CONTROLLED FEATURE TESTS (session 30; the owner, 2026-11-20): what one feature is worth in a 1 v 1, measured by editing it
 onto known 'Mechs with everything else unchanged, the way the Combat Lab's unit editor does (it writes a changed .mtf).
 
     python tools/feature_test.py FEATURE play [--workers 4]     plays the set (restart-safe: re-run the SAME command)
     python tools/feature_test.py FEATURE report                 each 'Mech's score, original v the edited version(s)
-    FEATURE: hardened (versions hardened, doubled) | ferrolam (version ferrolam; Daniel: "Ferro-lam is the fairest to
+    FEATURE: hardened (versions hardened, doubled) | ferrolam (version ferrolam; the owner: "Ferro-lam is the fairest to
     test. Reactive and reflective are dependant on what their opponents are using")
 The originals are played once, under the hardened set (label feature_hardened); every later feature plays only its edited
 versions and reads the originals from there (same base 'Mechs, opponents, cells and seeds: replaying them would repeat
 the same battles).
 
-Daniel's calls (2026-11-20): FREE UPGRADES ("I build the designer that way on purpose to allow illegal designs for such
+The owner's calls (2026-11-20): FREE UPGRADES ("I build the designer that way on purpose to allow illegal designs for such
 testing"); hardened armor first; "May as well go with rules as written" (hardened armor exactly as the rules have it: Core
 p.202, a pip destroyed only by two points of damage, -2 on through-armor critical checks, -1 Running MP, +1 to Piloting
 Skill Rolls); FULLY CHAOTIC DICE, not paired seeds ("the bots make decisions based on how heavy their armor is. Once one
@@ -21,7 +21,7 @@ none of them a base 'Mech), 16 battles a pair (`fair_duels.cells_rate`: 4 edges 
 the three versions of a pair):
   orig      the 'Mech as published
   hardened  the armor type line switched to Hardened(Inner Sphere), the same points (the rules-as-written package)
-  doubled   standard armor, every location's points doubled (Daniel: "also not quite the same": no critical-check modifier,
+  doubled   standard armor, every location's points doubled (the owner: "also not quite the same": no critical-check modifier,
             no run / Piloting penalty, and a single point of damage is not carried over): hardened - doubled = the rule's
             other parts
 The edited files go to data/_modified/feature_test/<version>/ (git-ignored; rebuilt from the published file by this tool).

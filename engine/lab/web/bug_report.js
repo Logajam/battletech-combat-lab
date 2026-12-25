@@ -1,4 +1,4 @@
-// REPORT A PROBLEM (Daniel, 2026-12-11: "Report a problem button disappeared when we changed the front page look. It needs to come back.
+// REPORT A PROBLEM (the owner, 2026-12-11: "Report a problem button disappeared when we changed the front page look. It needs to come back.
 // Preferably with as much automation of data collection as we can manage to put into the github issue report."). Shared by the Lab's front
 // page (index.html: the button on the info line, the Menu item, the Viewer's bar) and the play page (play.html: Menu > Game > Report a problem).
 // It builds the address of a NEW GitHub issue with its text filled in; nothing is sent until the player presses Submit on GitHub. A player with no
@@ -13,7 +13,7 @@
 // downloads and drags into the issue (the game file on the play page, the run file in the Lab, the diagnostic log).
 // Loaded early on both pages: from then on it keeps the page's last few errors.
 "use strict";
-// RENAME (Daniel, 2026-12-15: remove every vestige of "Combat Lab"): this browser's saved settings moved from "combatlab.*" to
+// RENAME (the owner, 2026-12-15: remove every vestige of "Combat Lab"): this browser's saved settings moved from "combatlab.*" to
 // "battlerom.*". Copy each old one across once (a newer value is never overwritten), then drop the old. Runs first on both pages.
 (function () {
   try {
@@ -143,7 +143,7 @@
     while (u.length > MAX_URL && parts.errs.length) { parts.errs.shift(); u = build_(); }
     return u;
   }
-  // NO GITHUB ACCOUNT (Daniel, 2026-12-11: "Add fallback"): a pre-filled issue only works for a player signed in to GitHub, and most beta players
+  // NO GITHUB ACCOUNT (the owner, 2026-12-11: "Add fallback"): a pre-filled issue only works for a player signed in to GitHub, and most beta players
   // are not. The same report as plain text, whole (nothing cut to fit an address), to copy or save as a file and send the way they like.
   function text(opts) {
     const o = Object.assign({}, opts || {});

@@ -2,7 +2,7 @@
 
     python tools/benchmark_report.py [--records DIR] [--bv-file LISTS.json]
 
-1. BV AS A PREDICTOR (Daniel, 2026-11-19): for every same-bot pairing (the pilot is identical on both sides, so only the 'Mechs
+1. BV AS A PREDICTOR (the owner, 2026-11-19): for every same-bot pairing (the pilot is identical on both sides, so only the 'Mechs
    differ) the share of decided battles the 'Mech with the higher Battle Value won, against its BV share. Read: if BV were
    a fair measure the high-BV 'Mech would win in proportion; "rank" is how often it won more than half of its battles.
 2. EDGE BIAS (preliminary; the 1 v 1 'Mechs differ, so this is a hint, the 4 v 4 mirrors are the test): wins by the edge a

@@ -13,7 +13,7 @@ pub fn is_tag(b: &mut Battle, u: UnitId, w: usize) -> bool {
 }
 
 /// Does an item (its normalised name: upper case, no spaces) work as a TAG? A TAG or Light TAG; and a C3 MASTER of either kind, plain or Boosted,
-/// which "duplicates the function of TAG" (Core p.199, p.200; Daniel, 2026-12-09: "C3 masters of any variety include the same functionality of a
+/// which "duplicates the function of TAG" (Core p.199, p.200; the owner, 2026-12-09: "C3 masters of any variety include the same functionality of a
 /// TAG allowing them to spot or TAG targets"). Not a Slave, not a C3i computer (p.199: no TAG capability), not the Emergency Master (TO:AUE:
 /// "cannot function as a TAG unit"). The master carries the range brackets of a TAG (5 / 9 / 15).
 /// A Recon Camera (TO:AUE p.150) is handled as a TAG that only spots: same to-hit rules and ranges, spots for LRM indirect fire, designates nothing.
@@ -35,7 +35,7 @@ pub fn uses_designation(b: &mut Battle, u: UnitId) -> bool {
     false
 }
 
-/// WHEN A BARE HEX IS WORTH A TAG (Daniel, 2026-12-07: "artillery of any type would require TAG to go through its phase; a hex with mines in it if there
+/// WHEN A BARE HEX IS WORTH A TAG (the owner, 2026-12-07: "artillery of any type would require TAG to go through its phase; a hex with mines in it if there
 /// are LRM-15s or 20s on your team, any flavor; any hex if Thunder ammo is available somewhere on your team; any form of artillery cannons"): returns
 /// (any hex will do, a mined hex will do). A TAG hit spots the hex for indirect fire (p.70) and designates it for homing rounds (p.190); a mine
 /// clearing shot (p.268 of the Battlefield Support rules: a Type M attack worth 15+ damage, declared at the hex) is fired at a hex like any other.
@@ -171,7 +171,7 @@ pub fn candidates(b: &mut Battle, attacker: UnitId) -> Vec<TagCandidate> {
     out
 }
 
-/// TWIST OR FLIP BEFORE TAG (Core p.53; backlog P34, Daniel 2026-12-12): "immediately prior to firing TAG" a 'Mech may torso-twist or flip its
+/// TWIST OR FLIP BEFORE TAG (Core p.53; backlog P34, the owner 2026-12-12): "immediately prior to firing TAG" a 'Mech may torso-twist or flip its
 /// arms (pp.61-62); it then cannot do either again that turn, so the twist / flip stands for its fire and physical attacks. One stance the unit
 /// could take for its TAG, with the enemies and the bare hexes it could designate standing that way.
 #[derive(Clone, Debug)]
@@ -219,7 +219,7 @@ pub fn declare_stance(b: &mut Battle, attacker: UnitId, action: &ArcAction) {
     b.log(format!("  [TAG] {} {} before firing TAG; it stands for the rest of the turn (Core p.53).", a_name, crate::arcs::describe(&b.units[attacker], action)));
 }
 
-/// The Devices step of the TAG phase, run before the TAG designations (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase,
+/// The Devices step of the TAG phase, run before the TAG designations (the owner, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase,
 /// the pods before any TAG roll). `device` lets a person decide for their own units (None: the bot rule decides).
 pub fn device_step(b: &mut Battle, order: &[UnitId], device: &mut dyn FnMut(&mut Battle, UnitId, &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer>) {
     for &u in order {
@@ -319,7 +319,7 @@ fn roll_designation(b: &mut Battle, attacker: UnitId, target: UnitId, aim: &'sta
     let (tn, weapon, note) = if aim == "hex" { at_hex.unwrap() } else { at_mech.unwrap() };
     note_use(b, attacker, weapon);
     let roll = b.roll_2d6();
-    // the number's parts, as the ranged attack lines show theirs (bug B16, Daniel 2026-11-22: "TAG's to-hit number is not expanded";
+    // the number's parts, as the ranged attack lines show theirs (bug B16, the owner 2026-11-22: "TAG's to-hit number is not expanded";
     // a known change from the answer key, whose test `stage6_battles.rs` was removed 2026-11-24); read only, after the roll
     let parts = crate::attack_resolution::weapon_attack_parts(b, attacker, target, weapon, aim == "hex").unwrap_or_default();
     let parts = crate::tn_parts::text(&parts);

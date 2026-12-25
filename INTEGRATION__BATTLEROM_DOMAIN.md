@@ -1,11 +1,11 @@
 # battlerom.com: serving the game at its own name (Batch A4, prepared 2026-12-15)
 
-Daniel, 2026-12-15: "We'll probably initially point it at the current live repo, but change that to the BattleROM repo as we decide we have a
+The owner, 2026-12-15: "We'll probably initially point it at the current live repo, but change that to the BattleROM repo as we decide we have a
 stable release. Then keep the current live repo as the experimental build."
 
 Now: the game is at https://logajam.github.io/battletech-combat-lab/ (gh-pages of the public repo Logajam/battletech-combat-lab). The relay is
-at play.battlerom.com (a Cloudflare Worker custom domain, so the battlerom.com zone is on Daniel's Cloudflare account). The bare name and
-www point nowhere as far as the repo shows. These steps need the Cloudflare key, which only Daniel's Claude Code session holds. A Duet thread
+at play.battlerom.com (a Cloudflare Worker custom domain, so the battlerom.com zone is on the owner's Cloudflare account). The bare name and
+www point nowhere as far as the repo shows. These steps need the Cloudflare key, which only the owner's Claude Code session holds. A Duet thread
 cannot reach the Cloudflare API or GitHub's Pages settings from its sandbox.
 
 ## Steps (in this order)
@@ -25,7 +25,7 @@ cannot reach the Cloudflare API or GitHub's Pages settings from its sandbox.
    Optional but advised: verify the domain for the account (GitHub Settings > Pages > Verified domains; a TXT record
    `_github-pages-challenge-logajam` in the same zone), so no other GitHub account can claim it.
 3. **Keep it across publishes.** `tools/publish_web_lab.py` replaces the whole gh-pages branch, which would drop the CNAME file GitHub writes.
-   Set `SITE_DOMAIN = "battlerom.com"` there (one line, a normal PR) so every publish writes it, then publish the site once (ask Daniel first).
+   Set `SITE_DOMAIN = "battlerom.com"` there (one line, a normal PR) so every publish writes it, then publish the site once (ask the owner first).
 4. **Check:** https://battlerom.com/ loads the game; https://logajam.github.io/battletech-combat-lab/ redirects to it; www.battlerom.com
    reaches it; an online game connects (the relay allows any origin, so no relay change).
 

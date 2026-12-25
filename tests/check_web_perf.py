@@ -1,17 +1,17 @@
 """
-tests/check_web_perf.py - THE PERFORMANCE RECORDER (Daniel, 2026-12-16: "Could we add such a thing to watch a game and generate a report on whats
+tests/check_web_perf.py - THE PERFORMANCE RECORDER (the owner, 2026-12-16: "Could we add such a thing to watch a game and generate a report on whats
 going on? Then give the report to you?").
 
     python tests/check_web_perf.py
 
 Two bot teams play a short battle with a watcher (as tests/check_web_watch.py), in the 3D tabletop view at normal playback speed with the camera
-following, the way Daniel watched when the frame rate fell. Menu > Troubleshooting > Record performance is pressed before the first step and
+following, the way the owner watched when the frame rate fell. Menu > Troubleshooting > Record performance is pressed before the first step and
 pressed again at the battle's end. Checked: the Troubleshooting section holds Debug info, Label the widgets and the recorder; the report has its
 parts (frames, where the time went, what the page was doing, the longest frames, the timeline, markers) with frames, 3D renders and engine steps
 counted; stopping puts every wrapped function back; the report names no team; the page has no error.
 Then the 3D view's own economy (2026-12-16): a settled camera follow asks for no new frames, and the automatic quality steps down on slow
 frames, makes a new canvas without smoothing that still draws, and steps back up on quick ones (to a level it left once only after a longer run,
-not to one it left twice). Rebuilds (Daniel's second report, 2026-12-16: ~1 s frames after every rebuild): rebuilding the board and the units builds
+not to one it left twice). Rebuilds (the owner's second report, 2026-12-16: ~1 s frames after every rebuild): rebuilding the board and the units builds
 no new shader program and loses none, the old groups are disposed after the next draw, a unit moving on clear ground rebuilds nothing of the board,
 into woods or rough only the trees and rocks, the same units synced again rebuild nothing, and the report counts rebuilds, new shader programs and what the graphics chip holds.
 The whole report is PRINTED, so the CI log shows how this build behaves on a software-drawn 3D view (not a real graphics chip).
@@ -101,7 +101,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     for (let i = 0; i < 3; i++) V.qJudge(5); o.quickBlocked = V.q.level;          // the level above was left once: three quick judgements are not enough
     for (let i = 0; i < 7; i++) V.qJudge(5); o.quickUp = V.q.level; o.noAA = noAA;  // ten are
     V.q.left.set(o.quickUp - 1, 2); for (let i = 0; i < 12; i++) V.qJudge(5); o.twiceBlocked = V.q.level;   // a level left twice stays left
-    // REBUILDS (Daniel's second report: ~1 s frames after every rebuild): a rebuilt board or units build no new shader program, the old ones are
+    // REBUILDS (the owner's second report: ~1 s frames after every rebuild): a rebuilt board or units build no new shader program, the old ones are
     // disposed after the draw, a move off clear ground rebuilds nothing of the board, the frames of a rebuild are not judged
     let st = 0, pr = 0; const bs = V.buildStatic, bp = V.buildProps; V.buildStatic = function () { st++; return bs.apply(this, arguments); }; V.buildProps = function () { pr++; return bp.apply(this, arguments); };
     V.render(); const had = new Set(V.renderer.info.programs);

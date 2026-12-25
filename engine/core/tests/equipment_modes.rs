@@ -1,4 +1,4 @@
-// EQUIPMENT MODES (Daniel, 2026-12-12; soon plan Batch 2 item 2): a person's spikes always count in a charge; a vibroblade and a retractable blade
+// EQUIPMENT MODES (the owner, 2026-12-12; soon plan Batch 2 item 2): a person's spikes always count in a charge; a vibroblade and a retractable blade
 // follow the person's standing choice; a bot's unit keeps the stub's rule.
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;

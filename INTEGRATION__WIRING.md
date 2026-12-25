@@ -69,7 +69,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:105
   - special-cased: play.js:244
-  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:467, wasm/src/lib.rs:325
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:468, wasm/src/lib.rs:325
 - `los_from`
   - sent: play_questions.js:1398
   - special-cased: play.js:244
@@ -263,11 +263,11 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `battlerom.mordel.key`: lab_log.js:96
 - `battlerom.relay`: online.js:48
 - `bm_`: play.js:21, play.js:22
-- `bm_last_played`: lab_start.js:244, lab_start.js:246, lab_start.js:249
-- `bm_play_result`: lab_start.js:241, play_report.js:59
+- `bm_last_played`: lab_start.js:242, lab_start.js:244, lab_start.js:247
+- `bm_play_result`: lab_start.js:239, play_report.js:59
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, lab_results.js:273, play_report.js:52, play_report.js:459, play_report.js:462, play_report.js:475
 - `bm_q3d`: tabletop.js:83, tabletop.js:90
-- `bm_replay`: lab_results.js:520, lab_start.js:266, play_report.js:34, tt_layer.js:464
+- `bm_replay`: lab_results.js:520, lab_start.js:264, play_report.js:34, tt_layer.js:464
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:541
 - `bm_try`: play_report.js:468, tt_layer.js:438, tt_layer.js:514, tt_layer.js:521, tt_layer.js:534, tt_layer.js:542
 - `cvd`: play.js:26, play_controls.js:246

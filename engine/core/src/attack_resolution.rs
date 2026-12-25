@@ -82,7 +82,7 @@ pub struct SideReport {
     pub fired: Vec<ItemId>,
 }
 
-/// Daniel's HP scalar: armor + rear armor + structure.
+/// The owner's HP scalar: armor + rear armor + structure.
 pub fn total_hp(mech: &Mech) -> Num {
     let mut sum = Num::I(0);
     for v in mech.locations.values() {
@@ -179,7 +179,7 @@ pub fn standing() -> Height {
 }
 
 /// Where a bot aims its shots at an immobile target (Core p.70): the attacker's choice, so a bot decision (PROJECT_MAP
-/// Section 6). Center Torso; until 2026-12-03 the setting AIMED_SHOT_LOCATION (Daniel: aimed shots are just the rule, not an
+/// Section 6). Center Torso; until 2026-12-03 the setting AIMED_SHOT_LOCATION (the owner: aimed shots are just the rule, not an
 /// option). None = no aimed shots is no longer offered.
 pub const AIMED_SHOT_LOCATION: &str = "Center Torso";
 
@@ -211,7 +211,7 @@ pub fn person_aim(b: &Battle, attacker: UnitId, target: UnitId, partial_cover: b
     let name = b.units[attacker].side_name.clone()?;
     let (t, loc) = b.player.unit(&name)?.aimed.clone()?;
     let m = &b.units[target];
-    // a MOBILE target only with a targeting computer, and never at the head (Core pp.200-201; soon plan Batch 2 item 1, Daniel 2026-12-12)
+    // a MOBILE target only with a targeting computer, and never at the head (Core pp.200-201; soon plan Batch 2 item 1, the owner 2026-12-12)
     let allowed = is_immobile(m) || (has_targeting_computer(&b.units[attacker]) && loc != "Head");
     if t != target || !allowed || !m.locations.contains_key(&loc) || m.locations[&loc].destroyed || (partial_cover && m.leg_locations.contains(&loc)) {
         return None;
@@ -447,7 +447,7 @@ pub struct Adjuster {
     pub c3: Option<(i64, bool)>,
     /// 'MECH MORTARS fired indirectly (TO:AUE p.136): what changes on a mortar's number against its direct-fire one (its +3 is in the
     /// weapon's own modifier): with no spotter +0 (indirect +1 and no spotter +2 = the +3), through a spotter -3 (the spotter's modifiers are
-    /// in the base number), and, for a mortar that SEES the target, the spotter's line against its own when that is lower (Daniel, 2026-12-03)
+    /// in the base number), and, for a mortar that SEES the target, the spotter's line against its own when that is lower (the owner, 2026-12-03)
     pub mortar: i64,
     /// The chain whip grapple modifier between attacker and target (TO:AUE p.101): -2, else 0.
     pub grapple: i64,
@@ -492,7 +492,7 @@ impl Adjuster {
         got
     }
 
-    /// The weapon's change to the number, item by item (Daniel, 2026-12-10: every separate item): `emit(label, value)` is called for each
+    /// The weapon's change to the number, item by item (the owner, 2026-12-10: every separate item): `emit(label, value)` is called for each
     /// nonzero item, in the order they are added. `adjust` is their sum, so the two can never differ.
     pub fn parts(&self, b: &mut Battle, w: ItemId, bracket: Option<&str>, plan: Option<&ShotPlan>, emit: &mut dyn FnMut(&str, i64)) {
         let a = self.attacker;
@@ -710,7 +710,7 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
     let distance = hex_distance(a_hex, t_hex);
     // AIMED AT THE HEX (Core p.64-66): a hex is an immobile target (-4), and the terrain in the target hex adds nothing (its woods
     // and smoke come back out of the line-of-sight sum); area-effect weapons never take the -4 (p.180). Engine pass, 2026-11-24
-    // (Daniel's session 35 work order): before this, a TAG aimed at a hex had no -4 and paid for the woods it stood in.
+    // (the owner's session 35 work order): before this, a TAG aimed at a hex had no -4 and paid for the woods it stood in.
     let los_mod = if at_hex { trace.result.modifier - trace.steps.last().map_or(0, |st| st.woods_contrib) } else { trace.result.modifier };
     let own = if at_hex {
         IMMOBILE_TMM
@@ -973,8 +973,8 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
             let nem = match pull {
                 electronics::NemesisPull::Unit(u) => u,
                 electronics::NemesisPull::Hex(h) => {
-                    // a Nemesis pod lying in a hex (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`): the missiles go into the ground there
-                    b.log(format!("    {}: a Nemesis pod lying in hex {} (on the line to {}) draws the missiles - they strike the ground there: no effect (p.194; Daniel 2026-12-12, forum ruling).", wname, h, tname));
+                    // a Nemesis pod lying in a hex (the owner, 2026-12-12, a forum ruling: electronics.rs `HexPod`): the missiles go into the ground there
+                    b.log(format!("    {}: a Nemesis pod lying in hex {} (on the line to {}) draws the missiles - they strike the ground there: no effect (p.194).", wname, h, tname));
                     return;
                 }
             };
@@ -1004,7 +1004,7 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
     }
     let tag_hex = b.units[target].tag_designated.as_deref() == Some("hex");
     if plan.kind == "homing" && tag_hex {
-        b.log(format!("    {} homing missile hits the TAG-designated hex: {} area-effect damage to {} in it (p.190; Daniel 2026-10-21).", wname, wp::HOMING_AE, tname));
+        b.log(format!("    {} homing missile hits the TAG-designated hex: {} area-effect damage to {} in it (p.190).", wname, wp::HOMING_AE, tname));
         b.ev("HOMING_HIT").unit(attacker).other(target).sub("hex").what(&wname).dmg(wp::HOMING_AE as f64).emit(b);
         homing_blast(b, attacker, target);
         resolve_area(b, target, wp::HOMING_AE, &attack.side, attack.cover);
@@ -1229,7 +1229,7 @@ fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
     // SEMI-GUIDED missiles at a TAG-designated target ignore partial cover (Core p.193), so a leg hit is not lost to it (the partial-cover leg
-    // rule, p.66; Daniel, 2026-12-12). Unlike the line's to-hit part (`electronics::semi_guided_relief`), this reaches the location roll.
+    // rule, p.66; the owner, 2026-12-12). Unlike the line's to-hit part (`electronics::semi_guided_relief`), this reaches the location roll.
     let cover = if plan.munition() == "semiguided" && b.units[target].tag_designated.is_some() && attack.cover == Cover::Partial && !crate::buildings::half_inside(b, target) { Cover::No } else { attack.cover };
     apply_groups(b, target, total, size, dtype, &side, cover, "");
     // SWARM (TO:AUE p.183): the missiles that did not hit go on to the next unit
@@ -1575,7 +1575,7 @@ pub struct DeclCtx {
     pub pair_arcs: [i64; 6],
     pub arc_choices: Vec<(ArcKey, crate::mech_state::ArcAction)>,
     /// The arc actions that `arc_choices` left out because another action gives the same arcs for this target (a twist that changes nothing here).
-    /// The bots never see them; a person's manual torso-twist arrows do (Daniel, 2026-12-01: only one arrow was offered).
+    /// The bots never see them; a person's manual torso-twist arrows do (the owner, 2026-12-01: only one arrow was offered).
     pub arc_extra: Vec<(ArcKey, crate::mech_state::ArcAction)>,
     pub distance: i64,
     pub amm: i64,
@@ -1738,7 +1738,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             los = LOSResult { los: true, modifier: sp.los_modifier + cover, distance: hex_distance(a_hex, t_hex) };
             b.log(format!("  [Ranged] {}: no LOS to {} - fires indirectly ({}; p.70).", a_name, t_name, sp.note));
             if !dry && !b.units[attacker].is_princess_family() {
-                // Daniel, 2026-11-20: stub markers for what Gladiator / Hydra can't do yet. They take an indirect shot
+                // The owner, 2026-11-20: stub markers for what Gladiator / Hydra can't do yet. They take an indirect shot
                 // when one is there, but their movement never plans for one (or for spotting): a counted reminder.
                 b.warn_stub("indirect_unplanned", &format!("{} fires indirectly at {}: Gladiator / Hydra movement does not plan for indirect fire or spotting yet", a_name, t_name));
             }
@@ -1764,7 +1764,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             b.indirect_pairs.push((attacker, target));
         }
     }
-    // A 'MECH MORTAR THAT SEES ITS TARGET may still fire indirectly through a spotter (TO:AUE p.136: no blocked line of sight needed; Daniel,
+    // A 'MECH MORTAR THAT SEES ITS TARGET may still fire indirectly through a spotter (TO:AUE p.136: no blocked line of sight needed; the owner,
     // 2026-12-03): the spotter's line and modifiers replace its own line and the direct +3 when that gives the lower number (the rules let
     // the firer choose; the lower is the better pick). Partial cover is left as it is (a known simplification).
     let mortar_spot: Option<(i64, String)> = if !indirect && los.los && !adv::indirect_weapons(b, attacker).is_empty() {
@@ -1865,7 +1865,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         b.log(format!("  [Ranged] {}'s active probe sees through the smoke on the line ({}).", a_name, probe_mod));
     }
     let pre_tn = b.units[attacker].gunnery + amm + tmm + los.modifier + heat_mod + stealth_mod + other_mod + probe_mod;
-    // the same number in its named items (Daniel, 2026-12-10: GATOR, every item, none that is nothing)
+    // the same number in its named items (the owner, 2026-12-10: GATOR, every item, none that is nothing)
     let parts = {
         use crate::tn_parts as tp;
         let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
@@ -1915,7 +1915,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     adjust.mortar = match (indirect, &spotter) {
         (true, None) => adv::MORTAR_INDIRECT_MODIFIER - adv::MORTAR_DIRECT_MODIFIER,
         // through a spotter the spotter's terms are in the base number; a mortar may ignore a spotter that is worse than firing alone
-        // (indirect +1, no spotter +2, the target hex's own terrain: TO:AUE p.136; Daniel, 2026-12-03: a jumping spotter behind a tree)
+        // (indirect +1, no spotter +2, the target hex's own terrain: TO:AUE p.136; the owner, 2026-12-03: a jumping spotter behind a tree)
         (true, Some(sp)) => {
             let alone = adv::MORTAR_INDIRECT_MODIFIER + own_hex_modifier(b, target, t_hex);
             let gap = (alone - (sp.los_modifier + sp.extra)).min(0);
@@ -2175,7 +2175,7 @@ pub fn finish_declaration(
     report.fired.extend(weapons);
     crate::split_fire::record(b, attacker, target, weapons, choice.weapon_heat + surcharge);
     let t_dir = combat::direction_facing(ctx.a_hex, ctx.t_hex).unwrap_or(ctx.a_facing); // (infantry may fire at its own hex, TW p.214)
-    // FIRING ORDER (Daniel, 2026-11-14: "fire the weapons that deal the most damage to one location first, then in descending
+    // FIRING ORDER (the owner, 2026-11-14: "fire the weapons that deal the most damage to one location first, then in descending
     // order of cluster size - the AC/20 before the SRM-6 even if the unit lists the SRM-6 first"). The salvo is one
     // simultaneous attack; this is the order its to-hit rolls are made and its hits applied, so a big hit that opens a
     // location comes before the small ones that follow it. It is simply the rule, not a setting. Only the frozen Python's saved
@@ -2217,7 +2217,7 @@ pub fn finish_declaration(
         }
         let range_mod;
         let mut extra;
-        // the same sums again as named items for the log line (Daniel, 2026-12-10, GATOR): the bracket the adjuster was asked with, the plan it was
+        // the same sums again as named items for the log line (the owner, 2026-12-10, GATOR): the bracket the adjuster was asked with, the plan it was
         // asked with, and the two lumps added beside it
         let (band_label, adj_br, adj_plan, hex_off, area_fix): (Option<&'static str>, Option<&'static str>, bool, i64, i64);
         if special && plan.hex_attack() {
@@ -2451,7 +2451,7 @@ pub trait RangedBot {
         crate::hex_attack::HexChoice::default()
     }
     /// Which TAG-designated target a homing round goes to when several are in reach (artillery.rs `homing_payload`): the index into `cands`
-    /// (nearest first), `number` of `of` rounds being assigned. A bot always takes the nearest (Daniel, 2026-12-06); a person is asked.
+    /// (nearest first), `number` of `of` rounds being assigned. A bot always takes the nearest (the owner, 2026-12-06); a person is asked.
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: ItemId, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
@@ -2584,7 +2584,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         }
         // the primary target: a unit, or a hex (a person's; hex_attack.rs)
         let Some(aim) = bot.aim_of(b, attacker) else {
-            // a slot that holds fire is still a turn of the declarations (Daniel, 2026-12-16: "I don't fire 1. It fires 1."; history::decl_item)
+            // a slot that holds fire is still a turn of the declarations (the owner, 2026-12-16: "I don't fire 1. It fires 1."; history::decl_item)
             if b.decl_feed.is_some() {
                 let it = crate::history::decl_item(b, "fire", attacker, &[], false, ev0);
                 b.decl_feed.as_mut().unwrap().push(it);
@@ -2593,7 +2593,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             // THE SPOTTER THAT HOLDS FIRE TAKES NO +1 (p.70: the Spotter Attacking modifier is for a spotter that attacks). The spot is declared as one that also
             // fires; this slot, a hold, did not reach the clearing below, so the friends firing through it paid an extra +1 ("Indirect fire through a spotter +2")
             spotter_holds_fire(b, attacker);
-            // a unit that holds fire still has its distant homing rounds arrive (Daniel, 2026-12-06)
+            // a unit that holds fire still has its distant homing rounds arrive (the owner, 2026-12-06)
             crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
             continue;
         };
@@ -2677,10 +2677,10 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             let it = crate::history::decl_item(b, "fire", attacker, &on, fired, ev0);
             b.decl_feed.as_mut().unwrap().push(it);
         }
-        // distant homing rounds this unit fired on an earlier turn arrive now, after its fire plan is committed (Daniel, 2026-12-06)
+        // distant homing rounds this unit fired on an earlier turn arrive now, after its fire plan is committed (the owner, 2026-12-06)
         crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
         // p.70: the Spotter Attacking +1 applies only if the spotter attacks this phase; a spotter that did not fire spots with no +1 for
-        // the friends who fire after it (Daniel, 2026-12-03: the spot is a toggle, the +1 follows from firing)
+        // the friends who fire after it (the owner, 2026-12-03: the spot is a toggle, the +1 follows from firing)
         if !fired {
             spotter_holds_fire(b, attacker);
         }
@@ -2728,7 +2728,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             // the Lab's tallies: what this shot did to the target (read-only: nothing here touches the dice or the rules)
             let hp_num = |n: Num| match n { Num::I(i) => i as f64, Num::F(f) => f };
             let (hp0, dead0) = (hp_num(total_hp(&b.units[target])), b.is_destroyed(target));
-            // whose attack the lines below resolve (bug B17, Daniel 2026-11-22: report each hit where it happens): the play report
+            // whose attack the lines below resolve (bug B17, the owner 2026-11-22: report each hit where it happens): the play report
             // puts them under that attack's roll. A known change from the answer key (its test `stage6_battles.rs` was removed 2026-11-24).
             let homing_miss = !attack.hit && attack.fire.as_ref().is_some_and(|f| f.kind == "homing");
             let area_miss = !attack.hit && (attack.fire.as_ref().is_some_and(|f| f.kind == "artillery") || wp::is_art_cannon(b, attacker, w));

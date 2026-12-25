@@ -5,7 +5,7 @@ tests/check_web_tabletop.py - THE 3D TABLETOP VIEW IN THE BROWSER BUILD (PROJECT
 
 Needs node + Playwright and a built web_lab/ (built when missing; it needs the wasm32 target). Serves web_lab/ the way a real host does and
 drives the real play page (play.html) in headless Chromium with software WebGL:
-  1. the flat view (?view=top) does NOT download three.js; with no choice made the 3D view is the default (Daniel, 2026-11-25), and a browser without WebGL quietly keeps the flat map;
+  1. the flat view (?view=top) does NOT download three.js; with no choice made the 3D view is the default (the owner, 2026-11-25), and a browser without WebGL quietly keeps the flat map;
   2. ?view=3d loads three.js and tabletop.js, builds the board from the engine's own board data (one tile for every hex, the terrain art in
      place), and draws it (the canvas is not empty);
   3. the camera answers the page's gestures through the map view: the wheel zooms, one finger pans, a right-drag turns and tilts, two fingers

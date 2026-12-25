@@ -535,7 +535,7 @@ impl Tally {
         let mut out = Map::new();
         for (label, u) in &self.units {
             let n = u.battles.max(1) as f64;
-            // armor = FRONT armor; rear apart (Daniel, 2026-11-20); rows from older run files have no rear (0)
+            // armor = FRONT armor; rear apart (the owner, 2026-11-20); rows from older run files have no rear (0)
             let locs: Map<String, Value> = u.locs.iter().map(|(l, m)| (l.clone(), json!({"armor": m[0] / n, "armor_max": m[1] / n, "structure": m[2] / n, "structure_max": m[3] / n, "rear": m[4] / n, "rear_max": m[5] / n}))).collect();
             // movement and spacing: the mean per turn it counted over (a ratio of sums, so a unit that died early is not diluted)
             let per = |i: usize| if u.track[i + 1] > 0.0 { json!(u.track[i] / u.track[i + 1]) } else { Value::Null };

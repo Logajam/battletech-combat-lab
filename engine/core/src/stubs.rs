@@ -9,7 +9,7 @@ pub fn stub_capacitor_start(b: &mut Battle, mech_name: &str, ppc_name: &str) -> 
     on
 }
 
-/// Start the battle with this bombast laser charged (Core p.185 allows it)? Knob: STUB_BOMBAST_START (Daniel, 2026-12-10: yes).
+/// Start the battle with this bombast laser charged (Core p.185 allows it)? Knob: STUB_BOMBAST_START (the owner, 2026-12-10: yes).
 pub fn stub_bombast_start(b: &mut Battle, mech_name: &str, laser_name: &str) -> bool {
     let on = b.cfg.has("STUB_BOMBAST_START") && b.cfg.s("STUB_BOMBAST_START") == "charged"; // a frozen scenario saved before the knob lacks it: uncharged
     b.warn_stub("bombast_start", &format!("{}: {} starts {}", mech_name, laser_name, if on { "charged" } else { "uncharged" }));
@@ -44,7 +44,7 @@ pub fn stub_escalating_use(b: &mut Battle, mech_name: &str, label: &str, cycle_o
 
 /// Declare torso spikes for a charge? Knob: STUB_CHARGE_SPIKES.
 pub fn stub_charge_spikes(b: &mut Battle, mech_name: &str, clusters: i64) -> bool {
-    // a person's spikes (and lances) always count in a charge (Daniel, 2026-12-12: "Spikes and Lances are applied to Charges automatically")
+    // a person's spikes (and lances) always count in a charge (the owner, 2026-12-12: "Spikes and Lances are applied to Charges automatically")
     if b.player.is_player(mech_name) {
         return true;
     }
@@ -114,11 +114,11 @@ pub fn stub_fire_tag(b: &mut Battle, mech_name: &str, useful: bool) -> bool {
     fire
 }
 
-/// Does this unit spot for indirect fire this turn, and does it also fire? Knob: STUB_SPOT (default "never": Daniel,
+/// Does this unit spot for indirect fire this turn, and does it also fire? Knob: STUB_SPOT (default "never": the owner,
 /// 2026-11-20, "who told those units to spot? The logic for it is supposed to be being built elsewhere"; "when_useful":
 /// spot the enemy it sees that the most friends can't see but could hit indirectly (nearest first), and keep firing).
 /// A STUB for EVERY bot today; Princess / CASPAR get MegaMek's own rule (FireControl.getSpotAction; PROJECT_MAP backlog
-/// B), Hydra plans its own (`hydra::choose_spot`, 2026-11-21), Gladiator keeps this until it learns to weigh it (Daniel,
+/// B), Hydra plans its own (`hydra::choose_spot`, 2026-11-21), Gladiator keeps this until it learns to weigh it (the owner,
 /// 2026-11-20: stub markers for what they can't do yet). Returns (target, also fires).
 pub fn stub_spot(b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
     // a settings file from before spotting (session 30) has no key: the default
@@ -142,7 +142,7 @@ pub fn stub_spot(b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
 
 /// The secondary targets a unit fires at after its primary (split fire, Core p.64), in order. Knob: STUB_SPLIT_FIRE
 /// (default "never": MegaMek's Princess / CASPAR fire an ordinary 'Mech at one target, and Gladiator / Hydra don't know how
-/// to split fire yet - Daniel 2026-11-20; "spare_weapons": every other enemy it can see, nearest first, each offered the
+/// to split fire yet - the owner 2026-11-20; "spare_weapons": every other enemy it can see, nearest first, each offered the
 /// weapons not yet used - a crude placeholder).
 pub fn stub_split_fire(b: &mut Battle, attacker: UnitId, primary: UnitId) -> Vec<UnitId> {
     let policy = if b.cfg.has("STUB_SPLIT_FIRE") { b.cfg.s("STUB_SPLIT_FIRE").to_string() } else { "never".to_string() };
@@ -168,7 +168,7 @@ pub fn stub_split_fire(b: &mut Battle, attacker: UnitId, primary: UnitId) -> Vec
 
 /// Offer a distant artillery shot (Arrow IV / Thumper / Sniper at 18+ hexes, landing next turn; p.182)? Knob:
 /// STUB_DISTANT_ARTILLERY (default "never": the bots' own artillery targeting is built elsewhere - Princess / CASPAR from
-/// MegaMek's ArtilleryTargetingControl, which Hydra borrows (2026-11-21); Gladiator has none yet, Daniel 2026-11-20; "at_target": offer it at the
+/// MegaMek's ArtilleryTargetingControl, which Hydra borrows (2026-11-21); Gladiator has none yet, the owner 2026-11-20; "at_target": offer it at the
 /// target's hex now, valued as if the target were still there next turn - a crude placeholder).
 pub fn stub_distant_artillery(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
     if b.player.is_player(&b.units[attacker].side_name.clone().unwrap_or_default()) {

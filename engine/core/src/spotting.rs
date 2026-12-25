@@ -1,4 +1,4 @@
-// Spotting and indirect fire (session 30; Daniel, 2026-11-20: "Lets start with functionality that princess probably
+// Spotting and indirect fire (session 30; the owner, 2026-11-20: "Lets start with functionality that princess probably
 // needs. Split fire, indirect fire, and artillery."). Rust only: the Python answer key is frozen.
 //
 // THE RULES (Core Rulebook):
@@ -16,7 +16,7 @@
 //     modifiers (`console_spots_free`; added 2026-11-20 with Princess's spotting, N2).
 //   p.62 SPOTTING: the spotter is declared with the indirect attack; it may not have declared a charge or a death from
 //     above; it spots one target a turn; any number of 'Mechs may fire indirectly at that target.
-//   pp.182-183: Arrow IV (and Thumper / Sniper, Daniel's wiring, RULES_REVIEW F55) adds the indirect modifiers "if
+//   pp.182-183: Arrow IV (and Thumper / Sniper, the owner's wiring, RULES_REVIEW F55) adds the indirect modifiers "if
 //     applicable"; artillery cannons may be fired indirectly. TO:AUE p.136: 'Mech mortars may fire indirectly with no
 //     spotter (+2 more); with a spotter they follow the standard rules.
 //
@@ -27,7 +27,7 @@
 // takes the friendly spotter of that target that gives it the lowest modifier (`best_spotter`; the rules let the firer
 // choose, and the lowest is simply the best legal pick). Who spots is a bot decision: STUB_SPOT for every bot until
 // the MegaMek bots get their own rule (TASK_SPECS / PROJECT_MAP backlog B); Hydra plans its team's spots by price
-// (`hydra::choose_spot`, 2026-11-21); Gladiator keeps the stub (Daniel: "Be sure to have stub markers for features
+// (`hydra::choose_spot`, 2026-11-21); Gladiator keeps the stub (the owner: "Be sure to have stub markers for features
 // Gladiator and Hydra don't know how to do or use yet").
 use crate::battle::{Battle, UnitId};
 use crate::equipment::ItemId;
@@ -55,7 +55,7 @@ pub struct HexSpot {
     pub spotter: UnitId,
     pub hex: String,
     pub fires: bool,
-    /// a TAG hit on a bare hex (tag.rs `designate_hex`; Daniel, 2026-12-07): spots the hex with no Spotter Attacking modifier and
+    /// a TAG hit on a bare hex (tag.rs `designate_hex`; the owner, 2026-12-07): spots the hex with no Spotter Attacking modifier and
     /// designates it for homing rounds (p.190). Kept when the turn's spotting is declared, like a unit's TAG spot.
     pub tag: bool,
 }
@@ -156,7 +156,7 @@ pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<S
             best = Some(SpotterUse { spotter: s.spotter, los_modifier, extra, note });
         }
     }
-    // A UNIT hit by TAG this turn (p.70) spots the hex it stands in (Daniel, 2026-12-06: "the hex was designated by TAG, an enemy 'Mech stands in it", and an
+    // A UNIT hit by TAG this turn (p.70) spots the hex it stands in (the owner, 2026-12-06: "the hex was designated by TAG, an enemy 'Mech stands in it", and an
     // Arrow IV was refused with "no friendly unit spots it"). The TAG spot carries no spotter-attacking modifier. A unit spotted the ordinary way does NOT
     // make its hex a spotted hex (the owner, 2026-12-20: "Standard arrow IV is being allowed to fire indirectly without the hex being spotted. (The unit
     // in the hex is spotted. Not the same thing.)"): the hex must be spotted itself, with the hex spot (`hex_spots`, the Hex page's "Spot this hex").
@@ -284,11 +284,11 @@ pub fn tag_spot(b: &mut Battle, designator: UnitId, target: UnitId) {
 
 /// Can weapon `w` of unit `f` reach a target `d` hexes away by indirect fire through a spotter? Its range brackets; an
 /// artillery weapon (Arrow IV / Thumper / Sniper, artillery cannons) has none in the equipment table, and reaches with a
-/// spotter, at any distance: the close shot (7-17) and the distant one (18+, p.182) both need a spotter when there is no line of sight (Daniel, 2026-12-03). Before 2026-11-21
+/// spotter, at any distance: the close shot (7-17) and the distant one (18+, p.182) both need a spotter when there is no line of sight (the owner, 2026-12-03). Before 2026-11-21
 /// artillery never counted here, so no unit spotted for an Arrow IV carrier.
 pub fn reaches_indirectly(b: &mut Battle, f: UnitId, w: ItemId, d: i64) -> bool {
     if crate::weapon_profiles::is_arrow(b, f, w) || crate::weapon_profiles::is_art_cannon(b, f, w) {
-        return d >= 1; // a spotter serves the close shot and the distant one alike (Daniel, 2026-12-03)
+        return d >= 1; // a spotter serves the close shot and the distant one alike (the owner, 2026-12-03)
     }
     crate::weapon_selection::range_bracket(b, f, w, d).is_some()
 }
@@ -332,7 +332,7 @@ pub fn spot_candidates(b: &mut Battle, u: UnitId) -> Vec<(UnitId, usize, i64)> {
     out
 }
 
-/// PRINCESS / CASPAR SPOTTING (backlog N2, Daniel 2026-11-20: "Princess needs its artillery code"; MegaMek
+/// PRINCESS / CASPAR SPOTTING (backlog N2, the owner 2026-11-20: "Princess needs its artillery code"; MegaMek
 /// `FireControl.getSpotAction` and `Princess` fire-phase handling, MegaMek main 3f9f2fd). `plan_damage`: the expected damage
 /// of the unit's own firing plan this phase (None: no target / no plan). MegaMek's rule:
 ///   * a unit firing for useful damage (>= `MIN_USEFUL_FIRING_DAMAGE`, 1.0) does not spot unless it has a working command
@@ -379,11 +379,11 @@ pub fn princess_spot(b: &mut Battle, u: UnitId, plan_damage: Option<f64>) -> Opt
     Some((target, useful))
 }
 
-// ===== THE PERSON'S SPOTTING ACTION (Daniel, 2026-12-03) =====
-// Daniel: "Spotting is a special action. Its the player's job to assign spotters before the Indirect fire units are assigned
+// ===== THE PERSON'S SPOTTING ACTION (the owner, 2026-12-03) =====
+// the owner: "Spotting is a special action. Its the player's job to assign spotters before the Indirect fire units are assigned
 // targets." So a person is not asked a spotting question at the start of the phase (`declare_spotting` skips their units): while
 // one of their units is asked for its target, the page may make ANY of their units that has not fired yet this phase a spotter
-// (the `spot` query, play_session.rs; `set_person_spot`), and only when a friend could use the spot (Daniel: "if there are units
+// (the `spot` query, play_session.rs; `set_person_spot`), and only when a friend could use the spot (the owner: "if there are units
 // on your team that could benefit from spotting, only then do TAG and Spotting become options"; `spot_users`).
 // Core p.70 adds the Spotter Attacking +1 when the spotter ALSO attacks in the phase. The engine rolls each unit's attacks as it
 // declares, so the spot carries the person's word for it (`fires`): a spotter that holds fire is held to it when its turn comes
@@ -423,7 +423,7 @@ pub fn spot_users(b: &mut Battle, spotter: UnitId, aim: &Aim) -> Vec<UnitId> {
         if f == spotter || b.units[f].team != team || b.units[f].hex.is_none() || b.is_destroyed(f) || b.units[f].shutdown || b.ranged_acted.contains(&f) {
             continue;
         }
-        // a friend that sees the target may not fire indirectly at it (p.70), except with a 'Mech mortar (TO:AUE p.136; Daniel, 2026-12-03)
+        // a friend that sees the target may not fire indirectly at it (p.70), except with a 'Mech mortar (TO:AUE p.136; the owner, 2026-12-03)
         let sees = match aim_sight(b, f, aim) {
             Some((false, _)) => false,
             Some((true, _)) => true,
@@ -571,7 +571,7 @@ pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires:
     Ok(())
 }
 
-/// Could a TAG hit by `designator` help its team (Daniel, 2026-12-03: TAG is offered only then)? A friend's semi-guided LRMs
+/// Could a TAG hit by `designator` help its team (the owner, 2026-12-03: TAG is offered only then)? A friend's semi-guided LRMs
 /// (p.193) or homing Arrow IV rounds (p.183), the designator's own included, or another friend's weapon that can fire
 /// indirectly through the spot a TAG hit makes (p.70).
 pub fn tag_helps_team(b: &mut Battle, designator: UnitId) -> bool {

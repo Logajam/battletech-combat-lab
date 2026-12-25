@@ -5,7 +5,7 @@
 //!
 //! Rust only: there is no Python version of this bot and no exact-match test. It is judged by results (plan, Section 4).
 //!
-//! SWITCHES, all ON by default since 2026-11-12 (Daniel: "Leave them all on"; together they beat the first version, see
+//! SWITCHES, all ON by default since 2026-11-12 (the owner: "Leave them all on"; together they beat the first version, see
 //! INTEGRATION__HYDRA.md Section 7 "All five together"). Each is turned OFF by `btsim --set` with the value in brackets:
 //!   HYDRA_PLAYOUT          the S5a movement play-out             ["reply": the first version's single reply]
 //!   HYDRA_MOVEMENT_ATTACKS S4 charges and death from above       [false]
@@ -87,7 +87,7 @@ pub struct Entry {
     pub net: Option<Net>,
 }
 
-/// A unit's C3 network in the ledger (2026-11-21, Daniel: Hydra should think about "how would I program the desired
+/// A unit's C3 network in the ledger (2026-11-21, the owner: Hydra should think about "how would I program the desired
 /// outcome"). `bonus`: the part of its guns the network gives; `group`: the network (its lowest unit id); `anchor`: the
 /// unit it depends on (a Slave's Master), if any. The Forecast takes the bonus away when the anchor is destroyed or no
 /// partner is left (Core p.198), so a Master is priced for the bonuses its loss would end.
@@ -757,7 +757,7 @@ struct IndirectKept {
     hidden: HashMap<(UnitId, i64, i64, i64), Option<crate::move_select::IndirectProfile>>,
 }
 
-/// INDIRECT FIRE IN THE EXCHANGE (2026-11-21; Daniel: think about "how would I program the desired outcome"). The engine's
+/// INDIRECT FIRE IN THE EXCHANGE (2026-11-21; the owner: think about "how would I program the desired outcome"). The engine's
 /// evaluator prices direct fire only, so a hex with no line of sight to `enemy` used to read 0 dealt and 0 received: a
 /// hidden LRM boat did nothing, and hiding was perfectly safe even from enemy LRMs with a spotter. Here (Core p.70):
 ///   * DEALT from a hidden hex: the mover's indirect weapons, if a friend sees the enemy now (the best such spotter's
@@ -848,7 +848,7 @@ fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, ene
 }
 
 // =============================================================================================================
-// EDGE RISK (Daniel, 2026-11-17, after the WHM-6R v JVN-10F study: a third of the Hydra Warhammer's losses were a
+// EDGE RISK (the owner, 2026-11-17, after the WHM-6R v JVN-10F study: a third of the Hydra Warhammer's losses were a
 // Javelin charging it off the map; a 'Mech displaced off the battlefield is destroyed, Core p.113)
 // =============================================================================================================
 /// An enemy that has not moved yet and could still charge or jump on this unit: (unit, where, running MP, jumping MP,
@@ -997,7 +997,7 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
         (gain, on, cost)
     };
     // risk = the fall chance of getting there, priced; plus the chance of being charged or jumped off the map from there by an
-    // enemy still to move, times this unit's whole remaining strength, priced. ALWAYS ON (Daniel, 2026-11-17: "Avoiding the
+    // enemy still to move, times this unit's whole remaining strength, priced. ALWAYS ON (the owner, 2026-11-17: "Avoiding the
     // edge should be mandatory for Hydra with no way to turn it off"; the HYDRA_EDGE_RISK switch of that morning is gone)
     let chargers = would_be_chargers(b, &enemies);
     let my_whole = crate::attack_resolution::total_hp(&b.units[mover]).f();
@@ -1998,7 +1998,7 @@ pub fn shell_hex(b: &mut Battle, attacker: UnitId) -> Option<(String, Vec<crate:
     best.map(|(_, l, w)| (l, w))
 }
 
-/// SPOTTING (Core p.70; spotting.rs; 2026-11-21, Daniel: "Update Hydra to incorporate the new rules"). Hydra plans the
+/// SPOTTING (Core p.70; spotting.rs; 2026-11-21, the owner: "Update Hydra to incorporate the new rules"). Hydra plans the
 /// team's spots together, as it plans the team's fire (`plan_fire`), and prices them the same way: by the damage the team
 /// deals, each point at its target's price.
 ///   * every Hydra unit's best priced shot is known (`best_shot`: the engine's own dry declaration, against each enemy);

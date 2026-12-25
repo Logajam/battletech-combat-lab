@@ -165,7 +165,7 @@ pub fn engine_heat(mech: &Mech) -> i64 {
 }
 
 /// Heat the unit makes each turn besides movement and weapons: engine damage, an active Null-Signature / Chameleon / Void / Stealth
-/// system or Nova, Taser interference (Daniel, 2026-12-10: the heat widget in the fire phase counts every active system).
+/// system or Nova, Taser interference (the owner, 2026-12-10: the heat widget in the fire phase counts every active system).
 pub fn active_system_heat(mech: &Mech) -> i64 {
     if !mech.tracks_heat() {
         return 0; // no heat track (TW p.158)
@@ -222,7 +222,7 @@ pub fn resolve_heat_phase(b: &mut Battle, bots: &mut dyn crate::orchestrator::Bo
     let fire = crate::hex_munitions::fire_heat_phase(b, u);
     let generated = movement + weapon_heat + eng + stealth + outside + cap + magma + taser + fire;
     let (extra, how) = extra_cooling(b, u, before + generated - dissipation);
-    // a person's flush (coolant pod / radical heat sinks) is for this turn only (Daniel, 2026-12-09)
+    // a person's flush (coolant pod / radical heat sinks) is for this turn only (the owner, 2026-12-09)
     if b.player.is_player(&name) {
         let c = b.player.unit_mut(&name);
         c.coolant = None;
@@ -295,7 +295,7 @@ pub fn extra_cooling(b: &mut Battle, u: UnitId, projected: i64) -> (i64, &'stati
         equip::destroy_system(b, u, "radical", "failed activation");
         return (0, "");
     }
-    // a person's unit flushes only when the person said so this turn (FLUSH, Daniel 2026-12-09); a bot's follow the automatic rule
+    // a person's unit flushes only when the person said so this turn (FLUSH, the owner 2026-12-09); a bot's follow the automatic rule
     let name = b.units[u].side_name.clone().unwrap_or_default();
     let person = b.player.is_player(&name);
     let chosen = b.player.unit(&name).and_then(|c| c.coolant_pod);
@@ -595,7 +595,7 @@ pub fn has_life_support_hit(m: &Mech) -> bool {
 /// unit's own numbers already applied, exactly as `check_shutdown`, `check_ammo_explosion` and `life_support_hits` use them (the
 /// technical officer's bonus, laser heat sinks on the ammunition roll, ammunition only while a live bin of that kind is left, life
 /// support only once it is hit, the torso cockpit's own table). The play page reads it to warn before a plan ends the turn in a roll
-/// (Daniel, 2026-12-12: "if your overheat level after firing weapons is high enough that a Dice roll is needed ... it needs a hazard
+/// (the owner, 2026-12-12: "if your overheat level after firing weapons is high enough that a Dice roll is needed ... it needs a hazard
 /// warning pop up"), so the page carries no copy of the heat scale. Each list is [heat, number] pairs, highest step first; an empty
 /// list means no roll of that kind.
 pub fn heat_risks(m: &Mech) -> serde_json::Value {

@@ -158,7 +158,7 @@ pub trait BotSet {
     fn wants_stand_up(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
         true
     }
-    /// After a FAILED attempt to stand, or a fall partway through a move: does the player decide again (Daniel, 2026-11-26,
+    /// After a FAILED attempt to stand, or a fall partway through a move: does the player decide again (the owner, 2026-11-26,
     /// INTEGRATION__UI_SYNC.md Section 14 G3: "Inform the player of the failure and consequences, and then allow them to plan what remains
     /// of their move from that state"; Core p.51: repeated attempts while the MP last)? Then each attempt is ONE roll and `wants_stand_up`
     /// is asked again with the MP left. Default: no, the engine tries again by itself (the bots). Not a bot decision for the bridge.
@@ -467,7 +467,7 @@ fn drop_to_ground(b: &mut Battle, mover: UnitId) {
     b.log(line);
 }
 
-/// A PERSON'S STAND (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14 G3): one attempt; a failure is reported (the log says the roll and
+/// A PERSON'S STAND (the owner, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14 G3): one attempt; a failure is reported (the log says the roll and
 /// the fall) and, while the 'Mech still has the 2 MP an attempt costs (Core p.51), its player is asked again: stand again, or stay prone and
 /// perhaps turn on the ground with the MP left. `wants_stand_up` was already answered yes for the first attempt; when `mp` is given (a fall
 /// partway through a move) the player is asked first. Returns the running MP left after standing (0 while prone).
@@ -1038,7 +1038,7 @@ fn move_route(b: &Battle, mover: UnitId, pick: Option<&Pick>, standup_mp: Option
 }
 
 /// The page draws each moved unit's route: a game with a person's units in it, and a played game that only watches (the Lab's Spectate: a
-/// Human team with no units, Daniel 2026-12-16: "The unit's path was not shown"). A batch run keeps none.
+/// Human team with no units, the owner 2026-12-16: "The unit's path was not shown"). A batch run keeps none.
 fn keeps_routes(b: &Battle) -> bool {
     !b.player.units.is_empty() || b.decl_feed.is_some()
 }
@@ -1625,7 +1625,7 @@ fn deploy_teams(b: &mut Battle, deploy: DeployHook) {
         panic!("Unknown HOME_EDGE_CHOICE {:?}", choice);
     };
     let edges = edges_for_teams(edge, order.len());
-    // Placed (the default, Daniel 2026-11-19: "that formation logic is supposed to be standard kit") or walking on (Core p.37 as
+    // Placed (the default, the owner 2026-11-19: "that formation logic is supposed to be standard kit") or walking on (Core p.37 as
     // written; DEPLOYMENT_PLACED false). Placed units stand in hexes of their home-edge row (up to DEPLOYMENT_DEPTH in) before turn 1,
     // taking turns as MegaMek's players do (place_in_turns); a unit with no free hex still walks on.
     let placed_mode = !b.cfg.has("DEPLOYMENT_PLACED") || b.cfg.b("DEPLOYMENT_PLACED");
@@ -1700,7 +1700,7 @@ struct Placing {
     clusters: crate::princess_deploy::Clusters,
 }
 
-/// MegaMek's start of the game (Daniel, 2026-11-19: "Players take turns putting their units on the board within the starting
+/// MegaMek's start of the game (the owner, 2026-11-19: "Players take turns putting their units on the board within the starting
 /// zone limits. Once all units are placed, the game actually starts"): the teams place one unit at a time, in `parts` order (the
 /// deployment roll's loser first), a team with more units taking proportionally more turns (its units / the smallest team's, as
 /// MegaMek's even turn order spreads them), each seeing the units already on the board. Returns (index in `parts`, unit) for
@@ -1775,7 +1775,7 @@ fn place_in_turns(b: &mut Battle, mut parts: Vec<Placing>, deploy: DeployHook) -
 /// bots do (princess_deploy: fitness, hazard scan, room to move, formation, facing); everyone else keeps the shared placement:
 /// hexes it can get out of into the middle of the board (`centre`), not touching a hex already taken, picked by the dice, facing
 /// the middle. Returns (hex, facing, log note), None when `good` is empty. Used by zone deployment (`deploy_zones`) and by the
-/// default home-edge deployment (`deploy_teams`, Daniel 2026-11-19: the formation logic is standard kit).
+/// default home-edge deployment (`deploy_teams`, the owner 2026-11-19: the formation logic is standard kit).
 fn place_unit(b: &mut Battle, u: UnitId, mut good: Vec<String>, boxes: &[bool; 9], enemy_zone: Option<(i64, i64)>,
               clusters: &mut crate::princess_deploy::Clusters, centre: &crate::fasthash::HashSet<String>, taken: &[String]) -> Option<(String, String, String)> {
     if b.units[u].is_princess_family() {
@@ -1817,7 +1817,7 @@ fn deploy_zones(b: &mut Battle, deploy: DeployHook) {
                 boxes[i] = v.as_bool().unwrap_or(false);
             }
         }
-        // Daniel, 2026-12-10: walking on (Core p.37) is the default and the zone only limits where along the border a unit may
+        // The owner, 2026-12-10: walking on (Core p.37) is the default and the zone only limits where along the border a unit may
         // enter. The Centre button ("place": true) is manual placement: the team's units start wherever they like on the map, the
         // engine does not limit them (bots pick their own ground). An older setup with "walk_on": false keeps its placed zone.
         let place_anywhere = z["place"].as_bool().unwrap_or(false);
@@ -2006,7 +2006,7 @@ pub fn play_on(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, marks: Ma
     finish(b, play);
 }
 
-/// The turn's Initiative line, with the dice (Daniel, 2026-11-24: "The dice rolls to determine initiative every turn should be
+/// The turn's Initiative line, with the dice (the owner, 2026-11-24: "The dice rolls to determine initiative every turn should be
 /// shown"; a known change from the answer key, whose test `stage6_battles.rs` was removed 2026-11-24): each team's 2D6, then any tie re-rolls (p.39).
 fn log_initiative(b: &mut Battle, order: &[String]) {
     let text = |round: &Vec<(String, i64)>| round.iter().map(|(t, v)| format!("{} {}", t, v)).collect::<Vec<_>>().join(", ");

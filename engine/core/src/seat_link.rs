@@ -1,4 +1,4 @@
-//! TWO SEATS AT ONE GAME (online play, P6; Daniel, 2026-12-01: "going multiplayer online is our next actual goal"). Not translated
+//! TWO SEATS AT ONE GAME (online play, P6; the owner, 2026-12-01: "going multiplayer online is our next actual goal"). Not translated
 //! from the Python.
 //!
 //! The lockstep plan: each player's machine runs the WHOLE battle with the same setup, the same seed and the same engine, and

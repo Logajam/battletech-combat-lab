@@ -1,11 +1,11 @@
 # Combat Lab: spec sheets (written 2026-11-11, session 24; nothing here is built)
 
-Daniel, 2026-11-11: "write spec sheets for future you to follow to improve that side of the project."
-What Daniel wants from the Lab is in `INTEGRATION__COMBAT_LAB.md` Part B (his functional spec) and
+The owner, 2026-11-11: "write spec sheets for future you to follow to improve that side of the project."
+What the owner wants from the Lab is in `INTEGRATION__COMBAT_LAB.md` Part B (his functional spec) and
 Part A (his wish list). This file turns Part B into jobs that can be picked up one at a time.
 
 **What changed since Part B was written:** the engine is now the Rust one (`engine/`), the Python is
-retired (Daniel, 2026-11-11), and there is a third bot (`INTEGRATION__HYDRA.md`). Part B's "Claude's
+retired (the owner, 2026-11-11), and there is a third bot (`INTEGRATION__HYDRA.md`). Part B's "Claude's
 notes" assumed a Python `lab` module. Read those notes for the decisions (HTML front end behind
 `CombatLab.exe`, JSON between GUI and engine, GUI separate from the simulation), and this file for
 the build order.
@@ -39,14 +39,14 @@ SNAPSHOT and TURN CURSOR): build it once, for both.
 | CL7 | Analysis overlays | Opus (design per overlay), Sonnet (drawing) | medium each |
 | CL8 | Branching | Opus | medium, after CL6 |
 | CL10 | Connect to MegaMek: play Combat Lab's bots in a MegaMek game (the bridge's B7) | Opus | large, after CL4 |
-| CL9 | Art: the weapon-block stockpile | whoever Daniel reviews art with | open-ended |
+| CL9 | Art: the weapon-block stockpile | whoever the owner reviews art with | open-ended |
 
 ---
 
 **Since the sheets were written (session 25):** CL1 is done (`btsim --setup`). The MegaMek bridge built pieces CL6 needs:
 `engine/core/src/bridge.rs` keeps a battle alive from snapshots and asks the bots for any decision at any moment (a
 `Session`), with the COMPACT unit state (`UNIT_FIELDS` / `ITEM_FIELDS`, proven complete) - what a saved state of a unit
-must hold. Daniel, 2026-11-12: the bridge is shelved; next is "something I can interact with as a normal person who
+must hold. The owner, 2026-11-12: the bridge is shelved; next is "something I can interact with as a normal person who
 does not code" - CL2 to CL5.
 
 **CL2-CL5 as built (session 25, 2026-11-12).**
@@ -65,11 +65,11 @@ does not code" - CL2 to CL5.
 - CL4: `engine/lab/web` (index.html, lab.css, lab.js), the Windows 3.x look. Units: 2-6 team panels (name, colour, bot,
   units with skills, search over the whole unit list, drop or pick a .mtf file = copied into data/), number of simulations,
   Estimate, Run Simulation. Map: search, size filter, random map. Options: threads, seed, turn cap. Results: progress and
-  Cancel, win bar, per-team and overall statistics, battle list. Demo for Daniel: `tools/make_lab_demo.py OUT.html` (the
+  Cancel, win bar, per-team and overall statistics, battle list. Demo for the owner: `tools/make_lab_demo.py OUT.html` (the
   pages with answers recorded from a real run).
 - CL5: the Replay tab shows the viewer page (`/replay`), by battle or by seed (the current setup on that seed). 12 v 12:
   about 10 ms a step in the browser, no lag.
-- Second pass (2026-11-13, Daniel's notes after trying it, `INTEGRATION__COMBAT_LAB.md` Part A): teams uncapped (2 up; past
+- Second pass (2026-11-13, the owner's notes after trying it, `INTEGRATION__COMBAT_LAB.md` Part A): teams uncapped (2 up; past
   eight, colours spread around the colour wheel) with a colour picker each (carried into replays: the record's `colours`,
   read by the viewer); the UNIT BROWSER window (name, weight class, tons, BV, tech base, unit set, year, playable only;
   sortable; units dragged onto a team, or selected and added with the team's "Add selected" for touch screens); the demo
@@ -79,18 +79,18 @@ does not code" - CL2 to CL5.
   nests the battle list in ranges of 100 or more (never more than 100 lines at a level) and shows the statistics of the
   battles that match.
 - ALPHA (2026-11-13): `tools/package_lab.py` builds the Windows download (CombatLab.exe + data, 4.3 MB; README.txt inside;
-  `--split` for program + data zips). DELIVERY: Daniel downloads from the `downloads` branch (an orphan branch holding only the
+  `--split` for program + data zips). DELIVERY: the owner downloads from the `downloads` branch (an orphan branch holding only the
   zips; his choice, 2026-11-13): `https://github.com/Logajam/battletech-monte-carlo-sim/raw/downloads/CombatLab-<version>.zip`.
   The Google Drive connector could not be used (3.1 MB per call, and no permission to create files).
 - NOT YET (superseded: see ALPHA above): a Windows `CombatLab.exe` package (the program finds the project folder from BTSIM_ROOT or three folders above
   itself); stats the engine does not total yet (average heat); debug output options; team colours are not passed to the viewer.
 
-## CL10. Connect to MegaMek (Daniel, 2026-11-12; after CL4)
+## CL10. Connect to MegaMek (the owner, 2026-11-12; after CL4)
 
-Combat Lab's bots in a MegaMek game Daniel hosts, his forces set up in MegaMek, Combat Lab's in Combat Lab. A page that
-looks like MegaMek's own connect / lobby section - Daniel: possibly drawn as that part of MegaMek's start screen "being
+Combat Lab's bots in a MegaMek game the owner hosts, his forces set up in MegaMek, Combat Lab's in Combat Lab. A page that
+looks like MegaMek's own connect / lobby section - the owner: possibly drawn as that part of MegaMek's start screen "being
 bolted and taped on" - with host and port (internet connections as MegaMek allows). The engine side is the shelved
-MegaMek bridge, B7a-B7d in `INTEGRATION__MEGAMEK_BRIDGE.md` Section 8b (Daniel's corrections and wishes there).
+MegaMek bridge, B7a-B7d in `INTEGRATION__MEGAMEK_BRIDGE.md` Section 8b (the owner's corrections and wishes there).
 
 ## CL1. A battle set up from unit and board files, in Rust
 
@@ -159,7 +159,7 @@ what changed since the last step (decide after measuring one).
 
 ## CL3. The Lab server: one program, JSON in and out
 
-**Job.** One program the GUI talks to. Daniel's decision (2026-10-31): `CombatLab.exe` starts a
+**Job.** One program the GUI talks to. The owner's decision (2026-10-31): `CombatLab.exe` starts a
 local server and opens the browser; works offline.
 
 **Build.** A third crate in `engine/` (`lab`), using `btsim_core`. It serves the page files and
@@ -183,12 +183,12 @@ access allows). Nothing leaves the machine: bind to localhost only.
 
 **Job.** Part B's Units, Map, Options and Results tabs.
 
-**Build.** Plain HTML and script, no framework, the "Windows 3.x" look Daniel asked for. Units tab:
+**Build.** Plain HTML and script, no framework, the "Windows 3.x" look the owner asked for. Units tab:
 team panels (colour, bot: gladiator / princess / hydra, unit list), number of teams, number of
 simulations, estimated runtime, Run Simulation. Map tab: board, size, seed. Options tab: threads,
 keep logs, seed. Results tab: totals and the battle list; choosing a battle opens Replay.
 
-**Done when.** Daniel can see it: publish the page as an Artifact with canned server answers
+**Done when.** The owner can see it: publish the page as an Artifact with canned server answers
 (CLAUDE.md: he does not run the code himself). Then against the real server: the script test of
 CL3 done by hand through the pages.
 
@@ -211,7 +211,7 @@ is a subset of the full state (CHECK FIRST: compare one `replays/` page's data w
 `trace.jsonl` line). Add "load by seed".
 
 **Done when.** One battle recorded by the Python viewer path and the same battle from the Rust
-history look the same step for step (publish both to Daniel as Artifacts). Works at 12 v 12
+history look the same step for step (publish both to the owner as Artifacts). Works at 12 v 12
 without lag (the Python viewer was built for two units: CHECK FIRST).
 
 ## CL6. A battle restarted from a saved state (shared with Hydra S5b)
@@ -274,18 +274,18 @@ item 8). A branch made mid-phase resumes at that phase's start (item 7).
 that step. A branch with one edit (a unit moved to another legal hex) plays to the end without a
 panic, on three fixtures.
 
-**Open for Daniel.** Which edits come first; whether a human may pick every move of one side (a
+**Open for the owner.** Which edits come first; whether a human may pick every move of one side (a
 "human bot"), which this makes nearly free.
 
 ## CL9. Art: the weapon-block stockpile
 
 Spec sheets for the art (why the models read as stacked blocks, and jobs A1-A8): `INTEGRATION__COMBAT_LAB_ART_SPECS.md`.
 The rest of this section is the pointer written before those existed. The art has its own spec and status: `INTEGRATION__COMBAT_LAB_SKELETON.md`
-(Section 10: "Next on the 3D side (Daniel, 2026-11-06): a stockpile of weapon blocks. Phase 2 (the
+(Section 10: "Next on the 3D side (the owner, 2026-11-06): a stockpile of weapon blocks. Phase 2 (the
 47 chart chassis) waits until the block dictionary is built up") and PROJECT_MAP Section 0 item E3.
 The art code is Python (`INTEGRATION__tokens.py`, `_shell*.py`, `tools/token_*`) and is not part of
 the Rust move: it only produces pictures and models, so it can stay Python. Art changes run only
-the art checks (CLAUDE.md). The look is judged by Daniel's eye, so every art job ends with pages
+the art checks (CLAUDE.md). The look is judged by the owner's eye, so every art job ends with pages
 published for him, not with a test.
 
 One connection to plan for: Stage 2 graphics (the 3D tabletop replay) will want each unit's model

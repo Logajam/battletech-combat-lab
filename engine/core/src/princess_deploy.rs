@@ -1,4 +1,4 @@
-// MegaMek's bot deployment, for Princess and CASPAR units placed in a deployment zone (session 30; Daniel, 2026-11-19: "If both
+// MegaMek's bot deployment, for Princess and CASPAR units placed in a deployment zone (session 30; the owner, 2026-11-19: "If both
 // are supposed to use it in megamek, it should be ported for both. Its the only way to get authentic results from our captured
 // bots."). Read from MegaMek main 0cc7d65:
 //   BotClient.getStartingCoordsArray   every legal hex of the zone, shuffled, given a fitness and sorted best first;

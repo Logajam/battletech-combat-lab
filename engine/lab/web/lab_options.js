@@ -30,7 +30,7 @@ function optionRow(o, store = OPTIONS_STORE) {
   const row = document.createElement("div");
   const id = `opt-${store === OPTIONS_STORE ? "" : "t-"}${o.key}`;
   // live = can be changed here. A LOCKED setting (o.locked = why) is shown greyed out like an inactive one: the engine reads it,
-  // but it has only one working value for now (Daniel, 2026-12-03: passive buildings, "not really a choice")
+  // but it has only one working value for now (the owner, 2026-12-03: passive buildings, "not really a choice")
   // an option that only means something with another one on (o.needs: any of these) is greyed out until one is
   const parents = lab.registry.filter((x) => (o.needs || []).includes(x.key)), waits = parents.length > 0 && !parents.some((x) => optValue(x, store));
   const live = o.active && !o.locked && !waits;
@@ -40,7 +40,7 @@ function optionRow(o, store = OPTIONS_STORE) {
   let control;
   if (o.kind === "bool") control = `<input type="checkbox" id="${id}" ${val ? "checked" : ""} ${live ? "" : "disabled"}>`;
   else if (o.kind === "int" || o.kind === "number") control = `<input type="number" id="${id}" step="${o.kind === "int" ? 1 : "any"}" value="${val}" ${live ? "" : "disabled"}>`;
-  else if (o.choices) {          // a few known words: a menu, never a typed guess (Daniel, 2026-11-20)
+  else if (o.choices) {          // a few known words: a menu, never a typed guess (the owner, 2026-11-20)
     const cur = JSON.stringify(val ?? null);
     const known = o.choices.some((c) => JSON.stringify(c[0]) === cur);
     control = `<select id="${id}" ${live ? "" : "disabled"}>${known ? "" : `<option value="${esc(cur)}" selected>${esc(String(val))} (not in the list)</option>`}${o.choices.map((c) => `<option value="${esc(JSON.stringify(c[0]))}"${JSON.stringify(c[0]) === cur ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select>`;
@@ -81,7 +81,7 @@ function optionRow(o, store = OPTIONS_STORE) {
   return row;
 }
 
-// ---------------------------------------------------------------- Configure team / Configure unit (N5, Daniel 2026-11-20)
+// ---------------------------------------------------------------- Configure team / Configure unit (N5, the owner 2026-11-20)
 // "That edit unit stats button is going to have to go a layer deeper under a configure unit button." "Configure team as another
 // option. Put the Princess/CASPAR control sliders in there plus any other options or switches a bot may have. That will let us
 // remove those options from the options tab." Each team keeps its own bot settings (t.settings); a unit its ammunition per bin
@@ -177,7 +177,7 @@ function openTeamConfig(ti) {
   draw();
 }
 
-// ===== The network editor of a team (Core p.198-199; Daniel's mockup, 2026-12-09: "That works.") =====
+// ===== The network editor of a team (Core p.198-199; the owner's mockup, 2026-12-09: "That works.") =====
 // Units are listed with a sprite by what they carry (Masters, Slaves, C3i, Nova) and dropped into slots: C3 is a three-tier tree (a Company Master, three
 // Lance Master slots, three Slave slots under each), C3i a hexagon of six sockets, Nova a triangle of three. A Master carrying spare Master computers
 // leaves a ghost lance leader in a lance slot for each (the spare computer runs a lance of its own). Drag a unit, or tap it and then tap a slot; a small x
@@ -320,7 +320,7 @@ function c3eEnsure(t) {
   if (types.has("nova") && !N.nv.length) N.nv.push({ hx: [null, null, null] });
   c3eClean(t);
 }
-// AUTO-CONFIGURE (Daniel, 2026-12-09; "kind of a stub"): the unit with the most Master computers is the company commander, then the highest Battle Value;
+// AUTO-CONFIGURE (the owner, 2026-12-09; "kind of a stub"): the unit with the most Master computers is the company commander, then the highest Battle Value;
 // lance commanders in Battle Value order; Slaves, highest first, go to the lance with the lowest total Battle Value that has room, so the lances come out
 // as even as can be. More units than one network holds start more networks. Returns the notes to show.
 function c3eAuto(t) {
@@ -495,7 +495,7 @@ async function drawC3(t, box, redraw) {
   const say = (m) => { const e = box.querySelector(".c3msg"); if (e) e.textContent = m || ""; };
   const dropOn = (ui, target) => {
     const sl = target && target.closest && target.closest("[data-cs]"), pl = target && target.closest && target.closest("[data-cpool]");
-    if (sl) return !c3ePlace(t, ui, sl.dataset.cs);   // a slot the unit cannot fill is greyed while it is held; a drop there does nothing (Daniel, 2026-12-12)
+    if (sl) return !c3ePlace(t, ui, sl.dataset.cs);   // a slot the unit cannot fill is greyed while it is held; a drop there does nothing (the owner, 2026-12-12)
     if (pl) { c3eRemove(t, ui); return true; }
     return null;
   };
@@ -563,7 +563,7 @@ async function openUnitConfig(ti, ui) {
   const r = await api("unit_eval", { text });
   const bins = (r && r.bins) || [], start = (r && r.start) || [];
   u.ammo = u.ammo || {}; u.start = u.start || {};
-  // munition NAMES only, no description of what each does (Daniel, 2026-12-15: "We're not actively trying to teach people to play")
+  // munition NAMES only, no description of what each does (the owner, 2026-12-15: "We're not actively trying to teach people to play")
   const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing", semiguided: "Semi-guided", ap: "Armor-piercing",
     precision: "Precision", caseless: "Caseless", ax: "Acid (AX)", flak: "Flak", smoke: "Smoke IV", inferno_iv: "Inferno IV", thunder: "Thunder",
     heat_seeking: "Heat-seeking", ftl: "Follow-the-leader", arad: "Anti-radiation", tandem: "Tandem-charge", swarm: "Swarm", swarm_i: "Swarm-I",
@@ -571,7 +571,7 @@ async function openUnitConfig(ti, ui) {
     bola: "Bola pod", er: "Extended-range (ER)", he: "High-explosive (HE)", imp: "IMP", iiw: "IIW", conventional: "Conventional mines", command: "Command-detonated mines", active: "Active mines" };
   for (let t = 20; t <= 100; t += 10) label["vibrabomb_" + t] = `Vibrabomb mines, ${t} t`;
   // a Narc / iNarc launcher's bin carries pods, not missiles: its "homing" is the Narc beacon pod (Core pp.193-194), not the Arrow IV
-  // homing round, so pod bins get pod names (Daniel, 2026-12-12: "With TAG" was wrong on a Narc pod and redundant elsewhere; the TAG
+  // homing round, so pod bins get pod names (the owner, 2026-12-12: "With TAG" was wrong on a Narc pod and redundant elsewhere; the TAG
   // tooltips went with the other descriptions, 2026-12-15)
   const POD = { homing: "Homing pod", explosive: "Explosive pod", ecm: "ECM pod", haywire: "Haywire pod", nemesis: "Nemesis pod" };
   // a mortar bin's plain round is shaped charge, TO:AUE p.185 (armor-piercing: 2 damage a shell, in 2-point groups)
@@ -588,7 +588,7 @@ async function openUnitConfig(ti, ui) {
     <h4>Ammunition</h4>
     ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Ammunition</th><th>Rounds</th><th>Half load</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
-      // every bin, one-shot weapon and mine dispenser is a menu, even with one round to pick (Daniel, 2026-12-15); an ATM bin's name
+      // every bin, one-shot weapon and mine dispenser is a menu, even with one round to pick (the owner, 2026-12-15); an ATM bin's name
       // drops its kind, which the menu now says
       const shown = pretty(b.choices.includes("er") ? b.name.replace(/(ATM-?\d+)\s+(ER|HE|IMP|IIW)\b/i, "$1") : b.name);
       const pick = `<select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${(b.choices.length ? b.choices : [cur]).map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}>${esc(shown)}: ${esc(n.lab)}</option>`; }).join("")}</select>`;

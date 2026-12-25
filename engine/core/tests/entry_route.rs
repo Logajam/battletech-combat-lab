@@ -1,4 +1,4 @@
-// Walking on is the default (Core p.37; Daniel, 2026-12-10), and a person's walk-on move draws a route like any other
+// Walking on is the default (Core p.37; the owner, 2026-12-10), and a person's walk-on move draws a route like any other
 // (`drawn_route::entry_chain` / `finish_entry`): waypoints from the edge, the entering step counted, the route walked as drawn.
 use btsim_core::play_session::Game;
 use btsim_core::scenario::Scenario;

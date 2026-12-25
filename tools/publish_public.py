@@ -1,6 +1,6 @@
 """
 tools/publish_public.py - update the PUBLIC copy of this project (github.com/Logajam/battletech-combat-lab) from this
-private repository (Daniel, 2026-11-13: "we'll let this be the public facing version. I think our actual work should stay
+private repository (the owner, 2026-11-13: "we'll let this be the public facing version. I think our actual work should stay
 in the private repo").
 
     python tools/publish_public.py [--push]
@@ -9,7 +9,7 @@ Takes this repository's full `main` history (fetched from origin, all of it), re
 --push, pushes it to the public repository's `main`. Without --push it only builds and checks the rewritten copy (in
 a scratch folder it prints). What the rewrite removes, from EVERY version:
   - the paths in PRIVATE_PATHS (the rulebook text that once lived in `rules/`: never public, CLAUDE.md);
-  - any author or committer email that is not a public no-reply address (replaced by Daniel's GitHub no-reply address,
+  - any author or committer email that is not a public no-reply address (replaced by the owner's GitHub no-reply address,
     name "Logajam"), so no personal email is published.
 filter-repo is deterministic: the same history always gives the same rewritten commits, so each publish adds the new
 commits on top of the last one (a plain push, never a forced one). The check refuses to push if anything in
@@ -25,7 +25,7 @@ import tempfile
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 # rules/ = the rulebook text that once lived here; reference_art/ = the TRO drawings and the low-poly models redrawn from them
-# (Daniel, 2026-11-16: redrawn images and models stay in the private repo)
+# (the owner, 2026-11-16: redrawn images and models stay in the private repo)
 # tools/lowpoly_* and their test = the scripts that BUILD those models: a script holds a model's every measurement, so publishing it
 # publishes the model (the owner, 2026-12-23: "Keep scripts private")
 # An entry is the START of a path. A copy of the tree made by hand for the public checks leaves out exactly these.
@@ -37,10 +37,10 @@ PRIVATE_PATHS = ["rules/", "reference_art/", "tools/lowpoly_", "tests/test_lowpo
                  "INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table", "INTEGRATION__COMBAT_LAB_ART_SPECS",
                  "INTEGRATION__COMBAT_LAB_SKELETON", "data/token_", "tests/test_token_", "tools/token_", "tools/make_workbench_bundle.py",
                  "tools/workbench_windows/"]
-DANIEL_PUBLIC = b"56737113+Logajam@users.noreply.github.com"
+OWNER_PUBLIC = b"56737113+Logajam@users.noreply.github.com"
 PUBLIC_EMAILS = [b"noreply@anthropic.com", b"users.noreply.github.com", b"noreply@github.com"]
 
-# filter-repo's commit callback (Python, run on each commit): a non-public email becomes Daniel's public address.
+# filter-repo's commit callback (Python, run on each commit): a non-public email becomes the owner's public address.
 CALLBACK = """
 PUBLIC = %r
 for who in ("author", "committer"):
@@ -48,7 +48,7 @@ for who in ("author", "committer"):
     if not any(email.endswith(p) for p in PUBLIC):
         setattr(commit, who + "_email", %r)
         setattr(commit, who + "_name", b"Logajam")
-""" % (PUBLIC_EMAILS, DANIEL_PUBLIC)
+""" % (PUBLIC_EMAILS, OWNER_PUBLIC)
 
 
 def git(args, cwd, **kw):
@@ -70,7 +70,7 @@ def public_files(cwd, rev):
     return files
 
 
-# (The BTTT hold was lifted 2026-11-25: Daniel, "We have permission to use BTTT live now." BTTT ships in public builds.)
+# (The BTTT hold was lifted 2026-11-25: the owner, "We have permission to use BTTT live now." BTTT ships in public builds.)
 
 def main(argv):
     push = "--push" in argv

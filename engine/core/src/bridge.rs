@@ -1,4 +1,4 @@
-//! MegaMek bridge, stage B1 (INTEGRATION__MEGAMEK_BRIDGE.md; Daniel, 2026-11-12: "Bridge that allows our bots to connect
+//! MegaMek bridge, stage B1 (INTEGRATION__MEGAMEK_BRIDGE.md; the owner, 2026-11-12: "Bridge that allows our bots to connect
 //! to a live Megamek game"). Our bots deciding from SNAPSHOTS of a battle instead of from inside one of our own battles.
 //!
 //! THE IDEA. A decision process (`Session`, `btsim decide`) stays alive for a whole game and keeps its own `Battle`. It is
@@ -664,7 +664,7 @@ fn path_steps(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>) -
         steps.push("get_up");
         // Core (Standing Up): a 'Mech that stands picks any facing at no cost. MegaMek keeps the prone facing, but a turn
         // made right after GET_UP costs nothing there (TurnStep: hasJustStood), so the chosen facing goes as turns here,
-        // the short way round (Daniel, 2026-11-19: "stand up, turn to the facing you want as a separate step").
+        // the short way round (the owner, 2026-11-19: "stand up, turn to the facing you want as a separate step").
         let mut turn = (stood_facing - facing).rem_euclid(6);
         while turn != 0 {
             if turn <= 3 {
@@ -934,8 +934,8 @@ const MEGAMEK_SWITCHES: [(&str, &str); 1] = [("floating_crits", "FLOATING_CRITIC
 /// MegaMek options that change nothing our engine models (the client, saving, reports, the bridge's own settings).
 const MEGAMEK_IGNORABLE: [&str; 3] = ["autosave_msg", "paranoid_autosave", "rules_system"];
 
-/// A game started from MegaMek follows MegaMek's game options where our engine has the switch (session 30; Daniel: "see
-/// what game options megamek is using, and then conform to them"): sets those in `config`, turns Daniel's own house rule
+/// A game started from MegaMek follows MegaMek's game options where our engine has the switch (session 30; the owner: "see
+/// what game options megamek is using, and then conform to them"): sets those in `config`, turns the owner's own house rule
 /// off (POOL_CLUSTER_DAMAGE: MegaMek has none), and returns one note per setting made and per option our engine cannot
 /// follow - MegaMek's rule set if it is not Core Rules, and every other option changed from MegaMek's default.
 pub fn conform_to_megamek(config: &mut Value, options: Option<&Value>) -> Vec<String> {
@@ -977,7 +977,7 @@ impl Session {
             let s = crate::scenario::Scenario::from_settings(settings, &crate::scenario::SetupPaths::find()).unwrap_or_else(|e| panic!("bridge start: {}", e));
             let mut start = s.bridge_start(v["seed"].as_u64().unwrap_or(1));
             // MegaMek decides when a unit is out (the view's "destroyed"): our engine must not write one off early. With
-            // FIGHT_TO_THE_DEATH off (Daniel's speed switch for our own battles) a 'Mech with its gyro or both legs gone
+            // FIGHT_TO_THE_DEATH off (the owner's speed switch for our own battles) a 'Mech with its gyro or both legs gone
             // counts as destroyed here, while in MegaMek it lies there and shoots: our bots then ignored it - routes through
             // its hex (MegaMek refused them: "would not take the route"), no shots at it (session 30, Hydra v CASPAR).
             start["config"]["FIGHT_TO_THE_DEATH"] = json!(true);

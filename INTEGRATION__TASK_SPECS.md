@@ -4,7 +4,7 @@ Written 2026-11-10 (session 21) after the top-level review. Each task says which
 files, and what "done" means. Backlog letters (A1, D2...) are `INTEGRATION__BACKLOG.md`'s (the one list, since 2026-12-03). Before starting any task:
 read `CLAUDE.md` and PROJECT_MAP Sections 0 and 7. When a task is finished: Change Record entry at the top of
 `INTEGRATION__CHANGE_RECORD.md` marked "REVIEW PENDING (higher-level model)", a REVIEW QUEUE line, strike the task
-here, and tell Daniel in plain words what changed.
+here, and tell the owner in plain words what changed.
 
 **Purged 2026-12-03** (the backlog in one file, `INTEGRATION__BACKLOG.md`): T5 (done), T6 (the Python is gone), T11 (the Rust
 translation, done), T12 (Hydra, complete), T13 (Combat Lab CL1-CL9, built), T14 (the MegaMek bridge, B0-B5 built, shelved:
@@ -13,7 +13,7 @@ the Rust modules carry the same names.
 
 ## Which model for what
 
-(2026-11-10, later the same day: Daniel - the top model is only on loan, "I'll probably be making do with lower
+(2026-11-10, later the same day: the owner - the top model is only on loan, "I'll probably be making do with lower
 models". So the two design tasks were done or written out in full here, and every task below can be built by
 Opus or Sonnet from its write-up.)
 
@@ -24,7 +24,7 @@ Opus or Sonnet from its write-up.)
 | **Sonnet** | Module-by-module translation against an exact answer key (the Rust port's other stages), running batteries and filling in tables, documents, small mechanical edits, the GitHub check, the rules-index pipeline | Safe wherever a script, not the model, decides whether the work is right |
 
 Without the top model: never accept "it looks right" - every task below names a check a script can run. A task
-that turns out to need a rules or scope call stops and asks Daniel, whatever the model.
+that turns out to need a rules or scope call stops and asks the owner, whatever the model.
 
 **Suggested order.** (1) Decide T8 (what to archive) - it shrinks the Rust job. (2) EITHER build T1 now, before
 the port starts (the port freezes the Python's behaviour for its whole length), OR leave T1 until the port is
@@ -38,8 +38,8 @@ then copies the better bot. T2 and T4 can ride along. (3) T11, the Rust port. (4
 | T3 Scenario suite | A9 | Opus | T2 |
 | T4 Physical-value probe | A3 | Opus | - |
 | T7 Triage knob A/Bs | A2 | Sonnet | T1, T2 |
-| T8 Archive the experiments that lost | D4 | Opus or Sonnet | Daniel's OK |
-| T9 Interstellar Operations | C5 | Sonnet | Daniel's go |
+| T8 Archive the experiments that lost | D4 | Opus or Sonnet | The owner's OK |
+| T9 Interstellar Operations | C5 | Sonnet | The owner's go |
 | T10 Automatic checks on GitHub (write-up is Python-era: rewrite for the Rust checks first) | D5 | Sonnet | - |
 | T15 Low-poly reference models: the other 31 'Mechs | E3b | Opus | - (the AI sheets are in `reference_art/ai_sheets/`) |
 | T16 The MegaMek bots' missing brains (stealth / concealment / radical HS / unjam / aimed shots / audit) | B | Sonnet | - |
@@ -62,9 +62,9 @@ i.e. "damage now + damage in the rest of my life". Three things are wrong with t
 2. **No cap.** "The rest of my life" can be worth more damage than the enemy has HP left to lose. HP I would
    still have after everything is dead is priced as if there were more enemies to shoot.
 3. **No walk back.** A spot 20 hexes out of range has the same future as one that fires next turn.
-Daniel's ruling stands (2026-11-08): no special "last enemy" mode - the one score must see it.
+The owner's ruling stands (2026-11-08): no special "last enemy" mode - the one score must see it.
 
-**The new score** - `config.MOVEMENT_OBJECTIVE = "race"`; "lifetime" stays the default until Daniel has seen
+**The new score** - `config.MOVEMENT_OBJECTIVE = "race"`; "lifetime" stays the default until the owner has seen
 the numbers. All quantities in the units the score already uses (`effective_hp`, structure weighted).
 
     hp_left    = HP - (received x received_mult + extras)          # as today; if <= 0: score = dealt x dealt_mult
@@ -114,7 +114,7 @@ score; with g < 1 a spot that fires (d > 0, small received) beats "hide" (d = 0,
 with w < 1 and the enemy nearly dead, finishing it beats an equal trade that leaves it alive; a far spot scores
 below a near spot with the same d = 0; hp_left <= 0 keeps only d.
 
-**Measure, in this order, and show Daniel the table** (g in 0.85 / 0.9 / 0.95, w in 0.25 / 0.5; start with
+**Measure, in this order, and show the owner the table** (g in 0.85 / 0.9 / 0.95, w in 0.25 / 0.5; start with
 g 0.9, w 0.25 and vary one at a time):
 (a) the Asymptote mirror reference battle: turns to a result, turns with shots (today: the 50-turn cap);
 (b) `python tests/ab_batches.py 20` on Kontio v Hammerhead and two more duels: wins, turns, cap hits;
@@ -125,7 +125,7 @@ What good looks like: (a) ends well inside 50 turns; (d) few draws; (c) not wors
 noise, with fewer long battles. What bad looks like: Gladiator's lights diving in alone again (units lost in
 turns 1-6, BOTS.md) - then g is too low.
 
-**Done when:** switch, tests and table exist; the default changes only on Daniel's word (then
+**Done when:** switch, tests and table exist; the default changes only on the owner's word (then
 `check_reference_logs.py --update` and a Change Record line). New Section 6 row for the settings.
 
 ## T2. Per-battle margin in the battery tools (Opus)
@@ -150,7 +150,7 @@ one seed set of each) print a comparison, and README's battery line mentions `--
 
 **Build.** `tests/scenario_suite.py`: a named list of scenarios, each = two rosters, a board (or stitched pair),
 bots, cap. Start with nine: three rosters (the current 12 v 12; a 4 v 4 lance of mixed weights; a fast / light 8 v
-8 - units from `data/`, ask Daniel if he wants particular lances) x three fields (the baseline field; a hilly or
+8 - units from `data/`, ask the owner if he wants particular lances) x three fields (the baseline field; a hilly or
 wooded stitched pair; one with water) - all Princess v Gladiator - plus two Gladiator v Gladiator mirrors as the
 stall check. Reuse `baseline_battery.py`'s runner and saving (same flags pass through; results under
 `run_stats/suite/<scenario>/<settings>/`), resumable, splittable over cores. Summary through T2's tool: one row a
@@ -180,18 +180,18 @@ depends on the answer (e.g. weight the physical part by the odds the enemy is wh
 Run, don't design. For each knob, one change at a time against the triage default, five seed sets x 20 at
 `--turns 100` (four cores, `--first / --last`): `--triage` share 0.15 / 0.35; `--triage-hot` 1.5 / 3;
 `--triage-cool` 1.25 / 2; peak v mean in the ratio (needs a small flag in `INTEGRATION__triage.ratio` - ask Opus
-if it is not a one-line switch). Table through `battery_summary.py --compare`. Report the table to Daniel; change
+if it is not a one-line switch). Table through `battery_summary.py --compare`. Report the table to the owner; change
 no default.
 
-## T8. Archive the experiments that lost (Opus; only after Daniel says which)
+## T8. Archive the experiments that lost (Opus; only after the owner says which)
 
 Candidates, all OFF by default after A/Bs showed no gain: Peril in the move score (`config.PERIL`), stacked
-coverage (`STACK`), herding, cohesion, team value, exchange (`LEGATE_*`). They are Daniel's designs - ask him
+coverage (`STACK`), herding, cohesion, team value, exchange (`LEGATE_*`). They are the owner's designs - ask him
 which to keep as live options. For each one he releases: remove its branch from `legate.Extras.adjust`, its
 settings, its battery flags and tests; keep the module file under `archive/` with a note of the Change Record
 entry that holds its numbers. Checks identical before and after (they are off, so nothing may move).
 
-## T17. 'Mech UMU movement under water (backlog N7; Daniel, 2026-11-20: "Underwater movement and firing, we should be able to get that up and running too")
+## T17. 'Mech UMU movement under water (backlog N7; the owner, 2026-11-20: "Underwater movement and firing, we should be able to get that up and running too")
 
 **STATUS (2026-12-22): planned, not built; waits on nobody.** The owner has no water-movement notes: "Last i checked water exists and has rules, but submarine movement was the missing
 piece. VTOL movement solves that." So it is stage 6 of `INTEGRATION__UNIT_TYPES_PLAN.md`: the VTOL stage's elevation and arrows, counted downward. The four questions below are settled by it.
@@ -222,18 +222,18 @@ through the shared list (plan Section 7a). 4: yes, one test board, made with the
 4. Boards: few of the map pack's boards have water deep enough (depth 3+) for UMU movement to matter; worth a test board?
 
 **Steps once decided:** state + JSON + bridge field; movement options with depth; LOS heights; the +3 / heat; PSR exemption;
-crush depth; bots; reference battles on a deep-water board; a Lab unit with UMUs in a replay for Daniel.
+crush depth; bots; reference battles on a deep-water board; a Lab unit with UMUs in a replay for the owner.
 
-## T16. The MegaMek bots' missing brains: the bot layer above `princess/` (Sonnet; Daniel, 2026-11-20)
+## T16. The MegaMek bots' missing brains: the bot layer above `princess/` (Sonnet; the owner, 2026-11-20)
 
-Daniel: "I'm thinking of handing out the job of building out the megamekbot's brains to Sonnet." Gladiator and Hydra are
-ON HOLD for this (Daniel: "we'll hold off on Gladiator and Hydra"): no stealth forecast for them; they keep today's behaviour.
+The owner: "I'm thinking of handing out the job of building out the megamekbot's brains to Sonnet." Gladiator and Hydra are
+ON HOLD for this (the owner: "we'll hold off on Gladiator and Hydra"): no stealth forecast for them; they keep today's behaviour.
 
-**STATUS (2026-11-20, session 32): steps 1-4 BUILT on branch `claude/task-t16-specs-ecse6a`, not merged, not validated.** Daniel: "this is pure get
+**STATUS (2026-11-20, session 32): steps 1-4 BUILT on branch `claude/task-t16-specs-ecse6a`, not merged, not validated.** The owner: "this is pure get
 the wiring in place"; validate once the engine work in the other session is done. What is left: (a) merge `main` into the branch, rebuild;
 (b) `python tests/run_checks.py --full`, then `check_rust_reference.py --update` (expect Princess / CASPAR battles only; already re-recorded:
 `team_4v4_princess_v_princess`, `cov_pool_start`, `cov_brawl_princess`; the step-4 move-index change is not yet run) and name them in the Change
-Record; (c) the A/B (`tools/round_robin.py --bots princess,caspar`, 20 battles, old v new) for Daniel; (d) the stealth controlled test
+Record; (c) the A/B (`tools/round_robin.py --bots princess,caspar`, 20 battles, old v new) for the owner; (d) the stealth controlled test
 (`tools/feature_test.py`, new feature "stealth"); (e) bridge wire: the Java side needs the unjam step and aimed-location actions, and the
 `manage_heat_equipment` call. Container checks that could not run in session 32: `cl1_setup` (needs `engine/fixtures`) and the website build
 (no `wasm32-unknown-unknown` target). Follow-ups from the audit (PROJECT_MAP Section 6): AMS modes, ammo conservation, forced withdrawal.
@@ -266,20 +266,20 @@ lists what is missing.
 5. A line-by-line audit of `BotClient.java` and `Princess.java` (every phase handler, `embellishPath`, the client feedback
    requests: AMS / APDS assignment, TAG target, point-blank shots) against our clone: a table in PROJECT_MAP Section 6
    ("Princess clone"), each row ported / not ported (and why: no engine rule, multi-unit only, aerospace...). Rules the
-   engine lacks (evade, searchlight, Tactical Genius, split fire) are listed for Daniel, not built.
+   engine lacks (evade, searchlight, Tactical Genius, split fire) are listed for the owner, not built.
 
 **Rules for the work.** A new bot call is a `BotSet` method AND a `bridge.rs` entry, or the parity check misses it (CLAUDE.md).
 Each decision gets a PROJECT_MAP Section 6 row. MegaMek's random parts (`Compute.randomInt` thresholds in the stealth rule)
 draw from the bot's own dice, never the battle's, so Gladiator / Hydra battles keep their dice; how the bridge parity check
-compares a random answer is an OPEN POINT: if it cannot, stop and ask (Opus or Daniel), don't weaken the check.
+compares a random answer is an OPEN POINT: if it cannot, stop and ask (Opus or the owner), don't weaken the check.
 
 **Done when.** `python tests/run_checks.py --full` passes; the reference battles that change are Princess / CASPAR ones only,
 re-recorded with `check_rust_reference.py --update` and named in the Change Record; `check_bridge_parity.py` covers the new
-call(s); an A/B (`tools/round_robin.py --bots princess,caspar` against the old behaviour, 20 battles a setting) shows Daniel
+call(s); an A/B (`tools/round_robin.py --bots princess,caspar` against the old behaviour, 20 battles a setting) shows the owner
 the numbers; REVIEW QUEUE lines. Then the controlled stealth test (`tools/feature_test.py`, a new feature "stealth": ECM
 suite + stealth armor added; versions never on / always on / MegaMek's rule) can run.
 
-## T9. Rules library (Sonnet helpers, per `battletech-rules-index/CLAUDE.md`; on Daniel's go)
+## T9. Rules library (Sonnet helpers, per `battletech-rules-index/CLAUDE.md`; on the owner's go)
 
 (a) SUPERSEDED (2026-11-13): the zip copy was removed; sessions read the rules repo itself (CLAUDE.md). (b) Interstellar Operations: the rules repo's own recipe (prep script,
 chapter map, base rip one helper at a time, errata v1.21 and IOAE v3.01, summary, index), about 4M helper tokens
@@ -301,14 +301,14 @@ official mech, and allow unknown mechs to be hashed so the same type is recogniz
 together with the units `tools/lowpoly_judge.py status` lists as open; (2) redo `tools/lowpoly_hashed.py`: the hash picks one of the MEASURED sets of proportions, then blocks, not sizes by rule; run it on every unit file; (3) joints of the generic models that clip.
 
 
-Daniel, 2026-11-16 (session 27). Redraw each 'Mech of the TRO 3025 extract as a low-poly model: five orthographic views, one
+The owner, 2026-11-16 (session 27). Redraw each 'Mech of the TRO 3025 extract as a low-poly model: five orthographic views, one
 A-stance, "roughly recognisable, even more removed from the original source". The models are REFERENCE: later, the block
 dictionary (`data/token_blocks.json`) and the override list (`data/token_overrides.json`, `data/token_reference_tags.json`) are
-built from them. Daniel is happy to cheat on the retro look (800 triangles, not the '95 400), "retro appearance while still happy
+built from them. The owner is happy to cheat on the retro look (800 triangles, not the '95 400), "retro appearance while still happy
 to use modern tools" (animation will need them). Everything is PRIVATE (`reference_art/` is on `publish_public.py`'s
 `PRIVATE_PATHS`). Read `reference_art/README.md` first: it has the model format, the part kinds and the coordinate rules.
 
-**REVISED ORDER (Daniel, 2026-11-16, later): BUILD THE BLOCKS FIRST.** The three test models were written from raw shapes
+**REVISED ORDER (the owner, 2026-11-16, later): BUILD THE BLOCKS FIRST.** The three test models were written from raw shapes
 (box, wedge, bar, tube, hull, dome) BEFORE `reference_art/block_taxonomy.json` existed, so none of their parts is an instance of a
 dictionary block: the same "slab boot" would be rebuilt from scratch on every 'Mech. Do not add the other 31 models that way. Order:
 (1) T15a, the block library: each taxonomy type (22 parts, 88 types, common ones first: foot slab_boot, lower_leg
@@ -318,23 +318,23 @@ GENERATOR. (2) Retrofit the three built models so every part is a block instance
 and `check` fails a part with no block. (3) T15b: the other 31, composed from blocks (new block types only where the taxonomy
 has a gap, and then the taxonomy is updated).
 
-**Design for T15a (Claude's recommendation, 2026-11-16; Daniel's idea: "a much higher polygon count for our blocks, then dumb down
+**Design for T15a (Claude's recommendation, 2026-11-16; the owner's idea: "a much higher polygon count for our blocks, then dumb down
 the final build").**
 - LEVELS OF DETAIL come from the generator, not from decimating a mesh. A block takes a `lod` argument and is DESIGNED at each
   level: LOD0 high (bevels, 16-24 sided tubes, 6-8 dome rings, tube mouths and plates as real geometry), LOD1 medium, LOD2 the
   reference level (what the three models are now: boxes, wedges, 6/8-sided tubes, hulls and domes). Decimating a detailed mesh
-  gives unpredictable silhouettes and loses the hard-edged retro look; a generator keeps the look chosen. Daniel is happy to
+  gives unpredictable silhouettes and loses the hard-edged retro look; a generator keeps the look chosen. The owner is happy to
   cheat on the '95 look: the retro look is a style, modern tools are allowed.
 - BUDGETS: the whole model at LOD2 stays under 800 triangles (the rule now enforced by `check`). Suggested LOD1 about 3,000 and
   LOD0 about 15,000 per 'Mech; measure the Combat Lab at 12 v 12 before fixing them (the art specs' A2 trap: solid count multiplies).
 - CHECK: the silhouette of LOD1 and LOD2 must stay within a set share of LOD0's (render all three from the same camera and compare
-  the black shapes; the art specs' A3 variant check is the pattern). A scripted check can do this; the look is still Daniel's.
+  the black shapes; the art specs' A3 variant check is the pattern). A scripted check can do this; the look is still the owner's.
 - ANCHORS: each block states its attachment points (a foot has `ankle`; a shin `knee` and `ankle`; a shoulder `arm` and `torso`),
   so blocks snap together and a model is a list of block instances with sizes, not coordinates. This is also what makes the
   override list work: an override names blocks and params.
 - UNITS: sizes in the model's own units (figure height about 10); a block's params are shares of the part it sits on, so a block
   scales with tonnage.
-- MOUNTS (Daniel, 2026-11-16: "blocks also need mounting points for weapons, equipment, and greebles. Like that blade coming off the
+- MOUNTS (the owner, 2026-11-16: "blocks also need mounting points for weapons, equipment, and greebles. Like that blade coming off the
   shoulder of the JagerMech, that's a greeble"). Every block carries mount points of three kinds: WEAPON (by family, with slot
   capacity, tied to a unit-file location so the .mtf's items land on the right block), EQUIPMENT (jump-jet nozzles, heat-sink vents,
   ECM and probe domes, AMS...), GREEBLE (decorative: blade fins, ear pods, antennas, dishes, vent grilles, hazard panels, hose ribs,
@@ -342,33 +342,33 @@ the final build").**
   same at every level of detail (a mount must not move when the detail changes). A per-unit override can name a greeble outright
   (the JagerMech's shoulder blade); the rest are shuffled by the unit's name hash as in the Skeleton spec, with that spec's hardpoint
   counts. The greeble class names reuse the `kit` vocabulary of `data/token_reference_tags.json`.
-- KEEP THE TYPES IN HAND (Daniel, 2026-11-16: one extra 'Mech added five types; there may be 400+ pictures to come). Policy in
+- KEEP THE TYPES IN HAND (the owner, 2026-11-16: one extra 'Mech added five types; there may be 400+ pictures to come). Policy in
   `reference_art/block_taxonomy.json` `pruning_policy`: build blocks as FORM x PRESET x MODIFIERS (about 8 forms, named presets per body
   part, composable modifiers), not one type per shape; admit a new preset only if its silhouette is more than a set share different
-  AND it is on 3+ units (or Daniel names it); everything else is a per-unit special; a soft cap of about six presets per part;
-  classify new art against the existing presets and log only the residual as candidates for Daniel to prune in batches. Do the first
+  AND it is on 3+ units (or the owner names it); everything else is a per-unit special; a soft cap of about six presets per part;
+  classify new art against the existing presets and log only the residual as candidates for the owner to prune in batches. Do the first
   prune (merge the drum family and the slab families) BEFORE writing generators, so the library is built on the pruned set.
-- DATING (Daniel, 2026-11-17: tag blocks with a date, then build a unit from blocks of its own era). Three SEPARATE tags in the
+- DATING (the owner, 2026-11-17: tag blocks with a date, then build a unit from blocks of its own era). Three SEPARATE tags in the
   taxonomy's `dating` block: unit year (the unit file's `era:`, present on all 4,227 files), tech base (IS / Clan), art source (book
   and artist). Computed `years_seen` is on every type. Do NOT choose blocks by year yet: the 34 'Mechs span 2475-2898 but share one
   book's art style, so the year says nothing about the look until there is art from three or more books or periods. Make the
   generator accept the tags now (cheap) and switch the selection on later.
 - WHERE: new files under `reference_art/` (a `blocks/` folder and a loader in `tools/lowpoly_ref.py`), still private; the existing
-  `data/token_blocks.json` and the generator are NOT touched until Daniel says the dictionary is ready.
+  `data/token_blocks.json` and the generator are NOT touched until the owner says the dictionary is ready.
 
-**T15a first pass (Claude, session 28, 2026-11-17): DONE for the common dozen.** Daniel's choices that day: Claude prunes and he checks (`prune_1` in the taxonomy: nothing deleted, merges marked `merged_into`); HIGH and LOW only (MEDIUM later); the twelve named above first. Built: `tools/lowpoly_blocks.py` (generators, anchors and mounts identical at both levels, a depth-buffer renderer that outlines only creases, the LOW-v-HIGH outline match, `check`, `sheets`, `page`) and `reference_art/blocks/` (`library.json`: per block the exact crop of the TRO drawing it was built from, the camera matching the drawing, params, LOW budget, verdict; `sheets/`: crop | HIGH | LOW | front / side / top). Eight of the twelve were NOT close enough on the first try and were reworked (each verdict says what changed). Next: the remaining presets of `prune_1`, the modifiers' own generators, a MEDIUM level, then retrofit the three models onto blocks.
+**T15a first pass (Claude, session 28, 2026-11-17): DONE for the common dozen.** The owner's choices that day: Claude prunes and he checks (`prune_1` in the taxonomy: nothing deleted, merges marked `merged_into`); HIGH and LOW only (MEDIUM later); the twelve named above first. Built: `tools/lowpoly_blocks.py` (generators, anchors and mounts identical at both levels, a depth-buffer renderer that outlines only creases, the LOW-v-HIGH outline match, `check`, `sheets`, `page`) and `reference_art/blocks/` (`library.json`: per block the exact crop of the TRO drawing it was built from, the camera matching the drawing, params, LOW budget, verdict; `sheets/`: crop | HIGH | LOW | front / side / top). Eight of the twelve were NOT close enough on the first try and were reworked (each verdict says what changed). Next: the remaining presets of `prune_1`, the modifiers' own generators, a MEDIUM level, then retrofit the three models onto blocks.
 
-**State.** Built and checked: Commando COM-2D, Javelin JVN-10N, Spider SDR-5V (three test models, Daniel reviewed the look: "much
+**State.** Built and checked: Commando COM-2D, Javelin JVN-10N, Spider SDR-5V (three test models, the owner reviewed the look: "much
 finer detail" is what the other AI gets right). Not built: the other 31 (`units.json`, `"status": "not built"`). The tool, index,
 unit-file check and test exist and need no change to start: `tools/lowpoly_ref.py` (`check`, `render [--iso]`, `mtf`),
 `tests/test_lowpoly_ref.py`.
 
-**Inputs per unit.** (1) The TRO drawing: `reference_art/originals/NN <Unit>.jpg`. (2) The turnaround sheet(s) Daniel got from other AIs (Gemini and Google), one or
+**Inputs per unit.** (1) The TRO drawing: `reference_art/originals/NN <Unit>.jpg`. (2) The turnaround sheet(s) the owner got from other AIs (Gemini and Google), one or
 two per unit for ALL 34, in `reference_art/ai_sheets/<Unit>/` (`gemini_1.*`, `batch2_<n>.*`; the source of each is not recorded). More sheets
-from Daniel go in the same folder as `<source>_<n>.<ext>`. (3) The unit file's equipment, already in
+from the owner go in the same folder as `<source>_<n>.<ext>`. (3) The unit file's equipment, already in
 `units.json` and enforced by `check`.
 
-**How to build one unit (do them in batches of about five, in the order of `units.json`; show Daniel each batch):**
+**How to build one unit (do them in batches of about five, in the order of `units.json`; show the owner each batch):**
 1. ZOOM. Crop the drawing into pieces (head, chest, each arm, pelvis, each leg) and look at each at full size before writing a
    part. The Javelin's two missile bays were missed at page size: a drum on the shoulder was read as a launcher.
 2. Read the AI sheet for SHAPES only (a round dome chest, big fins, knee discs, claw feet); it is a hint, never the geometry.
@@ -379,23 +379,23 @@ from Daniel go in the same folder as `<source>_<n>.<ext>`. (3) The unit file's e
    panel right, in `reference_art/sheets/compare_<unit>.png`) and fix what is wrong.
 5. Add the unit to `status` in `units.json` (change "not built" to "built"), run `tests/test_lowpoly_ref.py`, commit.
 
-**What the AI sheets are and are not (Daniel, 2026-11-16, on seeing the full set: "unreliable for exact details; pretty good for the silhouette and for describing all the different ways you can render body parts"; his plan is the sheets plus the source drawings together).** Measured on his first three: Good: they find the shapes (the Spider's dome chest and
+**What the AI sheets are and are not (the owner, 2026-11-16, on seeing the full set: "unreliable for exact details; pretty good for the silhouette and for describing all the different ways you can render body parts"; his plan is the sheets plus the source drawings together).** Measured on his first three: Good: they find the shapes (the Spider's dome chest and
 fins, the Commando's chest plate and heavy forearms). Bad: their five views often disagree (different pelvises, arms and
 backs between views), they are far over the triangle budget, and one of three (the Javelin) was badly wrong. So: the sheet
-suggests, the TRO drawing decides, the unit file fixes the equipment. When Daniel has several AIs' sheets for one unit, favour a
+suggests, the TRO drawing decides, the unit file fixes the equipment. When the owner has several AIs' sheets for one unit, favour a
 shape that two of them agree on.
 
-**Daniel's rulings on the art (2026-11-16, in `reference_art/block_taxonomy.json`, `wtf`).** The round side disc is the SHOULDER; the Stalker's head is a fighter-style canopy on TOP of the torso (its AI sheet is fairly accurate except for extra weapon pods on the sides of the arms in the front and rear views: ignore those); the UrbanMech's head is the dome and its torso the cylinder below; Jenner and Cicada have small weapon pods for arms; the Quickdraw's wheels are ankle discs; the Hunchback's ribbed 'beer barrels' are its lower legs. Also: the Catapult is a bird leg (its claws are the three-toe foot); the Dragon's big barrel is a GUN ARM (the AI sheet's top-down view shows it). All the WTF items are answered. Per-unit AI-sheet faults (Victor's head turned away, Awesome's side views, Charger's floating figure, Stalker's extra pods, the Javelin) are in `units.json` under `ai_sheet_caveats`: read them before using a sheet.
+**The owner's rulings on the art (2026-11-16, in `reference_art/block_taxonomy.json`, `wtf`).** The round side disc is the SHOULDER; the Stalker's head is a fighter-style canopy on TOP of the torso (its AI sheet is fairly accurate except for extra weapon pods on the sides of the arms in the front and rear views: ignore those); the UrbanMech's head is the dome and its torso the cylinder below; Jenner and Cicada have small weapon pods for arms; the Quickdraw's wheels are ankle discs; the Hunchback's ribbed 'beer barrels' are its lower legs. Also: the Catapult is a bird leg (its claws are the three-toe foot); the Dragon's big barrel is a GUN ARM (the AI sheet's top-down view shows it). All the WTF items are answered. Per-unit AI-sheet faults (Victor's head turned away, Awesome's side views, Charger's floating figure, Stalker's extra pods, the Javelin) are in `units.json` under `ai_sheet_caveats`: read them before using a sheet.
 
 **Known gaps in the three built models (the first thing to improve).** Legs and feet are plain tapered bars and boxes: the AI sheets
 show knee discs, armored shins, clawed or three-toed feet and reverse-knee bird legs. The Javelin lacks the brow over the bays, the
 hatched vents under them and the faceted belly band. The Commando's six-tube SRM 6 is a plain box (give it tube mouths as on the
-Javelin). The stance is one A-stance for all (Daniel: "keep the same stance for now"), so a mid-stride drawing is straightened.
+Javelin). The stance is one A-stance for all (the owner: "keep the same stance for now"), so a mid-stride drawing is straightened.
 
-**Done when.** All 34 are `built`, `tests/test_lowpoly_ref.py` passes, Daniel has seen every sheet. A scripted check cannot judge
+**Done when.** All 34 are `built`, `tests/test_lowpoly_ref.py` passes, the owner has seen every sheet. A scripted check cannot judge
 likeness (it checks the triangle budget, the required assemblies, feet on the ground and the unit file's weapons and jump-jet
-locations): the likeness is Daniel's eye. NEXT STAGE (not this task): read the repeated shapes off the models into new blocks in
-`data/token_blocks.json` and per-unit entries in the override list; Daniel wants these kept separate from the token generator until
+locations): the likeness is the owner's eye. NEXT STAGE (not this task): read the repeated shapes off the models into new blocks in
+`data/token_blocks.json` and per-unit entries in the override list; the owner wants these kept separate from the token generator until
 then.
 
 **Traps.** The renderer sorts faces by depth (fine for separate convex parts, may mis-order where parts interlock): look at the
@@ -403,9 +403,9 @@ picture, do not trust a clean `check`. A part carries one role (`weapon:<LOC>:<n
 its decorative tube mouths without one, or the weapon count is wrong. Tube parts take their cross-section axes from the way they
 point (the module docstring says which). Do not put the TRO drawings or the models anywhere outside `reference_art/`.
 
-## T15c. Every 'Mech the Catapult's way: the systematic pipeline (Opus; Daniel, 2026-11-18)
+## T15c. Every 'Mech the Catapult's way: the systematic pipeline (Opus; the owner, 2026-11-18)
 
-Daniel, after the HD Catapult: "What lessons were learned and how can they be applied to the rest of the project in a systematic
+The owner, after the HD Catapult: "What lessons were learned and how can they be applied to the rest of the project in a systematic
 fashion?" Then: "Yep. Also implement item D." The principles (with their reasons) are `reference_art/blocks/ASSEMBLY_PRINCIPLES.md`
 (21 of them); READ THEM FIRST.
 
@@ -414,7 +414,7 @@ weapons and jets go), the TRO drawing for shape, the AI five-view sheet for prop
 from above. (2) Measure, don't guess: the Catapult came right only when measured from its five-view sheet. (3) Every shape is FOR
 something: say what it houses or turns before adding it. (4) Design the joints first, as if it must articulate; the pivots come free.
 (5) Machines catch what eyes skim: floating parts, lines of fire, the record sheet, the ground. (6) HD first, simplify later.
-(7) Plausible beats perfect. (8) Review loop: five-view comparison -> Daniel's reasons -> a written principle the same day.
+(7) Plausible beats perfect. (8) Review loop: five-view comparison -> the owner's reasons -> a written principle the same day.
 
 **The pipeline, per unit.**
 1. RECORD-SHEET PLAN (automatic): `lowpoly_assemble.arm_plan` (arm structure from the actuators), weapon and jump-jet locations.
@@ -425,20 +425,20 @@ something: say what it houses or turns before adding it. (4) Design the joints f
 3. BUILD HD from blocks sized by the measurements (`tools/lowpoly_hd.py`, one builder per unit until the HD blocks of item B exist).
    Checks (automatic): one piece (no floating parts), every line of fire clear, feet on the ground, weapons and jets as the record
    sheet, jets near the centre of mass.
-3b. THE STANDARD MEASURING TEST (Daniel, 2026-11-18): `python -I tools/lowpoly_measure.py compare "<unit>"` - the HD model measured
+3b. THE STANDARD MEASURING TEST (the owner, 2026-11-18): `python -I tools/lowpoly_measure.py compare "<unit>"` - the HD model measured
    by the sheet's own code; every landmark more than 6 % off is flagged (`reference_art/measure/<unit> compare.png`). On first run
    it also flagged the approved Catapult and Commando (Commando crotch -14 %, torso +12 %; Catapult crotch +11 %, feet +9 %): left
-   for Daniel to decide.
-3c. SECTIONS and ARTICULATION (Daniel, 2026-11-18): `python -I tools/lowpoly_measure.py sections "<unit>"` (the sheet and the model
+   for the owner to decide.
+3c. SECTIONS and ARTICULATION (the owner, 2026-11-18): `python -I tools/lowpoly_measure.py sections "<unit>"` (the sheet and the model
    in the same bands, height and front-to-back; write the list of differences before changing anything) and `python -I
    tools/lowpoly_articulate.py "<unit>"` (every joint through its recorded range, clip-free).
-3d. THE CHECKLIST (Daniel, 2026-11-18: "a checklist of everything I've bitched about for all the mechs, and run the ones that apply"):
+3d. THE CHECKLIST (the owner, 2026-11-18: "a checklist of everything I've bitched about for all the mechs, and run the ones that apply"):
    `python -I tools/lowpoly_checklist.py "<unit>"` - every correction (the principles' numbers) with which models it applies to,
    AUTOMATIC ones tested, BY-EYE ones read from `reference_art/checklist/<unit>.json` (a verdict and its reason); the report is
-   `reference_art/checklist/<unit> report.md`. Run it before showing Daniel a model.
-4. SELF-REVIEW against the principles' checklist BEFORE Daniel sees it: what does every round shape turn? joints built out? legs
+   `reference_art/checklist/<unit> report.md`. Run it before showing the owner a model.
+4. SELF-REVIEW against the principles' checklist BEFORE the owner sees it: what does every round shape turn? joints built out? legs
    splay? cockpit wraps or cuts? turning roots inside their parents? every record-sheet weapon housed?
-5. FIVE-VIEW COMPARISON to Daniel (the sheet's views beside the model's); every new principle into ASSEMBLY_PRINCIPLES.md the same day.
+5. FIVE-VIEW COMPARISON to the owner (the sheet's views beside the model's); every new principle into ASSEMBLY_PRINCIPLES.md the same day.
 6. SIMPLIFY to the 800-triangle model from the HD one, with the outline check against it.
 
 **B. HD blocks from the Catapult.** Turn its parts into library blocks with sockets, pivots, mounts and line-of-fire holes: the
@@ -448,12 +448,12 @@ the launcher arm, the wrapped cockpit (`conformal_glass`), flank jet vents. The 
 **C. Order: one per archetype**, each teaching what the next needs: a humanoid light (Commando), a humanoid assault (Atlas: its
 views are already in views.json and measured), the Hunchback (torso gun, balance), the UrbanMech (turret). Expect 2-3 review rounds
 each, not the Catapult's ten.
-  Checked 2026-11-18 (Daniel: "Atlas is the unit with the next highest commonality with other units?"): by the block choices the
+  Checked 2026-11-18 (the owner: "Atlas is the unit with the next highest commonality with other units?"): by the block choices the
   assembler makes for the 34 units (`lowpoly_assemble.drawings_build`), the Commando and Catapult already cover 310 of the 496
   block uses; the unit that adds the most uses still uncovered is the Atlas (+58), then the Centurion (+44), the Hunchback (+23),
   the Whitworth (+18), the Spider (+10). The Atlas is NOT itself a common unit (29th of 34 for shared choices; the Trebuchet is
   1st), but it brings the most blocks the others still need. The UrbanMech (turret) is not in the top five.
-  ORDER (Daniel, 2026-11-18: "Yep we'll use that order"): Atlas, Centurion, Hunchback, Whitworth, Spider. All five are done, and the Stalker and UrbanMech (2026-12-23); the owner: "systematically work our way through the list".
+  ORDER (the owner, 2026-11-18: "Yep we'll use that order"): Atlas, Centurion, Hunchback, Whitworth, Spider. All five are done, and the Stalker and UrbanMech (2026-12-23); the owner: "systematically work our way through the list".
 
 **D. Keep the checks fast (DONE 2026-11-18).** The assembly check had grown to 4.5 minutes; profiling showed 90 % in the brute-force
 convex hull (fourth power of the point count; a 200-point dome took 18 s). `lowpoly_ref._hull` now uses Qhull (identical vertices,

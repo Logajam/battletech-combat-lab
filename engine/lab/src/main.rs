@@ -1,4 +1,4 @@
-//! COMBAT LAB, CL3 (INTEGRATION__COMBAT_LAB_SPECS.md): the program the Combat Lab pages talk to. Daniel's decision
+//! COMBAT LAB, CL3 (INTEGRATION__COMBAT_LAB_SPECS.md): the program the Combat Lab pages talk to. The owner's decision
 //! (2026-10-31): `CombatLab.exe` starts a local server and opens the browser; works offline.
 //!
 //!     combatlab [--port N] [--no-browser] [--web DIR]
@@ -40,7 +40,8 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 53] = [
+const PAGES: [(&str, &str, &str); 54] = [
+    ("logo.svg", "image/svg+xml", include_str!("../web/logo.svg")),
     ("warbook.js", "text/javascript; charset=utf-8", include_str!("../web/warbook.js")),
     ("warbook.html", "text/html; charset=utf-8", include_str!("../web/warbook.html")),
     ("mech_build.js", "text/javascript; charset=utf-8", include_str!("../web/mech_build.js")),
@@ -116,7 +117,7 @@ fn arg(args: &[String], name: &str) -> Option<String> {
 }
 
 /// Asks the operating system to run this program below normal priority, so a game or any other program the user has
-/// open gets the processor first and the battles take only what is left (Daniel, 2026-11-17: a game crashed when a run
+/// open gets the processor first and the battles take only what is left (the owner, 2026-11-17: a game crashed when a run
 /// took every cycle). Windows: BELOW_NORMAL_PRIORITY_CLASS for the whole process (every battle thread inherits it).
 /// Elsewhere: nice +10. No new library: the calls are the system's own (kernel32 / libc, linked by Rust's std already).
 fn lower_priority() {
@@ -339,7 +340,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             Ok(json!({"units": lab.catalog.units.iter().map(|u| &u.json).chain(added.iter()).filter(|u| others || u.get("kind").is_none()).collect::<Vec<_>>()}))
         }
         "add_unit" => add_unit(lab, req),
-        // the unit sheet and editor (Daniel, 2026-11-15): a unit's file text, the equipment it can be built from, and the
+        // the unit sheet and editor (the owner, 2026-11-15): a unit's file text, the equipment it can be built from, and the
         // engine's reading (Battle Value, or why it cannot be played) of a text that has been edited on the page
         "unit_text" => {
             let id = req["id"].as_str().ok_or("which unit?")?;

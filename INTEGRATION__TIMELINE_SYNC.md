@@ -1,11 +1,11 @@
 # Timeline sync: saved games, time travel and the REC / Replay redesign (2026-11-27)
 
 Hand-off for the next model (written for Opus to turn into a detailed build prompt). Read `CLAUDE.md` and PROJECT_MAP Section 0 first.
-Daniel owns scope and the rules; the implementer owns the code and GitHub logistics. Everything below is on branch
+The owner owns scope and the rules; the implementer owns the code and GitHub logistics. Everything below is on branch
 `claude/nice-edison-j49qdl` (commits a5e92b1 .. fb702d7), pushed, NO pull request opened, nothing merged to `main`, nothing published.
 All of it is marked REVIEW PENDING in the Change Record.
 
-## 1. The goal (Daniel's words and decisions)
+## 1. The goal (the owner's words and decisions)
 
 One problem: **keep track of what happened in a game exactly**, so that three features fall out of it:
 1. replay a human-played game, 2. close the page / turn the phone off and come back to the same game, 3. go back in time and change history on a branch.
@@ -13,14 +13,14 @@ One problem: **keep track of what happened in a game exactly**, so that three fe
 
 Decisions already made (do not reopen):
 - A game = (setup, seed, which teams are human) + the ORDER LIST of what the person decided. Bots re-derive their own choices (and their memory) from the
-  engine, which is deterministic. (Daniel 2026-11-24: "saving, sharing and branching for free is the winning combo".)
-- A branch gets a NEW dice seed, recorded in its list (Daniel 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline").
-- **Engine updates break old saves, on purpose.** (Daniel 2026-11-27: "They break when the game engine is updated. Its updated because we want it to be more
+  engine, which is deterministic. (the owner 2026-11-24: "saving, sharing and branching for free is the winning combo".)
+- A branch gets a NEW dice seed, recorded in its list (the owner 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline").
+- **Engine updates break old saves, on purpose.** (the owner 2026-11-27: "They break when the game engine is updated. Its updated because we want it to be more
   accurate, which means old games are inaccurate.") NO engine-version pinning. Do not build it.
 - Peer to peer (P6) will require both players online at the same time. **Play by email is dropped for now and stays on the wish list.**
 - Closing the page is only a temporary setback: opening the play page again must put the player right back where they were.
 - Final end goal of the whole UI: the public browser build (no CDN), 3D tabletop default, 2D fallback (memory note / PROJECT_MAP P10).
-- Doing the desktop Lab version "is next" after the browser one (Daniel asked; not yet started, see Section 6).
+- Doing the desktop Lab version "is next" after the browser one (the owner asked; not yet started, see Section 6).
 
 ## 2. What is BUILT (browser build; the engine part also serves the desktop Lab)
 
@@ -68,14 +68,14 @@ Measured: a scripted 13-turn 2v2 game's list is 232 events, about 8 KB. Real pla
 - Not tried by hand on a real phone; only automated page tests.
 - A bad `resume` list makes `play_blocking` return `{"error": ...}` as the end; the page does not handle that nicely.
 
-## 4. The redesign Daniel has settled on in conversation (BUILT 2026-11-27 in the browser build, REC layer Phases A-D: see the Change Record; the desktop Lab is Phase F; originally NOT built; this is what the next prompt should specify)
+## 4. The redesign the owner has settled on in conversation (BUILT 2026-11-27 in the browser build, REC layer Phases A-D: see the Change Record; the desktop Lab is Phase F; originally NOT built; this is what the next prompt should specify)
 
 **Two surfaces, one core.**
 - **In-game REC** (the existing REC button, replacing today's card): a panel over the live board. Pressing it sends the CURRENT SAVE to a replay view that
   opens over the game, reading the list and reconstructing the game from it, "at the least up to the point the save ends". It stops there because the engine
   is parked waiting for the next question (same state as a human's turn): **the replay does not need to run to the end**. This needs the History record to be
   readable WHILE the game is parked (today it is only returned when the game finishes; `History::finish` consumes it, so add a non-consuming snapshot).
-- Layout (Daniel): the Inspector takes over the TOP HALF of the screen with the replay's playback bar and a LOG of exactly what happened during the phase.
+- Layout (the owner): the Inspector takes over the TOP HALF of the screen with the replay's playback bar and a LOG of exactly what happened during the phase.
   The camera focuses on the event being looked at. Movement paths highlighted. Attack arrows highlighted showing both units, and the results of the fire
   displayed. The replay is "a different UI on top of the board graphic's layer": it must reuse the tabletop renderer (`tabletop.js`, `mapview.js`), not the
   old separate 2D `INTEGRATION__replay_viewer.html`. (This is also P10's standing goal: "Replay viewer should share the same renderer".)
@@ -86,7 +86,7 @@ Measured: a scripted 13-turn 2v2 game's list is 232 events, about 8 KB. Real pla
   tab small until in-game REC works (watch, find, play from here); the event records already support analysis later (`INTEGRATION__EVENTS.md`).
 - Both surfaces must SHARE: the recorded steps and events, the tabletop renderer, and the one operation "cut here and continue". Do not fork the renderer.
 
-**Meddling with ONE unit for ONE phase.** (Daniel's design.) The replay shows what a unit's move was; you pick a different move and apply; the engine
+**Meddling with ONE unit for ONE phase.** (The owner's design.) The replay shows what a unit's move was; you pick a different move and apply; the engine
 REGENERATES the game from that change. To also change where that unit fires, step to the next regenerated slice (that unit's fire phase) and change it too.
 If a HUMAN is in the loop, the regenerated replay stops at their question and waits; the player must re-enter the time stream there, OR assign a bot to
 take their place. Hence a **per-team "Bot setting" toggle before re-entering** (Human is one option), plus a scope for how long a change of control lasts,
@@ -102,16 +102,16 @@ holds no questions. The cut must be addressable by **(turn, phase, unit)** (or b
 order-list events had been recorded so far, and the unit/phase). The engine runs the battle to that point, then hands the chosen team to a human or another
 bot. This one mechanism covers both human games and bot battles.
 
-## 5. Open questions / decisions still Daniel's (ask, or choose and say so)
+## 5. Open questions / decisions still the owner's (ask, or choose and say so)
 
 - Scope menu for a change of control: is {this unit's move | rest of phase | rest of turn | rest of game} the right set? How does a player end a scope early?
 - Seed on an override-only meddle: reseed every time, or keep the old dice stream when only one answer changes (dice after the change will differ anyway once
-  consequences differ)? Daniel's 2026-11-19 ruling says a branch activates a new seed; confirm it also holds for a one-unit override.
+  consequences differ)? The owner's 2026-11-19 ruling says a branch activates a new seed; confirm it also holds for a one-unit override.
 - Timelines: stay at one parent / child pair, or become a named tree (needs storage beyond one `localStorage` slot; IndexedDB or files)?
 - Slow regeneration: every edit replays the game up to the cut. Acceptable for now; snapshots (Section 6) are the fix. How long a game must it stay quick for?
 - Where the Replay tab's wide-field analysis should stop for now.
 
-## 6. Suggested build order (the implementer's, Daniel agreed with the direction; Opus may refine)
+## 6. Suggested build order (the implementer's, the owner agreed with the direction; Opus may refine)
 
 1. Make the History readable while the engine is parked; REC sends the current save to a replay overlay (reconstruct up to the end of the list).
 2. Rebuild that overlay on the tabletop renderer: playback bar, phase log, camera focus, highlighted paths, attack arrows with results (events: `MOVE`,
@@ -123,7 +123,7 @@ bot. This one mechanism covers both human games and bot battles.
    resume}`: `play_start` already accepts `resume`), snapshots (per-phase battle state + `BotMemory`, INTEGRATION__STATE.md: Princess / Caspar heat map and
    posture, Legate's estimate and friends' declared damage, tiers, fire control; the list stays the truth, a snapshot is a checkpoint; test = resume from a
    snapshot gives the identical rest of the battle, on the 62 reference battles), typed answer schemas, a timeline tree.
-   Daniel's snapshot idea: "save the aggregate of that tracking per phase" so loading is fast.
+   The owner's snapshot idea: "save the aggregate of that tracking per phase" so loading is fast.
 
 ## 7. Constraints to keep (from CLAUDE.md and decisions)
 
@@ -133,7 +133,7 @@ bot. This one mechanism covers both human games and bot battles.
 - New decision points get a PROJECT_MAP Section 6 row; new bot calls go in `bridge.rs` too. (None added so far.)
 - Do not touch the old Python viewer's role beyond what the redesign needs; the engine is Rust, the Python engine is gone.
 - Label work for review (Section 0 REVIEW QUEUE + "REVIEW PENDING (higher-level model)" in the Change Record) at the end of a session.
-- Tell Daniel in plain words what changed (he does not use GitHub). Commit on the session branch and push; open a pull request only when asked.
+- Tell the owner in plain words what changed (he does not use GitHub). Commit on the session branch and push; open a pull request only when asked.
 - Long runs: SOP in CLAUDE.md (progress files, re-run the identical command after a restart). Browser play checks take several minutes each.
 
 ## 8. Where to look

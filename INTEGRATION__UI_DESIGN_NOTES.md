@@ -1,8 +1,8 @@
-# Play UI design notes (Daniel, 2026-11-24)
+# Play UI design notes (the owner, 2026-11-24)
 
-Source: a Gemini summary of Daniel's UI design discussion (`Swiss_Matchup_Games.txt`, the part about viewing the simulator
-and `battletech-combat-lab`), pasted by Daniel. Second-hand: check it against `INTEGRATION__BATTLEROM_UI.md` (the existing
-mockup and decisions) before building; where they differ, ask Daniel. Feeds goal P3 (long presses) and O1 in PROJECT_MAP.
+Source: a Gemini summary of the owner's UI design discussion (`Swiss_Matchup_Games.txt`, the part about viewing the simulator
+and `battletech-combat-lab`), pasted by the owner. Second-hand: check it against `INTEGRATION__BATTLEROM_UI.md` (the existing
+mockup and decisions) before building; where they differ, ask the owner. Feeds goal P3 (long presses) and O1 in PROJECT_MAP.
 
 ## 1. Principles
 - Human-first, intent-driven: the player says what they want, the game infers context (phase, selected unit, legality). No
@@ -50,7 +50,7 @@ mockup and decisions) before building; where they differ, ask Daniel. Feeds goal
   capacity (colors escalate as heat rises). A warning mark appears on pilot hits, critical damage or extra detail and opens the
   inspector on long press. Contextual buttons (Aimed Shot, Charge) and map/firepower overlay toggles sit beside it.
 
-## 6. Second summary (GPT's, of the continuation of the same chat; Daniel, 2026-11-24)
+## 6. Second summary (GPT's, of the continuation of the same chat; the owner, 2026-11-24)
 
 Agrees with sections 1-5. GPT says the chat was already under context compression by then, so treat details as second-hand.
 What it adds or sharpens:
@@ -69,6 +69,6 @@ What it adds or sharpens:
   configurable or off in the Inspector.
 - Redundant control paths are fine if they call the same backend action; the planner drafts, the player has the last word.
 
-**Next design step (Daniel's plan): before any graphics, draw a complete interaction/state diagram**: every player
+**Next design step (the owner's plan): before any graphics, draw a complete interaction/state diagram**: every player
 decision, transition, context action and confirmation path; then audit it against the Core Rulebook so every legal action has
 at least one discoverable control. Design the UI as a finite-state model first, graphics after.

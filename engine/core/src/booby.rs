@@ -1,4 +1,4 @@
-// Booby trap (TO:AUE p.109; Daniel, 2026-12-10: "All of those need to be built"). A one-shot device, set off in the Ranged or Physical Attack
+// Booby trap (TO:AUE p.109; the owner, 2026-12-10: "All of those need to be built"). A one-shot device, set off in the Ranged or Physical Attack
 // Phase: the unit is destroyed completely, and the blast is area-effect damage like an artillery burst: the unit's Engine Rating in its own
 // hex, half of it (rounded up) 1 hex away, a quarter 2 away, an eighth 3 away, nothing past that. Friends are hurt like foes.
 // Not built: the fire the blast starts; the pilot's ejection try at +4 (backlog); the Rating of a unit with no engine (cruise MP x tonnage).

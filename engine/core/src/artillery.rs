@@ -1,8 +1,8 @@
-// On-board artillery (session 30; Daniel, 2026-11-20: "Artillery has to be on board with what the units can use"; no
+// On-board artillery (session 30; the owner, 2026-11-20: "Artillery has to be on board with what the units can use"; no
 // Battlefield Support strikes or Assets). Rust only: the Python answer key is frozen.
 //
 // THE RULES (Core Rulebook):
-//   p.182 ARROW IV (and Thumper / Sniper launchers, which this project fires by the same rules: Daniel, RULES_REVIEW F55):
+//   p.182 ARROW IV (and Thumper / Sniper launchers, which this project fires by the same rules: the owner, RULES_REVIEW F55):
 //     fired at a hex. Close (7-17 hexes): lands in the same phase (built before, attack_resolution). Distant (18 hexes or
 //     more): announced in the Ranged Attack Phase with the target hex recorded, ammunition and heat spent that turn, the
 //     attacker movement and indirect modifiers of that turn kept; it lands in the NEXT turn's Ranged Attack Phase. Base
@@ -17,7 +17,7 @@
 //
 // WHO FIRES A DISTANT SHOT: a bot decision. STUB_DISTANT_ARTILLERY (default "never": the bots' own artillery targeting is
 // built elsewhere - Princess / CASPAR from MegaMek's ArtilleryTargetingControl, which Hydra borrows (2026-11-21); Gladiator
-// has none yet, Daniel 2026-11-20 "stub markers for features Gladiator and Hydra don't know how to do or use yet").
+// has none yet, the owner 2026-11-20 "stub markers for features Gladiator and Hydra don't know how to do or use yet").
 use crate::battle::{Battle, UnitId};
 use crate::equipment::ItemId;
 use crate::hex_geometry;
@@ -119,7 +119,7 @@ fn strikes_of(b: &Battle, team: Option<&Option<String>>) -> serde_json::Value {
 
 /// The distant shots landing in this Ranged Attack Phase: those announced on an earlier turn.
 pub fn resolve_pending(b: &mut Battle, turn: i64) {
-    // a homing round is not rolled here: it arrives when its firer's own fire slot is done (`resolve_homing`; Daniel, 2026-12-06)
+    // a homing round is not rolled here: it arrives when its firer's own fire slot is done (`resolve_homing`; the owner, 2026-12-06)
     let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) = std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && !crate::weapon_profiles::is_homing_round(&s.munition));
     b.pending_artillery = keep;
     for s in due {
@@ -161,7 +161,7 @@ pub fn resolve_pending(b: &mut Battle, turn: i64) {
     }
 }
 
-/// The distant homing rounds `attacker` fired on an earlier turn arrive now, after its own fire slot (Daniel, 2026-12-06: "on the turn it arrives;
+/// The distant homing rounds `attacker` fired on an earlier turn arrive now, after its own fire slot (the owner, 2026-12-06: "on the turn it arrives;
 /// activates even if the unit holds fire"). Each looks for the TAG-designated targets of THIS turn; a person assigns each in turn (`pick`).
 /// `attacker` None: every one still waiting (the end of the phase's sweep for a firer that had no slot).
 pub fn resolve_homing(b: &mut Battle, turn: i64, attacker: Option<UnitId>, pick: HomingPick) {
@@ -189,7 +189,7 @@ pub struct HomingCand {
     pub aim: String,
     /// hexes from the hex the round was sent to
     pub distance: i64,
-    /// a BARE hex a TAG designated (Daniel, 2026-12-07; `target` is then the unit that TAGged it): the hex's label
+    /// a BARE hex a TAG designated (the owner, 2026-12-07; `target` is then the unit that TAGged it): the hex's label
     pub hex: Option<String>,
 }
 
@@ -233,7 +233,7 @@ pub fn homing_candidates(b: &mut Battle, attacker: UnitId, impact: (i64, i64)) -
     found
 }
 
-/// THE PAYLOAD OF A HOMING ARROW IV ROUND (Core p.190; Daniel, 2026-12-06: "that entire process is the payload"). It is worked out only when the round
+/// THE PAYLOAD OF A HOMING ARROW IV ROUND (Core p.190; the owner, 2026-12-06: "that entire process is the payload"). It is worked out only when the round
 /// ARRIVES (the same phase for a close shot, the next turn's Ranged Attack Phase for a distant one): it looks for a target a friendly TAG designated this
 /// turn, within 8 hexes of the hex it was sent to (no line of sight, the minimum range does not matter). None: the round fails, nothing happens, no
 /// scatter. One: it homes on that. Several: `pick` chooses (a person is asked, `number` of `of`; a bot takes the nearest). A designated 'Mech: 2D6 with
@@ -265,7 +265,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
                 near.push(u);
             }
         }
-        // Nemesis pods lying in hexes next to the intended target draw it too (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
+        // Nemesis pods lying in hexes next to the intended target draw it too (the owner, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
         let mut pod_hexes: Vec<(String, (i64, i64))> = Vec::new();
         for p in crate::electronics::hex_pods_hostile_to(b, &team) {
             if let Ok(xy) = hex_geometry::parse_hex_label(&p.hex) {
@@ -281,7 +281,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
                 let pick = (b.pick_number(k as i64) - 1) as usize;
                 if pick >= near.len() {
                     let (h, xy) = pod_hexes[pick - near.len()].clone();
-                    b.log(format!("    {}'s homing round: a Nemesis pod lying in hex {} next to {} draws it (1D6 {}, 1-3; p.194; Daniel 2026-12-12, forum ruling): {} area-effect damage to everything in that hex.", wname, h, t_name, die, crate::weapon_profiles::HOMING_AE));
+                    b.log(format!("    {}'s homing round: a Nemesis pod lying in hex {} next to {} draws it (1D6 {}, 1-3; p.194): {} area-effect damage to everything in that hex.", wname, h, t_name, die, crate::weapon_profiles::HOMING_AE));
                     area_strike(b, attacker, from, xy, crate::weapon_profiles::HOMING_AE, 0, None);
                     return;
                 }

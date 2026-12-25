@@ -104,7 +104,7 @@ pub struct Tally {
     pub weapons: Vec<IndexMap<String, [f64; 5]>>,
     pub kills: Vec<i64>,
     pub alive: Vec<i64>,
-    /// Movement and spacing, per unit (Daniel, 2026-11-20; statistics only, never read by the rules):
+    /// Movement and spacing, per unit (the owner, 2026-11-20; statistics only, never read by the rules):
     /// [hexes moved, turns moved, distance to nearest enemy, turns sampled, distance to its target, turns it had a target,
     ///  mean distance to its allies, turns it had a living ally on the board]. Moved = the straight-line hexes between where the
     /// unit's Movement Phase began and ended; the other distances are taken when the Movement Phase is over.
@@ -138,7 +138,7 @@ pub struct Battle {
     /// What the next replay step is about ({"k": "fire", "unit", "target"}): set just before a mark, taken by `history::History::mark` (REC layer: every
     /// unit's action is its own step). Recording only: nothing reads it back.
     pub step_info: Option<serde_json::Value>,
-    /// SPECTATOR PLAYBACK BY DECLARATION (Daniel, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1.
+    /// SPECTATOR PLAYBACK BY DECLARATION (the owner, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1.
     /// It fires 1. I don't fire 1. It fires 1.)"): each attack phase slot as it is declared, a hold included (`history::decl_item`), waiting for the play
     /// session to send it to the page (play_session.rs `flush_decl`). None (the default) outside a play session: nothing is collected.
     pub decl_feed: Option<Vec<serde_json::Value>>,
@@ -165,7 +165,7 @@ pub struct Battle {
     /// attack_resolution.rs: the units whose turn in this Ranged Attack Phase is over (fired or held fire); a person's spotting
     /// action (spotting.rs) reads it
     pub ranged_acted: Vec<UnitId>,
-    /// units whose shield was raised in this turn's Movement Phase (p.195; Daniel, 2026-12-12): it stays up through the ranged phase, and a charge counts a shield only then
+    /// units whose shield was raised in this turn's Movement Phase (p.195; the owner, 2026-12-12): it stays up through the ranged phase, and a charge counts a shield only then
     pub shield_moved: Vec<UnitId>,
     /// this Ranged Attack Phase's declarations so far, for the board's arrows: (attacker, target, [(weapon, target number)]). No rolls, no
     /// results: those wait until every unit has declared. Cleared when the phase ends.
@@ -188,7 +188,7 @@ pub struct Battle {
     pub blast_far: &'static [i64],
     /// did the move being made end before its planned hex (a fall, a slide): nobody gets off then (TW p.225)
     pub cut_short: bool,
-    /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
+    /// every weapon declared this phase with its number in named items (the owner, 2026-12-12: the full math of other units' attacks and of
     /// attacks at hexes): (attacker, target unit or hex label, weapon name, number, parts). Never rolls.
     pub decl_math: Vec<(UnitId, DeclTarget, String, i64, crate::tn_parts::Parts)>,
     /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
@@ -205,7 +205,7 @@ pub struct Battle {
     /// config.PILOTING as piloting_rolls reads it: the Python sets the one global to a mech's own skill around each call
     /// (attack_resolution._with_piloting)
     pub piloting: i64,
-    /// The unit whose Piloting is set by `with_piloting` now: the PSR lines name it (Daniel, 2026-12-09: "PSR's in the log are still missing labels that let you know which unit is taking the PSR")
+    /// The unit whose Piloting is set by `with_piloting` now: the PSR lines name it (the owner, 2026-12-09: "PSR's in the log are still missing labels that let you know which unit is taking the PSR")
     pub psr_unit: Option<UnitId>,
     /// the shot being resolved fires armor-piercing rounds: its critical modifier, for a vehicle's hit (`vehicle_crits::Shot`)
     pub shot_ap: Option<i64>,
@@ -213,7 +213,7 @@ pub struct Battle {
     pub shot_torpedo: bool,
     /// the shot being resolved comes from under water: a ship on the surface it damages is breached as easily as a boat below (TW p.198)
     pub shot_below: bool,
-    /// the named items of the modifier the NEXT `roll_psrs` is given (Daniel, 2026-12-10, GATOR for every calculated number); taken by that roll
+    /// the named items of the modifier the NEXT `roll_psrs` is given (the owner, 2026-12-10, GATOR for every calculated number); taken by that roll
     pub psr_items: crate::tn_parts::Parts,
     /// hazards._IN_PHASE
     pub hazards_in_phase: bool,
@@ -250,7 +250,7 @@ pub struct Battle {
     /// each team's own settings (TEAM_SETTINGS; team_settings.rs): (team, settings; None while they stand in `cfg`)
     pub team_cfgs: Vec<(String, Option<Config>)>,
     /// the last Initiative roll's throws, round by round (a tie re-rolls among the tied teams, p.39): the turn's Initiative log
-    /// line shows them (Daniel, 2026-11-24: "The dice rolls to determine initiative every turn should be shown")
+    /// line shows them (the owner, 2026-11-24: "The dice rolls to determine initiative every turn should be shown")
     pub initiative_throws: Vec<Vec<(String, i64)>>,
     /// The optional Initiative Die (Core p.39, switch INITIATIVE_DIE): each holding side's bonus, 1-6 (forces::turn_initiative_order)
     pub initiative_die: crate::fasthash::IndexMap<String, i64>,

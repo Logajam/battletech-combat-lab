@@ -8,8 +8,8 @@ What it does:
   1. builds the engine as WebAssembly (cargo, target wasm32-unknown-unknown) unless --skip-wasm;
   2. asks the desktop Lab (engine/target/release/combatlab, started on a spare port) for its unit and board lists, so the
      web lists are the very ones the desktop shows;
-  3. keeps only boards that are 16x17 (the standard map sheet; Daniel, 2026-11-14: "prune out all the maps that aren't
-     standard 16x17") and only units the engine can play and whose equipment it models (units with unmodeled equipment are left out; Daniel, 2026-11-15);
+  3. keeps only boards that are 16x17 (the standard map sheet; the owner, 2026-11-14: "prune out all the maps that aren't
+     standard 16x17") and only units the engine can play and whose equipment it models (units with unmodeled equipment are left out; the owner, 2026-11-15);
   4. strips the fluff from unit files (history, overview, capabilities, deployment, manufacturers: lines the engine
      never reads; tests/check_web_lab.py plays the same battles with and without to prove it);
      Every unit that is not a plain 'Mech (the entries with a `kind`) goes into files of its own, units.pack.gz and catalog_units.json, which the page
@@ -42,7 +42,7 @@ KNOWN_TERRAIN = {"woods", "jungle", "rough", "rubble", "sand", "mud", "swamp", "
                  "fuel_tank", "fuel_tank_cf", "fuel_tank_elev", "fuel_tank_magn", "magma", "hazardous_liquid", "fortified",
                  "impassable", "elevator", "planted_fields", "arms", "legs", "ground_fluff", "foliage_elev", "fluff",
                  "bldg_fluff", "road_fluff"}
-EXTRA_BOARDS = {"BigBlank.board"}          # kept whatever its size (Daniel, 2026-11-17: "Add the 50x50 blank map")
+EXTRA_BOARDS = {"BigBlank.board"}          # kept whatever its size (the owner, 2026-11-17: "Add the 50x50 blank map")
 
 
 def main():
@@ -62,7 +62,7 @@ def main():
     env = {**os.environ, "COMBATLAB_BUILD": stamp}
     if not a.skip_wasm:
         subprocess.check_call(["cargo", "build", "--release", "--target", "wasm32-unknown-unknown", "-p", "combatlab_wasm"], cwd=engine, env=env)
-    # the desktop Lab is built EVERY time, --skip-wasm too: it writes the unit list (catalog.json), so a stale one ships an old list (Daniel,
+    # the desktop Lab is built EVERY time, --skip-wasm too: it writes the unit list (catalog.json), so a stale one ships an old list (the owner,
     # 2026-12-09: the unit picker showed everything under Unit and nothing under Model; an old list has no chassis / model fields). cargo skips it when
     # nothing changed.
     subprocess.check_call(["cargo", "build", "--release", "-p", "combatlab"], cwd=engine, env=env)
@@ -116,19 +116,22 @@ def main():
             return maps.read(i[len("maps/"):]).decode("utf-8", "replace")
         return open(os.path.join(data, i), encoding="utf-8", errors="replace").read()
 
-    # the website carries only units whose equipment the engine models (Daniel, 2026-11-15: "any units with unmodeled equipment should
+    # the website carries only units whose equipment the engine models (the owner, 2026-11-15: "any units with unmodeled equipment should
     # be removed from the website version"; the desktop Lab keeps them all). The engine says so itself, in the `warnings` it
     # gives each unit (engine/lab/src/describe.rs): an equipment item it does not know, an armor or structure type it does not
     # model (industrial, commercial, primitive...), or equipment whose special rules are only partly modelled.
     UNMODELED = ("unrecognized component", "unrecognized global armor type", "unrecognized armor type", "unrecognized structure type",
                  "equipment with special rules not yet fully modeled", "no effect in play yet")
     unmodeled = [u for u in units if u.get("ok") and any(k in w for w in u.get("warnings", []) for k in UNMODELED)]
-    skip = {u["id"] for u in unmodeled}
+    # NOT ON THE PUBLIC LIST (the owner, 2026-12-25: "Need to remove the asymptote from the public list."): project files the desktop Lab and the tests keep
+    NOT_ON_SITE = {"Asymptote II iJ Mpulse.mtf"}
+    assert NOT_ON_SITE <= {u["id"] for u in units}, "a unit named in NOT_ON_SITE is gone or renamed"
+    skip = {u["id"] for u in unmodeled} | NOT_ON_SITE
     playable = [u for u in units if u.get("ok") and u["id"] not in skip]
     kept_units, kept_others = [u for u in playable if not u.get("kind")], [u for u in playable if u.get("kind")]
     print(f"left out for unmodeled equipment: {len(unmodeled)} units ({sum(1 for u in unmodeled if u.get('kind'))} of them not 'Mechs)")
-    # boards: the standard 16x17 sheet (Daniel, 2026-11-14), plus the 50x50 blank map (BigBlank, Daniel 2026-11-17); and none
-    # with terrain the engine does not play yet (Daniel, 2026-11-17: "Maps that have non functional bits (Bridges, elevators)
+    # boards: the standard 16x17 sheet (the owner, 2026-11-14), plus the 50x50 blank map (BigBlank, the owner 2026-11-17); and none
+    # with terrain the engine does not play yet (the owner, 2026-11-17: "Maps that have non functional bits (Bridges, elevators)
     # should be excluded from the web version"): bridges, fuel tanks, elevators (engine/core/src/terrain_rules.rs
     # UNSUPPORTED_FEATURES), or any terrain name the board reader does not know (board_parser.rs KNOWN_FEATURE_NAMES).
     def nonfunctional(text):
@@ -201,7 +204,7 @@ def main():
     for n in ("wasmio.js", "kept_runs.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
     shutil.copy(wasm, os.path.join(out, "battlerom.wasm"))
-    # "Last updated" in the title bar (Daniel, 2026-12-07, P25; P30, 2026-12-09: down to the minute): the BUILD time in UTC (two builds the same
+    # "Last updated" in the title bar (the owner, 2026-12-07, P25; P30, 2026-12-09: down to the minute): the BUILD time in UTC (two builds the same
     # day differ), and the code's short name; the page shows it in the reader's own time zone (lab_start.js)
     import datetime
     updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -228,7 +231,7 @@ def main():
         print(f"  {n:20} {os.path.getsize(os.path.join(out, n))/1e6:7.2f} MB")
 
 
-# ONE BUILD AT A TIME IN THE BROWSER (Daniel, 2026-12-16: a fix published at 7:34 AM did not show in his game at 7:52 AM). The host lets a browser
+# ONE BUILD AT A TIME IN THE BROWSER (the owner, 2026-12-16: a fix published at 7:34 AM did not show in his game at 7:52 AM). The host lets a browser
 # keep each file for 10 minutes, and each file was cached on its own: a page loaded soon after a publish could run new scripts with the old engine,
 # or old scripts with the new one. Every script, style sheet and engine file the pages load is asked for with the build's name after it
 # ("?v=<sha>"), so a page runs one build whole. coi-sw.js keeps its plain name (a service worker's address is its identity).

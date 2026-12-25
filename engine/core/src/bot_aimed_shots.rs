@@ -2,7 +2,7 @@
 //! `setAttackAsAimedOrCalled` (enhanced targeting is ON by default: `Princess.resetEnhancedTargeting(true)`).
 //!
 //! What the engine allows is narrower than MegaMek: aimed shots only at an IMMOBILE target (shut down, crew out, legs gone;
-//! p.70) - the engine has no targeting-computer aim at a mobile target, and no called shots (listed for Daniel in the T16
+//! p.70) - the engine has no targeting-computer aim at a mobile target, and no called shots (listed for the owner in the T16
 //! audit table). Against an immobile 'Mech the choice does not depend on the firing plan, only on the target:
 //!   * the head only for an infantry shooter (never here: every shooter is a 'Mech);
 //!   * candidates in order: an arm that carries a "big gun" (a non-missile weapon doing 10+ damage at range 5, standing in

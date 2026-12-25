@@ -3,7 +3,7 @@
 // Moved here from caspar.rs (session 30) when line of sight began to use it: the Core Rulebook defines LOS as the straight line
 // from the attacker's hex centre to the target's (p.56), and every hex that line passes through intervenes; the old sampled
 // line (`los::hex_line_sampled`, one point per hex step) skipped hexes the line clips and took a line CROSSING an edge for one
-// running ALONG it (Daniel, 2026-11-19: "a Tier 1 bug"). Checked against MegaMek 0.51.01.7 on every pair of an 11 x 11 board.
+// running ALONG it (the owner, 2026-11-19: "a Tier 1 bug"). Checked against MegaMek 0.51.01.7 on every pair of an 11 x 11 board.
 // Credit: MegaMek Team, GPL v3 or later (CREDITS.md).
 
 /// Java's Math.round on a double, exactly (ties up): floor(x + 0.5) rounds 0.49999999999999994 up.

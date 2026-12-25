@@ -1,11 +1,11 @@
 """
-tests/check_keepers.py - the KEEPERS guard: features Daniel asked for must not quietly disappear (Daniel, 2026-12-08: "features that seem to
+tests/check_keepers.py - the KEEPERS guard: features the owner asked for must not quietly disappear (the owner, 2026-12-08: "features that seem to
 disappear ... Do you have a method to avoid mutation like that?"). The list is INTEGRATION__KEEPERS.md; this script checks it in about a second.
 
     python tests/check_keepers.py                 # check the list (run_checks.py runs this on EVERY change, docs included)
     python tests/check_keepers.py --run           # also run the Rust keeper tests now (cargo test, the keepers' names only)
     python tests/check_keepers.py --stamp K12     # write the fingerprint of a NEW keeper (its line says "Fingerprint: new")
-    python tests/check_keepers.py --stamp K1 --daniel "2026-12-09: TAG may now also ..."   # re-stamp a CHANGED keeper: only with Daniel's word
+    python tests/check_keepers.py --stamp K1 --owner "2026-12-09: TAG may now also ..."   # re-stamp a CHANGED keeper: only with the owner's word
 
 WHAT IT CHECKS
   1. Every keeper (### K<n>) names at least one test, and each test exists:
@@ -13,9 +13,9 @@ WHAT IT CHECKS
        web <file>::K<n>        a section of a website check between the lines "KEEPER K<n> begin" and "KEEPER K<n> end"
   2. The test is in the suite that actually runs: a Rust file is one of run_checks.py's CARGO_TEST_ARGS, a website check one of WEB_CHECKS.
   3. FINGERPRINT: the keeper's tests' code, white space ignored, hashed. A changed body fails here until it is re-stamped; the stamp needs
-     Daniel's word (--daniel), which is written into the keeper's history. A session may never loosen or re-stamp a keeper on its own.
-  4. No keeper dropped: every K id on origin/main is still in the list, either live or under "## Retired keepers" with Daniel's word.
-  5. TOMBSTONES (### T<n>): methods Daniel replaced must not come back. "Never again: `TEXT` in PATH" fails when TEXT appears in a file
+     the owner's word (--owner), which is written into the keeper's history. A session may never loosen or re-stamp a keeper on its own.
+  4. No keeper dropped: every K id on origin/main is still in the list, either live or under "## Retired keepers" with the owner's word.
+  5. TOMBSTONES (### T<n>): methods the owner replaced must not come back. "Never again: `TEXT` in PATH" fails when TEXT appears in a file
      under PATH; "Never again: file PATH" fails when the file exists.
 A failing keeper TEST (the feature is broken) shows in the ordinary run (cargo test / the website checks); --run runs just the Rust keepers.
 """
@@ -181,9 +181,9 @@ def check():
             problems.append(f"{kid}: not stamped yet (python tests/check_keepers.py --stamp {kid})")
         elif now and now != k["fingerprint"]:
             problems.append(f"{kid}: its test CHANGED (fingerprint {k['fingerprint']} -> {now}). A keeper may not be loosened: put it back, or ask "
-                            f"Daniel and re-stamp with --stamp {kid} --daniel \"<date>: <his words>\"")
+                            f"the owner and re-stamp with --stamp {kid} --owner \"<date>: <his words>\"")
     dropped = main_ids() - set(data["keepers"]) - data["retired"]
-    problems += [f"{kid}: on main but gone from the list (a keeper is retired only under '## Retired keepers', with Daniel's word)" for kid in sorted(dropped)]
+    problems += [f"{kid}: on main but gone from the list (a keeper is retired only under '## Retired keepers', with the owner's word)" for kid in sorted(dropped)]
     problems += tomb_hits(data["tombstones"])
     for p in problems:
         print("FAIL: " + p)
@@ -191,7 +191,7 @@ def check():
     return 1 if problems else 0
 
 
-def stamp(kid, daniel):
+def stamp(kid, owner):
     text = open(KEEPERS, encoding="utf-8").read()
     data = parse(text)
     k = data["keepers"].get(kid)
@@ -200,14 +200,14 @@ def stamp(kid, daniel):
     now, errs = keeper_print(k)
     if errs:
         sys.exit("; ".join(errs))
-    if k["fingerprint"] not in ("new", None) and k["fingerprint"] != now and not daniel:
-        sys.exit(f"{kid} changed since it was stamped: re-stamping needs Daniel's word (--daniel \"<date>: <his words>\")")
+    if k["fingerprint"] not in ("new", None) and k["fingerprint"] != now and not owner:
+        sys.exit(f"{kid} changed since it was stamped: re-stamping needs the owner's word (--owner \"<date>: <his words>\")")
     start = text.index(f"### {kid} ")
     nxt = re.search(r"\n(### |## )", text[start + 4:])
     end = start + 4 + nxt.start() if nxt else len(text)
     block = re.sub(r"- Fingerprint: \S+", f"- Fingerprint: {now}", text[start:end])
-    if daniel and k["fingerprint"] != now:
-        block = block.rstrip("\n") + f"\n- Re-stamped ({k['fingerprint']} -> {now}): Daniel, {daniel}\n"
+    if owner and k["fingerprint"] != now:
+        block = block.rstrip("\n") + f"\n- Re-stamped ({k['fingerprint']} -> {now}): the owner, {owner}\n"
         if not text[end:].startswith("\n"):
             block += "\n"
     open(KEEPERS, "w", encoding="utf-8").write(text[:start] + block + text[end:])
@@ -233,8 +233,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if "--stamp" in a:
         kid = a[a.index("--stamp") + 1]
-        daniel = a[a.index("--daniel") + 1] if "--daniel" in a else None
-        stamp(kid, daniel)
+        owner = a[a.index("--owner") + 1] if "--owner" in a else None
+        stamp(kid, owner)
         sys.exit(0)
     code = check()
     if "--run" in a and code == 0:

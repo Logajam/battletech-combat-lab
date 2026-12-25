@@ -1,5 +1,5 @@
 """
-tests/check_web_hexfire.py - A HEX AS A TARGET OF THE FIRE PHASE ON THE PLAY PAGE (P20, Daniel 2026-12-03; Core pp.56, 64, 123, 182).
+tests/check_web_hexfire.py - A HEX AS A TARGET OF THE FIRE PHASE ON THE PLAY PAGE (P20, the owner 2026-12-03; Core pp.56, 64, 123, 182).
 
     python tests/check_web_hexfire.py
 
@@ -44,7 +44,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       const nreach = await page.locator('[data-reach]').count();
       // the farthest lit hex that is not a back-up-only hex (tapping one of those switches Back up on and the unit keeps its facing)
       for (let t = 1; t <= Math.min(nreach, 12); t++) { await page.locator('[data-reach]').nth(nreach - t).dispatchEvent('click'); await page.waitForTimeout(400); const bo = await page.evaluate(() => ({ on: S.backOn, way: S.way.length, dest: !!S.dest })); if (!bo.on) break;
-        // Daniel, 2026-12-07: a hex lit because the unit can back into it, tapped with Back up off, is gone to by backing up (it did nothing)
+        // The owner, 2026-12-07: a hex lit because the unit can back into it, tapped with Back up off, is gone to by backing up (it did nothing)
         ok(bo.way === 1 && bo.dest, 'tapping a hex only reachable by backing up switches Back up on and plans the move ' + JSON.stringify(bo)); await page.evaluate(() => { clearPlan(); redrawNow(); }); }
       // face into the board: the launcher's arc must have hexes in it (a unit deployed on the edge looks off the map)
       if (await page.locator('[data-arrow="S"]').count()) { await page.locator('[data-arrow="S"]').first().dispatchEvent('click'); await page.waitForTimeout(300); }
@@ -53,7 +53,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     if (k === 'spot' || k === 'tag') { await page.evaluate(() => send(window.__bm.req.kind === 'spot' ? { target: null } : { target: null })); await page.waitForTimeout(300); continue; }
     await page.waitForTimeout(400);
   }
-  // KEEPER K7 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
+  // KEEPER K7 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
   ok(got && (await kind()) !== 'hex_fire', 'no separate "fire at a hex?" question: the fire phase opens on the target question');
   // KEEPER K7 end
   if (got) {
@@ -105,11 +105,11 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     ok(!/hex .*\d+ damage to/i.test(log), 'no damage printed for the ground');
   }
   await page.waitForFunction(() => window.__bm.req && window.__bm.req.effects, null, { timeout: 60000 }).catch(() => {});
-  // FIRE, MINES AND SMOKE ON THE MAP (Daniel, 2026-12-03): the engine sends what lies on the board with every question; the flat map draws a
+  // FIRE, MINES AND SMOKE ON THE MAP (the owner, 2026-12-03): the engine sends what lies on the board with every question; the flat map draws a
   // moving sprite for each (SVG animation), and the same set reaches the tabletop
   const eff = await page.evaluate(() => { const e = window.__bm.req && window.__bm.req.effects; return e ? Object.keys(e).join(',') : null; });
   ok(eff === 'fires,mines,smoke,sensors,pods', 'the question carries the board effects: ' + eff);
-  // the ammunition loaded for each weapon reaches the unit's weapon list (Daniel, 2026-12-03)
+  // the ammunition loaded for each weapon reaches the unit's weapon list (the owner, 2026-12-03)
   const am = await page.evaluate(() => { const wl = (typeof S !== 'undefined' && S.wlist) || {}; const w = Object.values(wl).flat().find((x) => /Arrow/i.test(x.name) && x.ammo); return w ? JSON.stringify(w.ammo) : null; });
   ok(am && /munition/.test(am) && /"bins":\d/.test(am), 'the weapon list carries the ammunition loaded: ' + am);
   const sp = await page.evaluate(() => { const hs = Object.keys(S.board.hexes).slice(40, 43); MV.setEffects({ fires: [hs[0]], mines: [[hs[1], 3]], smoke: [[hs[2], 2]] });
@@ -120,7 +120,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(zs.a[0] !== zs.a[1], 'a minefield shows either its detail or its hazard symbol, never both: ' + JSON.stringify(zs));
   await page.evaluate(() => MV.setEffects({ fires: [], mines: [], smoke: [] }));
   ok((await page.evaluate(() => MV.layers.fx.children.length)) === 0, 'the sprites go when the effects do');
-  // KEEPER K5 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
+  // KEEPER K5 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
   // THE HOMING QUESTION (Core p.190; Daniel, 2026-12-06): one question per round, each target a button in the question box, "n of m" and what is left
   const hq = await page.evaluate(() => {
     const us = S.units.filter((u) => u.hex).slice(0, 2); window.__sent = []; window.send = (a) => { window.__sent.push(a); };
@@ -133,19 +133,19 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const hs = await page.evaluate(() => window.__sent);
   ok(hs.length === 1 && hs[0].target === hq.id, 'a button answers with that target ' + JSON.stringify(hs));
   // KEEPER K5 end
-  // the homing question holds the combat report back like the other fire questions (Daniel, 2026-12-07: the report popped up before he could assign the round)
+  // the homing question holds the combat report back like the other fire questions (the owner, 2026-12-07: the report popped up before he could assign the round)
   const held = await page.evaluate(() => { const q0 = S.queue.length; S.queue.push({ l: "  [Ranged] test line", s: "ranged" }); const shown0 = S.shown.length; releaseLog("homing"); const r = { held: S.queue.length === q0 + 1 && S.shown.length === shown0 }; S.queue.pop(); return r; });
   ok(held.held, 'a homing question keeps the ranged-phase report queued ' + JSON.stringify(held));
   // the TAG step has a Next target button when there is more than one target, and the Move tab offers Back up while the unit is only being looked over (move_order)
   const tg = await page.evaluate(() => { const keep = [S.req, S.tag, S.mv]; S.req = { kind: "tag", unit: 0, candidates: [{ id: 0, name: "A", distance: 3 }, { id: 1, name: "B", distance: 5 }] }; S.tag = { sel: 0, aim: "mech" }; const html = ctx3Html(); [S.req, S.tag, S.mv] = keep; return /data-act="tagnext"/.test(html); });
   ok(tg, 'the TAG step offers a Next target button');
-  // KEEPER K1 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
+  // KEEPER K1 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
   // a BARE hex in the TAG step (Daniel, 2026-12-07): a tap on a listed hex picks it, Commit would send {hex}, a second tap puts it away; the held TAG report waits for the step to end
   const fh = await page.evaluate(() => { const keep = [S.req, S.tag], u = S.units.find((x) => x.hex) || S.units[0]; S.req = { kind: "tag", unit: u.id, candidates: [], hexes: [{ hex: "0505", tn: 6, weapon: "TAG" }] }; S.tag = { sel: null, aim: "mech" }; const t1 = tagTap("0505"), f1 = tagFree() && tagFree().hex, t2 = tagTap("0909"); tagTap("0505"); const f2 = tagFree(); S.queue.push({ l: "  [TAG] x", s: "tag" }); const n0 = S.queue.length; releaseLog("tag"); const held = S.queue.length === n0; releaseLog("spot"); const out = { t1, f1, t2, f2, held, freed: S.queue.length === 0 }; [S.req, S.tag] = keep; return out; });
   ok(fh.t1 && fh.f1 === "0505" && !fh.t2 && !fh.f2, 'a tap on a listed bare hex picks it for TAG, a tap elsewhere is not the TAG step\'s, a second tap puts it away ' + JSON.stringify(fh));
   ok(fh.held && fh.freed, 'the TAG report is held while TAG questions go on and released at the next kind of question ' + JSON.stringify(fh));
   // KEEPER K1 end
-  // KEEPER K11 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
+  // KEEPER K11 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
   // TWIST OR FLIP BEFORE TAG (Core p.53; Daniel, 2026-12-12): the TAG step draws a twist arrow per twist on offer and the curved arm-flip arrow; picking
   // one makes the step's targets that stance's and Commit carries its twist / flip; FLIP shows by a unit whose arms are reversed
   const tw = await page.evaluate(() => {

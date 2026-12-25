@@ -1,4 +1,4 @@
-//! ECM spoils Artemis and Narc by RADIUS (Core p.200; Daniel, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with
+//! ECM spoils Artemis and Narc by RADIUS (Core p.200; the owner, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with
 //! ECM gets protection too"): an attacker or a target standing within a hostile ECM unit's radius is covered, not just the carrier itself.
 //! Input: the `cov_arrow_tag` scenario's two units, Blue given an ECM suite.
 use btsim_core::battle::Battle;

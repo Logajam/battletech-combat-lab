@@ -1,4 +1,4 @@
-// Split fire: one 'Mech, several targets in a turn (session 30; Daniel, 2026-11-20: "split fire yes. Completeness and the
+// Split fire: one 'Mech, several targets in a turn (session 30; the owner, 2026-11-20: "split fire yes. Completeness and the
 // wiring in place for when our bots expand their minds"). Rust only: the Python answer key is frozen.
 //
 // THE RULE (Core p.64, Multiple Targets Modifier): a 'Mech may engage as many targets as it has weapons. One is the
@@ -17,7 +17,7 @@
 // WHO SPLITS FIRE: a bot decision. STUB_SPLIT_FIRE (default "never"). MegaMek's Princess and CASPAR fire an ordinary
 // 'Mech at ONE target (their MultiTargetFireControl is only for Multi-Tasker / dedicated gunner crews and the Multi-Trac
 // quirk, none of which this engine has), so "never" is also their faithful behaviour. Gladiator / Hydra do not know how
-// to split fire yet (Daniel, 2026-11-20: "stub markers for features Gladiator and Hydra don't know how to do or use yet").
+// to split fire yet (the owner, 2026-11-20: "stub markers for features Gladiator and Hydra don't know how to do or use yet").
 use crate::battle::{Battle, UnitId};
 use crate::equipment::ItemId;
 

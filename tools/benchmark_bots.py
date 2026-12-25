@@ -1,4 +1,4 @@
-"""The four-bot benchmark battery (session 30, Daniel 2026-11-19): every bot against every bot, itself included, on the
+"""The four-bot benchmark battery (session 30, the owner 2026-11-19): every bot against every bot, itself included, on the
 website's maps and 'Mechs only.
 
     python tools/benchmark_bots.py 4v4 [MIRROR] [--per-axis 20] [--only=MAP_PREFIX] [--skip BOT,BOT] [--batch K] [--pairs A:B,C:D]      (stage 2, below; --stitched plays the STITCHED boards, for mixed12)
@@ -35,7 +35,7 @@ MAPS = ["16x17_Grassland_1.board", "16x17_Grasslands_Rolling_Hills_1.board", "16
         "16x17_Large_Lakes_1.board", "16x17_Military_Base_1.board", "16x17_Desert_Hills.board"]
 AXES = {"NS": "N", "EW": "E"}          # HOME_EDGE_CHOICE for each axis
 MATCHUPS = {                          # name: ('Mech 1 (Red), 'Mech 2 (Blue))
-    "whm_jvn": ("meks/3039u/Warhammer WHM-6R.mtf", "meks/3039u/Javelin JVN-10N.mtf"),         # Daniel's example
+    "whm_jvn": ("meks/3039u/Warhammer WHM-6R.mtf", "meks/3039u/Javelin JVN-10N.mtf"),         # the owner's example
     "hbk_grf": ("Hunchback HBK-4G.mtf", "Griffin GRF-1N.mtf"),
     "rfl_wvr": ("meks/3039u/Rifleman RFL-3N.mtf", "meks/3039u/Wolverine WVR-6R.mtf"),
     "mad_cplt": ("meks/3039u/Marauder MAD-3R.mtf", "Catapult CPLT-C1.mtf"),
@@ -164,7 +164,7 @@ def run_matchup(name, battles, root, records, threads):
     print(f"  cross-pair totals for {name} (wins - losses): " + ", ".join(f"{k} {v[0]}-{v[1]}" for k, v in tally.items()), flush=True)
 
 
-STITCHED = {     # name: (board ids, grid columns, grid rows); Daniel 2026-11-19: "Use grassland 1 twice" for 12 v 12
+STITCHED = {     # name: (board ids, grid columns, grid rows); the owner 2026-11-19: "Use grassland 1 twice" for 12 v 12
     "Grassland_1_x2_wide.board": (["16x17_Grassland_1.board"] * 2, 2, 1),      # 32 wide, 17 high
 }
 MIRRORS = {      # name: the 'Mechs of ONE side (both sides field them: the pilot is the only difference)

@@ -1,6 +1,6 @@
-// ONLINE PLAY, THE LOBBY (P6; Daniel, 2026-12-01). Loaded after lab.js and online.js. Rows O1-O9 of INTEGRATION__UI_DECISION_HOMES.md Section 9a.
+// ONLINE PLAY, THE LOBBY (P6; the owner, 2026-12-01). Loaded after lab.js and online.js. Rows O1-O9 of INTEGRATION__UI_DECISION_HOMES.md Section 9a.
 //
-// Daniel's rulings: ONE "Play online" button on the Units tab; both players see the SAME Units tab and each fills in their OWN team, shown under
+// The owner's rulings: ONE "Play online" button on the Units tab; both players see the SAME Units tab and each fills in their OWN team, shown under
 // their user name; the game starts when BOTH press Play (Ready); reconnecting lives in the play page's Menu. One team per player for now.
 //
 // HOW IT WORKS: the host's page is the master of the shared things (map, options, zones, turn cap): it sends its whole setup whenever it changes,
@@ -8,7 +8,7 @@
 // in the second place. Slot 0 (left) is the host's team, slot 1 (right) the guest's, on BOTH machines. The other player's team is locked
 // (inert); the guest's Map and Options pages are locked. Any edit by either player clears both Ready marks.
 //
-// STARTING FROM A SAVED GAME (P32, Daniel 2026-12-11: "Starting up a multiplayer game from a save would be next"): the host picks a saved game file (or the
+// STARTING FROM A SAVED GAME (P32, the owner 2026-12-11: "Starting up a multiplayer game from a save would be next"): the host picks a saved game file (or the
 // game kept in this browser); the whole file goes to the guest over the connection. The two teams, the map and the options are the save's and are
 // locked for both; the host picks which team is theirs (the guest gets the other). Both pages then play the save's order list back with the engine
 // (the dice are the save's own: no seed is made), and from the saved point on the two players answer for the two teams (engine: a `branch` with
@@ -18,7 +18,7 @@
 // match, and the seed is the two numbers combined (neither player picks the dice). The host then sends the final setup and the seed, and both
 // pages hand them to the play page (a frame over the lobby, opened when the game starts): `startOnline` in play.js.
 //
-// WATCHERS (Daniel, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
+// WATCHERS (the owner, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
 // starting with more players then there are teams. (still need a ready check from everyone.)"; 2026-12-16: "Build it."). A third person joins with
 // "Watch a game" and the room's short code (the relay's watch seats: online_relay/handler.js). Each watcher is linked to the HOST's page only (a
 // star): the host's page looks for waiting watchers now and then (`watchPoll`) and answers them. A watcher sees the lobby (both teams, the map, the
@@ -37,7 +37,7 @@
   const $ = (id) => document.getElementById(id);
   const NAME_KEY = "battlerom.username";
 
-  // ---- REJOIN (Daniel, 2026-12-12: "It already attempts to restore your last game when you return to the site, may as well do that in a network game
+  // ---- REJOIN (the owner, 2026-12-12: "It already attempts to restore your last game when you return to the site, may as well do that in a network game
   // and have it try to reconnect ... Immediate goal is an incredibly robust system to keep a game going despite the efforts of the idiots who will find
   // all the wrong buttons to press on accident"). Once a game starts, this browser keeps a RECORD of it (GAME_KEY): the relay room and its secret, the
   // seat, the names, the setup and seed. The moves this side sent are kept in the game's save (play.js `saveFile`, online.out). A page that opens with
@@ -121,7 +121,7 @@
     let n = ""; try { n = localStorage.getItem(NAME_KEY) || ""; } catch (e) { /* storage off */ }
     $("user-name").value = n;
     $("user-name").addEventListener("change", nameChanged);
-    // the player's own team box on the Units page changes the name too (Daniel, 2026-12-05: "No reason to hide that ability"): it is the same name
+    // the player's own team box on the Units page changes the name too (the owner, 2026-12-05: "No reason to hide that ability"): it is the same name
     document.addEventListener("change", (e) => {
       if (!ON.on || e.target.id !== `tname-${ON.slot}`) return;
       e.stopPropagation();                                   // the team box's own handler would rename the team without telling the other player
@@ -152,7 +152,7 @@
   }
   function applyNamesToTeams() { if (ON.save || ON.role === "watcher") return; for (let i = 0; i < 2; i++) if (lab.teams[i]) lab.teams[i].name = ON.names[i]; }
 
-  // ---- the game page: an overlay INSIDE this page, not a new tab (Daniel, 2026-12-05, from the logs of a phone game)
+  // ---- the game page: an overlay INSIDE this page, not a new tab (the owner, 2026-12-05, from the logs of a phone game)
   // The connection lives in this page. A game page in a second tab sent fine but stopped RECEIVING a minute in, because the phone put this
   // (background) tab to sleep and its incoming messages waited until the player switched back to it. Run in a frame over this page, the page
   // that holds the connection is always the one on screen. The game page reaches it as `window.parent` (play.js `OWNER`).
@@ -171,7 +171,7 @@
   window.closeGameFrame = () => { if (frameAlive()) ON.frame.remove(); ON.frame = null; ON.win = null; status(); };
 
   // ---- status line and the button
-  // everyone in the lobby (Daniel, 2026-12-05: "It should show everyone who's connected"): one line a player, in team order
+  // everyone in the lobby (the owner, 2026-12-05: "It should show everyone who's connected"): one line a player, in team order
   function renderRoster() {
     const box = $("online-roster"); if (!box) return;
     if (!ON.on) { box.innerHTML = ""; return; }
@@ -196,7 +196,7 @@
   function status() { try { statusBody(); if (ON.role === "host") hostTellsWatchers(); } finally { savedUi(); renderRoster(); if (window.paintReadyFlags) window.paintReadyFlags(); if (window.drawCommit) window.drawCommit(); } }
   function statusBody() {
     const b = $("online-btn"), st = $("online-status"), leave = $("online-leave"), rd = $("ready-btn");
-    // the spare slot of the action bar is the lobby's Ready button (Daniel, 2026-12-02); Host / Join becomes Lobby once connected
+    // the spare slot of the action bar is the lobby's Ready button (the owner, 2026-12-02); Host / Join becomes Lobby once connected
     const showReady = (text, off) => { rd.classList.remove("spare"); rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.disabled = !!off; rd.querySelector(".l").textContent = text; };
     leave.hidden = !ON.on;
     if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.dataset.mode = ""; if (window.drawSpare) window.drawSpare(); else { rd.classList.add("spare"); rd.disabled = true; } return; }
@@ -223,7 +223,7 @@
       return;
     }
     if (ON.started) {
-      // the game page is gone (closed by accident, or left): the lobby can bring it back, from this browser's save of the game (Daniel, 2026-12-02)
+      // the game page is gone (closed by accident, or left): the lobby can bring it back, from this browser's save of the game (the owner, 2026-12-02)
       const gone = !frameShown();
       showReady(gone ? "Return to game" : "In a game", !gone); rd.dataset.mode = gone ? "return" : "ready";
       st.textContent = gone ? `The game is not on screen. Press Return to game: ${who} is waiting.` : `Playing ${who}.`; return;

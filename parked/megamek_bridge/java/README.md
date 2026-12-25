@@ -3,7 +3,7 @@
 The Java half of the MegaMek bridge. The plan, what MegaMek offers, the wire and every stage's check:
 `../INTEGRATION__MEGAMEK_BRIDGE.md`. The Rust half is `engine/core/src/bridge.rs` (`btsim decide`).
 
-**MegaMek is never forked or edited** (Daniel, 2026-11-12). This code compiles against an unchanged MegaMek release
+**MegaMek is never forked or edited** (the owner, 2026-11-12). This code compiles against an unchanged MegaMek release
 and uses it as a library. It is built on MegaMek, which is GPL v3, so this folder is GPL v3 too.
 
 ## Files

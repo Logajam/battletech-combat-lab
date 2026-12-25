@@ -52,7 +52,7 @@ fn a_deactivated_gauss_rifle_cannot_fire_and_does_not_explode() {
     assert!(get_weapons(&b.units[u]).contains(&w), "switched on again in the End Phase");
 }
 
-// Nova CEWS (paste of Daniel, 2026-12-09): two drop-downs link units; a link wished before the first move holds at once; at most three units; +2 heat while it works;
+// Nova CEWS (paste of the owner, 2026-12-09): two drop-downs link units; a link wished before the first move holds at once; at most three units; +2 heat while it works;
 // off = no network and no heat; only a hostile Nova degrades it.
 #[test]
 fn nova_cews_networks_follow_the_persons_links() {

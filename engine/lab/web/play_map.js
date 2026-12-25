@@ -33,7 +33,7 @@ function dist(a, b) {
   return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
 }
 const unit = (id) => S.units.find((u) => u.id === id);
-// A HEX AS A TARGET (P20, Daniel 2026-12-03: "You target the hex, and fire at it with weapons"; engine hex_attack.rs): in the fire screen's plan a
+// A HEX AS A TARGET (P20, the owner 2026-12-03: "You target the hex, and fire at it with weapons"; engine hex_attack.rs): in the fire screen's plan a
 // hex target is the key "hex:0507" beside the unit ids, so weapons, split fire and Fire! treat it as any other target
 const isHexKey = (t) => typeof t === "string" && t.startsWith("hex:");
 const hexOfKey = (t) => (isHexKey(t) ? t.slice(4) : null);
@@ -48,7 +48,7 @@ function buildMap() {
 const focusOn = MV.focusOn, fit = MV.fit, zoom = MV.zoom;
 // the camera framing that is done again when the clear area changes (S.lastFocus)
 function look(labels, m) { S.lastFocus = [labels, m]; focusOn(labels, m); }
-// drag to pan, wheel / pinch to zoom, press and hold for the INSPECTOR (Daniel, 2026-11-26; Section 14, L5): a long press on a unit, its placard
+// drag to pan, wheel / pinch to zoom, press and hold for the INSPECTOR (the owner, 2026-11-26; Section 14, L5): a long press on a unit, its placard
 // or a hex opens the inspector on that hex; on an attack line's label, on that attack. A hold must stay within HOLD_SLOP px of where it began
 // (bug B13: a fingertip always moves a little).
 const HOLD_SLOP = 10, LONG_MS = 500;
@@ -78,7 +78,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     if (ptrs.size === 1) {
       const al = e.target.closest("[data-atk],[data-mine]");
       if (al) { hold(() => { UI.atkSel = al.dataset.atk != null ? { kind: "past", i: +al.dataset.atk } : { kind: "mine", i: +al.dataset.mine }; openInsp("Attack", null, null, "an attack line"); }); return; }
-      // a long press on an enemy's to-hit box opens the inspector at the number's math (Daniel, 2026-12-12), on that enemy as the target
+      // a long press on an enemy's to-hit box opens the inspector at the number's math (the owner, 2026-12-12), on that enemy as the target
       const pill = e.target.closest("[data-tn-pill]");
       if (pill && S.fire) { hold(() => { const pid = +pill.dataset.tnPill; UI.tnFriend = S.fire.friends && S.fire.friends.has(pid) && !S.fire.pvt.has(pid) ? pid : null; if (UI.tnFriend == null && pid !== S.fire.tcur) setTcur(pid); openInsp("To-hit", null, null, "a long press on a to-hit number"); }); return; }
       const t = e.target.closest("[data-unit],[data-hex],[data-reach]");
@@ -132,7 +132,7 @@ $("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("
 // it in place, a unit to choose from becomes the mover, an enemy goes to the Last line (with Charge / Death from above beside it)
 function unitTap(id) {
   const u = unit(id); if (!u) return;
-  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (Daniel, 2026-12-06)
+  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (the owner, 2026-12-06)
   if (S.req && S.req.kind === "tag" && S.tag && u.hex && tagTap(u.hex)) return;
   if (S.req && S.req.kind === "device" && u.hex && devTap(u.hex)) return;
   if (S.fire && S.req.enemies.some((e) => e.id === id)) {
@@ -146,7 +146,7 @@ function unitTap(id) {
   if (moving() || standing()) { onUnitTap(id); return; }
   UI.last = { kind: "unit", id }; if (u.hex) MV.centreOn(u.hex); redraw();   // anything selected becomes the centre (P18 camera item)
 }
-// a tap on a hex. THE TAP CYCLE (Daniel, 2026-11-26; Section 14, H2, H3): in the attack phases, taps on one hex step through its enemy units,
+// a tap on a hex. THE TAP CYCLE (the owner, 2026-11-26; Section 14, H2, H3): in the attack phases, taps on one hex step through its enemy units,
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
 function hexTap(l) {
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
@@ -160,7 +160,7 @@ function hexTap(l) {
       else { UI.cyc = { l, i: -1 }; UI.pickHex = l; UI.last = { kind: "hex", l }; toast("Tap again to target this hex"); }
       redraw(); return;
     }
-    // the units in the hex one after the other, then THE HEX ITSELF (Daniel, 2026-12-06: with a 'Mech standing in the hex, a second tap did not reach the
+    // the units in the hex one after the other, then THE HEX ITSELF (the owner, 2026-12-06: with a 'Mech standing in the hex, a second tap did not reach the
     // hex, so an Arrow IV could not be aimed at it): the last step of the cycle is the ground, and the next tap starts over at the first unit
     const n = foes.length + 1, i = again ? (UI.cyc.i + 1) % n : 0; UI.cyc = { l, i }; UI.pickHex = null;
     if (i === foes.length) { toast(`Target the hex ${l} itself: tap again for ${foes.length > 1 ? "the first unit" : "the unit"}`); setTcur("hex:" + l); return; }
@@ -196,7 +196,7 @@ function fracOf(u) {
 }
 // A 'Mech sprite (a plain silhouette, not MegaMek's art) on a tinted hex base, a placard (name and the three bars: armour, structure,
 // heat) joined to the unit by a leader line.
-// WHERE A PLACARD GOES (Daniel, 2026-12-16: "Placards should not be in the same space as the unit they represent. You can have them sit just outside
+// WHERE A PLACARD GOES (the owner, 2026-12-16: "Placards should not be in the same space as the unit they represent. You can have them sit just outside
 // the unit's base, or if you need to move them farther away to maintain clarity, draw a line connecting the base to the placard. They should not be
 // in the hex of another unit as well. Lines should avoid crossing, and they should not cover each other."): the spots tried are rings around the
 // base, the first just touching it, each further one farther out, in twelve directions (below first). Each spot costs: covering a unit (its own
@@ -274,7 +274,7 @@ function placeCard(base, W, H, extra, blocks, placed, lines, homes, avoid) {
   }));
   return best;
 }
-// ATTACK LINES, both sides (Daniel, 2026-11-24: "Attack lines drawn for both sides (So you can see what is shooting at you. Long press on the attack
+// ATTACK LINES, both sides (the owner, 2026-11-24: "Attack lines drawn for both sides (So you can see what is shooting at you. Long press on the attack
 // line to get details of that attack.)"): the latest turn's attacks from the report lines already released (no spoilers), a line from the
 // attacker to its target in the attacker's colour with hits / shots; a tap or a long press opens that attack's report.
 function attacksOfLatestTurn() {
@@ -287,14 +287,14 @@ function attacksOfLatestTurn() {
     if (cur && /^\s{2}\[(Movement|Ranged|Physical|Heat|TAG|Spot)\]|-- end of turn/.test(l) && !/\[Resolve\]| fires in order| twists its torso/.test(l)) { cur = null; continue; }   // "fires in order" belongs to the attacker above it: its shot lines follow
     if (cur) { cur.lines.push(l); if (cur.kind === "weapons" && /^\s{4}.+?: needs \d+/.test(l)) { cur.shots++; if (/-> HIT/.test(l)) cur.hits++; } }
   }
-  // the lines belong to the turn that made them and go when the next turn's Movement Phase starts (Daniel, 2026-11-28: "Attack lines disappear
+  // the lines belong to the turn that made them and go when the next turn's Movement Phase starts (the owner, 2026-11-28: "Attack lines disappear
   // at the start of the next movement phase"; the 11-27 reading, "when its fire phase begins", was wrong). The turn header is the start of
   // that Movement Phase, so a header newer than the latest attack clears them.
   const last = Math.max(0, ...all.map((x) => x.turn));
   if (turn > last) return [];
   return all.filter((x) => x.turn === last && x.shots > 0);   // an attacker that fired nothing draws no line
 }
-// the still radio wave between two screen points (Daniel, 2026-12-10: "keep the wave form, but have it be static"); also the remote sensors' link
+// the still radio wave between two screen points (the owner, 2026-12-10: "keep the wave form, but have it be static"); also the remote sensors' link
 function netWave(x1, y1, x2, y2, kind, k) {
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
   const wl = (kind === "nova" ? 15 : 26) * k, amp = (kind === "c3i" ? 4 : kind === "nova" ? 4.5 : 5.5) * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
@@ -304,7 +304,7 @@ function netWave(x1, y1, x2, y2, kind, k) {
   }
   return d;
 }
-// REMOTE C3 SENSORS (TO:AUE p.111; Daniel, 2026-12-10: "Need a symbol and to show its network connection"): a small antenna-on-a-diamond mark in the hex, in the
+// REMOTE C3 SENSORS (TO:AUE p.111; the owner, 2026-12-10: "Need a symbol and to show its network connection"): a small antenna-on-a-diamond mark in the hex, in the
 // team's colour (faint until it switches on), and the same wave to its Master. The engine's `effects.sensors` lists [hex, master unit, working, team].
 function drawSensors(layer, sel, k) {
   for (const [hex, mi, on, team] of (S.effects && S.effects.sensors) || []) {
@@ -321,7 +321,7 @@ function drawSensors(layer, sel, k) {
     el("path", { d: `M${x1} ${y1 + r * 0.45}L${x1} ${y1 - r * 0.75}M${x1 - r * 0.45} ${y1 - r * 0.3}Q${x1} ${y1 - r * 0.95} ${x1 + r * 0.45} ${y1 - r * 0.3}`, fill: "none", stroke: col, "stroke-width": 1.4 * k, "stroke-opacity": Math.max(.6, alpha), "stroke-linecap": "round" }, g);
   }
 }
-// NARC / iNARC PODS (Daniel, 2026-12-12): the flag each kind shows by a unit carrying one, its colour and what it does
+// NARC / iNARC PODS (the owner, 2026-12-12): the flag each kind shows by a unit carrying one, its colour and what it does
 const POD_FLAG = {
   homing: ["NARC", "#6fd3ff", "Narc homing pod: Narc-equipped missiles home on it"],
   ecm: ["ECM POD", "#b48cff", "iNarc ECM pod: the unit counts as inside a hostile ECM field"],
@@ -334,7 +334,7 @@ function podsOf(u) {
   for (const [kind, on, owner] of u.pods || []) { if (!POD_FLAG[kind]) continue; const o = by.get(kind); if (!o || (on && !o[1])) by.set(kind, [kind, on, owner]); }
   return [...by.values()];
 }
-// NEMESIS PODS LYING IN HEXES (Daniel, 2026-12-12: "Nemesis pods that are fired at a hex still attract fire", a forum ruling; engine electronics.rs `HexPod`):
+// NEMESIS PODS LYING IN HEXES (the owner, 2026-12-12: "Nemesis pods that are fired at a hex still attract fire", a forum ruling; engine electronics.rs `HexPod`):
 // a small pod mark in a corner of the hex, in the colour of the team that fired it, faint until it works. The engine's `effects.pods` lists
 // [hex, the side that fired it, working, team]. Everyone sees them (a pod on the ground is no secret).
 function drawHexPods(layer) {
@@ -349,7 +349,7 @@ function drawHexPods(layer) {
     const t = el("title", {}, g); t.textContent = `Nemesis pod in hex ${hex} (fired by ${owner})${on ? "" : ", works from the next phase"}: draws the enemy's Narc, Artemis IV and semi-guided missiles on a line through it, and Arrow IV homing rounds aimed next to it`;
   }
 }
-// C3 / C3i / Nova NETWORK LINES (Daniel, 2026-12-09: "lines showing the network between units on the map", MegaMek's way): a line from each unit to the units it
+// C3 / C3i / Nova NETWORK LINES (the owner, 2026-12-09: "lines showing the network between units on the map", MegaMek's way): a line from each unit to the units it
 // is linked to (a unit's `c3_to`, c3.rs `map_links`), in the team's colour with a dark edge; a Master-Slave link is solid, a C3i link dashed long, a Nova link
 // dotted. A link that is not working now (an end shut down, off the board or cut off by stealth) is faint. A person sees their own team's networks only.
 function drawNetLines(layer) {
@@ -360,7 +360,7 @@ function drawNetLines(layer) {
       const b = S.units.find((u) => u.id === oi); if (!b || !b.hex) continue;
       if (at(a.hex, 0)[0] < -9000 || at(b.hex, 0)[0] < -9000) continue;
       const [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), d = netWave(x1, y1, x2, y2, kind, k);
-      const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = "";   // never dashed: a dashed wave falls apart into bits (Daniel, 2026-12-10); the kinds differ by their wave instead
+      const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = "";   // never dashed: a dashed wave falls apart into bits (the owner, 2026-12-10); the kinds differ by their wave instead
       const g = el("g", { "pointer-events": "none", "data-net": `${a.id}-${oi}` }, layer);
       el("path", { d, fill: "none", stroke: "rgba(12,4,30,.9)", "stroke-width": 3.6 * k, "stroke-opacity": Math.min(1, alpha * 0.9), "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
       el("path", { d, fill: "none", stroke: teamColour(a), "stroke-width": 1.8 * k, "stroke-opacity": alpha, "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
@@ -371,7 +371,7 @@ function drawNetLines(layer) {
 function drawAttackLines(layer) {
   if (!O.atk) return;
   S.atkList = attacksOfLatestTurn();
-  const byName = (n) => S.units.find((u) => u.name === n), uh = 0;   // on the ground, and fixed-pixel strokes: see drawShotLine (Daniel, 2026-12-06)
+  const byName = (n) => S.units.find((u) => u.name === n), uh = 0;   // on the ground, and fixed-pixel strokes: see drawShotLine (the owner, 2026-12-06)
   S.atkList.forEach((a, i) => {
     const A = byName(a.a), T = byName(a.t); if (!A || !T || !A.hex || !T.hex) return;
     if (at(A.hex, uh)[0] < -9000 || at(T.hex, uh)[0] < -9000) return;   // an end behind the camera has no place on the screen
@@ -394,7 +394,7 @@ function drawAttackLines(layer) {
 // 3D: the placard is a flat card of a fixed size in the world, so it shrinks as the camera pulls back (s = screen pixels per board unit there);
 // it keeps its bars at any distance (never smaller than 0.6 of its full size)
 const cardF = (s) => Math.max(0.6, Math.min(1.1, s / 1.2));
-// MEGAMEK SPRITES IN THE FLAT MAP TOO (Daniel, 2026-12-01: "sprites should be used in 2d mode too"): the same picture the tabletop view uses (the exact model
+// MEGAMEK SPRITES IN THE FLAT MAP TOO (the owner, 2026-12-01: "sprites should be used in 2d mode too"): the same picture the tabletop view uses (the exact model
 // in sprites/ by spritemap.js, else its chassis, else one of the few packed ones in mechsprites.js), turned to the unit's facing; a unit with none keeps
 // the plain stand-in figure. A torso twist turns the picture with the torso (torsoFacing; the base's arrow stays with the legs). The two script files are loaded the first time the flat map is drawn, and the map is drawn again when they are in.
 const SPRITE_FACE = { N: 0, NE: 60, SE: 120, S: 180, SW: 240, NW: 300 };
@@ -461,7 +461,7 @@ function drawUnits(layer) {
     };
     const d = DIR[u.facing] || DIR.N;
     if (!fig && PT.faces(u)) tri(d, 0.82, 0.58, 6, "#fff", 1.2);
-    // TORSO TWIST, either side (Daniel, 2026-11-24: "a clear signal of torso twists made by both sides"): an amber arrow the way the torso faces
+    // TORSO TWIST, either side (the owner, 2026-11-24: "a clear signal of torso twists made by both sides"): an amber arrow the way the torso faces
     const td = PT.turretDir(u); if (td) { tri(DIR[td], 0.62, 0.3, 6, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = `turret turned to ${td}`; }   // a vehicle's turret, all six sides
     if (u.twist && !PT.other(u)) { const F = ["N", "NE", "SE", "S", "SW", "NW"], tf = F[(F.indexOf(u.facing) + u.twist + 6) % 6], t = DIR[tf] || DIR.N;
       if (!fig) tri(t, 0.62, 0.36, 5, "#ffb000", 1);
@@ -477,11 +477,11 @@ function drawUnits(layer) {
     const px = spot.r.x, py = spot.r.y;
     placed.push(spot.r);
     if (spot.line) lines.push([spot.from, spot.to]);
-    // PLACARDS STEP BACK when they are not the centre of attention (Daniel, 2026-11-26; Section 14, L1): the active unit, the target and the last
+    // PLACARDS STEP BACK when they are not the centre of attention (the owner, 2026-11-26; Section 14, L1): the active unit, the target and the last
     // clicked at full strength, the rest a little faded; more faded while the weapons (or physical attacks) are up. Never far: "transparent placards are
-    // too transparent" (Daniel, 2026-12-16; they were at a fifth to a half)
-    const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.9 : 0.7) : inMovement() ? (u.moved && !u.destroyed ? 0.8 : 1) : foc.has(u.id) ? 1 : 0.85;   // Movement: who has still to move stands out (solid), who has moved steps back (Daniel, 2026-11-27)
-    // the unit last selected stays solid in every phase, even one that has moved or while the weapons are up (Daniel, 2026-12-12: "The placard for the last thing you selected should stop being transparent")
+    // too transparent" (the owner, 2026-12-16; they were at a fifth to a half)
+    const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.9 : 0.7) : inMovement() ? (u.moved && !u.destroyed ? 0.8 : 1) : foc.has(u.id) ? 1 : 0.85;   // Movement: who has still to move stands out (solid), who has moved steps back (the owner, 2026-11-27)
+    // the unit last selected stays solid in every phase, even one that has moved or while the weapons are up (the owner, 2026-12-12: "The placard for the last thing you selected should stop being transparent")
     const lastSel = !!(UI.last && UI.last.kind === "unit" && UI.last.id === u.id);
     const gp = el("g", { opacity: lastSel ? 1 : pop }, gu);
     if (spot.line) {   // the leader line from the edge of the base to the placard, with a dark edge so it shows on any ground
@@ -495,14 +495,14 @@ function drawUnits(layer) {
     el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".96", stroke: col, "stroke-width": 1.6 * k, "data-placard": u.id }, gp);
     const t = el("text", { x: px + 5 * k, y: py + 13 * k, "font-size": 11 * k, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, gp); t.textContent = short(u) + (u.name ? " " + u.name.replace(/^\D*/, "") : "");
     if (S.fire && S.req && S.req.kind === "target" && (S.req.enemies.some((e) => e.id === u.id) || (S.fire.friends && S.fire.friends.has(u.id)))) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
-    // a unit that has moved shows its TMM where an enemy's to-hit number goes, until the fire phase begins (Daniel, 2026-11-27)
-    // its outline and number wear the colour of the movement mode used this turn, the move arrows' own (modeCol, colour-blind palette included; P24, Daniel 2026-12-07)
+    // a unit that has moved shows its TMM where an enemy's to-hit number goes, until the fire phase begins (the owner, 2026-11-27)
+    // its outline and number wear the colour of the movement mode used this turn, the move arrows' own (modeCol, colour-blind palette included; P24, the owner 2026-12-07)
     if (movedMark(u) && u.tmm != null) { const bw = 22 * k, bh = 15 * k, tg = el("g", { "pointer-events": "none" }, layer), mc = modeCol(u.move_mode);
       el("rect", { x: px + W + 3 * k, y: py, width: bw, height: bh, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: mc === "#99a" ? "#8fb2d4" : mc, "stroke-width": 1.6 * k }, tg);
-      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: mc === "#99a" ? "#cfe3f6" : mc }, tg); tx.textContent = (u.tmm >= 0 ? "+" : "") + u.tmm; }   // the number alone, no "TMM" label (Daniel, 2026-12-16)
+      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: mc === "#99a" ? "#cfe3f6" : mc }, tg); tx.textContent = (u.tmm >= 0 ? "+" : "") + u.tmm; }   // the number alone, no "TMM" label (the owner, 2026-12-16)
     // LEFT / RIGHT BARS (Section 24 item 24; the mockup's lrBar): armour and structure split at the centre, the unit's left side on the left
     // half and its right on the right, each wearing in from its outer edge, so the damaged side shows; heat stays one bar. On every placard at
-    // any distance, and what is LOST fills in red (Daniel, 2026-12-16: "they don't just get shorter, red fills in the space where they got shorter.
+    // any distance, and what is LOST fills in red (the owner, 2026-12-16: "they don't just get shorter, red fills in the space where they got shorter.
     // Could use a light red/dark red for armor/structure")
     const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
     (PT.other(u) ? [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost]] : [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost], ["H", fr.h, BAR.h, "#2b333d"]]).forEach(([lab, v, fill, lost], i) => {
@@ -516,13 +516,13 @@ function drawUnits(layer) {
       el("rect", { x: bx + hw, y: by, width: hw * v.r, height: bh, fill: cf(v.r) }, gp);
       el("line", { x1: bx + hw, y1: by, x2: bx + hw, y2: by + bh, stroke: "#000", "stroke-width": 0.9 * k }, gp);
     });
-    // STATE FLAGS by the unit, stacked (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"):
+    // STATE FLAGS by the unit, stacked (the owner, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"):
     // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
-    // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
+    // FLIP also while the person has the arms flipped for the shot being planned (the owner, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
     const flags = [[isIn(u.hex) && !(u.ut && u.ut.floor), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
     for (const [t, c, o, tip] of u.kind ? PT.flags(u, true) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
-    // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
+    // NARC / iNARC PODS stuck to the unit (the owner, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
     for (const [kind, on, owner] of podsOf(u)) flags.push([true, POD_FLAG[kind][0], POD_FLAG[kind][1], on ? 1 : 0.5, `${POD_FLAG[kind][2]} (fired by ${owner})${on ? "" : ": works from the next phase"}`]);
     flags.forEach(([, txt, fc, op, tip], i) => { const p = el("text", { x: x + 16 * s, y: y - (18 - 10 * i) * s, "font-size": 8 * s, fill: fc, "fill-opacity": op == null ? 1 : op, "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke", "data-flag": txt }, g); p.textContent = txt; if (tip) { const t = el("title", {}, p); t.textContent = tip; } });

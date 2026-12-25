@@ -252,7 +252,7 @@ pub fn raise_in_movement(b: &mut Battle, u: UnitId, ask: &mut dyn FnMut(&mut Bat
 /// Start of an attack phase: raise a shield? Sets mech.shield_raised for this phase and returns it.
 pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str, ask: &mut dyn FnMut(&mut Battle, UnitId, &[String]) -> Option<Option<String>>) -> Option<String> {
     // a shield raised in the Movement Phase stays up through the ranged phase; a unit that declared a charge or a death from above
-    // has no new say in either phase (a charge counts the shield only if it was raised in Movement; Daniel, 2026-12-12)
+    // has no new say in either phase (a charge counts the shield only if it was raised in Movement; the owner, 2026-12-12)
     let moved = b.shield_moved.contains(&u);
     let committed = b.units[u].charging.is_some() || b.units[u].dfa.is_some();
     if (moved && phase == "Ranged") || committed {
@@ -430,7 +430,7 @@ pub fn blade_punch(b: &mut Battle, attacker: UnitId, arm: &str, target: UnitId, 
     if b.is_destroyed(target) {
         return;
     }
-    // the person's choice for the unit (Daniel, 2026-12-12): kept retracted, no critical check and no blade roll
+    // the person's choice for the unit (the owner, 2026-12-12): kept retracted, no critical check and no blade roll
     let name = b.units[attacker].side_name.clone().unwrap_or_default();
     if b.player.unit(&name).and_then(|c| c.blade_extend) == Some(false) {
         b.log(format!("      The retractable blade in the {} stays retracted (the controller's choice, p.195).", arm));

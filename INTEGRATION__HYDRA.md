@@ -1,6 +1,6 @@
 # Hydra: the third bot (design plan)
 
-Daniel, 2026-11-11: "start from first principles on your own bot - entirely envisioned and designed by
+The owner, 2026-11-11: "start from first principles on your own bot - entirely envisioned and designed by
 you ... it needs to be effective from 1 on 1 to large force engagements 12 on 12 or possibly higher."
 Rust only (the Python is retired; there is no Python answer key for this bot).
 
@@ -108,11 +108,11 @@ boldness when winning and care when losing, and ignoring an enemy that will not 
 
 ## 3. How it plugs into the engine
 
-**What Hydra borrows from Gladiator (Daniel, 2026-11-12: "Did Fable copy my homework?" - yes, the measuring tools):** a unit's
-LIFE is Daniel's rule (armor + MOVEMENT_STRUCTURE_WEIGHT x structure, `orchestrator::effective_hp`; Hydra's own weight
+**What Hydra borrows from Gladiator (the owner, 2026-11-12: "Did Fable copy my homework?" - yes, the measuring tools):** a unit's
+LIFE is the owner's rule (armor + MOVEMENT_STRUCTURE_WEIGHT x structure, `orchestrator::effective_hp`; Hydra's own weight
 setting exists since S6's second pass, kept at 2); its GUNS are Gladiator's damage a turn (`move_select::future_damage`);
 the EXCHANGE ORACLE is Gladiator's move evaluator (`MoveEvaluator`) with its exposure weighting and fall-risk costs; the
-reply's options and the charge / DFA stops are Gladiator's lists. And life x guns as a unit's worth is close to Daniel's
+reply's options and the charge / DFA stops are Gladiator's lists. And life x guns as a unit's worth is close to the owner's
 "lifetime" (turns survived x damage a turn). Hydra's own: one planner a team, damage priced by the Forecast's ending, the
 rate score, the team fire plan, the play-out.
 
@@ -479,7 +479,7 @@ depend on the structure weight being fitted; the margin measure does).
 - STRUCTURE WEIGHT in life (`HYDRA_LIFE_STRUCTURE_WEIGHT`, new, Hydra only; without it Gladiator's
   `MOVEMENT_STRUCTURE_WEIGHT` 2 as before): 1 predicts a little better than 2 in both size groups (log-loss 0.4778 v 0.4802
   overall). In battle (seed 1, all nine match-ups): v Gladiator 333 - 203 (weight 2) v 330 - 216 (weight 1), v Princess
-  434 - 174 v 442 - 165: flat. Default stays 2 (Daniel's weight); the setting stays for later.
+  434 - 174 v 442 - 165: flat. Default stays 2 (the owner's weight); the setting stays for later.
 - THE DUEL GAP needs no fix: in a duel Hydra compares two prices scaled to a mean of 1, so scaling the forecast up or
   down cannot change a choice.
 - So the Forecast's FORM is now as good as this family of models gets: what is left is noise from the dice and from
@@ -519,10 +519,10 @@ settle whether to turn it on for big battles only. Cost: about 10-20% more time 
 
 ### All five together (session 25, 2026-11-12): ON BY DEFAULT
 
-Daniel: "turn on all the features Fable wanted at once ... I suspect that individually they're suffering diminishing
+The owner: "turn on all the features Fable wanted at once ... I suspect that individually they're suffering diminishing
 returns. Their value would be in edge cases." With all five on (S5a play-out, S4 charges / DFA, S3 move order, Waiting,
 Oracle attention) at the old 50-turn cap, Hydra lost less but many battles stalled (8 v 8 / 12 v 12 about 40% no winner,
-41 turns on average against 33). Played on to 150 turns (Daniel: "take the draws and play them out"), same seeds, 40
+41 turns on average against 33). Played on to 150 turns (the owner: "take the draws and play them out"), same seeds, 40
 battles a seating, 16 for 8 v 8 / 12 v 12; Hydra - house bot - no winner:
 
 | | first version | all five on |
@@ -534,7 +534,7 @@ battles a seating, 16 for 8 v 8 / 12 v 12; Hydra - house bot - no winner:
 | of which 4 v 4 heavies v Princess | 67 - 13 | 59 - 21 (worse in every test of these switches) |
 
 About three standard deviations better against Gladiator, one against Princess; duels level (the Hunchback duel v
-Gladiator is still lost, 33 - 47). So the stalls at 50 turns were mostly Hydra wins still being ground out. Daniel:
+Gladiator is still lost, 33 - 47). So the stalls at 50 turns were mostly Hydra wins still being ground out. The owner:
 "cheap runs against inferior opponents means you learn nothing. Leave them all on. Set the standard game cap to 100
 rounds." DEFAULTS now: all five on (each turned off by its OFF value, listed at the top of `hydra.rs`), and the Rust
 engine's turn cap is 100 (`scenario::STANDARD_MAX_TURNS`). Cost: a big battle takes about 2.5 times the computer time
@@ -543,7 +543,7 @@ engine's turn cap is 100 (`scenario::STANDARD_MAX_TURNS`). Cost: a big battle ta
 
 ### The two weak spots, 400 battles each (session 25, 2026-11-12): flukes
 
-Daniel: "Cast a wider net for both the hunchback and the heavies. Maybe 400 games each. Lets rule out fluke." Fresh seeds
+The owner: "Cast a wider net for both the hunchback and the heavies. Maybe 400 games each. Lets rule out fluke." Fresh seeds
 (101), 200 a seating, Hydra - house bot - no winner:
 
 | | first version (all five off) | all five on |
@@ -556,9 +556,9 @@ The Hunchback duel is even (the 80-battle 29 - 38 and 33 - 47 were the seeds), a
 Hydra (RULES_REVIEW F-list: a walking fall in a hex holding an immobile 'Mech). Records:
 `trial_records/2026-11-12_hydra_trial_wide_*.jsonl`.
 
-### The map edge (session 28, 2026-11-17): built, ALWAYS ON (no switch; Daniel the same day: "mandatory ... with no way to turn it off")
+### The map edge (session 28, 2026-11-17): built, ALWAYS ON (no switch; the owner the same day: "mandatory ... with no way to turn it off")
 
-Reopened by Daniel ("you are allowed to fix your bot and update Hydra") after the WHM-6R v JVN-10F study: a third of the Hydra
+Reopened by the owner ("you are allowed to fix your bot and update Hydra") after the WHM-6R v JVN-10F study: a third of the Hydra
 Warhammer's losses were a Javelin CHARGING it off the map (a 'Mech displaced off the battlefield is destroyed, Core p.113). The
 Mover priced an adjacent enemy's push (through Gladiator's evaluator) but not an enemy that has still to move charging or
 jumping on it. `hydra::edge_risk`: for each spot, the best hit chance of any unmoved enemy that can reach (in hexes, terrain
@@ -568,7 +568,7 @@ battles a seating, same seeds: Hydra Warhammer v Gladiator Javelin 73 -> 82 wins
 Javelin 68 -> 70, 10 -> 0; the other seatings within noise. Team battles: see the Change Record entry of 2026-11-17.
 
 ### The new rules (2026-11-21): C3, spotting, distant artillery
-Daniel: "Update Hydra to incorporate the new rules." What the rules added on 2026-11-20 (backlog N1-N10) meant for Hydra:
+The owner: "Update Hydra to incorporate the new rules." What the rules added on 2026-11-20 (backlog N1-N10) meant for Hydra:
 - **Already seen, nothing to do:** the FIRE PLAN prices shots with the engine's own dry declaration, so C3's shorter range,
   the special rounds (armor-piercing, precision, caseless, semi-guided) and the Narc homing ammo are in it. The partial
   cover leg discount (N8) is in the shared evaluator for Gladiator and Hydra. Per-team settings (N5) carry Hydra's switches.
@@ -595,7 +595,7 @@ Daniel: "Update Hydra to incorporate the new rules." What the rules added on 202
   old 17-1 (2 draws), new 14-3 (3); seeds 21-60 old 24-11 (5), new 31-7 (2). All within noise; speed unchanged.
 
 ### The new rules, second pass (2026-11-21, same day): from the desired outcome, measured by behaviour
-Daniel on the first pass: "you got hydra working, but you didn't really think about how you would solve the 'how would i
+The owner on the first pass: "you got hydra working, but you didn't really think about how you would solve the 'how would i
 program the desired outcome'... Hydra is yours. Its performance reflects on you." He was right: the first pass plugged each
 rule into the nearest hook and called "within noise" fine, when noise meant the features did nothing. The second pass
 started from what a good commander does with each rule, and measured whether Hydra now does it.
@@ -621,7 +621,7 @@ started from what a good commander does with each rule, and measured whether Hyd
   (0 spots, 0 indirect shots; damage ratio 1.59 -> 1.28). `spotting::reaches_indirectly` gives artillery its reach with a
   spotter (under 18 hexes). (2) The closing move read range from every weapon, empty launchers included: an Archer with
   its LRMs spent "was in range" at 15 hexes and never closed to its lasers (two weaponless survivors, 50 turns). Fixed for
-  every bot at Daniel's word ("If gladiator is pricing weapons that cant actually fire, please fix that too"):
+  every bot at the owner's word ("If gladiator is pricing weapons that cant actually fire, please fix that too"):
   `move_select::weapon_ranges` / `max_range` count only weapons that can fire; Princess keeps MegaMek's own reading
   (`max_range_megamek`: jammed out, empty launchers in, as MegaMek's `isReady`).
 - **Artillery aim: tried, measured, not kept.** Hydra's own aim (MegaMek's candidate hexes, each unit at Hydra's price,
@@ -931,7 +931,7 @@ asks more enemies (38 ms for 24).
 
 ## 8. Status
 
-**COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
+**COMPLETE (the owner, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
 "All five together"); turn cap 100. What a later look could still take up: new Forecast inputs (guns by range, ammo
 left), S4 scored through the play-out, the move order's opposite end; none is planned.
 
@@ -952,7 +952,7 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | S3 move order, Waiting, Attention share | built, switches `HYDRA_MOVE_ORDER` / `HYDRA_WAITING` / `HYDRA_ATTENTION`, ON by default since 2026-11-12 |
 | S6 calibration | done, two passes: `btsim --ledger`, `tools/hydra_calibrate.py` (fit, fit2); FOCUS 0 by default; structure weight tested, kept at 2 |
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
-| Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
+| Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, the owner) |
 | Sideslips (2026-12-23) | built, setting `BOTS_COUNT_SLIPS` (all bots that count them), ON by default |
 | Fire from out of sight, artillery (2026-12-22) | built, switch `HYDRA_LOBBED`, ON by default |
 | Prices that hold still, waits played out (2026-12-22) | built, switches `HYDRA_FORECAST_EXACT` / `HYDRA_HOLDS`, ON by default |

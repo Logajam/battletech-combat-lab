@@ -1,4 +1,4 @@
-"""Plays a trial's undecided battles on with a higher turn cap (session 25; Daniel, 2026-11-12: "take the draws and play
+"""Plays a trial's undecided battles on with a higher turn cap (session 25; the owner, 2026-11-12: "take the draws and play
 them out", "we should only be running the undecided games").
 
     python tools/replay_undecided.py RECORDS.jsonl [--max-turns 150] [--fixtures engine/fixtures] [--btsim PATH]

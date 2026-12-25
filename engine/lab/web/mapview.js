@@ -2,7 +2,7 @@
 // MAP VIEW: the one place that knows how a board is drawn and how the camera sees it (PROJECT_MAP P10, 3D tabletop, build step 1).
 // play.js asks it where a hex is (`centre`), the corners of a hex (`pts`), the layers to draw into (`layers`), how big a screen pixel is
 // (`k`), and it moves the camera through `fit`, `focusOn`, `zoom` and `panBy`; it never touches the SVG's viewBox itself.
-// This is the flat top-down SVG view the page has always had, moved here unchanged (Daniel's rule for step 1: nothing changes visibly).
+// This is the flat top-down SVG view the page has always had, moved here unchanged (the owner's rule for step 1: nothing changes visibly).
 // The 3D tabletop view (tabletop.js: WebGL under a transparent SVG) takes the same calls, so the page's drawing code does not care which view it
 // was given; the top-down view stays as the Top-down option and the fallback. `setMode("3d")` loads three.js and tabletop.js the first time it is
 // asked (a page that never asks never downloads them) and falls back to the flat view when WebGL is not there.
@@ -105,7 +105,7 @@
       const k = v.w / (svg.getBoundingClientRect().width || 1); if (mv.setDetail) mv.setDetail(); drawLabels();
       if (kLast && Math.abs(k - kLast) / kLast > 0.08) { clearTimeout(kTimer); kTimer = setTimeout(() => { if (hooks.rescale) hooks.rescale(); }, 120); }
     };
-    // THE CLEAR AREA (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the page's panels lie over the map's edges; `ins` is how far
+    // THE CLEAR AREA (the owner, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the page's panels lie over the map's edges; `ins` is how far
     // they reach in from each side (screen pixels), and a fit or a focus frames the rest. The flat view puts a box of the board in that rectangle.
     mv.ins = { l: 0, r: 0, t: 0, b: 0 };
     const clearRect = () => { const r = svg.getBoundingClientRect(), I = mv.ins, W = r.width || 1, H = r.height || 1; return { W, H, l: I.l, t: I.t, w: Math.max(40, W - I.l - I.r), h: Math.max(40, H - I.t - I.b) }; };
@@ -235,7 +235,7 @@
       const ps = [0, 1, 2, 3, 4, 5].map((i) => tt.project(l, k * Math.cos(Math.PI / 3 * i), k * Math.sin(Math.PI / 3 * i), up, true));
       return ps.every(good) ? ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "0,0 0,0 0,0 0,0 0,0 0,0";   // six corners, all at 0,0 (a hex off the 3D view): callers index all six
     };
-    // the 3D camera, for the debug readout (Daniel, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
+    // the 3D camera, for the debug readout (the owner, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
     mv.busy = (ms) => { if (is3d() && tt && tt.busy) tt.busy(ms); };   // the page tells how long its own drawing took, so the 3D quality does not blame the chip for it (tabletop.js qNote)
     mv.three = () => (is3d() && tt ? tt.three : null);   // the 3D view's internals (its renderer): the performance recorder, perf_rec.js
     mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, ty: c.ty, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
@@ -254,7 +254,7 @@
     // where the camera is, to go back to it after a spectator playback (`camSet` glides there; a view of the other kind is left alone)
     mv.camGet = () => (is3d() ? { d3: true, ...tt.camGet() } : mv.view ? { d3: false, ...mv.view } : null);
     mv.camSet = (c) => { if (!c || c.d3 !== is3d()) return; if (c.d3) tt.camSet(c); else glideTo({ x: c.x, y: c.y, w: c.w, h: c.h }); };
-    // SPECTATOR PLAYBACK FOLLOWS THE ACTION BY TURNING (Daniel, 2026-12-16: pan and tilt, not dolly and truck; the camera's place stays put unless
+    // SPECTATOR PLAYBACK FOLLOWS THE ACTION BY TURNING (the owner, 2026-12-16: pan and tilt, not dolly and truck; the camera's place stays put unless
     // the player moves it). The tabletop turns in place (tabletop.js `aimStart`). The flat view, seen from straight above, has no angle to turn: it
     // stays still while the action is well inside the clear area, slides only as far as it must to keep it there, and slides back at the end.
     // A hand on the camera ends the following for that action, and the camera stays where the player put it.

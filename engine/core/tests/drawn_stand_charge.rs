@@ -1,4 +1,4 @@
-//! Drawn routes for a unit that stood up and for a charge (Daniel, 2026-12-13: "standing and charge routes drawn from waypoints"): the stand-up
+//! Drawn routes for a unit that stood up and for a charge (the owner, 2026-12-13: "standing and charge routes drawn from waypoints"): the stand-up
 //! route counts from the MP left after standing and is in the mode declared before the stand (Core pp.44, 51), from whichever facing the unit stood in; a charge's route ends at the stop
 //! hex and the step into the target's hex (not walked) counts in its MP, mode and hexes moved. Input: the 2 v 2 mirror (engine/reference/scenarios.zip).
 use btsim_core::battle::Battle;

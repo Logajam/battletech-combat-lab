@@ -103,7 +103,7 @@ def play(lab, seed, kinds, wrong_once):
             ans = {"stay": True} if best is None else {"hex": best["hex"], "facing": best["facing"], "mode": best["mode"]}
             walks = sorted((x for x in r["options"] if x["mode"] == "Walk" and x["mp"] >= 2), key=lambda x: x["mp"])
             if "drawn" not in kinds and len(walks) > 3 and not r.get("standup_mp") and not r.get("entry"):
-                # a route drawn through waypoints is walked as drawn (Daniel, 2026-11-24): the way query's entries carry the numbers of the
+                # a route drawn through waypoints is walked as drawn (the owner, 2026-11-24): the way query's entries carry the numbers of the
                 # route they describe, an answer that does not end at the last waypoint is refused in words, and a right one is accepted
                 kinds.add("drawn")
                 # a waypoint the drawn route can reach: its legs go forward and turn only (the options above also use backward steps)
@@ -309,7 +309,7 @@ def kit_game(lab, kinds):
                 kinds.add("tag_stance_only")
                 ans = {"target": None}
         elif k == "target":
-            # THE SPOTTING ACTION (Daniel, 2026-12-03): no spot question; while a unit is asked its target, a spotter is set by query
+            # THE SPOTTING ACTION (the owner, 2026-12-03): no spot question; while a unit is asked its target, a spotter is set by query
             if "spot" not in kinds and not r.get("secondary"):
                 for e in r["enemies"]:
                     sp = lab.api("play_query", {"game": gid, "query": {"q": "spotters", "target": e["id"]}}).get("spotters") or []
@@ -326,7 +326,7 @@ def kit_game(lab, kinds):
             shots = {str(w["id"]): w["rates"][-1]["shots"] for w in r["weapons"] if w["rates"]}
             rows = lab.api("play_query", {"game": gid, "query": {"q": "set", "unit": r["unit"], "modes": modes, "shots": shots}})["weapons"] if (modes or shots) else r["weapons"]
             ans = {"weapons": [w["id"] for w in rows if w["in_range"] and not w["needs_twist"] and not w["jammed"]], "modes": modes, "shots": shots}
-            # FLUSH (Daniel, 2026-12-09): coolant pods / radical heat sinks are chosen in the firing phase, for this turn; the End Phase asks
+            # FLUSH (the owner, 2026-12-09): coolant pods / radical heat sinks are chosen in the firing phase, for this turn; the End Phase asks
             # only after unexpected heat. Voluntary shutdown is a switch too, so it is set here as well.
             eq = lab.api("play_query", {"game": gid, "query": {"q": "equipment", "unit": r["unit"]}})["equipment"]
             sw = power_switches(r["unit"], eq)
@@ -374,7 +374,7 @@ def main():
         check(ans1 == ans2 and end["winner"] == end2["winner"] and end["turns"] == end2["turns"], "the same seed and answers give the same battle", failures)
         kk = set()
         end3 = kit_game(lab, kk)
-        check({"flush_sent", "pod_flushed"} <= kk, "a flush chosen in the firing phase spends a coolant pod in the Heat Phase (Daniel, 2026-12-09)", failures)
+        check({"flush_sent", "pod_flushed"} <= kk, "a flush chosen in the firing phase spends a coolant pod in the Heat Phase (the owner, 2026-12-09)", failures)
         check({"boost_offered", "declaration", "end_phase", "spot"} <= kk, f"a game with MASC, TAG, coolant pods and AMS on the person's side: questions {sorted(kk)}", failures)
         check(end3["winner"] in ("Red", "Blue", "Draw"), f"... and it ends: {end3['winner']} after {end3['turns']} turns", failures)
         sp = sorted(x for x in kk if x.startswith("stand_plan"))

@@ -1,6 +1,6 @@
 """
 tools/choose_reference_set.py - the smallest set of battles that covers every EVENT TYPE at least N times
-(INTEGRATION__EVENTS.md; Daniel, 2026-11-24: "a shorter reference list that tracks events more densely").
+(INTEGRATION__EVENTS.md; the owner, 2026-11-24: "a shorter reference list that tracks events more densely").
 
     python tools/choose_reference_set.py COVERAGE.tsv [--n 3] [--times a.tsv --times b.tsv] [--keep NAME,NAME] [--keep-file FILE]
 

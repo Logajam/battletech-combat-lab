@@ -1,4 +1,4 @@
-//! DRAWN ROUTES (Daniel, 2026-11-24: "Follow the route as drawn. I suspect the engine might not be avoiding hazards, simply accepting
+//! DRAWN ROUTES (the owner, 2026-11-24: "Follow the route as drawn. I suspect the engine might not be avoiding hazards, simply accepting
 //! their cost to get to desired hexes instead of looking for a way around the hazard. Follow as drawn lets the humans avoid hazards at
 //! least."). This replaces the 2026-11-22 ruling that the unit takes the engine's own best route to the last waypoint.
 //!
@@ -245,7 +245,7 @@ pub struct Chain {
     pub path: Path,
     /// EVERY facing the route can arrive at the last waypoint in, the cheapest route for each, lowest facing first: (facing, MP spent,
     /// route). `facing` / `spent` / `path` above are the cheapest of them. The way on from the last waypoint is searched from all of them
-    /// (bug B2, Daniel 2026-12-07: "back one hex, turn right, back another" arrives facing the other way at the same cost as a back-lateral
+    /// (bug B2, the owner 2026-12-07: "back one hex, turn right, back another" arrives facing the other way at the same cost as a back-lateral
     /// shift; searching on only from the cheapest arrival lost that facing, so its turn buttons never appeared).
     pub ends: Vec<(i64, i64, Path)>,
 }
@@ -594,7 +594,7 @@ pub fn finish_stand(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64
     finish_cheapest(b, &walks, waypoints, backs, back_reach, facing, mode)
 }
 
-/// A charge on a drawn route (Daniel, 2026-12-13): the unit walks `waypoints` to the stop hex (the last one), ends facing the target, and the
+/// A charge on a drawn route (the owner, 2026-12-13): the unit walks `waypoints` to the stop hex (the last one), ends facing the target, and the
 /// step into the target's hex (`tail` MP, not walked) counts in its total, its mode and its hexes moved. The pick is a charge.
 pub fn finish_charge(b: &Battle, mover: UnitId, waypoints: &[(i64, i64)], backs: &[bool], facing: i64, tail: i64) -> Result<Drawn, String> {
     let mut uw = UnitWalk::of(b, mover).ok_or("the unit is not on the map")?;

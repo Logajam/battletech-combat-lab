@@ -555,7 +555,7 @@ pub fn choose_physical(b: &mut Battle, attacker: UnitId, target: UnitId) -> Opti
     Some((base, picks, crate::arcs::current_action(&b.units[attacker])))
 }
 
-/// MegaMek Princess.calcAmmoConservation (main 3f9f2fd; backlog N3, Daniel 2026-11-20: "Need AMS on/off and ammo
+/// MegaMek Princess.calcAmmoConservation (main 3f9f2fd; backlog N3, the owner 2026-11-20: "Need AMS on/off and ammo
 /// conservation for princess"): the chance to hit a weapon must BEAT to be fired. A weapon without ammunition: 0.01 (any
 /// roll of 12 or less). A one-shot weapon: (35 - 2 x hyper aggression) / 100 (fires on a 10 / 9 / 8 at aggression
 /// 10 / 5 / 0). Otherwise, with n = the shots left in its bins shared out over the launchers drawing on them (rounded

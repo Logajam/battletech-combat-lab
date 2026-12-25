@@ -1,4 +1,4 @@
-//! Drawn routes (`drawn_route.rs`, Daniel 2026-11-24: "Follow the route as drawn"): a route a person draws through waypoints is the
+//! Drawn routes (`drawn_route.rs`, the owner 2026-11-24: "Follow the route as drawn"): a route a person draws through waypoints is the
 //! route the unit walks, and a route round a hazard avoids it.
 //! Inputs: the 2 v 2 mirror from engine/reference/scenarios.zip and the frozen answer key's boards (`python tools/unpack_answer_key.py`).
 use btsim_core::battle::{Battle, UnitId};
@@ -167,7 +167,7 @@ fn the_unit_walks_the_route_as_drawn() {
     eprintln!("drawn_route: the drawn route {} was walked", text);
 }
 
-/// BUG B2 (Daniel, 2026-12-07): "step back one hex, turn right, then step back another hex". For a quad that costs the same (3 MP) as a step
+/// BUG B2 (the owner, 2026-12-07): "step back one hex, turn right, then step back another hex". For a quad that costs the same (3 MP) as a step
 /// back and a back-lateral shift to the same hex, which ends facing the other way. The route through the waypoint arrived by the cheapest
 /// facing only (the lowest on a tie), so the other arrival's facing was missing from the way on: no Walk turn button for it. Every arrival
 /// facing is now searched on from (`Chain::ends`), and the facing picked walks its own route.

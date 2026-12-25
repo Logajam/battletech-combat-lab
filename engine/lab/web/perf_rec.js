@@ -1,5 +1,5 @@
 "use strict";
-// BATTLEROM play page: THE PERFORMANCE RECORDER (Daniel, 2026-12-16, after the frame rate fell to 1 while he watched two bots: "Could we add such
+// BATTLEROM play page: THE PERFORMANCE RECORDER (the owner, 2026-12-16, after the frame rate fell to 1 while he watched two bots: "Could we add such
 // a thing to watch a game and generate a report on whats going on? Then give the report to you?"). Menu > Troubleshooting > Record performance
 // starts it; the same item stops it and shows the report, to copy or download (bug_report.js `copy` / `download`) and hand back to Claude.
 //

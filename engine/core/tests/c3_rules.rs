@@ -1,4 +1,4 @@
-//! The C3 tree rules of Core p.198-199 on bare data: every legal shape passes, every illegal one is refused (Daniel, 2026-12-09:
+//! The C3 tree rules of Core p.198-199 on bare data: every legal shape passes, every illegal one is refused (the owner, 2026-12-09:
 //! "ensure that every possible legal configuration works, and filter out illegal configurations").
 //! Shapes: (is_master, computers, parent) per unit.
 use btsim_core::c3::illegal_links;

@@ -1,5 +1,5 @@
 """
-tests/check_web_fireui.py - THE FIRING AND MOVEMENT CONTROLS OF THE PLAY PAGE (Daniel, 2026-12-05).
+tests/check_web_fireui.py - THE FIRING AND MOVEMENT CONTROLS OF THE PLAY PAGE (the owner, 2026-12-05).
 
     python tests/check_web_fireui.py [--rebuild]
 
@@ -85,7 +85,7 @@ async function until(page, kind, answers) {
   for (let i = 0; i < 4; i++) { await page.evaluate(() => { window.__centred.length = 0; }); await page.locator('[data-act="nexttarget"]').click(); await page.waitForTimeout(500); seen.push(await page.evaluate(() => ({ t: S.fire.tcur, c: window.__centred.slice(-1)[0], h: tgtOf(S.fire.tcur).hex }))); }
   ok(JSON.stringify(seen.slice(0, 3).map((x) => x.t).sort()) === JSON.stringify(order.slice().sort()) && seen[3].t === seen[0].t, 'the button visits every enemy once and wraps round: ' + JSON.stringify(seen.map((x) => x.t)));
   ok(seen.every((x) => x.c === x.h), 'the camera is sent to the selected enemy each time: ' + JSON.stringify(seen));
-  // ---- 1b: THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (Daniel, 2026-12-16): a weapon that bears only with a twist turns the sprite's torso when it is
+  // ---- 1b: THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (the owner, 2026-12-16): a weapon that bears only with a twist turns the sprite's torso when it is
   // planned; a second weapon the stance cannot also bring to bear greys on the grid, is not counted, and a tap takes it off the plan
   {
     const r = await page.evaluate(() => {
@@ -136,7 +136,7 @@ async function until(page, kind, answers) {
     const cl = res.find((r) => /cluster/i.test(r.mode));
     ok(!!cl && cl.tn === Math.min(...res.map((r) => r.tn)) && new Set(res.map((r) => r.tn)).size === 2, 'picking the cluster bin changes the shot and its target number follows: ' + JSON.stringify(res));
   }
-  // ---- 3b: the to-hit table in G.A.T.O.R. order (Daniel, 2026-12-10): every separate item, no line for a modifier that is not there
+  // ---- 3b: the to-hit table in G.A.T.O.R. order (the owner, 2026-12-10): every separate item, no line for a modifier that is not there
   {
     const t = await page.evaluate(() => { const D = S.decl, w = D.rows.find((x) => x.tn != null && x.parts); if (!w) return null; const d = document.createElement('div'); d.innerHTML = tnTableHtml(D.req, w); return { tn: w.tn, parts: w.parts, letters: [...d.querySelectorAll('td.gl')].map((x) => x.textContent), rows: [...d.querySelectorAll('tr:not(.tot)')].map((r) => r.textContent), total: d.querySelector('tr.tot').textContent }; });
     ok(!!t, 'a weapon row carries its to-hit number in parts');
@@ -148,7 +148,7 @@ async function until(page, kind, answers) {
       ok(!t.rows.some((r) => /^other/.test(r.slice(1))), 'no leftover "other" line: ' + JSON.stringify(t.rows));
     }
   }
-  // ---- 3c: THE HEAT ROLL POP-UP (Daniel, 2026-12-12): weapons picked that would end the turn at a heat that calls for a roll make Fire! ask first,
+  // ---- 3c: THE HEAT ROLL POP-UP (the owner, 2026-12-12): weapons picked that would end the turn at a heat that calls for a roll make Fire! ask first,
   // a tap or a hold alike, with each roll's number from the engine's own `heat_risks`; Back to planning sends nothing, Fire sends the fire
   {
     const risks = await page.evaluate(() => { const a = activeUnit(); return a && a.heat_risks; });
@@ -184,7 +184,7 @@ async function until(page, kind, answers) {
   for (let i = 0; i < 3; i++) { await page.evaluate(() => { window.__centred.length = 0; }); await page.locator('[data-act="nextunit"]').click(); await page.waitForTimeout(800); sels.push(await page.evaluate(() => ({ s: S.sel, c: window.__centred.slice(-1)[0], h: (unit(S.sel) || {}).hex }))); }
   ok(new Set(sels.map((x) => x.s)).size === 2 && sels[2].s === sels[0].s, 'Next unit cycles through the two units: ' + JSON.stringify(sels.map((x) => x.s)));
   ok(sels.every((x) => x.c === x.h && x.h), 'the camera goes to each unit as it is selected: ' + JSON.stringify(sels));
-  // ---- 4b: ACTIVATION ORDER (Daniel, 2026-12-16): next turn begins with the unit that went first last turn, movement and fire each by its own order
+  // ---- 4b: ACTIVATION ORDER (the owner, 2026-12-16): next turn begins with the unit that went first last turn, movement and fire each by its own order
   {
     const r = await page.evaluate(() => {
       const c = S.req.candidates.slice(); if (c.length < 2) return null;
@@ -202,7 +202,7 @@ async function until(page, kind, answers) {
     }
   }
   ok(errs.length === 0, 'no page error (movement): ' + errs.join(' | '));
-  // ---- walking on is the default (Core p.37; Daniel, 2026-12-10): a unit still off the map draws a route through waypoints
+  // ---- walking on is the default (Core p.37; the owner, 2026-12-10): a unit still off the map draws a route through waypoints
   {
     const { page, errs } = await open(b, 'walkon');
     let entering = false;

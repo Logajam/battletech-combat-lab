@@ -137,7 +137,7 @@ pub struct PhysOption {
     pub push: bool,
     pub fumble: bool,
     pub tn: Option<i64>,
-    /// the attack's own target when it is not the one the unit was asked about: a person's punch at a SECONDARY target (Daniel,
+    /// the attack's own target when it is not the one the unit was asked about: a person's punch at a SECONDARY target (the owner,
     /// 2026-11-26; Core p.82: each arm may punch a target in its own side arc). The bots never set it.
     pub target: Option<UnitId>,
     /// CORE_BUILDINGS / HYBRID_BUILDINGS: a person's blow at the building in this hex, not at a unit (Core p.135, TW p.171)
@@ -820,7 +820,7 @@ fn hp_of(b: &Battle, u: UnitId) -> f64 {
 }
 
 /// The Lab's per-weapon statistics for a physical attack, as the ranged attacks keep theirs (attack_resolution run_ranged_phase:
-/// attacks, hits, damage dealt, turns used, kills): bug 24a, Daniel 2026-11-22: "Physical attack damage should be recorded in the
+/// attacks, hits, damage dealt, turns used, kills): bug 24a, the owner 2026-11-22: "Physical attack damage should be recorded in the
 /// \"Per weapon\" stats in results." Read only: nothing here touches the dice or the rules. `before`: the target's (HP, destroyed)
 /// before the attack's damage (None: no damage of its own, a push).
 fn tally_physical(b: &mut Battle, attacker: UnitId, target: UnitId, what: &str, hit: bool, before: Option<(f64, bool)>) {
@@ -1048,7 +1048,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 hit = false;
                 o.fumble = true;
             }
-            // the number in its named items, G.A.T.O.R. order (Daniel, 2026-12-10)
+            // the number in its named items, G.A.T.O.R. order (the owner, 2026-12-10)
             let tn_text = {
                 use crate::tn_parts as tp;
                 let mut p = base_parts_for(b, attacker, target);
@@ -1529,7 +1529,7 @@ pub fn base_tn_for(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
     ) + crate::grapple::attack_modifier(b, attacker, target)
 }
 
-/// `base_tn_for` in its named items (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing; tn_parts.rs). Core p.76.
+/// `base_tn_for` in its named items (the owner, 2026-12-10, GATOR: every separate item, none that is nothing; tn_parts.rs). Core p.76.
 pub fn base_parts_for(b: &Battle, attacker: UnitId, target: UnitId) -> crate::tn_parts::Parts {
     use crate::tn_parts as tp;
     let a = &b.units[attacker];

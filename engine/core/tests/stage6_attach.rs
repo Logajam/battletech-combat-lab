@@ -29,7 +29,7 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         (Value::Object(x), Value::Object(y)) => {
             for (k, v) in x {
                 match y.get(k) {
-                    // 2026-12-10 (Daniel: "Fix the minimum ranges"): the Rust tables give the Silver Bullet and Improved Heavy
+                    // 2026-12-10 (the owner: "Fix the minimum ranges"): the Rust tables give the Silver Bullet and Improved Heavy
                     // Gauss rifles a minimum range; the frozen Python answer key has none. That one field may be missing there.
                     None if path.ends_with("/weapon_range") && k == "min" => {}
                     None => return Some(format!("{}/{}: Rust has it, Python not", path, k)),
@@ -59,7 +59,7 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
             None
         }
         _ if a == b => None,
-        // 2026-12-16 (Daniel: "The weapons have basic functionality, they should be included"): a "special rules not yet fully
+        // 2026-12-16 (the owner: "The weapons have basic functionality, they should be included"): a "special rules not yet fully
         // modeled" mark taken off since the Python answer key froze (rust false, python true) is that change, not a difference.
         (Value::Bool(false), Value::Bool(true)) if path.ends_with("/special_rules") => None,
         // 2026-12-17 (the owner: "Check and fix. Solve problems, not issues."): a multi-slot item (double heat sink, probe, saw, targeting

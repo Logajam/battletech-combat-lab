@@ -1,4 +1,4 @@
-//! Clearing minefields by a blast (Core p.156; Daniel, 2026-12-12): each controller in the struck hex rolls 2D6 separately, any 5+ removes every
+//! Clearing minefields by a blast (Core p.156; the owner, 2026-12-12): each controller in the struck hex rolls 2D6 separately, any 5+ removes every
 //! minefield there; only the struck hex is touched. Input: the Arrow IV unit of the `cov_arrow_tag` scenario (engine/reference/scenarios.zip).
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;

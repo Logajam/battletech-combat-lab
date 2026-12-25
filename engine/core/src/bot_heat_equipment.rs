@@ -9,7 +9,7 @@
 //!     5 or less, left alone between (so a unit near the shed point does not flap);
 //!   * the radical heat sink (`manageRadicalHeatSink`): on while the unit is at 14+ heat AND the next use's failure target
 //!     is 7 or lower (three uses in a row: 3+, 5+, 7+), off otherwise.
-//! Not ported: Nova CEWS (no engine rule). Gladiator and Hydra keep "always on" (Daniel, 2026-11-20): their units never get
+//! Not ported: Nova CEWS (no engine rule). Gladiator and Hydra keep "always on" (the owner, 2026-11-20): their units never get
 //! `heat_managed`, so nothing here touches them. Dice: the two `Compute.randomInt` draws come from the battle's dice, and
 //! only for a Princess-family unit carrying stealth armor, so a battle with none draws nothing (see the Change Record).
 use crate::battle::{Battle, UnitId};
@@ -155,7 +155,7 @@ fn manage_radical_heat_sink(b: &mut Battle, u: UnitId) {
 }
 
 // ---------------------------------------------------------------------------------------------------- AMS on / off
-// Backlog N3 (Daniel, 2026-11-20: "Need AMS on/off and ammo conservation for princess"). MegaMek `Princess.setAMSModes`
+// Backlog N3 (the owner, 2026-11-20: "Need AMS on/off and ammo conservation for princess"). MegaMek `Princess.setAMSModes`
 // (MegaMek main 3f9f2fd), run in `endOfTurnProcessing` as this manager is. The Core Rulebook lets the defender choose to
 // engage each attack (p.206); MegaMek, and this, settle it as an on / off state per AMS for the next turn. An AMS that is
 // off is listed in `systems_off` as "ams:<item>" and `ams::systems` leaves it out. What MegaMek does, in its order (one

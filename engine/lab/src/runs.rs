@@ -88,7 +88,7 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
         }
         let units = t["units"].as_array().filter(|u| !u.is_empty()).ok_or_else(|| format!("team {} has no units", name))?;
         for u in units {
-            // a unit edited on the page (Daniel, 2026-11-15) carries its whole file text in the setup, so it lives and dies with the
+            // a unit edited on the page (the owner, 2026-11-15) carries its whole file text in the setup, so it lives and dies with the
             // setup: it is saved only with the run's file. The engine reads it from a scratch file named by the text's hash
             // under data/_modified/ (emptied each time the Lab starts); it never enters the unit list or the unit folder.
             let inline_id;
@@ -248,7 +248,7 @@ fn zone_of(team: &Value, i: usize) -> ([bool; 9], bool) {
     (boxes, walk_on)
 }
 
-/// The Centre button (Daniel, 2026-12-10): the team places its units wherever it likes before the first movement phase.
+/// The Centre button (the owner, 2026-12-10): the team places its units wherever it likes before the first movement phase.
 fn place_of(team: &Value) -> bool {
     // an older setup that ticked only the centre box meant "start in the middle": the same button
     let only_centre = team["zone"]["boxes"].as_array().is_some_and(|a| a.len() == 9 && a.iter().enumerate().all(|(k, v)| v.as_bool().unwrap_or(false) == (k == 4)));
@@ -315,7 +315,7 @@ pub fn scenario_of(setup: &Value, catalog: &Catalog, paths: &SetupPaths) -> Resu
 
 impl Plan {
     /// Each team's zone in battle `sim` (1-based), seed `seed`: (DEPLOY_ZONES for the engine, {team: label} for the results).
-    /// Every team walks on from the edge stretches its boxes name (Daniel, 2026-12-10); a team with the Centre button places its units
+    /// Every team walks on from the edge stretches its boxes name (the owner, 2026-12-10); a team with the Centre button places its units
     /// wherever it likes. Modes (bot on bot): "fixed" every team keeps its own zone; "switch" (the default) team i takes the zone
     /// setup of team i-(sim-1), wrapping, so two teams trade sides every battle (this was "rotating" before 2026-12-10); "rotating"
     /// each team cycles through its own chosen boxes one at a time, clockwise from its default side, so every combination of the
@@ -331,7 +331,7 @@ impl Plan {
             let (mut boxes, mut walk_on) = zone_of(&teams[src], src);
             let mut place = place_of(&teams[src]);
             if mode == "rulebook" {
-                // the Core Rulebook walk-on (p.37): every unit walks on, from its own team's chosen side (Daniel, 2026-12-12: "Would still
+                // the Core Rulebook walk-on (p.37): every unit walks on, from its own team's chosen side (the owner, 2026-12-12: "Would still
                 // be constrained by the starting sides chosen per team"); a team with no side ticked takes its default one
                 walk_on = true;
                 place = false;
@@ -796,7 +796,7 @@ pub fn matches(line: &Value, f: &Value) -> bool {
             _ => {}
         }
         // `cause_is`: exactly this cause, as the unit statistics list it ("unknown" when the line has none); set by a click on
-        // a "How it ended" row (Daniel, 2026-11-17). `cause` below is the typed form: every word must appear.
+        // a "How it ended" row (the owner, 2026-11-17). `cause` below is the typed form: every word must appear.
         if let Some(exact) = c["cause_is"].as_str() {
             if !destroyed || u["cause"].as_str().unwrap_or("unknown") != exact {
                 return false;
@@ -813,8 +813,8 @@ pub fn matches(line: &Value, f: &Value) -> bool {
 }
 
 /// The threads a batch plays on. `asked` 0 = automatic: every core but a quarter of them (at least one), so other programs
-/// keep room to run (Daniel, 2026-11-17: a game crashed when a run took every cycle). A number typed in is used as it is, up to
-/// the core count. `full_power` (the Options page's "Full power" box, Daniel 2026-11-17) = every core, whatever was typed.
+/// keep room to run (the owner, 2026-11-17: a game crashed when a run took every cycle). A number typed in is used as it is, up to
+/// the core count. `full_power` (the Options page's "Full power" box, the owner 2026-11-17) = every core, whatever was typed.
 /// The browser build (engine/wasm/web/engine.js `autoThreads`) uses the same rule.
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub fn threads_for(asked: usize, cores: usize, full_power: bool) -> usize {
@@ -864,7 +864,7 @@ pub fn play_one(plan: &Plan, run_seed: u64, sim: u64) -> (bool, Value) {
 mod zone_mode_tests {
     use super::*;
 
-    /// Daniel's 2026-12-10 example: team 1 holds SW, W, NW; team 2 holds SE and E.
+    /// The owner's 2026-12-10 example: team 1 holds SW, W, NW; team 2 holds SE and E.
     fn setup(mode: &str) -> Value {
         let b = |ks: &[usize]| (0..9).map(|k| ks.contains(&k)).collect::<Vec<bool>>();
         json!({"zone_mode": mode, "teams": [
@@ -924,7 +924,7 @@ mod zone_mode_tests {
 
     #[test]
     fn the_core_rulebook_mode_walks_each_team_on_from_its_own_side_every_battle() {
-        // Daniel, 2026-12-12: "Core rulebook walk on option. Would still be constrained by the starting sides chosen per team."
+        // The owner, 2026-12-12: "Core rulebook walk on option. Would still be constrained by the starting sides chosen per team."
         let mut s = setup("rulebook");
         s["teams"][0]["zone"] = json!({"boxes": [false, false, false, true, false, false, false, false, false], "walk_on": false, "place": true});
         s["teams"][1]["zone"] = json!({"boxes": vec![false; 9], "walk_on": true});

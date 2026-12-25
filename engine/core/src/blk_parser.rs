@@ -365,7 +365,7 @@ pub fn parse_blk(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech,
         out.push_str(&format!("NOTE: no effect in play: {}.\n", idle.join(", ")));
     }
     if !special.is_empty() {
-        out.push_str("\nNOTE: this unit has equipment with special rules not yet fully modeled by this sim (see FOR LATER in main.py's header docstring):\n");
+        out.push_str("\nNOTE: this unit has equipment with special rules not yet fully modeled by this sim:\n");
         for (name, reference) in &special {
             out.push_str(&format!("  - {} (ref: {})\n", name, reference.as_deref().unwrap_or("None")));
         }

@@ -104,7 +104,7 @@ def main(argv):
                            {"name": "Blue", "bot": "gladiator", "units": [{"unit": "Awesome AWS-8Q.mtf"}, {"unit": "Hunchback HBK-4G.mtf"}]}],
                  "board": "16x17_Grassland_1.board", "battles": battles, "seed": 7, "threads": 0}
         est = lab.api("estimate", {"setup": setup})
-        # threads (Daniel, 2026-11-17): 0 = automatic (a quarter of the cores left free), Full power = every core
+        # threads (the owner, 2026-11-17): 0 = automatic (a quarter of the cores left free), Full power = every core
         cores = os.cpu_count() or 1
         auto = lab.api("estimate", {"setup": {**setup, "threads": 0}}).get("threads")
         full = lab.api("estimate", {"setup": {**setup, "threads": 1, "full_power": True}}).get("threads")

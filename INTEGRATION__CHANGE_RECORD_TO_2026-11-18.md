@@ -4,7 +4,7 @@ Moved out of `INTEGRATION__CHANGE_RECORD.md` on 2026-12-03 (house cleaning: the 
 often). Nothing was changed or dropped. This is the time of the Python engine and the Rust translation (the Python was
 removed 2026-11-20). Entries are cited by date and title: look here for any date before 2026-11-19.
 
-- **2026-11-18 (Claude, session 29), CASPAR, THE FOURTH BOT. REVIEWED 2026-11-19 (entry above).** Daniel: "look up the CASPAR bot used by
+- **2026-11-18 (Claude, session 29), CASPAR, THE FOURTH BOT. REVIEWED 2026-11-19 (entry above).** The owner: "look up the CASPAR bot used by
   megamek and incorporate it as a 4th bot", then "update the programs website to include it as an option". Read MegaMek main `7fa46c5`
   (`Caspar.java`, `MutualSupportPathRanker`, `MutualSupportDeployment`, `FormationGeometry`, `SupportEnvelope`, `BankRegions`,
   `FormationSide`, `DamageProfile`). CASPAR is `Caspar extends Princess`; for 'Mechs it differs in (1) the Mutual Support movement ranker,
@@ -18,12 +18,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   hex-line water test counts either hex of an edge-run. Princess's and Gladiator's behaviour is unchanged (their reference battles are
   untouched). Seeing it: 4v4 Princess v Gladiator, 40 battles, Red as Princess 17-23, Red as CASPAR 17-23 (general feel only).
 - **2026-11-18 (Claude, session 28), THE ATLAS TAKEN APART INTO HD BLOCKS (T15c item B). Art only. REVIEW PENDING (higher-level
-  model).** Daniel: "Good enough. I think its ready to be taken apart for blocks." `tools/lowpoly_hd.py`: `atlas()` is now a list of
+  model).** The owner: "Good enough. I think its ready to be taken apart for blocks." `tools/lowpoly_hd.py`: `atlas()` is now a list of
   18 block calls (collar, shoulder decks, chest and back armour, rear laser pair, side recesses, the boxed autocannon, the skull head,
   sensor masts, oval waist and pelvis, plated leg, ankle spat, wedge foot, pauldron, slab forearm, block fist, inline arm laser), and
   `place_block` lets any block be moved and scaled about its anchor for another 'Mech. The fingerprints of all three models are SAME
   (nothing changed), and each block drawn moved and at half size came out exactly half as big. Listed in HD_REVIEW.md section 5.
-- **2026-11-18 (Claude, session 28), THE CHECKLIST; THE ATLAS RUN THROUGH IT. Art only. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-18 (Claude, session 28), THE CHECKLIST; THE ATLAS RUN THROUGH IT. Art only. REVIEW PENDING (higher-level model).** The owner:
   "make a checklist of everything I've bitched about for all the mechs, and run the ones that apply to the atlas" (and: the legs are
   not to be swept, "the legs are fused in place ... They look fine"). New `tools/lowpoly_checklist.py`: 49 items (the principles),
   each with the models it applies to; automatic ones tested (record sheet, floating parts, lines of fire, fire cuts, measuring test,
@@ -32,15 +32,15 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (verdict + reason). The measuring test now accepts deviations a model EXPLAINS (`measure_explained`, reported not failed). Running it
   on the Atlas found and fixed: spare torso slots with no mount (hidden quads on the collar fronts), the rear skirt's dark ribs (a
   painted line), exposed flat faces (shoulder decks with vents, pack panels, a bevelled waist ring, the head's turntable, a skirt plate,
-  a deeper crotch chamfer), the back's depth (explained: Daniel's "anemic"), and by eye the legs as columns (`limb` gained a chamfered
+  a deeper crotch chamfer), the back's depth (explained: the owner's "anemic"), and by eye the legs as columns (`limb` gained a chamfered
   section: plated thighs and shins). Left: the plan from above still squarer than the sheet's (fail, by eye); the death's head's fear
-  (Daniel's call). Then Daniel's three: the antenna and dish centred on the collar blocks (they had stayed where the old shoulder masses
+  (the owner's call). Then the owner's three: the antenna and dish centred on the collar blocks (they had stayed where the old shoulder masses
   were; checklist item 56 now tests it), the feet 0.35 forward under the legs, the skull without its "eyebrows" and "moustache" (the
-  light brow bars and cheek ridges; deep angular sockets instead). Principles 55-57. Then (Daniel: "from the side ... the waists rotating ring sticks out to the
+  light brow bars and cheek ridges; deep angular sockets instead). Principles 55-57. Then (the owner: "from the side ... the waists rotating ring sticks out to the
   rear") the waist ring is an OVAL in the body's plan (3.5 across, 2.3 deep; it was round, 3.8 deep on a 2.1-deep body): fixed to the
   pelvis, so it need not be round; the twist test still clear through +-90.
 - **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 5: ARTICULATION, DEPTH, NO PAINTED LINES. Art only. REVIEW PENDING (higher-level
-  model).** New `tools/lowpoly_articulate.py`: each joint turned through its range, every NEW overlap reported (Daniel: "Can it torso
+  model).** New `tools/lowpoly_articulate.py`: each joint turned through its range, every NEW overlap reported (the owner: "Can it torso
   twist without something clipping? ... 90 degrees to left and right"; the arms at the shoulder). It found: the side weapons and
   recesses hung below the waist joint and swept through the belt, rear skirt and hip covers in the twist (moved above the waist line);
   the pauldrons, which move with the arms, stood inside the chest and the collar (now outboard of the chest; the shoulder joint out to
@@ -51,29 +51,29 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   blades); the painted seam lines (chest seam, breastplate ridge, pauldron seams, thigh slash) removed; a wide turning ring at the
   waist. Measuring test: within 6 % but the belt and where the waist's narrowest point sits (at the turning ring, 6.2, the sheet's at
   7.0). Principles 51-54.
-- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 4: SECTION BY SECTION. Art only. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 4: SECTION BY SECTION. Art only. REVIEW PENDING (higher-level model).** The owner:
   the head "more of a dome with face objects attached to the front", too small, without the sheet's collar; "the mech still feels like
   its made of boxes"; compare section by section, list, then modify (the Catapult's method). New `lowpoly_measure.py sections UNIT`
   (the sheet and the model cut into the same height bands). The list (12 differences) and what was done: `reference_art/blocks/
   ATLAS_SECTIONS.md`. New blocks `faceted_head` (one faceted shell, the jaw its lower part) and `death_face` (laid into the shell's
   front); a louvred collar round the head; breastplate, pectoral planes, belly arch with grilles; faceted block pauldrons (the domes
   read as cones); tapered thighs with a faceted top; ankle spats; wedge feet. Measuring test: all within 6 % but the belt. Principles
-  49-50. Then front-to-back bands too (Daniel: "Did you section band from the sides and top?"): `sections` also writes the top and
+  49-50. Then front-to-back bands too (the owner: "Did you section band from the sides and top?"): `sections` also writes the top and
   side views in front / middle / back thirds; it showed the torso's plan as a rectangle where the sheet's is an octagon (corner cut
   0.3 -> 0.55; the back pack's 0.14 -> 0.28).
-- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 3 (Daniel's notes). Art only. REVIEW PENDING (higher-level model).** The pose
+- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 3 (the owner's notes). Art only. REVIEW PENDING (higher-level model).** The pose
   camera is above the floor (pitch 4; the turnaround clamps a negative pitch). The measuring test now reads the torso in bands (hips,
   belt, waist, chest widths and heights) and the back's depth behind the leg line at the chest and the hips, with the model in a
   `sheet` pose (arms hanging as the sheet's, so they do not merge into the body's width). Results drove the changes: the legs moved in
   0.36 a side with a 5.5-degree splay (the hips were far too wide; the feet stay put), the thigh tops narrower and the hip axle ending
   at the thigh, the waist tapered further, a deeper back pack and a rear skirt at the hips (back depth now within 2 %). All landmarks
   within 6 % but the belt (-11 %: the sheet's belt band carries racks on BOTH hips; the record sheet has one launcher, on the chest
-  now). Daniel's other notes: RECESSED side-torso sections holding the SRM 6 and the AC/20; the feet rebuilt (sole, arch, two split
+  now). The owner's other notes: RECESSED side-torso sections holding the SRM 6 and the AC/20; the feet rebuilt (sole, arch, two split
   toes with caps, side plates, instep with ridge, heel and spur, ankle socket); the forearm redesigned - it was the legs' limb block
   with decorative bands - as a slab with an actuator housing, an outer armour plate, a maintenance hatch with warning stripes and a
   wrist cuff; the pauldrons centred over the shoulder and shorter; a new `death_head` block (wider-than-tall cranium, V brow, deep
   slanted sockets with the glass inside, cheekbones, nasal cavity, toothed grin, temple sensors). Principles 44-48.
-- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 2 (Claude's own list, Daniel: "Go ahead and make your changes"). Art only.
+- **2026-11-18 (Claude, session 28), ATLAS HD, ROUND 2 (Claude's own list, the owner: "Go ahead and make your changes"). Art only.
   REVIEW PENDING (higher-level model).** From the side-by-side with the AI sheet: the separate humps became one sloped shoulder mass
   each side (the top line had five bumps); the chest tapers to the waist like a V; the skull is faceted (eight sides) with a flat face
   plate, and sits further forward with a raised spine behind it (clear of the head); the pauldrons are blockier and pushed forward
@@ -81,15 +81,15 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   it: the old shin vents stood proud of the shin and had inflated the leg width - the shin was really 7 % narrow; it is now widened
   (+1.5 %). (`skull_head` gained `facets` and `face_plate`.)
 - **2026-11-18 (Claude, session 28), ATLAS HD, SECOND PASS; THE STANDARD MEASURING TEST; THE KIT STORED. Art only. REVIEW PENDING
-  (higher-level model).** Daniel's notes: the LRM 20 and SRM 6 swap (the bigger launcher on the open upper chest); the arm lasers are
+  (higher-level model).** The owner's notes: the LRM 20 and SRM 6 swap (the bigger launcher on the open upper chest); the arm lasers are
   symmetric, over the fist on both, the forearm's other faces listed as mount slots; "measure torso width compared to the drawings
   ... should be a standard test": new `tools/lowpoly_measure.py compare UNIT` (the model's own silhouettes measured by the sheet's
   code, landmarks over 6 % flagged): the Atlas's shoulders were 6.3 % too wide, now +1.7 % (joints in from x 2.8 to 2.66, pauldrons a
-  little smaller, the AC/20 moved in to clear the forearm); first run also flags the approved Catapult and Commando (for Daniel).
-  The dynamic pose copies the TRO drawing (stance, hanging arms, turns, the drawing's low left-front viewpoint). Daniel's MWO Atlas
+  little smaller, the AC/20 moved in to clear the forearm); first run also flags the approved Catapult and Commando (for the owner).
+  The dynamic pose copies the TRO drawing (stance, hanging arms, turns, the drawing's low left-front viewpoint). The owner's MWO Atlas
   printable kit (BobertmaX, 27 STL parts + PDF; no licence stated) is now stored PRIVATELY in `reference_art/kits/` with a README
   (reference only; its scaled part sizes there). Principles 40-43.
-- **2026-11-18 (Claude, session 28), ATLAS HD, FIRST PASS (T15c; order Atlas, Centurion, Hunchback, Whitworth, Spider, Daniel). Art
+- **2026-11-18 (Claude, session 28), ATLAS HD, FIRST PASS (T15c; order Atlas, Centurion, Hunchback, Whitworth, Spider, the owner). Art
   only. REVIEW PENDING (higher-level model).** `tools/lowpoly_hd.py atlas()` -> `reference_art/models_hd/Atlas AS7-D.json` (257
   solids, ~8,500 triangles), its turnaround. Built from the HD blocks (joints, limbs, splay, waist, torso stack, wrapped... the
   cockpit is in a new `skull_head` block's eyes) and the sheet's grid measurements; weapons by the record sheet: SRM 6 high on the
@@ -106,39 +106,39 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   SAME after every step. Then five more, also SAME: `helmet`, `pelvis_briefs`, `pelvis_box`, `torso_stack`, `slung_body`. Progress
   and what is left: `reference_art/blocks/HD_REVIEW.md` section 5.
 - **2026-11-18 (Claude, session 28), STRESS TEST ROUND 2: SYMMETRY, THE BELLY MOUNT, THE SIX FOREARM FACES; A FIRE-CUT CHECK. Art
-  only. REVIEW PENDING (higher-level model).** Daniel's notes: symmetry broke (four weapons laid three over one: rows are now centred,
+  only. REVIEW PENDING (higher-level model).** The owner's notes: symmetry broke (four weapons laid three over one: rows are now centred,
   side mounts fill in mirrored pairs, a mirror check in the report); the centre torso's mount is the round belly (the Commando's SRM 6
   moved onto it); the six faces of the hexagonal forearm are mounts (a search places a pod per face, on a riser if needed, off the
   fist and with its fire clear: the two lower faces are blocked by the fist). Found and fixed: the Commando's own SRM 4 fired through
   its fist (the hole-cutting carved a channel and the blocked-fire check passed): `lowpoly_ref.check_model` now fails a part cut by a
   line of fire unless it is marked `fire_cut_ok` (the Catapult's body). Principles 37-39; `STRESS_TEST.md` round 2.
-- **2026-11-18 (Claude, session 28), WEAPON STRESS TEST (the Commando). Art only. REVIEW PENDING (higher-level model).** Daniel: three
+- **2026-11-18 (Claude, session 28), WEAPON STRESS TEST (the Commando). Art only. REVIEW PENDING (higher-level model).** The owner: three
   Commandos with 28 machine guns, 28 SRM 2s and 14 RL-10s in the torso plus 8 per arm (stacked pods). New `tools/lowpoly_stress.py`
   (fills an HD model's mounts, stacks pods on the forearms, reports placement, floating parts, lines of fire, triangles and the
   smallest bore). All three fit and fire; findings in `reference_art/blocks/STRESS_TEST.md` (the lower-belly mounts are too small
-  and clip the belly and belt: three options for Daniel; a minimum-bore merge rule proposed).
+  and clip the belly and belt: three options for the owner; a minimum-bore merge rule proposed).
 - **2026-11-18 (Claude, session 28), HD MODELS: JOINT COVERS, THE CATAPULT'S BACK, THE COMMANDO'S HIDDEN WEAPON MOUNTS, A DYNAMIC
-  POSE. Art only. REVIEW PENDING (higher-level model).** Daniel's notes on the turnarounds. `lowpoly_hd.py`: `joint_cover` (armour
+  POSE. Art only. REVIEW PENDING (higher-level model).** The owner's notes on the turnarounds. `lowpoly_hd.py`: `joint_cover` (armour
   plates over the hip and knee joints of both models, a hexagon and a pointed guard), `conformal_panel`, `bay_grid` (a weapon bay
   sized to its mount). The Catapult's body ends in a tapering tail with an exhaust grille; rear panels, launcher backs (ribs, reload
   hatch, handle), a vent block under the tail, pelvis vents behind. The Commando's SRM 6 moves to the upper belly (the centre
-  torso's mount, Daniel), and six HIDDEN quad mounts (upper chest, middle chest, lower belly, each side) fill its side torsos' 12
+  torso's mount, the owner), and six HIDDEN quad mounts (upper chest, middle chest, lower belly, each side) fill its side torsos' 12
   slots each. Posing: `posed_solids` turns a model about its own pivots (forward kinematics from the pivots table; parts assigned to
   limbs by assembly and position); each model carries a "dynamic" pose, and the turnaround shows it. Principles 33-36.
 - **2026-11-18 (Claude, session 28), TURNAROUND SHEETS; HD REVIEW OF THE CATAPULT AND THE COMMANDO (T15c item B begun). Art only.
-  REVIEW PENDING (higher-level model).** `lowpoly_hd.turnaround` writes `reference_art/sheets/<unit> HD turnaround.png` (Daniel: "a
+  REVIEW PENDING (higher-level model).** `lowpoly_hd.turnaround` writes `reference_art/sheets/<unit> HD turnaround.png` (the owner: "a
   good 5 fold view"): top-down and two 3/4 views above, front, rear and both sides below, the five main views on one scale.
   `reference_art/blocks/HD_REVIEW.md`: both models taken apart section by section into the HD blocks item B will build (what each is
   for, its sockets, pivot and weapon mounts up to its location's critical-slot budget), six findings (F1: the Commando's side
-  torsos, its biggest weapon budget, have no housing - a question for Daniel) and the order of work. F4 done: the Commando's neck
+  torsos, its biggest weapon budget, have no housing - a question for the owner) and the order of work. F4 done: the Commando's neck
   pivot.
-- **2026-11-18 (Claude, session 28), COMMANDO HD: THE PELVIS AS BRIEFS. Art only. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-18 (Claude, session 28), COMMANDO HD: THE PELVIS AS BRIEFS. Art only. REVIEW PENDING (higher-level model).** The owner:
   "In the ai drawing it looks like an actual pelvis or 'Briefs' underwear. In yours its just a rectangular box." The hip box and
   crotch wedge are gone: a belt band, under it one straight V from the belt's corners down to a small crotch block (a first try with
   an upright band above the V read as a tray), a raised plate down the front (vents) and a seat plate behind; each thigh's top is cut
   on a slant that follows the V, a small gap below it, so the legs come out of leg openings. Principle 32.
 - **2026-11-18 (Claude, session 28), COMMANDO HD, SECOND REVIEW: TORSO MEASURED, HELMET GAP. Art only. REVIEW PENDING
-  (higher-level model).** Daniel: the belly looked like "a beer gut" ("take measurements of it vs the AI drawings for torso
+  (higher-level model).** The owner: the belly looked like "a beer gut" ("take measurements of it vs the AI drawings for torso
   proportions"); the helmet "needs a bit of a gap between it and the torso so that the head can rotate. This is art not a functional
   pivot point". Measured row by row on the sheet (`lowpoly_measure._mask`): chest 2.3-2.5 wide, narrowest (2.05) at the round belly,
   2.4 below it; the belt the lower body's widest part (about 2.9); the legs straight under it, 2.2 apart; depths about 1.9 at the chest
@@ -147,12 +147,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   with a 3-degree splay (feet 4.1 wide, as the sheet), the hip side plates gone (the thigh caps turn in the hip block). The torso's
   top is lower (8.65) and the helmet's skirt and jaw stop above it: the neck shows in the gap. Shoulder pads reach in to the narrower
   chest.
-- **2026-11-18 (Claude, session 28), COMMANDO HD, DANIEL'S FIRST REVIEW. Art only. REVIEW PENDING (higher-level model).**
+- **2026-11-18 (Claude, session 28), COMMANDO HD, THE OWNER'S FIRST REVIEW. Art only. REVIEW PENDING (higher-level model).**
   `tools/lowpoly_hd.py commando()`: the round belly is now a faceted bulge in the torso's own tone that bevels into the torso (it was a
   plate laid on the chest); the ankle housings reach down into the feet (the leg splay had opened gaps at their sides); the SRM 4 pod
   sits flat on the hexagonal forearm's upper outer face (it sat on the top edge, unsupported), the fist a little lower so its fire
   stays clear; the head is a helmet (a skirt over the back of the neck, brow, crest, jaw with a grille, ribbed neck); the antenna is
-  on the right shoulder pad (Daniel likes the sheet's place). Arm pose kept (Daniel: "fine"). Principles 26-29. The earlier entry's
+  on the right shoulder pad (the owner likes the sheet's place). Arm pose kept (the owner: "fine"). Principles 26-29. The earlier entry's
   "Catapult sheet redrawn" means only re-rendered: it came out pixel-identical (the Catapult is symmetric).
 - **2026-11-18 (Claude, session 28), PRINCIPLE 25 BUILT: A LAUNCHER ON A FOREARM WITH A HAND. Art only. REVIEW PENDING
   (higher-level model).** `tools/lowpoly_assemble.py`: `arm_plan` no longer turns an arm with a hand actuator and a missile
@@ -163,8 +163,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
 - **2026-11-18 (Claude, session 28), COMMANDO HD MODEL; FIVE-VIEW FRONT/REAR MIRROR FIX. Art only. REVIEW PENDING (higher-level
   model).** `tools/lowpoly_hd.py commando()` -> `reference_art/models_hd/Commando COM-2D.json` (148 parts, ~6,000 triangles) and
   `sheets/Commando COM-2D HD.png`, the second unit through the T15c pipeline: measured from the Gemini sheet's front and side views
-  (`tools/lowpoly_measure.py`; the top view not used, Daniel: its feet are drawn backwards), the weapons from the TRO and the record
-  sheet. Daniel's rulings: the SRM 4 is a four-tube pod on top of the right forearm above the fist; the round chest plate is kept
+  (`tools/lowpoly_measure.py`; the top view not used, the owner: its feet are drawn backwards), the weapons from the TRO and the record
+  sheet. The owner's rulings: the SRM 4 is a four-tube pod on top of the right forearm above the fist; the round chest plate is kept
   as a reserved bay (`chest.reserved_bay`); the legs follow the sheet's front and side views. The SRM 6 is the TRO's 3x2 grid high on
   the chest, left of the head; the medium laser runs along the left forearm's outer face (in line, muzzle clear of the fist). Arms
   in a ready pose (forearms level) so both arm weapons fire forward. Joints built to articulate (hip axle and caps, knee caps and
@@ -175,14 +175,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   REAR panels were drawn mirror-imaged (the Commando's antenna and pod came out on the wrong side; the symmetric Catapult hid it).
   Measure tool: a binary opening drops caption arrows (the Commando's annotated sheet).
 - **2026-11-18 (Claude, session 28), RESERVED BAYS; WEAPON PLANS PER BLOCK; NO BACK RACK WITHOUT A CT LAUNCHER. Art only. REVIEW
-  PENDING (higher-level model).** Daniel on the Catapult's X box: keep it, its space reserved ("maybe it houses a radar ... or extra
+  PENDING (higher-level model).** The owner on the Catapult's X box: keep it, its space reserved ("maybe it houses a radar ... or extra
   weapons if someone edited the catapult"): the HD model's `mounts` lists it as `deck.reserved_bay`. Principles 22 (unexplained art
   is a reserved bay) and 23 (every block plans weapon mounts up to its location's critical-slot limit; to refine in T15c item B).
   `lowpoly_assemble.apply_unit_file`: a back rack only for a centre-torso launcher (the rule-built Catapult had one; its missiles are
   in its arms).
 
 - **2026-11-18 (Claude, session 28), THE CATAPULT'S LESSONS AS A PIPELINE (T15c); THE CHECKS FAST AGAIN; THE MEASURING TOOL. Art
-  only. REVIEW PENDING (higher-level model).** Daniel: "What lessons were learned and how can they be applied to the rest of the
+  only. REVIEW PENDING (higher-level model).** The owner: "What lessons were learned and how can they be applied to the rest of the
   project in a systematic fashion?" / "Yep. Also implement item D". The plan is T15c in INTEGRATION__TASK_SPECS.md. D: the assembly
   check (4.5 min) spent 90 % in the brute-force hull: `lowpoly_ref._hull` now uses Qhull (scipy; same output on 60 random sets and
   the models; brute force kept for degenerate sets) and `lowpoly_assemble.viewer_units` runs units in parallel: 21 s; the art test
@@ -191,7 +191,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   everything the line work encloses, label text dropped - and reads crotch, shoulders, torso and leg widths, feet, body length, leg
   reach, plan ratio), `reference_art/views.json` (Catapult, Atlas), `reference_art/measure/`.
 
-- **2026-11-18 (Claude, session 28), HOLES; EVERY WEAPON'S LINE OF FIRE. Art only. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-18 (Claude, session 28), HOLES; EVERY WEAPON'S LINE OF FIRE. Art only. REVIEW PENDING (higher-level model).** The owner:
   the Catapult's centre lasers fired into its own nose; "If all weapons include a region of 'Anti existence' in front of them as
   part of their blocks, this should never be a problem again"; the term is a HOLE. `lowpoly_ref`: `subtract` (convex difference,
   one piece per face of the hole), `"hole": true` parts, `part_corridors` / `apply_fire_cuts` (every weapon part's line-of-fire hole
@@ -202,7 +202,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   in the nose; the 800-triangle Catapult's lasers moved where their fire is clear (a cut costs ~290 triangles there). Principle 21.
   The assembly check now takes about 4.5 minutes (the cuts).
 
-- **2026-11-18 (Claude, session 28), THE NO-FLOATING-BITS CHECK. Art only. REVIEW PENDING (higher-level model).** Daniel: "The
+- **2026-11-18 (Claude, session 28), THE NO-FLOATING-BITS CHECK. Art only. REVIEW PENDING (higher-level model).** The owner: "The
   front view looks like they are not connected to the body. There needs to be a no floaty bits check when you render."
   `lowpoly_ref.floating_parts` (separating-axis test on the real convex solids, gap 0.02; boxes only pre-filter) in
   `lowpoly_ref.check_model` (all models), on every sheet render (lowpoly_ref and lowpoly_hd stamp it), and replacing the box test in
@@ -212,24 +212,24 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   and heads on ring waists / neck collars (`settle` now probes the whole footprint, not the hollow middle) and in-line barrels
   (sunk 0.42 of their diameter, not 0.55). All models and all 136 assembled builds pass. Principle 20.
 
-- **2026-11-18 (Claude, session 28), CATAPULT HD: JETS AS FLANK VENTS.** Daniel: the jets clipped or crowded other features; "they
+- **2026-11-18 (Claude, session 28), CATAPULT HD: JETS AS FLANK VENTS.** The owner: the jets clipped or crowded other features; "they
   could be placed more on the body either angled out, or with vents that come out just a bit." Now four vents on the body's flanks,
   in the clear strip between the tilt hinge and the launcher arms, angled 35 degrees down-and-out, 0.72 in front of and behind the
   centre of mass, each a short lip under a hood. Principle 17 extended. REVIEW PENDING (higher-level model).
 
-- **2026-11-18 (Claude, session 28), CATAPULT HD: JETS INTERNAL, LIPS SHOWING.** Daniel: "it doesn't have to be perfect, merely
+- **2026-11-18 (Claude, session 28), CATAPULT HD: JETS INTERNAL, LIPS SHOWING.** The owner: "it doesn't have to be perfect, merely
   plausible. And you can mount the jets internally with just the outer lip of the nozzle showing." The four nozzles are now flush
   lips round dark throats (front pair under the jowls, rear pair on the underside), same positions about the centre of mass.
   Principle 17 reworded; principle 19 (plausible beats perfect). REVIEW PENDING (higher-level model).
 
 - **2026-11-18 (Claude, session 28), CATAPULT HD: WAIST ROOT, WRAPPED COCKPIT, JETS ON THE CENTRE OF MASS, FIVE-VIEW SHEETS. Art
-  only. REVIEW PENDING (higher-level model).** Daniel's third review. The waist's root is a ball sunk in the hip block under an
+  only. REVIEW PENDING (higher-level model).** The owner's third review. The waist's root is a ball sunk in the hip block under an
   octagonal cowl (the tilted tower poked out); the cockpit glazing is built on the body's own curve (`conformal_glass`: 12 panes
   in three rows, frame gaps between); the jump jets point down with their thrust centre on the measured centre of mass (y 7.03,
   z -0.12; front nozzles under the jowls, rear ones on the body's real underside); the HD sheet is the five-view format (front,
   rear, left, right, top-down on one scale, then underside and 3/4). 11,226 triangles. Principles 15-18.
 
-- **2026-11-18 (Claude, session 28), CATAPULT HD: BUILT TO ARTICULATE. Art only. REVIEW PENDING (higher-level model).** Daniel's
+- **2026-11-18 (Claude, session 28), CATAPULT HD: BUILT TO ARTICULATE. Art only. REVIEW PENDING (higher-level model).** The owner's
   second review: the round section is the torso's tilt hinge; legs splayed; the waist tilted to meet the torso, "a mix of octagon
   tower and pyramid"; bolder bevels; leg end caps engaging the hip discs; "imagine that the mech has to articulate". Built: a
   hinge drum across the underside (axis x) with hubs; the jowls now forward of it; an octagonal waist tower + pyramid on a tilted
@@ -237,13 +237,13 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   hip discs (the hip joint on their axis); legs splayed 5 degrees about the hips, feet flat; the model's `pivots` (torso tilt,
   waist turn, hips, knees, ankles, shoulders). 10,214 triangles. Principles 12-14 and a correction to 9.
 
-- **2026-11-18 (Claude, session 28), CATAPULT HD REVISED (Daniel's review). Art only. REVIEW PENDING (higher-level model).**
-  The LT / RT medium lasers now sit in the "jowls" (pods low on the body's sides, hatched, the muzzle in front: Daniel); the
+- **2026-11-18 (Claude, session 28), CATAPULT HD REVISED (the owner's review). Art only. REVIEW PENDING (higher-level model).**
+  The LT / RT medium lasers now sit in the "jowls" (pods low on the body's sides, hatched, the muzzle in front: the owner); the
   stray "torso discs" (the jowls' rear caps misread) removed, with the intakes they doubled; the ankle built out into a flared,
   plated, hatched housing from mid-shin to the foot ("where the muscles would be housed"); the foot turned about the ankle as one
   assembly (it had slid off the leg). 9,168 triangles. ASSEMBLY_PRINCIPLES.md: principles 9-11.
 
-- **2026-11-18 (Claude, session 28), HD MODELS; THE CATAPULT IN HD. Art only. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-18 (Claude, session 28), HD MODELS; THE CATAPULT IN HD. Art only. REVIEW PENDING (higher-level model).** The owner:
   "Don't worry about polygon count. This will be the HD version that gets simplified later." `tools/lowpoly_hd.py` builds HD
   models into `reference_art/models_hd/` (`"detail": "hd"`: `lowpoly_ref.check` skips the 800-triangle budget, every other check
   stays; `tests/test_lowpoly_ref.py` checks them). The Catapult HD (8,272 triangles), from the same grid measurements: a rounded
@@ -254,7 +254,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   800-triangle model is now noted as its simplification (`simplified_to`).
 
 - **2026-11-18 (Claude, session 28), CATAPULT CPLT-C1 REFERENCE MODEL FROM THE AI FIVE-VIEW SHEET. Art only. REVIEW PENDING
-  (higher-level model).** Daniel: "Using the 5 fold view of the catapult, build a model that matches its appearance ... the art is
+  (higher-level model).** The owner: "Using the 5 fold view of the catapult, build a model that matches its appearance ... the art is
   accurate enough, though you may need to compensate for it being art and not a technical drawing." `reference_art/models/Catapult
   CPLT-C1.json` (792 triangles, passes `lowpoly_ref.py check`: weapons and jump-jet locations as the record sheet), measured on a
   grid of the sheet: body sections from the side (heights) and top (half-widths) views; the LRM 15 arms on shoulder discs over the
@@ -264,7 +264,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   where the record sheet's locations allow. Sheets: `reference_art/sheets/Catapult CPLT-C1.png`, `compare_Catapult CPLT-C1.png`.
 
 - **2026-11-18 (Claude, session 28), ITERATION 4: THE RECORD SHEET BUILDS THE ARMS; BIRD KNEES BACKWARD; MEASURED PROPORTIONS.
-  Art only. REVIEW PENDING (higher-level model).** Daniel, after the Catapult four-way comparison: "Where does the record sheet say
+  Art only. REVIEW PENDING (higher-level model).** The owner, after the Catapult four-way comparison: "Where does the record sheet say
   the missiles are located?" (in the arms: the launchers ARE the arms); bird legs bend backward; legs / hip / lower torso / upper
   torso out of proportion; the Hunchback's arms off their shoulder sockets, arm weapons in line with the limb, the cannon built back
   over the legs. His principles, with their reasons, are now `reference_art/blocks/ASSEMBLY_PRINCIPLES.md` (read before changing
@@ -278,7 +278,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   hump level and centred over the hips. All 136 builds one piece.
 
 - **2026-11-18 (Claude, session 28), ITERATION 3: THE PROBLEMS THE ITERATIVE PASS LEFT OPEN. Art only. REVIEW PENDING
-  (higher-level model).** Daniel: "Work on fixing those problems you listed." Rules in `tools/lowpoly_assemble.py` (ITERATION 3),
+  (higher-level model).** The owner: "Work on fixing those problems you listed." Rules in `tools/lowpoly_assemble.py` (ITERATION 3),
   table in `reference_art/blocks/comparison_pass1.md`: hose limbs keep their girth; slung bodies get 2x leg length; hips spaced by
   leg width (pelvis widened); a centre-torso launcher becomes the back rack (Jenner); launcher bays set 55 % into the chest
   (Javelin); heavy hunch chests wider and lower per ton, legs from the default chest height (Atlas, Charger, Cyclops, Zeus); arms
@@ -286,7 +286,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   side racks sized by them (Catapult, Stalker). All 136 builds still one piece. Open: the Stalker's body is small for its legs.
 
 - **2026-11-18 (Claude, session 28), ITERATIVE PASS: THE 34 MODELS AGAINST THEIR DRAWINGS, AND THE ASSEMBLY RULES THAT CAME OF IT.
-  Art only. REVIEW PENDING (higher-level model).** Daniel: "For each generated model, compare it to its original art. Make a list
+  Art only. REVIEW PENDING (higher-level model).** The owner: "For each generated model, compare it to its original art. Make a list
   where they do not match. Use that list to improve the rules for how models are put together." The list, the patterns and the rule
   each became: `reference_art/blocks/comparison_pass1.md`. Rules in `tools/lowpoly_assemble.py` (ITERATION 1 / 2): legs from the
   chest (`leg_ratio(tons)`: 1.8 x chest height at 20 t to 1.35 at 100 t) and arms from the chest; limb thickness clamped below and
@@ -298,7 +298,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   shoulder width from above.
 
 - **2026-11-18 (Claude, session 28), WHOLE 'MECHS ON A SOCKET SKELETON; THE OLD ART PROJECT'S 3D VIEWER. Art only. REVIEW PENDING
-  (higher-level model).** Daniel: "the Catapult render you showed has disconnected pieces. Any final render must have a socket
+  (higher-level model).** The owner: "the Catapult render you showed has disconnected pieces. Any final render must have a socket
   system so that every block connects to the correct 'Bone'. Also blocks must sit flush to the surface they're on ... the Catapult's
   cockpit needs to be tangent to the surface it sits on ... steal the unit viewer from the original art project and render the
   mechs from this pass, plus their hashed appearance."
@@ -320,14 +320,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     superseded for whole 'Mechs (it placed some parts by hand).
 
 - **2026-11-17 (Claude, session 28), BLOCK LIBRARY SECOND BATCH: THE REST OF THE TAXONOMY (46 BLOCKS), JUDGED FROM ABOVE TOO.
-  Art only (reference_art/, private). REVIEW PENDING (higher-level model).** Daniel: "More reference material. Its from Megamek so
+  Art only (reference_art/, private). REVIEW PENDING (higher-level model).** The owner: "More reference material. Its from Megamek so
   technically it could be used, but I'd prefer not to to avoid confusion between our program and theirs. The main thought is that
   silhouette from above is just as important as from the front and back. ... use the same process to build the remaining blocks."
   - REFERENCE FROM ABOVE: his two zips of MegaMek top-down unit sprites (about 3,500). Only the base sprite of each cited unit is kept
     (`reference_art/megamek_sprites/`, 36 files, README says reference only, never our art, CC BY-NC-SA credit). Every block now
     carries `top_reference`, and its sheet shows the sprite beside the block's top view.
   - BLOCKS: 46 new (every type of `prune_1` that is a block, except hand/claw_clamp: no drawing shows one; recorded under
-    `not_built` for Daniel). New generators: ski_plate, pedestal_block, three_toe_claw, drum_foot, bird_shin, barrel_limb (ribbed
+    `not_built` for the owner). New generators: ski_plate, pedestal_block, three_toe_claw, drum_foot, bird_shin, barrel_limb (ribbed
     shin, barrel thigh, cylinder torso), joint_disc (knee disc, hip drum, ankle wheels, belly plate), ball_joint, guard_plate,
     thin_bar_thigh, pelvis_box (box and belt ring), skirt_wedge, slim_waist, turret_ring (waist ring and neck collar), faceted_belly,
     transverse_cylinder, dome_chest, slung_lozenge, hunch_block, wing_rack, cannon_hump, box_canopy, mask_skull, fighter_canopy,
@@ -348,7 +348,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - The review page's images are JPEG now (the PNGs passed the 16 MB page limit).
 
 - **2026-11-17 (Claude, session 28), BLOCK LIBRARY FIRST PASS (T15a): THE TAXONOMY PRUNED, THE COMMON DOZEN BUILT. Art only
-  (reference_art/, private); no battle changes. REVIEW PENDING (higher-level model).** Daniel: "Begin a first pass at creating
+  (reference_art/, private); no battle changes. REVIEW PENDING (higher-level model).** The owner: "Begin a first pass at creating
   'Lego blocks' ... you must be able to show the exact image you used as reference material. After each block is made, compare
   your work to the reference material and decide if its close enough"; "Stick to the information in that branch" (session 27's
   `reference_art/`, merged into main with this work; the earlier token / shell art is on the back burner). His choices: Claude
@@ -366,7 +366,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     says what was wrong). Rendering: a depth buffer (the face sort hid tube mouths behind their panel) and outlines only at
     creases, part edges and the silhouette (a faceted dome had read as a golf ball).
   - CHECKS: `tests/test_lowpoly_ref.py` runs the block check; `run_checks.py`'s art level now includes it.
-  - CONNECTED GROUPS (Daniel: "So far I like the art. Can you take the separate pieces and show examples of connected
+  - CONNECTED GROUPS (the owner: "So far I like the art. Can you take the separate pieces and show examples of connected
     groups of them?"): `tools/lowpoly_groups.py` snaps blocks at their anchors (`Assembly.add`: a block's anchor put on a world
     point, mirrored for the right side) into seven groups in `reference_art/blocks/groups/`: a leg, a fist arm, a gun arm, the
     Commando-kit and Javelin-kit upper bodies, and two whole figures. The upper arm and the pelvis have no block yet: drawn as
@@ -375,7 +375,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     without the stand-ins, against the 800 limit: the Javelin kit is at the edge, so LOW budgets need a look before the rest.
 
 - **2026-11-17 (Claude, session 28), HYDRA'S MAP-EDGE RISK MADE MANDATORY. Two Hydra reference logs re-recorded, one removed.
-  REVIEW PENDING (higher-level model).** Daniel: "Avoiding the edge should be mandatory for Hydra with no way to turn it off."
+  REVIEW PENDING (higher-level model).** The owner: "Avoiding the edge should be mandatory for Hydra with no way to turn it off."
   `hydra.rs`: the `HYDRA_EDGE_RISK` switch is gone; `would_be_chargers` / `edge_risk` always run. `check_rust_reference.py`:
   `FIRST_VERSION` no longer sets it, so the two first-version Hydra battles (`hydra_first_red__hy_4v4_lance_woods`,
   `hydra_first_blue__hy_8v8_valley`) now play the first version WITH the edge risk and were re-recorded (the 8 v 8 now goes to
@@ -383,7 +383,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   The trial records `2026-11-17_hydra_trial_edge_off.jsonl` stay as the measurement of the change. Every other log unchanged.
 
 - **2026-11-17 (Claude, session 28), HYDRA PRICES THE MAP EDGE; BACKLOG AUDIT; THE CHECKS PRUNED. Hydra battles change (meant to); 10 Hydra reference logs re-recorded, 1 added. REVIEW PENDING (higher-level model).**
-  (1) HYDRA (Daniel: "you are allowed to fix your bot and update Hydra"): `hydra::would_be_chargers` / `edge_risk`, switch
+  (1) HYDRA (the owner: "you are allowed to fix your bot and update Hydra"): `hydra::would_be_chargers` / `edge_risk`, switch
   HYDRA_EDGE_RISK (on). For each spot, the best hit chance of an enemy still to move that can reach a neighbour from which its
   charge / DFA would push this unit off the board, times the unit's whole remaining strength, priced, is added to the spot's
   risk (INTEGRATION__HYDRA.md Section 7, "The map edge"). WHM v JVN, 100 battles a seating: Hydra Warhammer v Gladiator Javelin
@@ -391,13 +391,13 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`hydra_trial.py`, all 9 hy_ scenarios, 40 battles a seating, same seeds): Hydra v Gladiator 438 - 264 with it, 437 - 256
   without (per scenario +-6, noise). Reference logs: the 10 Hydra battles re-recorded; the two first-version Hydra battles
   set HYDRA_EDGE_RISK=false and are unchanged (only their header line lists the setting); new `hydra_noedge_red__hy_duel_griffin`.
-  (2) BACKLOG AUDIT (Daniel: "see if anything else was fixed but not documented"), PROJECT_MAP Section 0: A8's "pushed off the
+  (2) BACKLOG AUDIT (the owner: "see if anything else was fixed but not documented"), PROJECT_MAP Section 0: A8's "pushed off the
   board edge" was stale for Gladiator (priced since 2026-10-20: own push / charge / DFA by `displacement_worth`, the enemy's
   push in `move_eval`, the enemy's charge / DFA in the two-ply reply); C5's zip refresh obsolete (zip removed 2026-11-13); E2's
   next items (start positions, side swap, BV by skills) done; E2a item (1) the unit editor done; E4 "nothing built" wording
   fixed; E7 (a) save / open a run done in the Lab (btsim cannot open one; the file names no Lab version), (b) crashed battles
   are listed with seed and message, but their replay does not yet play up to the crash.
-  (3) THE CHECKS PRUNED (Daniel's list of five): `tests/run_checks.py` picks checks by what changed since origin/main (docs ->
+  (3) THE CHECKS PRUNED (the owner's list of five): `tests/run_checks.py` picks checks by what changed since origin/main (docs ->
   none, art -> token tests, Lab pages -> website + Lab server, Python -> Python tests + Python reference battles, engine ->
   Rust + website + Lab server; `--list` explains; `--full` before every merge; `--python` weekly). Idea 1 (one battle run
   serving both the reference and the bridge parity check) was BUILT AND MEASURED, NOT KEPT as the default:
@@ -410,7 +410,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   CLAUDE.md and PROJECT_MAP updated.
 
 - **2026-11-17 (Claude, session 28), WHM v JVN: CAUSES OF DEATH BY BOT - HYDRA IS CHARGED OFF THE MAP EDGE. No code changes.**
-  Daniel: "Did you look at the cause of death breakdown for each unit by bot?" (not at first). The same 900 battles through the Lab
+  The owner: "Did you look at the cause of death breakdown for each unit by bot?" (not at first). The same 900 battles through the Lab
   (identical results). The Warhammer's deaths by its bot (v the Gladiator Javelin): Gladiator - CT 10, head 5, legs 4...; Princess -
   CT 30, GYRO 11 (the rear hits above), engine 6...; Hydra - DISPLACED OFF THE BATTLEFIELD 9, CT 9... Off-the-map losses: Hydra
   Warhammer 9 of 27 (v Gladiator JVN) and 10 of 32 (v Hydra JVN); Gladiator Warhammer 1, Princess 3. The rule is right (Core p.113
@@ -419,11 +419,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Warhammers end 15-21% of their turns on an edge hex, but the Gladiator one is charged off once in 100 battles and the Hydra one
   8-9 times (almost all by a charge): Hydra's mover does not price being charged or pushed off the map (backlog A8 lists the same
   gap for Gladiator's scoring; its two-ply look-ahead seems to cover it in practice). The Javelin dies by head hits in 14-18% of
-  battles (plausible: a PPC or a punch to its head is fatal). For Daniel: whether to price the board edge in Hydra's mover (Hydra
+  battles (plausible: a PPC or a punch to its head is fatal). For the owner: whether to price the board edge in Hydra's mover (Hydra
   is COMPLETE, 2026-11-12, so this reopens it).
 
 - **2026-11-17 (Claude, session 28), COMBAT LAB ROUND: FULL POWER, CANCEL, WIDER TEAMS, MAP PAGE, WALK-ON ZONES, WEB MAPS; WHM v JVN STUDY. Battle results change only for walk-on starting zones (Lab zone modes; no reference battle uses them). REVIEW PENDING (higher-level model).**
-  Daniel's list. (1) FULL POWER: a box beside CPU threads (Options > Run) = every core, with the warning "turns the rest of your
+  The owner's list. (1) FULL POWER: a box beside CPU threads (Options > Run) = every core, with the warning "turns the rest of your
   computer into a potato"; it greys the threads box (`full_power` in the setup; `runs::threads_for(.., full_power)`, `engine.js`
   `autoThreads`). (2) CANCEL RUN: beside the progress bar (renamed) and in the status bar beside the battle counter (shown while a
   run plays). In the browser it now stops AT ONCE: the workers are ended mid-battle (`Player.stop`) and fresh ones start for the next
@@ -442,7 +442,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   movement - PROJECT_MAP C7. TESTS: `check_web_ui.py` 65 checks (Full power at 5 core counts, "jav r", web boards, preview v choose,
   map list order and alignment, entry hexes, the grip, Cancel from the status bar mid-run); `check_lab_server.py` checks automatic
   and full-power threads. All 61 checks pass.
-  SIDEQUEST (Daniel: WHM-6R v JVN-10F, ~100 battles a seating, the three bots): `round_robin.py`, Grassland 1, home edges, 100-turn
+  SIDEQUEST (the owner: WHM-6R v JVN-10F, ~100 battles a seating, the three bots): `round_robin.py`, Grassland 1, home edges, 100-turn
   cap, Warhammer always Red. Warhammer wins / Javelin wins by (WHM bot, JVN bot): G-G 75-24, G-P 79-20, G-H 72-28, P-G 41-59, P-P 74-26,
   P-H 54-45, H-G 73-21, H-P 83-17, H-H 68-29. ANOMALY: with Princess driving the Warhammer, Gladiator's Javelin WINS (59%). In those
   battles 43% of the Warhammer's volleys are at range 1 (its PPCs' minimum range; Gladiator / Hydra Warhammers: 6%), it fires 1.96
@@ -452,7 +452,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   MegaMek; whether real Princess plays a PPC boat this way is a question for the MegaMek bridge (E4). No engine fault seen.
 
 - **2026-11-17 (Claude, session 28), COMBAT LAB: CAUSE OF DEATH -> ITS BATTLES; CORES LEFT FREE AND LOWER PRIORITY; A TEST SUITE FOR THE WEBSITE. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel (browser version first): (1) "If we need a test suite go ahead and make it." NEW `tests/check_web_ui.py`: headless
+  The owner (browser version first): (1) "If we need a test suite go ahead and make it." NEW `tests/check_web_ui.py`: headless
   Chromium clicks through the website as a person would (41 checks: tabs, Unit Browser search, two unit sheets from the eyes, map
   preview, Options search, a batch from the Run button, the cause-of-death click checked battle by battle against the run's own
   record, Survived, Show all, a replay, the core rule at 1 / 2 / 4 / 8 / 16 reported cores; no page errors). It rebuilds `web_lab/`
@@ -471,7 +471,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   other programs get the processor first. A web page cannot lower its own priority; leaving cores free is what it can do.
   Checked: `cargo check --target x86_64-pc-windows-gnu` builds; on Linux the Lab runs at nice 10; all 61 checks pass. The
   Combat Lab website artifact (claude.ai/artifact/TxziRWUqF5gU96Bof16r3p) is updated; the public GitHub Pages copy is NOT (E6:
-  Daniel's call), and no new Windows download was packaged.
+  the owner's call), and no new Windows download was packaged.
 
 - **2026-11-17 (Claude, session 28), REVIEW OF SESSION 27 (2026-11-15: unit browser, Units page, unit sheet and editor stages 1-3, website unit filter). No code changes.**
   Every check passes on `main` (60 of 60, incl. the 86 Rust reference battles and the bridge parity check). ENGINE PARTS, judged
@@ -483,14 +483,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   minimum, armor up to 2 x structure, head 9, double heat sink sizes 3 / 2, MASC size) are from memory, not the library; they only
   raise warnings, the TechManual is not indexed, and TO:AUE's patchwork-armor example agrees on the 2 x structure maximum. Treat them
   as placeholders until the TechManual is in. (b) The website filter drops only units the PARSER warns about; units whose equipment
-  loads but runs on a loud stub (TAG, C3...) stay listed: Daniel's call whether those count as "unmodeled". (c) `tests/check_web_lab.py`
+  loads but runs on a loud stub (TAG, C3...) stay listed: the owner's call whether those count as "unmodeled". (c) `tests/check_web_lab.py`
   is not part of `run_checks.py` (it needs the wasm32 target); run it by hand after any change to `engine/wasm` or `describe.rs`.
   (d) The Python parser does not know the new spellings or the IS lines (Python retired; no effect on the Rust answer key). (e) These
   nine entries had never been put in the REVIEW QUEUE; marked reviewed here. The low-poly reference work (branch
-  `claude/youthful-euler-vv1pfc`, not merged) stays queued: its own check passes; the likeness is Daniel's to judge.
+  `claude/youthful-euler-vv1pfc`, not merged) stays queued: its own check passes; the likeness is the owner's to judge.
 
 - **2026-11-16 (Claude, session 27), LOW-POLY REFERENCE MODELS: TOOL, INDEX AND A TEST BATCH OF THREE. REVIEW PENDING (higher-level model).**
-  Daniel: redraw the TRO 3025 'Mech art as strict low-poly models (boxes, wedges, 6/8-sided prisms, under 400 triangles, one neutral
+  The owner: redraw the TRO 3025 'Mech art as strict low-poly models (boxes, wedges, 6/8-sided prisms, under 400 triangles, one neutral
   A-stance) as reference for the Combat Lab's block dictionary and override list; models go straight to 3D, no image-generator step.
   (1) The 34 drawings were pulled from the PDF (one per odd page) into `reference_art/originals/`; `units.json` names each from its
   title bar and ties it to its exact unit file (all 34 exist in `data/meks.zip`) with weapons and jump jets from the file. (2)
@@ -503,38 +503,38 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   private folder in `main` would break, so it now compares the files outside the private paths (`public_files`). Known limits:
   the renderer sorts faces by depth (fine for separate convex parts, may mis-order where parts interlock); the likeness is by eye
   from one drawing per unit (side and rear views are inferred). Art only: no engine code touched; only the art checks were run.
-  UPDATE same day (after Daniel compared Gemini sheets): Daniel, "perfectly happy to cheat on that '95 look" (retro look, modern
+  UPDATE same day (after the owner compared Gemini sheets): the owner, "perfectly happy to cheat on that '95 look" (retro look, modern
   tools, animation later), so the triangle limit is 800 (was 400) and `tools/lowpoly_ref.py` gained two part kinds, `hull` (convex
   hull of points: sloped plates) and `dome` (ellipsoid or flat-based cap: round chests, canopies, helmets). The Spider (dome chest,
   large fins, from Gemini's reading), Commando (chest plate, heavy forearms, dome helmet) and Javelin (leaning hull chest, big
   canopy dome) were reworked: 370-442 triangles.
-  LATER SAME DAY: (a) Javelin rebuilt twice (zoomed reading found the two chest missile bays; Daniel's good AI views added the skirt
+  LATER SAME DAY: (a) Javelin rebuilt twice (zoomed reading found the two chest missile bays; the owner's good AI views added the skirt
   plate, brimmed canopy and dish): 706 triangles. (b) The AI turnaround sheets for all 34 units are filed in `reference_art/ai_sheets/`
-  (Daniel's note: good for silhouette and the ways a part can be drawn, unreliable for exact detail); per-unit faults are in
+  (the owner's note: good for silhouette and the ways a part can be drawn, unreliable for exact detail); per-unit faults are in
   `units.json` `ai_sheet_caveats`. (c) `reference_art/block_taxonomy.json`: a survey of the block types per body part (22 parts, 88
-  types, 10 WTF items), all WTF items answered by Daniel. (d) `compare` command in `tools/lowpoly_ref.py`. (e) Hand-off T15 in
+  types, 10 WTF items), all WTF items answered by the owner. (d) `compare` command in `tools/lowpoly_ref.py`. (e) Hand-off T15 in
   `INTEGRATION__TASK_SPECS.md`. (f) DECISION: build the block library BEFORE the other 31 models, with levels of detail from the
   generators (LOD0 high, LOD2 the 800-triangle reference): the three built models are raw shapes, not dictionary blocks.
-  END OF SESSION 27 (2026-11-16/17): (g) The taxonomy now has 93 types over 22 body parts (Daniel's 16 parts plus neck collar, ankle,
+  END OF SESSION 27 (2026-11-16/17): (g) The taxonomy now has 93 types over 22 body parts (the owner's 16 parts plus neck collar, ankle,
   back deck, weapon mount, antenna, fins/spars/wings); his rulings on the ten WTF items are applied (the round side disc is the
   shoulder; the Stalker's head is a fighter canopy on top of the torso; the UrbanMech's head is the dome over a cylindrical torso;
   Jenner and Cicada have small weapon pods for arms; the Quickdraw's wheels are ankle discs; the Hunchback's ribbed barrels are lower
   legs; the Catapult is a bird leg; the Dragon's big barrel is a gun arm). (h) MOUNT POINTS: every block is to carry weapon,
-  equipment and greeble mounts (Daniel: the JagerMech's shoulder blade is a greeble), fixed or hinged, in `mount_points` and
+  equipment and greeble mounts (the owner: the JagerMech's shoulder blade is a greeble), fixed or hinged, in `mount_points` and
   `greebles`. (i) The DARK CROW (a modern David White picture, `reference_art/extra_art/`; unit file: the base Dark Crow) added five
   types and showed that the block hierarchy must be a default, not a law (its arms mount on the lower torso, its side torsos carry
   hinged guards). (j) PRUNING POLICY (`pruning_policy`): types as form x preset x modifiers, an admission test (a different
-  silhouette AND 3+ units, or named iconic by Daniel), core / candidate tiers (80 / 13), about six presets per part, new art
-  classified against the presets with only the residual logged for Daniel to prune; Daniel: the 400+ pieces are TRO PDFs and the
+  silhouette AND 3+ units, or named iconic by the owner), core / candidate tiers (80 / 13), about six presets per part, new art
+  classified against the presets with only the residual logged for the owner to prune; the owner: the 400+ pieces are TRO PDFs and the
   real bottleneck is generating Gemini turnaround sheets, so the plan is to classify from the originals first and use Gemini only
   where the residual is large (a five-unit pilot would test that). (k) DATING (`dating`): unit year (the unit file's `era:`, on all 4,227
   files), tech base and art source as three separate tags; `years_seen` computed on each type; NOT used to pick blocks yet because
-  the 34 units span 2475-2898 but share one book's art. (l) SOURCE BOOK: TRO 3025 and 3026 were merged into TRO 3039 (Daniel), so
+  the 34 units span 2475-2898 but share one book's art. (l) SOURCE BOOK: TRO 3025 and 3026 were merged into TRO 3039 (the owner), so
   both names are right; the README says so (an earlier draft here wrongly called "3039" a mistake for a while). NOT DONE: no PR to
   `main` (the work is on the session branch, pushed); the block library and the other 31 models (task T15); the prune of the drum
   and slab families; `publish_public.py` not run since the private-path change.
 
-  Daniel: "any units with unmodeled equipment should be removed from the website version... They will be built eventually", and a
+  The owner: "any units with unmodeled equipment should be removed from the website version... They will be built eventually", and a
   checkpoint (merge to main, update the actual website). `tools/build_web_lab.py` now leaves out every unit the engine warns about
   for equipment it does not model (`warnings` from `describe.rs`: an unknown component, an unmodeled armor or structure type, or
   special rules only partly modeled): 324 units, on top of the 23 the engine cannot play, so the website lists 3,905 of 4,252 units.
@@ -548,14 +548,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `itemsOf` now gives a heat sink item its real size (inner sphere double 3, clan double 2). (2) EYE COLUMN: the Preview button is
   gone; a fixed eye column in the Unit Browser opens that unit's sheet (read only); several can be open at once to compare (each
   sheet is its own window with its own state, `createSheetWindow`; previews are 720 px wide and open against the right edge so the
-  eyes stay clickable). The fixed `#sheet` window is gone. (3) "NEEDS A PLACE" TRAY (Daniel: items that still need a place, to be
+  eyes stay clickable). The fixed `#sheet` window is gone. (3) "NEEDS A PLACE" TRAY (the owner: items that still need a place, to be
   dragged where you want them): chips in a tray under the slots; equipment can be sent there from the picker; choosing MASC puts its
   slots there, and choosing an armor or structure type puts the Endo / Ferro slots it asks for there (one chip with a count);
   drag a chip into an empty slot (it must have room in a row), drag a placed item to another slot or back into the tray (fixed
   parts and actuators cannot be dragged); a "still need a place" warning stays until the tray is empty. PLACEHOLDER, LOUD: the MASC
   slot count (tons / 20 inner sphere, tons / 25 clan, rounded) is from memory and shown as a placeholder in the sheet; replace it
   when the TechManual is indexed. Armor changes only add the Endo / Ferro slots so far (no per-location armor types, no
-  slot-taking special armors). (4) WITCH HUNT (Daniel: "random spaces, capitalization"). The two "Hardened Clan" entries were the
+  slot-taking special armors). (4) WITCH HUNT (the owner: "random spaces, capitalization"). The two "Hardened Clan" entries were the
   Advanced search lists comparing exact text ("Hardened(Clan)" 6 units v "Hardened (Clan)" 1); the engine already ignored spaces,
   hyphens and capitals. The lists now fold spellings together (`uniqueTypes`, `typeKey`). The engine now reports its own
   complaints per unit (`warnings` in `describe_unit`; `tools/unit_witch_hunt.py` groups them): 811 of 4,252 units warned; 685 had an
@@ -564,12 +564,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   and digits only (fixes `Standard((Unknown Technology Base))`) and `Standard Armor`, Light / Heavy Ferro-Fibrous, Ferro-Fibrous
   Prototype, Stealth Armor and Endo Steel Prototype are named: same result (standard), no warning. Warnings left: 329 units,
   chiefly types the sim does NOT model (Industrial / Heavy Industrial / Commercial / Primitive armor, Industrial structure: they
-  read as Standard) and 285 units with a component the equipment database does not know (e.g. IS Wrecking Ball). Open for Daniel:
+  read as Standard) and 285 units with a component the equipment database does not know (e.g. IS Wrecking Ball). Open for the owner:
   whether those should be built, and the remaining spelling splits in the files themselves (Endo-Steel / Endo Steel, 4 armor
   groups) that the lists now hide.
 
 - **2026-11-15 (Claude, session 27), UNIT EDITOR IN THE BROWSER BUILD, AND CONFIG. REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel: quirks, role and omni pods are fluff (not built); CONFIG matters; nothing extra for the BV-v-win-rate research (the user
+  The owner: quirks, role and omni pods are fluff (not built); CONFIG matters; nothing extra for the BV-v-win-rate research (the user
   does it with the editor). (1) Config: a Biped / Quad / Tripod list converts the location blocks (arms <-> front legs with
   shoulder = hip ... hand = foot, legs <-> rear legs, the centre leg added or removed), the armor and structure line keys, and
   the Config line (an Omni suffix is kept); refused when a slot that would be lost holds equipment. A quad Locust played 3 battles.
@@ -583,8 +583,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   artifact was rebuilt and updated (data block as base64, the host serves no .gz).
 
 - **2026-11-15 (Claude, session 27), UNIT EDITOR STAGE 2: A .MTF EDITOR, MODIFIED UNITS ARE TEMPORARY. REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel's notes on stage 1. DESIGN: this is an editor for fun and research, not a designer; legality is never checked, the aim
-  is only that anything it makes plays in the engine (Daniel: "an Atlas that moves at 6/9... does the BV increase equal a change in
+  The owner's notes on stage 1. DESIGN: this is an editor for fun and research, not a designer; legality is never checked, the aim
+  is only that anything it makes plays in the engine (the owner: "an Atlas that moves at 6/9... does the BV increase equal a change in
   win rate?"). CHANGED: (A) no Download .mtf and no unit file is ever written: "Use this design" puts a MODIFIED unit in the team
   carrying its whole text (`mtf` in the team entry, `mtf_text` in the setup, named "<name> (modified)"); the engine reads it from a
   scratch file `data/_modified/<hash>.mtf` (emptied at start, git-ignored, never in the unit list); a saved run file carries the
@@ -598,7 +598,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   off the unit files; no room = refused with the reason. (E) Head and legs show 6 slots (the files pad them to 12). (F) The paper
   layout: head on top; left arm, left torso, centre torso, right torso, right arm; left leg (centre leg), right leg. (G) Equipment
   is picked from folders: Energy, Ballistic, Missile, Physical, Other, and Ammo, which lists only the ammo of weapons on the unit
-  ("Show all ammo" overrides). Also editable: chassis, model, tonnage (cap 200 t, Daniel: "if the engine doesn't like units over 200,
+  ("Show all ammo" overrides). Also editable: chassis, model, tonnage (cap 200 t, the owner: "if the engine doesn't like units over 200,
   cap it"), tech base, structure / armor / myomer type, internal structure by hand. "Use tonnage" rounds the tonnage up to a
   multiple of 5 and fills in the table row of the nearest tonnage (10-200). ENGINE: `mtf_parser.rs` reads optional `LA IS:17` lines
   (one per location) before the tonnage table, so a tonnage between the table's steps plays (102 t); a file without them reads
@@ -608,8 +608,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   gyro / cockpit slot layouts cover the common types only; the equipment list has no tech-base filter; the browser (wasm) version.
   RULES TO CHECK in the library: engine-held sinks = rating / 25, the 10-sink minimum, armor = 2 x structure (head 9).
 
-- **2026-11-15 (Claude, session 27), UNIT SHEET AND EDITOR, STAGE 1 (superseded by stage 2 above where they differ: no file is written) (Daniel's list item 1). REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel: a unit in the browser shows its stats; on a team the values become editable with mild construction limits and an
+- **2026-11-15 (Claude, session 27), UNIT SHEET AND EDITOR, STAGE 1 (superseded by stage 2 above where they differ: no file is written) (the owner's list item 1). REVIEWED 2026-11-17 (see the review entry above).**
+  The owner: a unit in the browser shows its stats; on a team the values become editable with mild construction limits and an
   override; the one hard rule is that equipment must fit the critical slots; BV follows the design; custom units without a file
   download; "for science", illegal designs welcome. BUILT: (Rust, `engine/lab/src`) three calls, `unit_text` (a unit's file),
   `unit_eval` (the engine's reading of an edited text: BV, whether it plays, each location's internal structure; it reuses
@@ -633,12 +633,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   filtering; quirks, omni pods and armored components are left as the file has them; the 23 LAMs do not load. RULES TO CHECK against
   the library (not yet cited in the code): engine-held sinks = rating / 25, the 10-sink minimum, armor = 2 x structure (head 9).
 
-- **2026-11-15 (Claude, session 27), DEMO MAP PREVIEWS. REVIEWED 2026-11-17 (see the review entry above).** Daniel: the Map tab shows no
+- **2026-11-15 (Claude, session 27), DEMO MAP PREVIEWS. REVIEWED 2026-11-17 (see the review entry above).** The owner: the Map tab shows no
   previews. Demo only: it had no answer for the "board" request. `tools/make_lab_demo.py` now embeds every board's text
   (`board_texts`, about 4 MB; the page is 7.7 MB) and `lab.js` `demoApi` answers "board" from it. The real Lab was fine.
 
 - **2026-11-15 (Claude, session 27), UNITS PAGE ROUND 2: SIZES, COLUMNS, TRIANGLES, TIDIER BROWSER. REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel's notes after the first look. Pages only (`lab.js`, `lab.css`, `index.html`) plus `tools/make_lab_demo.py`. Narrow
+  The owner's notes after the first look. Pages only (`lab.js`, `lab.css`, `index.html`) plus `tools/make_lab_demo.py`. Narrow
   (phone) screens: the browser is one screenful (80% of the height, 640 px at most) and its list scrolls inside it. Docked team
   panels pull taller or shorter by their bottom corner (height kept in the layout; double-click the title to clear it; floating
   panels already resized). Browser: Clear selection beside Weight class, Advanced search beside From file, the unit count at the
@@ -648,11 +648,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   edge (double-click resets; widths kept per table kind; a resized table is fixed-layout and may scroll sideways). A sorted
   header shows an up / down triangle. The "walk from 1 shows no units" report was the DEMO only: `make_lab_demo.py` kept just a few
   fields per unit (no walk, jump, armor, role...), so every search on the others matched nothing; it now keeps them all; the real
-  Lab matched 4,229 units. Checked in a real browser at 1920x1080 and 420x800; no page errors. Daniel's longer list (unit
+  Lab matched 4,229 units. Checked in a real browser at 1920x1080 and 420x800; no page errors. The owner's longer list (unit
   editor, TacOps options, Total Warfare ground units, unit icons) is recorded in PROJECT_MAP E2a.
 
 - **2026-11-15 (Claude, session 27), UNITS PAGE: SCROLLING, DYNAMIC COLUMNS, LESS CLUTTER ON THE TEAM PANELS. REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel's list items 4, 7 and 5. Pages only (`lab.js`, `lab.css`, `index.html`; no engine change). (4) Teams 3 and up could not be
+  The owner's list items 4, 7 and 5. Pages only (`lab.js`, `lab.css`, `index.html`; no engine change). (4) Teams 3 and up could not be
   reached: the side columns squeezed the team panels instead of scrolling; `.col > .win { flex: none }` keeps each panel its height
   and the column scrolls. (7) The Unit Browser table always shows Unit, Tons and BV; the other columns (`COLS` in `lab.js`: Move,
   Armor, Sinks, Year, Role, Type, Rules, Tech, Armor type, Structure, Book, and a Weapons count) appear only while the advanced
@@ -665,26 +665,26 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   errors). `tests/check_web_lab.py` could not run here (no wasm32 build target in this container); `check_lab_server.py` passes.
 
 - **2026-11-15 (Claude, session 27), UNIT BROWSER SHOWED ARMOR 0 - FIXED. REVIEWED 2026-11-17 (see the review entry above).**
-  Daniel: "Unit browser is showing units with armor 0?" Cause: `engine/lab/src/catalog.rs` `describe_unit` summed only
+  The owner: "Unit browser is showing units with armor 0?" Cause: `engine/lab/src/catalog.rs` `describe_unit` summed only
   `"<loc> Armor:N"` lines (capital A), but 1,557 of the library's 'Mechs write `"LA armor:N"` in lower case, so they summed to 0.
   Now one case-insensitive sum of every `"<location> armor"` line (front and rear; the bare `armor:` type header is still left
   out). Results for capital-A files are unchanged. Catalog only, no engine change. `tests/check_lab_server.py` now fails if any
   listed unit has no armor. `check_lab_server.py` passes.
 
 - **2026-11-14 (Claude, session 26), A NEW STARTING SEED EACH RUN BY DEFAULT. REVIEW PENDING (higher-level model).**
-  Daniel: "Starter seed + time used to generate the seeds is a more random plan." Pages only (`lab.js` `freshSeed`, `index.html`):
+  The owner: "Starter seed + time used to generate the seeds is a more random plan." Pages only (`lab.js` `freshSeed`, `index.html`):
   the Options page's seed box now starts empty ("new each run"); an empty box makes each run a new starting seed (random bits
   mixed with the clock, under 2^52) that is written into the run's setup, so the saved file and every replay still use the exact
   number; the Results progress line shows it. A typed seed is used as it is. Old saved settings holding the old default 1 become
   empty. The engine is untouched (`PcgDice::battle_seed` as before; every reference battle and `btsim` run keeps its fixed seed).
-  NOT PUBLISHED (Daniel: not yet): the public site still has the old default of 1.
+  NOT PUBLISHED (the owner: not yet): the public site still has the old default of 1.
 - **2026-11-14 (Claude, session 26), COMBAT LAB WEB BUILD PUBLISHED AS A WEBSITE; ALPHA LABEL. REVIEW PENDING (higher-level model).**
-  Daniel: put the web version on the public repository as a public website, and call the program alpha. Added `tools/publish_web_lab.py`
+  The owner: put the web version on the public repository as a public website, and call the program alpha. Added `tools/publish_web_lab.py`
   (the build as the one commit of the public repo's `gh-pages` branch for GitHub Pages; checks: only the expected files, no email
   address), "ALPHA" in the title bar, a banner and About text (lab.js / index.html), a README note with the site address, and
   `engine.js` now accepts a data pack a host already decompressed. See INTEGRATION__COMBAT_LAB_WEB.md "Publishing".
 - **2026-11-14 (Claude, session 26), SUGGESTION / BUG REPORT BUTTON AND A REPLAY-FIRST RUN FILE. REVIEW PENDING (higher-level model).**
-  Daniel: a report button that flashes when a run fails and opens the open repository's issue page with instructions to post
+  The owner: a report button that flashes when a run fails and opens the open repository's issue page with instructions to post
   the run's save file; the save file "more about the exact setup and seed ... especially the seeds for failed runs";
   one button for suggestions and bugs. Done: `runs.rs::export` now leads with `build` (git hash, `COMBATLAB_BUILD`, stamped by
   `tools/build_web_lab.py`), `platform`, `batch_seed`, `seed_rule` (battle n's seed; battle 1 = the batch seed), `setup`,
@@ -697,7 +697,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (no real crash was available). NOT CHECKED: that Issues is switched on for the public repository; `package_lab.py` does not
   set `COMBATLAB_BUILD` yet (desktop files say "unknown").
 - **2026-11-14 (Claude, session 26), COMBAT LAB IN THE BROWSER (WebAssembly; the visitor's computer plays the battles). REVIEW PENDING (higher-level model).**
-  Daniel: "Front load it so that the users computer is the one actually doing the work ... prune out all the maps that aren't
+  The owner: "Front load it so that the users computer is the one actually doing the work ... prune out all the maps that aren't
   standard 16x17 ... any other simplifications that would make it lighter." Built: `engine/wasm` (crate `combatlab_wasm`, the
   engine plus `lab/src/runs.rs` by path as one `.wasm`, plain exports, no wasm-bindgen), `engine/wasm/web` (`engine.js` = the
   page's end of the Lab's api: coordinator instance for the statistics + one Web Worker per core; `worker.js`; `wasmio.js`),
@@ -711,7 +711,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   give every battle identical to the desktop Lab (seed, winner, turns, damage, causes of death); replay page builds. SPEED:
   browser about 1.8x slower than native (9.4 s v 5.1 s for 20 battles on 4 cores). NOT DONE: dropping a unit file in
   (`add_unit`; needs `describe_unit` out of the desktop-only `catalog.rs`); not in `run_checks.py` (needs a browser).
-- **2026-11-14 (Claude, session 26), SESSION LOCKED IN AND COMBAT LAB ALPHA-2 PACKAGED.** Daniel: "lock everything down so its saved in house ...
+- **2026-11-14 (Claude, session 26), SESSION LOCKED IN AND COMBAT LAB ALPHA-2 PACKAGED.** The owner: "lock everything down so its saved in house ...
   regenerate the program and give me a download link ... send it to Opus for review before pushing it to the public repo." The
   session branch was merged to `main` of this private repo (pull request 224); nothing went to the public repo. `tools/package_lab.py
   --version alpha-2` built `CombatLab-alpha-2.zip` (4.6 MB, Windows exe cross-built with MinGW; the packaged data was checked by
@@ -719,7 +719,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   served; the Windows exe itself was not run, there is no Wine here). Put on the `downloads` branch beside alpha-1 (README updated).
   What alpha-2 holds is every CL11-CL21 entry above. Open for Opus: CL18's live conditions; the review of everything marked REVIEW PENDING.
 - **2026-11-14 (Claude, session 26), REPLAY HEAT MAPS: PRINCESS'S MEMORY, BY TEAM AND BY UNIT (CL21, Princess first). REVIEW PENDING (higher-level model).**
-  Daniel: "Replay is built from the seed rerunning that game. For any given step, the heat map can be recalculated from the
+  The owner: "Replay is built from the seed rerunning that game. For any given step, the heat map can be recalculated from the
   state of that game at that step"; per unit, "princess's heat map limited by the potential movement range of that unit".
   Done exactly so, with nothing saved: the history is itself produced by playing the battle again from its seed, and
   `history.rs::heat_now` reads Princess's team memory (`princess_memory.rs`: the BV-weighted record of where her team's
@@ -731,7 +731,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   share shows only its reachable part. NOT DONE: Gladiator's move score and Hydra's price per hex (need CL6/CL7); reach
   does not follow terrain or facing costs, so a unit's share can include hexes it could not actually reach.
 - **2026-11-14 (Claude, session 26), COMBAT LAB RESULTS: CAUSES, ARMOR AND STRUCTURE APART, UNIT STATISTICS, SAVE / OPEN A RUN FILE (CL18 standard parts, CL19, CL20). REVIEW PENDING (higher-level model).**
-  NOT DONE, saved for Opus (Daniel: "may be a save for Opus to think about"): CL18's live conditions - the user builds a
+  NOT DONE, saved for Opus (the owner: "may be a save for Opus to think about"): CL18's live conditions - the user builds a
   condition before the run ("3+ gyros lost in one turn") that triggers as battles happen; the sheet in
   INTEGRATION__COMBAT_LAB_V2_TASKS.md says what it must settle (condition language and builder, evaluation per turn in the
   engine without slowing the hot path or touching dice, how a hit is stored so it replays, what a condition may see).
@@ -743,7 +743,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   physical attacks, charges, falls, pushes (no weapon, no kill credit); pooled cluster damage (POOL_CLUSTER_DAMAGE, off).
   LAB SERVER (`runs.rs`, `main.rs`): battle lines carry the armor / structure pairs and each unit's detail; the battle
   list sends them slim; `results` returns `causes` (every cause of death and how many units, "Pushed off the battlefield"
-  among them: it answers Daniel's pushes question) and, on `unit_stats: true`, per unit: how it ended as a share of
+  among them: it answers the owner's pushes question) and, on `unit_stats: true`, per unit: how it ended as a share of
   battles, armor and structure left per location (average and share), kills, per weapon shots a battle, accuracy, damage
   a turn (over every turn the unit stood) and use (share of standing turns it fired in). `save_run` writes one file (setup,
   every battle line, crashes with seed, map, zones, and the .mtf files the setup used that are not in the packs);
@@ -758,7 +758,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
 - **2026-11-14 (Claude, session 26), REPLAY LOG READS ONE UNIT AT A TIME, ONE WEAPON AT A TIME (CL17). REVIEW PENDING (higher-level model).**
   Presentation only (`INTEGRATION__replay_viewer.html`, `regroupRanged`; no engine change, results identical). The engine
   writes a firing phase in its resolution order (every unit's to-hit rolls, then every hit's damage, then the piloting rolls).
-  The Replay now regroups that step as people read it (Daniel: "declare fire, roll fire, apply damage one unit at a time"; the
+  The Replay now regroups that step as people read it (the owner: "declare fire, roll fire, apply damage one unit at a time"; the
   flow follows MegaMek's own game log as he described it; MegaMek's log was not opened): the first unit to fire, each weapon
   in the order it fires with its roll, and under a hit the hit's whole result (location, damage, armor / structure, crits,
   cluster groups) before the next weapon and then the next unit; at the end, "[End of the phase: piloting rolls and what
@@ -769,7 +769,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (Gladiator and Princess): every step with an attack regrouped (the only non-regrouped steps had no attack lines). Not
   done: the Physical phase and the Results page's text logs are not regrouped.
 - **2026-11-14 (Claude, session 26), RULES-OF-PLAY: A SALVO FIRES BIGGEST HIT FIRST (CL16). RESULTS CHANGE; REFERENCE LOGS UPDATED. REVIEW PENDING (higher-level model).**
-  Daniel: "fire the weapons that deal the most damage to one location first, then in descending order of cluster size - the
+  The owner: "fire the weapons that deal the most damage to one location first, then in descending order of cluster size - the
   AC/20 before the SRM-6 even if the unit lists the SRM-6 first" and, when asked about a switch, "Its just the correct order":
   so it is the rule, with no setting. `attack_resolution.rs::finish_declaration` now sorts a declaration's weapons before
   their to-hit rolls are made and their hits applied: key 1 = the most damage one hit puts into one location (a missile
@@ -778,7 +778,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   rolls and applications moves. Every bot is covered (Gladiator, Princess, Hydra share the path); a changed order is
   logged ("[Ranged] Red fires in order: [...]"). The frozen Python answer key keeps the listed order, so its fixtures are
   marked with a hidden `_FIRE_ORDER_LISTED` (the cargo tests' fixture loaders: `tests/common/mod.rs`, `cl2_history.rs`,
-  `stage6_battles.rs`); `Scenario::load` and the Lab do not set it. `check_rust_reference.py --update` was run (Daniel: "If
+  `stage6_battles.rs`); `Scenario::load` and the Lab do not set it. `check_rust_reference.py --update` was run (the owner: "If
   we have to rerun the reference battles so be it"): 86 battles, over all of them mean length 24.6 -> 23.8 turns, hit
   rate 38.5% -> 40.2% (one seed each: a feel, not a study; `ab_batches.py` has no switch to compare, so a before/after
   needs the old binary). THE BRIDGE PARITY CHECK found a real gap on the way: `armored_slots` (changed by crits) was missing
@@ -847,7 +847,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   narrow screen stays docked in one column. Three unit files with no chassis/model line showed blank names: they now
   show the file name. Not yet: zone grids (CL14), the rest of the Mekbay filters (CL13), the other tabs as windows.
 - **2026-11-13 (Claude, session 26), RULES: PUSHES CHECKED (Core p.83). One reference battle changes (team_12v12_princess_v_gladiator, updated). REVIEW PENDING (higher-level model).**
-  Daniel: "Think pushes might need a double check. Can't target a Charge or DFA. Can be mutual. But if both succeed they
+  The owner: "Think pushes might need a double check. Can't target a Charge or DFA. Can be mutual. But if both succeed they
   cancel out" - the displacement, not the fall check ("Succeed but are not canceled out for the fall check") - "And they
   recieve bonus damage to the score function if the target would fall off a cliff." Checked against p.83:
   (1) a push target that is charging or making a DFA: already refused (`physical::push_option`). OK.
@@ -862,11 +862,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   target's PSR stands). (5) Score: a push is worth the target's whole armor + structure off the board, the fall damage
   2+ levels down (p.115: 10% of tonnage, rounded up, x (levels + 1)), else 0 - already so (`displacement_worth`). OK.
   NEW tests in `engine/core/tests/charge_targets.rs` (4 in all). `resolve_pushes` made public for them.
-  Daniel's Asymptote set (seed 2, 100 battles) re-run: no crash; Red 93, Blue 7 (was 92 / 8); 23 battles changed
+  The owner's Asymptote set (seed 2, 100 battles) re-run: no crash; Red 93, Blue 7 (was 92 / 8); 23 battles changed
   (four Asymptotes often gang up on one target with pushes and charges, which the one-per-target rule now limits).
 
-- **2026-11-13 (Claude, session 26), RULES: DISPLACEMENT WAITS UNTIL EVERY PHYSICAL ATTACK IS MADE (Core p.76). Battle results change where a phase has a charge or DFA with another displacement (none of the 86 reference battles; 5 of Daniel's 100 Asymptote battles). REVIEW PENDING (higher-level model).**
-  Daniel: "please bring it in line". Core p.76: all physical attacks are made at the same time, so a charge's, DFA's or
+- **2026-11-13 (Claude, session 26), RULES: DISPLACEMENT WAITS UNTIL EVERY PHYSICAL ATTACK IS MADE (Core p.76). Battle results change where a phase has a charge or DFA with another displacement (none of the 86 reference battles; 5 of the owner's 100 Asymptote battles). REVIEW PENDING (higher-level model).**
+  The owner: "please bring it in line". Core p.76: all physical attacks are made at the same time, so a charge's, DFA's or
   push's displacement happens only after every attack of the phase is resolved; a 'Mech about to be displaced still makes
   and receives its attacks. Ours displaced as each attack resolved (pushes, then each charge's damage + displacement, then
   each DFA's). NOW: `charge::resolve_damage` / `dfa::resolve_damage` deal every charge's and DFA's damage from where the
@@ -876,29 +876,29 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   then displaces nobody, the target still makes its +2 PSR, and the charger (if it was not itself moved) advances into the
   hex it charged - MegaMek's handling of a charge target that is no longer there (`TWGameManager.resolveChargeAttack`); a
   DFA's target is not displaced / does not step aside again, and the attacker still lands in that hex. Both logged
-  ("... was already displaced this phase ... (p.76)"). NEW test in `engine/core/tests/charge_targets.rs`. Daniel's set
+  ("... was already displaced this phase ... (p.76)"). NEW test in `engine/core/tests/charge_targets.rs`. The owner's set
   (seed 2, 100 battles) re-run: no crash; Red 92, Blue 8 (was 93 / 7); battles 21, 30 (Red -> Blue), 35, 71, 73 changed.
   The Python (retired) keeps the old order.
 
 - **2026-11-13 (Claude, session 26), FIX: TWO 'MECHS COULD CHARGE EACH OTHER (Combat Lab crash). Battle results change only where this happened (none of the 86 reference battles). REVIEW PENDING (higher-level model).**
-  Daniel's report: a 100-battle Lab run (12 Inner Sphere 'Mechs, Hydra, v 4 Asymptote IIC iJ Mpulse, Hydra; 16x17 Desert
+  The owner's report: a 100-battle Lab run (12 Inner Sphere 'Mechs, Hydra, v 4 Asymptote IIC iJ Mpulse, Hydra; 16x17 Desert
   Hills; base seed 2; Red listed first) crashed in battle 73 (seed 5376118808176116898): "index out of bounds: the len is 1
   but the index is 18446744073709551615" at `attack_resolution.rs:113` (`attack_side`). Cause: Blue 2 and Red 4 had each
   declared a charge on the other. Blue 2's charge resolved first, pushed Red 4 off the board and moved Blue 2 into Red 4's
   hex; Red 4's charge on Blue 2 then had both 'Mechs in one hex, so no line of sight to take a direction from. The rule
   (Core p.78): a charge is declared in the Movement Phase and the charger's movement ends only in the Physical Attack
-  Phase, so a 'Mech making a charge or DFA can't be the target of one; a charge target must have finished moving (Daniel:
+  Phase, so a 'Mech making a charge or DFA can't be the target of one; a charge target must have finished moving (the owner:
   "2 units can't charge each other. Only units that have completed their movement are valid charge targets"). Our check
   counted a charger as "moved". FIX: `movement_attacks::can_be_attacked` (the one check behind every charge / DFA target:
   Hydra, Gladiator's move_select, `charge::can_charge`) refuses a target whose `charging` or `dfa` is set. NEW
-  `engine/core/tests/charge_targets.rs` (in run_checks). Daniel's set re-run with btsim: no crash; battles 1-3, 72, 74 equal his
+  `engine/core/tests/charge_targets.rs` (in run_checks). The owner's set re-run with btsim: no crash; battles 1-3, 72, 74 equal his
   list; battle 73 now Blue in 28 turns (Red 93, Blue 7). The Python (retired) is not changed. Seen in passing (not
   changed): Core p.76 says charge / DFA / push displacement waits until every physical attack of the phase is resolved,
   while ours displaces as each one resolves; with this fix two of them can no longer involve the same pair, but a charge
-  on a 'Mech that another 'Mech's charge displaces is still resolved after the move. Noted for Daniel.
+  on a 'Mech that another 'Mech's charge displaces is still resolved after the move. Noted for the owner.
 
 - **2026-11-13 (Claude, session 25), COMBAT LAB: BV FOLLOWS THE PILOT'S SKILLS. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "BV should update when piloting and gunnery change"; and "Lets refine before making it too public" (the public
+  The owner: "BV should update when piloting and gunnery change"; and "Lets refine before making it too public" (the public
   download link waits for a refined version, PROJECT_MAP E6). The unit list's BV is the gunnery 4 / piloting 5 value; the
   server sends the engine's skill table (`battle_value::SKILL_TABLE`, now public) and the page shows each unit's BV for its
   pilot, floor(BV(4/5) x factor + 0.5), and the team's total, updating as a skill changes. NEW
@@ -906,58 +906,58 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   gunnery and piloting 0-8 (in run_checks).
 
 - **2026-11-13 (Claude, session 25), THE PUBLIC COPY: tools/publish_public.py. No code changes. REVIEW PENDING (higher-level model).**
-  Daniel made the public repository github.com/Logajam/battletech-combat-lab and said the real work stays in this private
+  The owner made the public repository github.com/Logajam/battletech-combat-lab and said the real work stays in this private
   one. NEW `tools/publish_public.py [--push]`: this repo's full main history, rewritten with git filter-repo (the `rules/`
-  path out of every version; any non-public author / committer email -> Daniel's GitHub no-reply address), checked (no
+  path out of every version; any non-public author / committer email -> the owner's GitHub no-reply address), checked (no
   private path, no private email, latest files identical to main), then pushed. Dry run: 645 commits, all checks pass, and
   the same result as a hand-made rewrite (deterministic, so later publishes add on top). First push waits on the Claude
-  GitHub App's access to the new repository (Daniel).
+  GitHub App's access to the new repository (the owner).
 
 - **2026-11-13 (Claude, session 25), RULEBOOK TEXT REMOVED; TOWARD A PUBLIC REPOSITORY. No code changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Make sure it does exist in the rules repo before nuking it, but otherwise remove it and sanitize the combatlab repo
+  The owner: "Make sure it does exist in the rules repo before nuking it, but otherwise remove it and sanitize the combatlab repo
   so we can make the repo publicly viewable." Checked first: all 73 files of `rules/Battletech_Rule_Reference_Index.zip` are in
   `logajam/battletech-rules-index` main (70 word for word; the other 3, storage-map / pipeline workflow / index manifest, are
   only longer there). Removed the zip; CLAUDE.md, PROJECT_MAP, README, RULES_REVIEW, TASK_SPECS T9 now point at the rules
   repo, cloned outside this one, with a standing rule: no rulebook text in this repo. Audit of the rest (every version): no
-  keys or passwords; no other rulebook text (page cites and our own summaries; Daniel's IO pastes were summarised); no PDFs or
-  images ever; files deleted over time are our own. The equipment tables are now credited to MegaMek in CREDITS.md. Daniel's
+  keys or passwords; no other rulebook text (page cites and our own summaries; the owner's IO pastes were summarised); no PDFs or
+  images ever; files deleted over time are our own. The equipment tables are now credited to MegaMek in CREDITS.md. The owner's
   personal email is on 9 commits. Going public: PROJECT_MAP E6.
 
 - **2026-11-13 (Claude, session 25), LICENCE AND CREDITS. No code behaviour changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and add it to the project" (GPL v3, recommended against his criteria: no work to use, protects the people
+  The owner: "Go ahead and add it to the project" (GPL v3, recommended against his criteria: no work to use, protects the people
   whose work we used, no one can claim it and block others, reverse engineering welcome). NEW `LICENSE` (GNU GPL v3 text,
   identical to MegaMek's LICENSE.code), `CREDITS.md`, `licenses/CC-BY-NC-SA-4.0.txt` (from MegaMek's release, for the data),
   `THIRD_PARTY_LICENSES.txt` + `tools/third_party_licenses.py` (46 Rust libraries, all MIT / Apache-2.0 / similar), `license =
   "GPL-3.0-or-later"` in the three Cargo.toml, the About box in the Lab, the files in the Combat Lab package, a README row.
   MegaMek's licensing guide was read for what it asks (credit, non-commercial data, its trademark and fan-project notices).
 
-- **2026-11-13 (Daniel), COMBAT LAB STAGE 1 REACHED.** Daniel ran CombatLab-alpha-1 on his own Windows PC: "That seems to work.
+- **2026-11-13 (the owner), COMBAT LAB STAGE 1 REACHED.** The owner ran CombatLab-alpha-1 on his own Windows PC: "That seems to work.
   There will be so many small tweaks needed to polish it, but we have achieved stage 1, It works." Speed, measured the same day:
   the Lab plays a batch as fast as btsim (Atlas v 12 Wasps, 20 battles on 4 cores: 63 s v 58 s, identical results).
 
 - **2026-11-13 (Claude, session 25), COMBAT LAB ALPHA FOR WINDOWS. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "get it from Demo to Alpha status to something I can download and use" (he wanted to try 1 Atlas v 12 Wasps). NEW
+  The owner: "get it from Demo to Alpha status to something I can download and use" (he wanted to try 1 Atlas v 12 Wasps). NEW
   `tools/package_lab.py OUT_DIR --version V`: cross-builds `CombatLab.exe` (target x86_64-pc-windows-gnu, MinGW; only Windows
   system DLLs), and zips it with engine/defaults/config.json, data/ (*.mtf, *.board, maps.zip) and the unit pack as ONE xz block
   (`data/meks.pack.xz`, 0.77 MB against meks.zip's 7.6 MB; `catalog::unpack_solid` makes meks.zip from it on the first start;
   crate `lzma-rs`): 4.3 MB. `SetupPaths::find` now takes the nearest folder at or above the program that holds
   engine/defaults/config.json (the repository root, or the unpacked package). Tested under Wine: the package starts, unpacks
   4,227 pack units (4,252 in all), serves the pages, plays 1 Atlas AS7-D v 12 Wasp WSP-1A (the Wasps won 20 of 20, about 2 lost).
-  Daniel's next-version notes (start positions per team, a side swap for N/S v E/W balance, BV following the skills) are in
+  The owner's next-version notes (start positions per team, a side swap for N/S v E/W balance, BV following the skills) are in
   `INTEGRATION__COMBAT_LAB.md` Part A.
 
-- **2026-11-13 (Claude, session 25), COMBAT LAB SECOND PASS: DANIEL'S NOTES AFTER TRYING IT. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel tried the demo page: deleting a team's units was a dead end (the File button opens the computer's file picker, which the demo
+- **2026-11-13 (Claude, session 25), COMBAT LAB SECOND PASS: THE OWNER'S NOTES AFTER TRYING IT. No battle result changes. REVIEW PENDING (higher-level model).**
+  The owner tried the demo page: deleting a team's units was a dead end (the File button opens the computer's file picker, which the demo
   refused); "Number of teams ... 64 as a minimum cap"; pick colours; a unit filter with drag-and-drop into teams; stitched maps; a
   10,000-battle list must not be one long list; a results filter. Built: teams uncapped with a colour picker (colours reach the replay:
   the viewer reads the record's `colours`); the Unit Browser window (filters, sort, drag onto a team, "Add selected"); the demo reads
   dropped files; stitched maps (`runs::scenario_of` takes a board grid); `results` filters (winner, turn cap, turns, a unit destroyed /
   survived and its cause) with statistics of the matches, and returns the battle list in ranges (the page nests it). Checked in a
   browser: drag from the browser, 8 teams, a stitched map, 250 battles nested and filtered; a 12-team free-for-all plays. His later
-  ideas are in `INTEGRATION__COMBAT_LAB.md` Part A ("Daniel's notes after trying the first Lab pages").
+  ideas are in `INTEGRATION__COMBAT_LAB.md` Part A ("the owner's notes after trying the first Lab pages").
 
 - **2026-11-12 (Claude, session 25), COMBAT LAB CL2-CL5: A LAB PROGRAM WITH PAGES - SET UP TEAMS, RUN, SEE RESULTS, WATCH ANY BATTLE. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and begin working on CombatLab" (after "something I can interact with as a normal person who does not code").
+  The owner: "Go ahead and begin working on CombatLab" (after "something I can interact with as a normal person who does not code").
   CL2: NEW `history.rs` - a battle's full history in the replay viewer's own format (`btsim --history N`, `Scenario::run_history`,
   `history::page` builds the viewer page from it); equals the Python's replay record for all 63 fixture battles
   (`tests/cl2_history.rs`; `port_record.py --replay-data`, written by port_fixtures.py); recording changes nothing (same results,
@@ -968,10 +968,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `tests/check_lab_server.py`: its battles equal btsim's for the same setup and seed (in run_checks). CL4: the pages
   (`engine/lab/web`, Windows 3.x look per Part B): Units (2-6 teams, bot per team, unit search, skills, estimate, Run), Map,
   Options, Results (win bar, statistics, battle list). CL5: the Replay tab is the viewer over CL2's history, by battle or by
-  seed; smooth at 12 v 12. Demo page for Daniel: `tools/make_lab_demo.py`. Spec sheet notes: COMBAT_LAB_SPECS "CL2-CL5 as built".
+  seed; smooth at 12 v 12. Demo page for the owner: `tools/make_lab_demo.py`. Spec sheet notes: COMBAT_LAB_SPECS "CL2-CL5 as built".
 
 - **2026-11-12 (Claude, session 25), MEGAMEK BRIDGE B3-B5: OUR ENGINE PLAYS IN MEGAMEK. No battle result changes in our engine. REVIEW PENDING (higher-level model).**
-  Daniel: "Work until the task is complete." Java: `GameView` (the game's start as settings; each unit as MegaMek knows it), `HydraBridge` now
+  The owner: "Work until the task is complete." Java: `GameView` (the game's start as settings; each unit as MegaMek knows it), `HydraBridge` now
   asks our engine for move order, the move (steps from the new `path_steps` call, else MegaMek's own path finder; standing up with GET_UP), the
   target and weapons (by address -> MegaMek's mounted item; torso twist), punches and kicks; everything else a counted fallback to Princess.
   `DecisionProcess`: a transcript of every line per game and a 120 s answer limit. `BridgeLauncher`: standings saved during the game (MegaMek
@@ -986,15 +986,15 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   agrees on the line of sight and range, logged side by side). Spec Section 3d.
 
 - **2026-11-12 (Claude, session 25), COMBAT LAB CL1: A SCENARIO BUILT BY RUST FROM SETTINGS, NO PYTHON (also the MegaMek bridge's start). No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Continue with the build" (and "a lot of this is needed for CombatLab"). NEW `Scenario::from_settings` + `SetupPaths` (scenario.rs),
+  The owner: "Continue with the build" (and "a lot of this is needed for CombatLab"). NEW `Scenario::from_settings` + `SetupPaths` (scenario.rs),
   `engine/defaults/config.json` (the Python's settings, dumped as the fixtures were), `setup::roster` (moved from tests/stage6_attach.rs),
   `btsim --setup FILE [--write-scenario DIR]`, and the bridge's start line takes `{"settings": ...}`. Check `engine/core/tests/cl1_setup.rs`: all
-  fixtures built from their settings equal their Python-built units.json and board.json (in run_checks). Daniel asked about the "background
+  fixtures built from their settings equal their Python-built units.json and board.json (in run_checks). The owner asked about the "background
   planner" the bridge bot needed: MegaMek's Precognition, a thread that works out every unit's reachable hexes and ECM while the opponent moves
   so Princess answers at once; a speed device, not a decision - our clone computes the same tables when it decides.
 
 - **2026-11-12 (Claude, session 25), MEGAMEK BRIDGE B2 (THE JAVA SIDE) AND THE RUST HALF OF B3 (COMPACT UNIT STATE). No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Continue with the build at your discretion" (and: "a lot of this is needed for CombatLab"). NEW `megamek_bridge/` (Java, GPL v3, built
+  The owner: "Continue with the build at your discretion" (and: "a lot of this is needed for CombatLab"). NEW `megamek_bridge/` (Java, GPL v3, built
   against the unchanged MegaMek 0.51.01.7 release by `build.sh`): `HydraBridge extends Princess` (starts `btsim decide`, every decision a counted
   FALLBACK for now), `DecisionProcess`, `BridgeLauncher` (one game of an `.mms`, our bot on named players, every bot fighting to the end, one JSON
   record line). Three duels v CASPAR finished. Found: `startPrecognition()` must be called on a new Princess or it hangs. `btsim decide` answers
@@ -1005,7 +1005,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`partner`): fixed by walking inner objects first. Spec Section 3c.
 
 - **2026-11-12 (Claude, session 25), MEGAMEK BRIDGE B1: OUR BOTS DECIDE FROM SNAPSHOTS (`btsim decide`), CHECKED AGAINST EVERY REFERENCE BATTLE. No battle result changes. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and continue." NEW `engine/core/src/bridge.rs`: a decision process (`Session`) keeps its own battle for a whole game and is
+  The owner: "Go ahead and continue." NEW `engine/core/src/bridge.rs`: a decision process (`Session`) keeps its own battle for a whole game and is
   sent one JSON line per bot call the engine makes - the signals (phase start / end, a unit moved, end of turn, damage declared) and every
   decision (move order, movement, foe, target, firing order, weapon declaration, physical attack) - each with the battle's state (every unit's
   dump, turn, board changes, dice). So the bots' memories build up as in a battle and need no JSON of their own. `btsim decide` runs it on stdin /
@@ -1015,52 +1015,52 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   decisions in four battles). The first run found weapons named by their number in the unit's equipment list, which a rebuilt unit may renumber:
   weapons are now named by address ("RT#3", location and first slot), the form the Java side will use. NEW `Dice::save` / `PcgDice::restore`.
   Spec Section 3b: the wire as built, and B3 changed (the Java side sends a compact state; Rust rebuilds the full dump from the `.mtf`).
-  Daniel's question (replay a Princess v Princess match on a matching seed): not possible whole-game (MegaMek's dice are unseeded and, even seeded,
+  The owner's question (replay a Princess v Princess match on a matching seed): not possible whole-game (MegaMek's dice are unseeded and, even seeded,
   the two engines roll in different orders); decision-by-decision agreement through this process is the comparison that works (spec 3b).
 
 - **2026-11-12 (Claude, session 25), SPEC: MEGAMEK BRIDGE (task T14, backlog E4). Documents only, no code. REVIEW PENDING (higher-level model).**
-  Daniel: "Bridge that allows our bots to connect to a live Megamek game?" ... "Read the source and get a feel for the specs of what we need."
+  The owner: "Bridge that allows our bots to connect to a live Megamek game?" ... "Read the source and get a feel for the specs of what we need."
   Read MegaMek main at `c743b3f`: a bot is a client (`BotClient`); CASPAR is `Caspar extends Princess` with a few parts swapped, the pattern
   the bridge copies (`HydraBridge extends Princess`, Rust deciding through a `btsim decide` subprocess, Princess as the loud, counted fallback);
   MegaMek has its own headless bot-v-bot runner (`AIMatchRunner`, bots named by an `ai:` key); same `.mtf` / `.board` formats and facing
   numbers as ours; GPL v3. NEW `INTEGRATION__MEGAMEK_BRIDGE.md` (stages B0-B7, each with a script check; B1's is a parity check: a
   snapshot fed to `btsim decide` must give the choice the battle made). Building MegaMek here was refused by the session's safety
-  check (downloaded build code): B0 needs Daniel's OK.
-  B0 DONE the same day (Daniel: "Go ahead"): the 0.51.01.7 release (580 MB) runs here headless and holds CASPAR; 5 Hunchback duels,
+  check (downloaded build code): B0 needs the owner's OK.
+  B0 DONE the same day (the owner: "Go ahead"): the 0.51.01.7 release (580 MB) runs here headless and holds CASPAR; 5 Hunchback duels,
   Princess v CASPAR: 2 played out, 2 stalled in round 0 (MegaMek errors), 1 misread after a unit fled. Bridge spec Section 1b: one game per
   process, retry a round-0 stall, check every result, MegaMek bots' flee behaviour off.
 - **2026-11-12 (Claude, session 25), RULE FIX: A WALKING FALL IN A HEX HOLDING ANOTHER 'MECH SETS OFF A DOMINO EFFECT, BOTH ENGINES; TRIALS RECORD EACH BATTLE AS IT ENDS AND SURVIVE CRASHES; 400-BATTLE CHECKS. REVIEW PENDING (higher-level model).**
-  Daniel: "Cast a wider net for both the hunchback and the heavies. Maybe 400 games each." Both were flukes: Hunchback duel v Gladiator 190 - 187
+  The owner: "Cast a wider net for both the hunchback and the heavies. Maybe 400 games each." Both were flukes: Hunchback duel v Gladiator 190 - 187
   (first version 182 - 195), heavies v Princess 282 - 116 (279 - 118). The first-version Hunchback run CRASHED (battle 8, seed 101): a Hunchback
   walked backward through the hex of an immobile enemy (legal, Core p.48), failed the backward level change PSR and fell in the hex it was leaving
   (p.115), on top of the enemy; next turn's movement table could not start from a blocked hex. The book does not cover a fall in an occupied hex
   one passes through; MegaMek (TWGameManager.doEntityFallsInto) resolves the faller's fall, then a domino effect on the 'Mech already there,
   heading the faller's way, or 1D6 when the fall is in the hex it was in. NEW `domino.fell_into_occupied` (INTEGRATION__domino.py,
   engine/core/src/domino.rs), called from the walk (`walk_path`) after a fall. No reference log changed (Python 57 of 57, Rust 86 of 86).
-  RECORDING AS IT GOES (Daniel: "the results of each run is recorded when its done. This lets you quickly find crashes, and easilly restart a
+  RECORDING AS IT GOES (the owner: "the results of each run is recorded when its done. This lets you quickly find crashes, and easilly restart a
   set"): `btsim --stream FILE` appends each battle the moment it ends, a panic is caught and recorded as {"sim", "seed", "crashed"} and the set
   goes on, and the same command again plays only the missing battles; `hydra_trial.py` / `round_robin.py` stream every batch to
   `trial_records/progress/` (git-ignored), print crashes, keep them in the records line, and never write a batch twice.
 - **2026-11-12 (Claude, session 25), HYDRA: ALL FIVE SWITCHES ON BY DEFAULT; RUST TURN CAP 100; PER-BATTLE TRIAL RECORDS. Hydra's and capped battles' results change (meant to). REVIEW PENDING (higher-level model).**
-  Daniel: "Leave them all on. Set the standard game cap to 100 rounds." All five on (S5a play-out, S4 charges / DFA, S3 move order, Waiting,
+  The owner: "Leave them all on. Set the standard game cap to 100 rounds." All five on (S5a play-out, S4 charges / DFA, S3 move order, Waiting,
   Oracle attention; each turned off with its OFF value, listed at the top of `hydra.rs`). Measured with the cap at 150, same seeds: v Gladiator 397 -
   219 - 8 (first version 369 - 243 - 12), v Princess 447 - 161 - 16 (438 - 176 - 10); big battles 86 - 30 v 75 - 47; 4 v 4 heavies v Princess worse.
   NEW `scenario::STANDARD_MAX_TURNS` = 100 for every Rust scenario (a meta.json's 50 is no longer read; the Python answer key and its fixtures keep
-  50). `btsim --max-turns N`, `--sims I,J` and a `max_turns` field in its output. Trial records (Daniel: "we need to keep records of results per
+  50). `btsim --max-turns N`, `--sims I,J` and a `max_turns` field in its output. Trial records (the owner: "we need to keep records of results per
   individual game seed"): `tools/trial_records.py`, always on in `hydra_trial.py` / `round_robin.py`, files in `trial_records/`;
   `tools/replay_undecided.py` replays only the capped battles. Reference battles: the old switch variants became "one switch off" variants plus
   two "first version" battles (86 in all). Before re-saving, the only non-Hydra battles that differed were the six that had hit the 50-turn cap
-  (Daniel: "you only need to run the stalled out games"); now 2 of 86 reach the cap (the Asymptote mirror, and the first-version Hydra in the
+  (the owner: "you only need to run the stalled out games"); now 2 of 86 reach the cap (the Asymptote mirror, and the first-version Hydra in the
   lance woods). Python 57 of 57.
 - **2026-11-12 (Claude, session 25), HYDRA WAITING AND ATTENTION SHARE, BUILT AS SWITCHES, MEASURED, BOTH OFF BY DEFAULT. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and process the last 2 items on the list." WAITING (`HYDRA_WAITING`; `coming_friends`, `MAX_WAITS` 2, `BEHIND` 3,
+  The owner: "Go ahead and process the last 2 items on the list." WAITING (`HYDRA_WAITING`; `coming_friends`, `MAX_WAITS` 2, `BEHIND` 3,
   `HydraState::waited`): a unit out ahead of its line may take a spot that deals nothing when the best trade is worse than the team's typical turn,
   at most two turns in a row. ATTENTION (`HYDRA_ATTENTION = "oracle"`; `elsewhere_of`, `attention_damage`): the Oracle's expected damage replaces
   guns x `range_factor` in "what else could this enemy shoot at", in the Mover and the S5a judge. Same seeds: Waiting v Gladiator 335 - 195, v
   Princess 426 - 179 (first version 333 - 203, 434 - 174); Attention 329 - 213 and 441 - 165 - level, but the 8 v 8 + 12 v 12 went 71 - 41 -> 80 -
   31 and the 4 v 4s v Gladiator got worse. Both off; a confirming big-battle run is the next step for Attention. Four reference battles added (90).
 - **2026-11-12 (Claude, session 25), HYDRA S3: MOVE ORDER, BUILT AS A SWITCH, MEASURED, OFF BY DEFAULT. REVIEW PENDING (higher-level model).**
-  Daniel: "Lets move onto move order then. We'll just keep moving down Fable's wish list until done." NEW socket question `BotSet::move_pick`
+  The owner: "Lets move onto move order then. We'll just keep moving down Fable's wish list until done." NEW socket question `BotSet::move_pick`
   (default None = the engine's move index; `orchestrator` asks it inside the Movement Phase pick, so the S5a move queue uses it too) and
   `hydra::move_pick`: least to lose first, deciders last - each unit's STAKE is the priced damage that can flow through it this turn (enemy guns x my
   price + my guns x enemy price, by `range_factor` of the distance left after its best move); smallest first. Prices once per team per Movement Phase
@@ -1068,15 +1068,15 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   v Gladiator 331 - 204 (without 333 - 203), v Princess 410 - 195 (without 434 - 174; worse in the 4 v 4 woods / heavies); duels identical. So off.
   Two reference battles added (86); no other log changed. Python 57 of 57.
 - **2026-11-12 (Claude, session 25), HYDRA S6 SECOND PASS: SPREAD FIRE CONFIRMED; STRUCTURE WEIGHT TESTED, KEPT; NO DEFAULT CHANGED. REVIEW PENDING (higher-level model).**
-  Daniel: "Go for second calibration pass." The ledger snapshot now also records raw armor and structure (`scenario::snapshot`); `tools/hydra_calibrate.py
+  The owner: "Go for second calibration pass." The ledger snapshot now also records raw armor and structure (`scenario::snapshot`); `tools/hydra_calibrate.py
   fit2` (structure weight x fire spread for small / big battles, scored by log-loss on the winner); NEW Hydra-only setting `HYDRA_LIFE_STRUCTURE_WEIGHT`
   (`hydra::life_of`; without it the first version's life, `effective_hp` with Gladiator's MOVEMENT_STRUCTURE_WEIGHT - set to 2 it is identical). 1,092
   fresh battles with the calibrated Hydra (seed 12): spread fire confirmed; a size-dependent spread adds nothing; weight 1 predicts slightly better but
   plays level (v Gladiator 333 - 203 at 2 v 330 - 216 at 1; v Princess 434 - 174 v 442 - 165), so 2 stays. The duel's under-prediction cannot change a
-  choice (two prices scaled to a mean of 1). Daniel asked whether Hydra copied his homework: its life is his structure-weight rule and its guns and
+  choice (two prices scaled to a mean of 1). The owner asked whether Hydra copied his homework: its life is his structure-weight rule and its guns and
   Oracle are Gladiator's (`future_damage`, `MoveEvaluator`) - written down in `INTEGRATION__HYDRA.md`. No reference log changed.
 - **2026-11-12 (Claude, session 25), HYDRA S6: THE FORECAST CALIBRATED ON 1,092 BATTLES; SPREAD FIRE (FOCUS 0) IS THE DEFAULT. Hydra's results change (meant to). REVIEW PENDING (higher-level model).**
-  Daniel: "go for the calibration run". NEW `scenario::run_recorded` + `btsim --ledger FILE` (life and guns of every unit at each turn's end; reads
+  The owner: "go for the calibration run". NEW `scenario::run_recorded` + `btsim --ledger FILE` (life and guns of every unit at each turn's end; reads
   only: five batches identical with and without it) and `tools/hydra_calibrate.py` (collect / fit). The Forecast got three settings, `hydra::Shape`
   (`HYDRA_FORECAST_FOCUS` / `_FADE` / `_STEP`; `forecast` / `prices` keep the first version's shape, `Shape::FIRST`, for tests). Fit: the first version
   is sound (correlation 0.81, scale 0.98, leader wins 93% above a 0.35 margin); overall the shape hardly matters, FADE hurts; with 9+ units alive spread
@@ -1084,7 +1084,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   -> 69 - 7), v Princess 248 - 130 -> 266 - 110; duels identical. DEFAULT now FOCUS 0 (`Shape::CALIBRATED`). The 9 Hydra team reference battles
   re-saved (meant to change); everything else matches. Python 57 of 57. Plan Section 7 has the table and what is left.
 - **2026-11-12 (Claude, session 25), RULE FIX: A CHARGE OR DFA MAY NOT STOP ON ANOTHER UNIT'S HEX (Core p.49), BOTH ENGINES. REVIEW PENDING (higher-level model).**
-  Found by Hydra's S4 trial (a crash) and confirmed for Gladiator at Daniel's request ("check if gladiator has the same bug"; "just say 'No, that's not a
+  Found by Hydra's S4 trial (a crash) and confirmed for Gladiator at the owner's request ("check if gladiator has the same bug"; "just say 'No, that's not a
   legal move'"). The stop lists for charges (`MoverIndex.charge_states`) and death from above (`dfa_states`) did not look at other units, so a charge
   could end next to its target on a FRIEND's hex - against "no 'Mech can deliberately violate" the stacking limit (p.49). Gladiator listed such a stop
   52 times in 200 team battles (37 times as its best charge) and took one in 3 of them (`hy_4v4_lance_grass` 2, `hy_8v8_valley` 1, seed 7); Hydra's
@@ -1092,14 +1092,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`held_hexes`), from the unit's `other_unit_hexes`: those stops are not offered. Hydra's own guard removed (the list now refuses them). Checks: Python
   57 of 57, no reference log changed; the 63 fixtures re-recorded from the fixed Python and the Rust matches all (`BOTS=rust`); Rust reference 84 of 84.
 - **2026-11-12 (Claude, session 25), HYDRA S4: CHARGES AND DEATH FROM ABOVE, BUILT AS A SWITCH, MEASURED LEVEL, OFF BY DEFAULT. REVIEW PENDING (higher-level model).**
-  Daniel: "keep working on its list of improvements. Stop after each feature is added in." `hydra::movement_attack`: every charge / DFA stop on a
+  The owner: "keep working on its list of improvements. Stop after each feature is added in." `hydra::movement_attack`: every charge / DFA stop on a
   weighed enemy that has moved or cannot (Core pp.78-79) priced in Hydra's currency (the attack's expected damage both ways from `move_attacks::values`
   plus the ranged exchange from the attack hex; the other enemies' lines from the Oracle there; PSR risk), taken when it beats the best ordinary spot.
   Switch `HYDRA_MOVEMENT_ATTACKS` (default false). Stops on an occupied hex are skipped (the first trial crashed on one). v Gladiator 291 - 244 (without
   285 - 245); v Princess 407 - 202 (without 416 - 194; worse at 8 v 8 / 12 v 12); the duels unchanged (no attack chosen). Two reference battles added
   (84). Likely flaw, written in `INTEGRATION__HYDRA.md` Section 7: the attack is scored against the enemies as they stand, not through the reply.
 - **2026-11-12 (Claude, session 25), ROUND ROBIN OF THE THREE BOTS; S5a PLAY-OUT BUILT AS A SWITCH (MEASURED LEVEL, DEFAULT UNCHANGED); BOT TIMINGS. REVIEW PENDING (higher-level model).**
-  Daniel: "First Lets get round robin stats for that set of matchups ... bot vs it self is also a category", "Then build S5a and run it against each
+  The owner: "First Lets get round robin stats for that set of matchups ... bot vs it self is also a category", "Then build S5a and run it against each
   opponent", "what the time spent per bot per game is". (1) NEW `tools/round_robin.py` (every bot v every bot and itself, units' bots rewritten in a copy
   of the scenario; same dice per seating; reproduces `hydra_trial.py` exactly). Nine mirror match-ups: Hydra v Princess 416 - 194, Hydra v Gladiator
   285 - 245, Gladiator v Princess 331 - 240; self-play Gladiator 118 - 126 - 68 (most draws: backlog A1), Hydra 145 - 148, Princess 168 - 125 (Red edge).
@@ -1109,7 +1109,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   H 38 / H+S5a 39; 4 v 4 G 164 / P 49 / H 79 / H+S5a 182; 12 v 12 G 335 / P 237 / H 231 / H+S5a 472. Tables: `INTEGRATION__HYDRA.md` Sections 5-6.
   Checks: Rust reference 82 (3 new S5a battles; witness on); default path unchanged (the 79 earlier logs match).
 - **2026-11-12 (Claude, session 25), HYDRA v PRINCESS MEASURED; S5a GROUNDWORK BUILT (MOVE QUEUE, POSE, WITNESS). REVIEW PENDING (higher-level model).**
-  Daniel: "Lets set up the Hydra Vs Princess runs. And set up the ground work for S5a". (1) Hydra v Princess on the mirror set, 40 battles a seating
+  The owner: "Lets set up the Hydra Vs Princess runs. And set up the ground work for S5a". (1) Hydra v Princess on the mirror set, 40 battles a seating
   (16 for 8 v 8 / 12 v 12): 416 - 194 over nine, ahead in every match-up (table in `INTEGRATION__HYDRA.md` Section 5); `tools/hydra_trial.py --btsim
   PATH` added so a long trial can use a copy of the program while the engine is rebuilt. (2) NEW `engine/core/src/playout.rs`: the move queue
   (`Battle::move_queue`, set by the movement loop in `orchestrator.rs` from a copy of the activation state; `forces::Activation` is now Clone), the
@@ -1119,7 +1119,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   the board, breaks exact ties with a seeded random pick (the battle's own dice, so the seed covers it - not a loose die); the witness now skips
   that hand-off. The S5a responder and judge are not built (plan Section 6).
 - **2026-11-11 (Claude, session 25), RUST REFERENCE BATTLES: THE RUST CHECKS ITSELF. New test tool and data; no engine change. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and start the battery of Rust reference battles" (after: the Python is "effectively dead code now"). NEW
+  The owner: "Go ahead and start the battery of Rust reference battles" (after: the Python is "effectively dead code now"). NEW
   `tests/check_rust_reference.py`: 79 battles played by `btsim` on its own dice (seed 1), each compared byte for byte with its saved log in
   `engine/reference/logs/` (a result block - winner, turns, each team's armor + structure left, hits, damage - then the battle log). Inputs: the
   72 port scenarios (15 reference, 6 team, 42 coverage, 9 Hydra mirrors) frozen into `engine/reference/scenarios.zip` (1.2 MB) so the Python is
@@ -1128,7 +1128,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `cov_magma_board`, `cov_melee_mace_sword`, three Hydra mirror scenarios with Gladiator on both sides (4 v 4 woods, 8 v 8, 12 v 12) and two with Hydra
   on Red (4 v 4 woods, 12 v 12). Two runs take about 40 s on 4 cores.
 - **2026-11-11 (Claude, session 25), SESSION 25 TIDY-UP: THE LOOKAHEAD NO LONGER ROLLS BATTLE DICE; SIX CREW HITS BY THE BOOK; HYDRA TABLE RE-RUN; WARNINGS; SECTION 0. REVIEW PENDING (higher-level model).**
-  Daniel: "lets see what you can tidy up on its todo list" and "there was a free floating dice outside of the seed". (1) LOOKAHEAD DICE, both
+  The owner: "lets see what you can tidy up on its todo list" and "there was a free floating dice outside of the seed". (1) LOOKAHEAD DICE, both
   engines (`INTEGRATION__structure_weight.hit_spread`, `engine/core/src/structure_weight.rs`): a bot estimating hits on a torso-cockpit 'Mech
   whose head is gone used to re-roll head results with the battle's dice and print the re-rolls (Core p.203); it now takes that re-roll's exact
   average - Head rows dropped, the rest scaled by 1 / (1 - P(head)) - no dice, no log lines. `hit_location::resolve_hit_location_shared` and
@@ -1140,31 +1140,31 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Section 0: date, Rust engine and Hydra rows, D1 rewritten (the port is done), review-queue letters made unique (the session 22-24 items are now
   (s), (t), (u); older Change Record text calling the Rust review "queue item (p)" means (t)).
 - **2026-11-11 (Claude, session 24), HYDRA SECOND PASS: where damage lands, a lone unit may hide, reply budget 64. REVIEW PENDING (higher-level model).**
-  Daniel: "Improve Hydra." `engine/core/src/hydra.rs` only (Hydra units only; no other bot or rule touched). (1) exchange figures are multiplied
+  The owner: "Improve Hydra." `engine/core/src/hydra.rs` only (Hydra units only; no other bot or rule touched). (1) exchange figures are multiplied
   by the engine's exposure factor of the side the damage arrives on (`Side::exposure`); (2) when moving first with no friend in any weighed
   enemy's reach, the reply also looks at spots that deal nothing; (3) REPLY_BUDGET / REPLY_MAX 32 -> 64. Mirror trials, Hydra - Gladiator - none,
   before -> after: Griffin duel 33-34-13 -> 38-26-16; Hunchback woods duel 23-47-10 -> 29-38-13; 2 v 2 32-45-3 -> 34-34-12; 4 v 4 woods
   41-28-11 -> 35-30-15. The rest of the table and the speed were NOT re-run (time ran out). Four ideas tried and dropped, and the finding that the
   gap is in moving first, are in `INTEGRATION__HYDRA.md` Section 5 "Second pass". Checks: engine tests as before (73 reference battles exact, the same 2 known lookahead-dice cases differ); Hydra unit tests pass.
 - **2026-11-11 (Claude, session 24), COMBAT LAB ART: ADVICE ON INTERCHANGEABLE ARMS AND TORSOS (sheet A9). Document only.**
-  Daniel: "advice you could give future you on how to create arms and torsos that are interchangeable, and contain a known variety of weapon and
+  The owner: "advice you could give future you on how to create arms and torsos that are interchangeable, and contain a known variety of weapon and
   equipment slots?" `INTEGRATION__COMBAT_LAB_ART_SPECS.md` A9: design the joins and the bays first and the shape last - a socket standard with size
   classes, one owner per joint cover, a bay table per block as data (the "known variety", published as a catalogue), worst-case loads as a test,
   bays that grow with the shell laid after, a few named layouts, rear mounts, right-hand parts mirrored, and an every-pair test.
 - **2026-11-11 (Claude, session 24), COMBAT LAB ART: A DIAGNOSIS AND SPEC SHEETS A1-A8. Documents only; nothing built, no code changed.**
-  Daniel: "they're still just shaped blocks stacked on each other ... Do what you can to help there." `INTEGRATION__COMBAT_LAB_ART_SPECS.md`: six
+  The owner: "they're still just shaped blocks stacked on each other ... Do what you can to help there." `INTEGRATION__COMBAT_LAB_ART_SPECS.md`: six
   reasons the models read as blocks (all bulging lumps with no hollows; parts touch and do not interlock; one size of detail; variants that do not
   change the outline; no taper or shared angles; one material in flat light), from one lineup picture of an Atlas, and eight jobs in order: A1
   materials and light, A2 dark under-body with armor plates and gaps, A3 silhouette check and proportion table, A4 taper and shared angles, A5
-  interlock at joints, A6 small-detail kit, A7 weapons, A8 paint. Each ends with pages published for Daniel's eye. Linked from PROJECT_MAP E3a.
+  interlock at joints, A6 small-detail kit, A7 weapons, A8 paint. Each ends with pages published for the owner's eye. Linked from PROJECT_MAP E3a.
 - **2026-11-11 (Claude, session 24), COMBAT LAB SPEC SHEETS. Documents only; nothing built, no code changed.**
-  Daniel: "write spec sheets for future you to follow to improve that side of the project." `INTEGRATION__COMBAT_LAB_SPECS.md`: Part B of
+  The owner: "write spec sheets for future you to follow to improve that side of the project." `INTEGRATION__COMBAT_LAB_SPECS.md`: Part B of
   `INTEGRATION__COMBAT_LAB.md` turned into nine jobs on the Rust engine (CL1 a battle set up from files in Rust, CL2 the battle history, CL3 the
   Lab server, CL4 setup and results pages, CL5 replay page, CL6 a battle restarted from a saved state - shared with Hydra's dice play-out, CL7
   analysis overlays, CL8 branching, CL9 art pointer), each with what exists, what to build, how to know it is done, and the traps. Items the
   writer did not verify are marked CHECK FIRST. Linked from PROJECT_MAP E2 and TASK_SPECS T12 / T13.
-- **2026-11-11 (Claude, session 24), HYDRA: A THIRD BOT, DESIGNED FROM FIRST PRINCIPLES, FIRST VERSION BUILT; THE PLAY-OUT STAGE PLANNED. Rust only (Daniel: "Rust only. Python will be effectively retired from here on out"). REVIEW PENDING (higher-level model).**
-  Daniel: "start from first principles on your own bot - entirely envisioned and designed by you ... effective from 1 on 1 to large force engagements
+- **2026-11-11 (Claude, session 24), HYDRA: A THIRD BOT, DESIGNED FROM FIRST PRINCIPLES, FIRST VERSION BUILT; THE PLAY-OUT STAGE PLANNED. Rust only (the owner: "Rust only. Python will be effectively retired from here on out"). REVIEW PENDING (higher-level model).**
+  The owner: "start from first principles on your own bot - entirely envisioned and designed by you ... effective from 1 on 1 to large force engagements
   12 on 12 or possibly higher", and "the plan of what its supposed to do may be more important then the details". THE PLAN is `INTEGRATION__HYDRA.md`
   (blocks and how they connect; read it before the code). THE IDEA: one planner per team; every point of damage is priced by how far it moves a small
   forecast of how the battle ends (Ledger -> Forecast -> Prices); the Mover and the team Fire Plan ask the engine what damage flows and multiply by
@@ -1176,10 +1176,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   the plan records the two dropped. PLANNED, NOT BUILT: the play-out stage (plan Section 6): S5a plays out the rest of the Movement Phase with no dice
   and no copy of the battle, S5b is the dice version. ENGINE FIX on the way: a unit with several crew could reach 6 crew hits while still standing and
   the consciousness check then crashed (the Python raised there too): now that crew member is out, no roll, with a loud stub `crew_six_hits`
-  (PROJECT_MAP Section 4: Daniel to rule). `scenario.rs`: meta.json optional. `bv_check` test skips folders without a recording. TESTS: with no Hydra
+  (PROJECT_MAP Section 4: the owner to rule). `scenario.rs`: meta.json optional. `bv_check` test skips folders without a recording. TESTS: with no Hydra
   unit every fixture matches as before (73 ok; the 2 that differ are the known lookahead-dice cases); Python 56 of 56.
 - **2026-11-11 (Claude, session 24, the higher-level review of queue item (p)), RUST ENGINE REVIEWED: 3 TO 5 TIMES FASTER, TWO ENGINE BUGS FIXED, A RANDOM-BATTLE CHECK ADDED. Rust and tools only; the Python is unchanged (56 of 56 checks).**
-  Daniel: "check over the work, bug hunt, and optimize the code." SPEED (one core, results IDENTICAL to before on the same seeds, all 63 fixtures still
+  The owner: "check over the work, bug hunt, and optimize the code." SPEED (one core, results IDENTICAL to before on the same seeds, all 63 fixtures still
   equal with the Rust bots alone): 40 Atlas v Archer duels 21.6 s -> 4.3 s; two 4 v 4 Princess v Gladiator battles 17.9 s -> 4.7 s; two 12 v 12 (10 turns)
   67 s -> 21 s. The same 40 duels take the Python 45 s. Found with callgrind, one change at a time: hexes looked up by a (column, row) grid instead of a
   formatted label and a string hash (`Board::info_xy`, `hex_label` without the formatter); FxHash for every map and set (`fasthash.rs`; SipHash was a
@@ -1196,9 +1196,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   stands on one of its entry-edge hexes (`ranged_combat::path_to_cached`); (3) the state dump left out the command console's second warrior
   (`secondary_hits`, `console_lost`, `primary_dead`), `imp_mp` and an ammo bin's None attributes, so those were never compared; (4) Python's `sum()` of
   floats is compensated summation since 3.12 - the Rust added plainly, the source of the "last digit" differences (`pyfmt::py_sum` / `py_sum_num`
-  at every float `sum()`; Daniel, same day: past the 12th decimal is noise - kept because it was done and makes those lines equal); (5) the function-tap
+  at every float `sum()`; the owner, same day: past the 12th decimal is noise - kept because it was done and makes those lines equal); (5) the function-tap
   tests no longer compiled (dice behind a RefCell); (6) debugging leftovers in the bots' hot loops (`std::env::var("BT_...")` with hard-coded unit
-  names) removed. FOUND IN THE PYTHON, NOT CHANGED (it is frozen; Daniel's call - PROJECT_MAP Section 4, RUST_PORT "Found on the way" 7-11): a bot's
+  names) removed. FOUND IN THE PYTHON, NOT CHANGED (it is frozen; the owner's call - PROJECT_MAP Section 4, RUST_PORT "Found on the way" 7-11): a bot's
   lookahead rolls real dice and prints log lines for a unit with a destroyed head and a torso cockpit (the two engines then draw different counts: the
   only exact-check failures left, 2 of about 830); two crashes on particular units (a profile weapon with no heat value in the min-heat padding; a PPC
   capacitor on a PPC with no damage value); the same entry-edge crash as (2); the LOS cache for prone heights is not emptied when smoke changes.
@@ -1206,14 +1206,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `config.ENGINE` switch; retiring `fastcore/`; further speed leads in `engine/REVIEW_BRIEF.md` (team battles: the fire scoring per (unit, foe)).
 
 - **2026-11-11 (Claude, session 23), RUST PORT STAGES 1-9 FIRST CUT: THE WHOLE ENGINE AND ALL DEFAULT BOTS IN RUST; BATCH RUNNER; STATISTICS CHECK UNDER WAY. New Rust crates and tools; the Python is unchanged. REVIEW PENDING (higher-level model).**
-  Daniel: "Continue until done" and, on the extras, "We'll convert that list of extras later if they come up." `engine/core` (`btsim_core`, ~30,000 lines)
+  The owner: "Continue until done" and, on the extras, "We'll convert that list of extras later if they come up." `engine/core` (`btsim_core`, ~30,000 lines)
   now holds the rules engine (stages 1-6) and the bots with their default settings: Gladiator movement (`move_options` / `move_eval` / `move_select` /
   `move_attacks`), Legate with triage tiers and the peril peak (`legate`), Gladiator's firing order and several-enemy targeting (`bot_targets`), the modern
   Princess (`princess_modern` ranker + group, `princess_fire` fire control and physical choice, `princess_memory`, `princess`, `princess_geometry`) and Battle
   Value (`battle_value`). EVIDENCE: (1) every recorded bot decision of all 63 fixtures is reproduced (`CHECK=legate,move,declaration,physical,princess cargo
   test --release --test stage6_battles`); (2) `BOTS=rust cargo test --release --test stage6_battles` plays all 63 fixture battles with NO recorded decisions -
   state after every phase, dice used, log and stub warnings equal the Python's (about 215 s); (3) `tests/bv_check.rs`: BV equals the Python's on 45 units. Floats
-  are compared to 1e-12 relative and movement-note numbers to their printed precision (Daniel: 20th-decimal differences are float error); `pyfmt::Fx` prints
+  are compared to 1e-12 relative and movement-note numbers to their printed precision (the owner: 20th-decimal differences are float error); `pyfmt::Fx` prints
   Python's `{x:.nf}` (Rust rounds exact ties the other way). STAGE 9: `PcgDice` (PCG64, own stream: the engines are compared on statistics, not seeds),
   `btsim` (`engine/btsim`, rayon, one battle a thread), `tools/port_scenario.py` (writes a scenario from config overrides), `tools/port_stat_check.py` (N battles on
   each engine, z-tests on wins, turns, damage, HP). A 60-battle duel check: same game (all |z| < 1.5). BUGS FOUND BY BATCHES: a unit whose last enemy fell
@@ -1224,7 +1224,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   per-battle equipment-database load, cloning in the scoring loops); `config.ENGINE` switch in `INTEGRATION__main.py`; retiring `fastcore/`. Review brief: `engine/REVIEW_BRIEF.md`.
 
 - **2026-11-10 (Claude, session 22), RUST PORT STAGE 0 DONE: THE COMPARISON TOOLS. New tools and tests; a pass-through seam in two engine files; no behaviour change. REVIEW PENDING (higher-level model).**
-  Daniel: "Its time to convert the monte carlo into rust" and "Go ahead. This is a work until its done project." Built, per `INTEGRATION__RUST_PORT.md` stage 0:
+  The owner: "Its time to convert the monte carlo into rust" and "Go ahead. This is a work until its done project." Built, per `INTEGRATION__RUST_PORT.md` stage 0:
   NEW `tools/port_record.py` (plays battle 1 under a scenario with read-only hooks; writes config / units / board / dice tape / decisions / per-phase state
   trace / log; `--replay` plays it back from dice + decisions with every bot switched off), `tools/port_diff.py` (first differing line, unit and field, with the
   dice drawn; `normalize_log`), `tools/port_scenarios.py` (63 fixture battles: the 15 reference, 6 team - 4 v 4 and 12 v 12, Princess / Gladiator mixes, a 3-way -
@@ -1237,10 +1237,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   functions are not reached; `engine/COVERAGE_GAPS.md` sorts them (experiments T8 would archive 50; entry points, dead code and glue 47; rules the bots rarely
   trigger - DFA, domino, bogging, harjel and similar - 71, to be covered by scripted function-level fixtures in stages 4-5; Princess branches 14). FOUND ON THE WAY
   (RUST_PORT "Found on the way"): smoke-clear lines print in set order; Gladiator's bot draws dice; the engine reads the move search's PSR table; dead code in
-  `pathfinder/combat.py`. The fixture format is written up in RUST_PORT "The fixture format". Open for Daniel before stage 1: T8 (archive the experiments).
+  `pathfinder/combat.py`. The fixture format is written up in RUST_PORT "The fixture format". Open for the owner before stage 1: T8 (archive the experiments).
 
 - **2026-11-10 (Claude, session 21), PLANS SAVED FOR LOWER MODELS: THE RUST TRANSLATION, THE BATTLE STATE, THE MOVE SCORE. Documents only. REVIEW PENDING (higher-level model).**
-  Daniel: "Go ahead and save your recommendations ... your Fable form is only temporary, So I'll probably be making do with lower models. For my next trick. Going
+  The owner: "Go ahead and save your recommendations ... your Fable form is only temporary, So I'll probably be making do with lower models. For my next trick. Going
   to have Sonnet translate the monte carlo into rust. Just bite the bullet and remove translation as a source of slowdown." NEW `INTEGRATION__RUST_PORT.md`: the
   Python stays untouched as the answer key; stage 0 builds the comparison tools first (a dice tape instead of re-creating NumPy's generator, a list of every bot
   and stub decision, a state dump after every phase, a first-difference finder, a Python self-replay test that proves the decision list complete); stages 1-6 the
@@ -1253,7 +1253,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   build or park T1 before the port freezes the Python.
 
 - **2026-11-10 (Claude, session 21), TOP-LEVEL REVIEW; THE PROJECT MAP CLEANED UP; TASK SPECS. Documents only, no code. REVIEW PENDING (higher-level model).**
-  Daniel: "Please review the monte carlo project ... what could be improved about it, and if you have any ideas for problems currently in the basket", then
+  The owner: "Please review the monte carlo project ... what could be improved about it, and if you have any ideas for problems currently in the basket", then
   "Please clean up the project map" and "write up the spec sheet". REVIEW (run_checks: 55 of 55 before any change): the end-game stand-off, the mirror stall and
   the cap draws look like ONE flaw in the move score (`movement_selection._Lifetime`, `legate.MultiLifetime`): no enemy HP in it (a kill earns only its damage
   points), no clock (a spot that deals nothing keeps the whole future term), no cost for being out of range - so a unit engages only when this turn's trade beats
@@ -1265,10 +1265,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   cross-references. Stale lines dropped from the new Section 0 (Legate "off by default", "23 test files"). The Peril line had no REVIEW QUEUE entry: added as (p).
   NEW: `INTEGRATION__TASK_SPECS.md` - which model suits what, and ten task write-ups. CLAUDE.md, BOTS.md, RULES_REVIEW.md, README: pointers updated.
 
-- **2026-11-08 (Claude), TRIAGE IS NOW THE DEFAULT (`config.TRIAGE = True`; Daniel: "Turn them on"). REVIEW PENDING (higher-level model).**
+- **2026-11-08 (Claude), TRIAGE IS NOW THE DEFAULT (`config.TRIAGE = True`; the owner: "Turn them on"). REVIEW PENDING (higher-level model).**
   Basis: the 100-battle comparison at a 100-turn cap (51 v 42 wins, 'Mechs left 2.32 v 1.62; entry above). Only acts for Gladiator + Legate in team battles of 3+ units; 55 / 55 checks pass, reference logs unchanged.
   `tests/baseline_battery.py`: `--no-triage` runs the old baseline (key without the `_triage-` tag); a default run now carries the triage tag. The NEW DEFAULT BASELINE is the five triage sets in run_stats/baseline/saved (seeds 12345,
-  2468, 1357, 8642, 9753; 100-turn cap). Use `--turns 100` from now on (Daniel). Pick up here 000000 lists what is left of the Peril line.
+  2468, 1357, 8642, 9753; 100-turn cap). Use `--turns 100` from now on (the owner). Pick up here 000000 lists what is left of the Peril line.
 
 - **2026-11-08 (Claude), TRIAGE: THE 100-BATTLE COMPARISON AT A 100-TURN CAP (five seed sets of 20). REVIEW PENDING (higher-level model).**
   Princess (Red) v Gladiator + Legate (Blue); battles that ended inside 50 turns are identical at either cap, so only the baseline's / triage's cap-draws were re-played at 100.
@@ -1276,15 +1276,15 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   1357: 9 / 10 / 1, 1.85 / 1.95 then 11 / 9 / 0, 2.45 / 2.20; 8642: 10 / 10 / 0, 2.30 / 2.35 then 10 / 9 / 1, 2.30 / 2.60; 9753: 7 / 13 / 0, 1.00 / 3.45 then 10 / 10 / 0, 1.95 / 2.85.
   ALL 100: BASELINE 42 / 56 / 2, left 1.62 / 2.58, dealt 1338 / 1546, 42.3 turns; TIERS (25%, hot x2, cool x1.5) 51 / 47 / 2, left 2.32 / 2.39, dealt 1392 / 1493, 43.1 turns.
   Tiers win more in 4 of 5 sets (one level) and Blue keeps more 'Mechs in 4 of 5 (one level). +9 wins in 100 is about 1.3 standard deviations (not proven on wins alone); the 'Mechs-left and damage shifts are the steadier
-  signal. This is the DEEP BASELINE for the new default (Daniel, 2026-11-08: "get a deep baseline for what will become the new default if it wins"). Default still off pending Daniel's go-ahead.
-  Knobs untried: fraction, weights, peak v mean ratio. Daniel's note: the end-game stand-off is a picker problem (not closing in when winning), not a special mode.
+  signal. This is the DEEP BASELINE for the new default (the owner, 2026-11-08: "get a deep baseline for what will become the new default if it wins"). Default still off pending the owner's go-ahead.
+  Knobs untried: fraction, weights, peak v mean ratio. The owner's note: the end-game stand-off is a picker problem (not closing in when winning), not a special mode.
 
 - **2026-11-08 (Claude), TRIAGE: THE 40-BATTLE COMPARISON AT A 100-TURN CAP. REVIEW PENDING (higher-level model).**
   Princess (Red) v Gladiator + Legate (Blue); two sets of 20 battles (seeds 12345 and 2468), 100-turn cap (battles that ended inside 50 turns are identical at either cap, so only the draws were re-played at 100).
   BASELINE (triage off): seed 12345 8 / 11 / 1 (Blue wins / Red / draws); seed 2468 8 / 12 / 0; BOTH 16 / 23 / 1, 'Mechs left 1.48 / 2.58, damage dealt 1359 / 1557, 43.3 turns.
   TRIAGE both halves (25%, hot x2, cool x1.5): seed 12345 9 / 10 / 1; seed 2468 11 / 9 / 0; BOTH 20 / 19 / 1, 'Mechs left 2.45 / 2.15, damage 1440 / 1490, 43.6 turns.
   Blue's wins 16 -> 20 of 40 and the 'Mechs-left balance turns round (Blue 1.48 -> 2.45, Red 2.58 -> 2.15); the same direction in both seed sets. 20 v 16 wins is inside the noise of 40 battles (so is any
-  win-count difference this size); the 'Mechs-left and damage figures move more clearly. First setting of anything in the peril / stack / triage line that beats the baseline. Default is still off (Daniel's call to
+  win-count difference this size); the 'Mechs-left and damage figures move more clearly. First setting of anything in the peril / stack / triage line that beats the baseline. Default is still off (the owner's call to
   turn it on); knobs untried: the fraction (25%), the two weights, peak v mean in the ratio. Next candidates: more battles (another 40 of each at 100 turns), the "finish the last enemy" mode.
 
 - **2026-11-08 (Claude), TRIAGE RE-RUN (tie-break fixed) AND THE 100-TURN CAP. REVIEW PENDING (higher-level model).**
@@ -1304,8 +1304,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Both halves together make the closest fight (left 2.45 v 2.65, damage 1414 v 1525, a third of the battles drawn at the cap) but win fewer battles than the baseline; either half alone is worse. Default stays off.
   Open: the fraction (25%), the weights, peak v mean in the ratio, and 40 battles of the both-halves arm to see if the draw pile is a real shift.
 
-- **2026-11-07 (Claude), STACKED COVERAGE (Daniel's "stack the damage maps on a target's movement profile up to what kills it"; `config.STACK`, `STACK_WEIGHT`, `STACK_QUANTILE`; `INTEGRATION__stack`; default off) AND ITS FIRST A/B. REVIEW PENDING (higher-level model).**
-  Built: per enemy, the teammates' peak damage fields summed over the enemy's footprint, capped at its effective HP ("full kill", Daniel), read as the mean (or a quantile) over the footprint;
+- **2026-11-07 (Claude), STACKED COVERAGE (the owner's "stack the damage maps on a target's movement profile up to what kills it"; `config.STACK`, `STACK_WEIGHT`, `STACK_QUANTILE`; `INTEGRATION__stack`; default off) AND ITS FIRST A/B. REVIEW PENDING (higher-level model).**
+  Built: per enemy, the teammates' peak damage fields summed over the enemy's footprint, capped at its effective HP ("full kill", the owner), read as the mean (or a quantile) over the footprint;
   a candidate spot earns STACK_WEIGHT x the coverage it adds, joined to its damage dealt. `tests/test_stack.py` (3 checks); 54 / 54 pass, reference logs unchanged (default off).
   First A/B, same 20 battles (Blue = Gladiator + Legate wins / Red / draws, 'Mechs left Blue / Red, turns): baseline 8 / 11 / 1, 1.95 / 2.55, 36.5; stack 1.0 mean 6 / 13 / 1, 0.95 / 3.55, 27.6;
   stack 1.0 at the 25th percentile 8 / 12 / 0, 2.00 / 3.10, 25.6; stack 3.0 mean 8 / 12 / 0, 1.50 / 3.55, 23.1. No gain in wins, Red keeps more 'Mechs, but battles end 10+ turns sooner (draws gone):
@@ -1326,13 +1326,13 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   reference logs unchanged: nothing in the battle uses it yet) and `tests/peril_picture.py` (the heat map of a saved battle turn as a page, pick the target
   and the attacker). Nothing is wired into Legate yet (stage 6).
 
-- **2026-11-07 (Claude), PERIL HEAT MAP: DESIGN AND FIRST STEP (Pick up here 000000). REVIEW PENDING (higher-level model).** Daniel let
+- **2026-11-07 (Claude), PERIL HEAT MAP: DESIGN AND FIRST STEP (Pick up here 000000). REVIEW PENDING (higher-level model).** The owner let
   the tiered order rest and chose the top-down peril heat map. First step done: `INTEGRATION__future_damage._ranged_for` and
   `range_profile(attacker, target, extra_tn)` (the damage at every distance, with a to-hit modifier option) split out of
   `future_damage` with no change in results (52 / 52 checks, reference logs identical). The rest of the plan, the reasoning on
-  Daniel's two refinements, and the cost figures are in Pick up here 000000.
+  the owner's two refinements, and the cost figures are in Pick up here 000000.
 
-- **2026-11-07 (Claude), TIERED MOVEMENT ORDER. REVIEW PENDING (higher-level model).** Daniel's design (Ideas phase, same day):
+- **2026-11-07 (Claude), TIERED MOVEMENT ORDER. REVIEW PENDING (higher-level model).** The owner's design (Ideas phase, same day):
   "units whose movement footprint is completely outside the enemies' ... move first; may intersect ... second; can not
   escape ... last"; slower first; units that will stand still first, farthest first; the tiers also on entering the
   battlefield; tiers 2 and 3 plan their two-ply against the highest-threat unit that could flank them; "not gaming
@@ -1348,12 +1348,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   flanked; turns 2-10 about 35% stand still, 50-56% may be flanked, 0-4% safe, 9-12% trapped - the union of twelve enemy
   footprints covers nearly the whole field, so the tiers barely separate units and the order falls back to slowest first.
   The two parts (order, flanker foe) were not tested apart. Next: refine the footprint rule (per enemy, or by how many
-  enemies reach), then test order-only and foe-only. Future (Daniel): teach Legate to read the battlefield for good terrain; hold back until most of the
+  enemies reach), then test order-only and foe-only. Future (the owner): teach Legate to read the battlefield for good terrain; hold back until most of the
   combat power can engage at once.
 
 - **2026-11-07 (Claude), TURN INSPECTOR; THE "25% HIGH" DAMAGE ESTIMATE SETTLED; MOVE ORDER AND TEAM VALUE RESULTS. REVIEW PENDING
   (higher-level model).** (1) `tests/turn_inspector.py <pp|pg|gg> <battle> <turn> [--unit NAME] [--set NAME=VALUE]
-  [--json FILE]` (Daniel: "select a turn in a match, and get a read back of all the math ... a feature and for trouble
+  [--json FILE]` (the owner: "select a turn in a match, and get a read back of all the math ... a feature and for trouble
   shooting"): plays battle N of the baseline battery to the end of turn T-1 once and keeps the saved state
   (`run_stats/inspector/`), then loads it and plays only turn T with the recorders on - same dice, so the turn is exact
   (checked: battle 1 turn 12, all 24 units' HP and hexes and all 29 shots identical to the batch) and repeatable in
@@ -1367,11 +1367,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   2x the real 3 points, and pushes valued at the target's whole HP). Also found: the battle log's damage counters read
   0 for a push that removes the target off the board, and `damage_dealt` counts ranged fire only. (3) Movement order
   (20 battles, Princess v Gladiator): index 11 / 1 / 8, random 10 / 2 / 8, reverse 9 / 6 / 5 - order alone barely
-  matters; Daniel wants the tiered order (stand-still first, then out-of-footprint, may-intersect, cannot-escape) built as
+  matters; the owner wants the tiered order (stand-still first, then out-of-footprint, may-intersect, cannot-escape) built as
   a switch to guard against a strong opponent. (4) Team value re-test: none beats the baseline (BOTS.md). Also
   `baseline_battery.py --exchange / --stats`, `tests/battery_stats.py`.
 
-- **2026-11-07 (Claude), RESUMABLE BATTERIES + MOVEMENT-ORDER SWITCH. REVIEW PENDING (higher-level model).** Daniel: "write the
+- **2026-11-07 (Claude), RESUMABLE BATTERIES + MOVEMENT-ORDER SWITCH. REVIEW PENDING (higher-level model).** The owner: "write the
   driver and make it standard equipment". The sandbox restarted twice during the first movement-order batteries and killed
   them mid-run. `tests/baseline_battery.py` now saves every finished battle at once (whole file, then rename, so never a
   half file) under `run_stats/baseline/saved/<setup, Legate, target, settings, seed, turn cap>/battle_NNN.json` and skips
@@ -1380,9 +1380,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   damage dealt, turns) and can read old console logs (`--log`). Also `config.MOVE_ORDER` ("index" default = Princess's
   move index; "random" = a deterministic shuffle seeded from the units' names and hexes, never the battle dice;
   "reverse" = lowest index first) and `baseline_battery.py --move-order`, to measure how much the order within a side
-  matters (Daniel's tiered-order ideas, 2026-11-07, are Ideas phase). Default behaviour unchanged: all 51 checks pass. `--stats` (same day, Daniel: "record everything and generate end of game stats for every unit") saves each battle's INTEGRATION__stats event log in its saved file; `tests/battery_stats.py <name>` builds the per-unit statistics page from them (no measurable time cost: 4.85 v 4.88 s a turn on a 3-turn Gladiator v Gladiator test).
+  matters (the owner's tiered-order ideas, 2026-11-07, are Ideas phase). Default behaviour unchanged: all 51 checks pass. `--stats` (same day, the owner: "record everything and generate end of game stats for every unit") saves each battle's INTEGRATION__stats event log in its saved file; `tests/battery_stats.py <name>` builds the per-unit statistics page from them (no measurable time cost: 4.85 v 4.88 s a turn on a 3-turn Gladiator v Gladiator test).
 
-- **2026-11-06 (Claude, session 20), DECISION (Daniel): speed work stops here; "maybe go for the full rebuild next week".**
+- **2026-11-06 (Claude, session 20), DECISION (the owner): speed work stops here; "maybe go for the full rebuild next week".**
   His reading: the time now lost is translating between the two codes - which the measurements back (the Python /
   Rust boundary, MovementCandidate objects, per-option passes: see the entry below). If the full Rust rebuild is
   taken up, design it so that nothing crosses per option: units, options, hex rows, arc classes and the fire tables all
@@ -1391,7 +1391,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   sight and hex distance, all with the Python as fallback and specification; 12 v 12, 5 turns: 59 s -> 19 s, same battle.
 
 - **2026-11-06 (Claude, session 20), RUST EVALUATE LOOP: TRIED, MEASURED, NOT KEPT. REVIEW PENDING (higher-level model).**
-  Daniel: "Go for it" (the `evaluate` rewrite). Built `fastcore.EvalCore`: the per-option arithmetic of
+  The owner: "Go for it" (the `evaluate` rewrite). Built `fastcore.EvalCore`: the per-option arithmetic of
   `MoveEvaluator.evaluate` (to-hit numbers, the best-twist memo, the max over an arc class's FastTables) in Rust on a
   dry board with no AMS, Python keeping the hex rows, arc classes and results (two passes over the options). It gave the
   same battle (reference logs identical, 51 of 51) and NO speedup: 12 v 12, 5 turns, 19.2 s before and 20.0 s with it.
@@ -1407,7 +1407,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   at <= 1.3x for several million tokens. Running more battles at once (cores / sessions) scales better.
 
 - **2026-11-06 (Claude, session 20), RUST PORT STEP 6: SCORER CONTEXT, AND A CORRECTED CEILING. REVIEW PENDING (higher-level
-  model).** Daniel: "Go for it" (the `evaluate` / Legate `combine` rewrite). Speed only: 51 of 51 checks, reference logs
+  model).** The owner: "Go for it" (the `evaluate` / Legate `combine` rewrite). Speed only: 51 of 51 checks, reference logs
   identical. `ranged_combat._ScorerContext`: the firer's dissipation, weapons, damage table, other heat and the two
   units' `fire_state`s are read once per (firer, target) pair instead of once per scorer (~20,000 scorers in a 4-turn
   12 v 12); `weapon_selection.shared_fire_table` takes the states. 12 v 12, 5 turns: 20.1 -> 19.2 s.
@@ -1415,7 +1415,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`evaluate`, the scorer memo calls, `_hex_row`, Legate `rows` / `combine`) is ~44% of the profiled time (24 of 55 s);
   even a 10x faster Rust version of all of it leaves 33 s of 55: at most ~1.7x more, and only after moving the
   results (MovementCandidate objects, Legate's rows) into flat arrays too. What remains outside it is spread over
-  ~40 functions of 1-4% each. So the rewrite is a large, risky change for <= 1.7x; not started - Daniel's call.
+  ~40 functions of 1-4% each. So the rewrite is a large, risky change for <= 1.7x; not started - the owner's call.
 
 - **2026-11-06 (Claude, session 20), RUST PORT STEP 5: MORE CACHES, AND WHERE THE TIME IS NOW. REVIEW PENDING (higher-level
   model).** Speed only: 51 of 51 checks with and without the Rust built, every reference log identical, benchmark
@@ -1426,7 +1426,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     the damage signature (`_damage_state`; `kill_curve._signature` itself is untouched - its text seeds the kill
     curve's dice).
   - Honest total, 12 v 12 Gladiator v Gladiator (Legate on), same battle (HP identical), 5 turns, one core:
-    59 s before this session's Rust work (main at the statistics PR) -> 20 s now = 2.9x. (Daniel's hope was ~30x: a
+    59 s before this session's Rust work (main at the statistics PR) -> 20 s now = 2.9x. (The owner's hope was ~30x: a
     full port; a handful of sections gives ~3x because the time is spread thin.)
   - Where the time is now (4-turn cProfile, 59 s profiled): `evaluate` + Legate `combine` ~49% (its own loop 5%, the
     scorer memo calls ~18%, `_with_physical` 6%, `_hex_row` 5%, the Rust fire table itself ~5%), `fire_state` keys ~5%,
@@ -1456,7 +1456,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     around the scorers, ~40%), `future_damage` (~9%), `arcs` (~4%).
 
 - **2026-11-06 (Claude, session 20), RUST PORT STEP 3: THE REACHABLE-SPOT SEARCH (`fastcore.PathBoard`). REVIEW PENDING
-  (higher-level model).** Daniel: "Go ahead and do all three" (evaluate loop, reachable spots / movement table, Legate
+  (higher-level model).** The owner: "Go ahead and do all three" (evaluate loop, reachable spots / movement table, Legate
   future damage). This is the second. Speed only: 51 of 51 checks with and without the Rust built, every reference log
   identical, benchmark 501 / 495.
   - `fastcore.PathBoard` (Rust): a copy of `pathfinder._build_terrain_psr` (the Dial's-algorithm sweep: same buckets
@@ -1494,7 +1494,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `reduced_options` and the movement table (~25%), Legate future damage (~9%).
 
 - **2026-11-06 (Claude, session 20), RUST PORT STEP 1: THE WEAPON CHOICE TABLE (`fastcore.FastTable`). REVIEW PENDING
-  (higher-level model).** Daniel: "Lets start with weapon pricing. See how much of an improvement we can get."
+  (higher-level model).** The owner: "Lets start with weapon pricing. See how much of an improvement we can get."
   Speed only: 51 of 51 checks with and without the Rust built, every reference log identical, benchmark 501 / 495.
   - `fastcore/src/lib.rs`: `FastTable`, a copy of `weapon_selection.FireTable.choose` - candidates in weapon order,
     value = table value x the side's structure-weight scale, the row cache, the knapsack levels solved again only at
@@ -1518,7 +1518,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Build: `cd fastcore && maturin build --release && pip install --force-reinstall target/wheels/*.whl`
     (needs `pip install maturin`; `tests/test_fastcore.py` skips when not built).
 
-- **2026-11-06 (Claude, session 20), RUST PORT - PROFILE AND PLAN. REVIEW PENDING (higher-level model).** Daniel:
+- **2026-11-06 (Claude, session 20), RUST PORT - PROFILE AND PLAN. REVIEW PENDING (higher-level model).** The owner:
   20 battles an hour (the 12 v 12 baseline battery, ~3 min a battle on one core) is too slow to iterate on bot
   logic; "Go for stage 2 [the compiled scoring]. If nothing else, slowly port over to rust one section at a time."
   No code changed yet. Profile (cProfile, 12 v 12 Gladiator, Legate on, 3 turns, 176 s; real time is ~half):
@@ -1526,7 +1526,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   fire_modes planner 25 s, knapsack 6 s) is most; `reduced_options` / `_movement_options` 15% (27 s);
   `build_movement_table` + `_build_terrain_psr` 11% (19 s); LOS (`los.walk`, `hex_distance`) ~5%; Legate
   `future_damage` ~9%. The spread is FLAT: no section is over ~26%, so one section alone gains 1.1-1.4x (Amdahl);
-  the 30x Daniel hopes for needs most of the engine in Rust. CORRECTION to the 2026-11-06 estimate "20 battles in
+  the 30x the owner hopes for needs most of the engine in Rust. CORRECTION to the 2026-11-06 estimate "20 battles in
   well under 10 minutes from stage 2 alone": that held for the exhaustive search, not the grid default.
   Section order, easiest boundary first (each one keeps the reference logs byte-identical, Python stays the
   fallback and the spec, as `fastcore/` does): (1) pathfinder movement table (flat data: step costs per hex /
@@ -1534,7 +1534,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   knapsack (~26%; the fire_modes planner for missiles is the hard part); (4) reduced_options / spot hazards;
   (5) Legate future damage; then the movement score itself. Estimate: ~6-10M tokens for all of it.
 
-- **2026-11-06 (Claude, session 20), BATTLE STATISTICS - REVIEW PENDING (higher-level model).** Daniel asked what
+- **2026-11-06 (Claude, session 20), BATTLE STATISTICS - REVIEW PENDING (higher-level model).** The owner asked what
   the Monte Carlo should output; he and Claude sorted three AIs' lists (his answers: Section 5 "Battle statistics").
   Built (stages 1-3 of 5):
   - `INTEGRATION__stats.py`, the COLLECTOR: a per-battle event log (one row per ranged shot with range, TN, roll,
@@ -1565,7 +1565,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     damage row.
 
 - **2026-11-06 (Claude), REVIEW QUEUE CLEARED: LEGATE, SAVED STATES, COMBAT LAB ART.** Review of queue items
-  (d), (e), (f), (h), (g), (k), (l) by the higher-level model (Daniel: "clear the rest of the review board").
+  (d), (e), (f), (h), (g), (k), (l) by the higher-level model (the owner: "clear the rest of the review board").
   - (d) / (f) Legate team options: `fire_share` / `now_share`, `MultiLifetime`, `_Herd`, `_Cohesion`,
     `brackets`, `_TeamFire` read through; the team-value arithmetic checked (the score comes out as dealt +
     the team's future damage, as documented; with the exchange, as documented). Two fixes:
@@ -1597,9 +1597,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Checks: 50 of 50, reference logs identical, the round trip identical.
 
 - **2026-11-06 (Claude), REVIEW: KILL CURVE, RUST, FIRE TABLES; MEGAMEK MAP SEAMS.** Review of queue items
-  (c), (i), (j) by the higher-level model, and Daniel's map-seam call. 50 of 50 checks, every reference log
+  (c), (i), (j) by the higher-level model, and the owner's map-seam call. 50 of 50 checks, every reference log
   identical, benchmark 501 / 495 - with the Rust built and without.
-  - MAP SEAMS (Daniel: "It should follow Megamek's conventions"; MegaMek BoardUtilities.combine, master):
+  - MAP SEAMS (the owner: "It should follow Megamek's conventions"; MegaMek BoardUtilities.combine, master):
     stitched boards now ABUT - no gap between rows, none after an even-width board (16-wide sheets keep
     their column parity and join up as drawn). Only after an odd-width board (the pack has 15- and 45-wide
     maps) one blank column, MegaMek's default padding, restores the parity. MegaMek fills that column with
@@ -1636,9 +1636,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     (ammo, jams, arcs, held limbs), the weighting switch, and the role; cleared every turn and on a load.
     Nothing missing found.
 
-- **2026-11-06 (Claude), BV REVIEW ITEM (b) CLOSED** (Daniel: "the BV difference was a non issue. Calculated value matches Mordel"). Crusader CRD-3R stays at 1317; review item (b) removed from the queue. Docs only.
+- **2026-11-06 (Claude), BV REVIEW ITEM (b) CLOSED** (the owner: "the BV difference was a non issue. Calculated value matches Mordel"). Crusader CRD-3R stays at 1317; review item (b) removed from the queue. Docs only.
 
-- **2026-11-05 (Claude), session 18 - WORKBENCH: SHAREABLE CODES; A CRASH GUARD** (Daniel: "error: attempt to get argmin of an
+- **2026-11-05 (Claude), session 18 - WORKBENCH: SHAREABLE CODES; A CRASH GUARD** (the owner: "error: attempt to get argmin of an
   empty sequence" - a Clan LB 20-X on an arm with no lower arm or hand actuator; "as a feature, a copyable code that I can paste so
   you can plug it back in and see what I'm doing"). REVIEW PENDING (higher-level model). Art only; the art checks pass.
   - Not reproduced here (360 combinations of tonnage, body, arm block, side and rail on that gun all built), so the cause is
@@ -1648,7 +1648,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     has "Copy code" and "Load pasted code"; a failed build puts its code in the box. `python -I tools/token_workbench.py --code
     <code>` rebuilds a pasted code here with the checks. The server prints the full error of a failed build.
 
-- **2026-11-05 (Claude), session 18 - THE ARM HARDPOINT GRID; WEAPONS BLOCK WEAPONS** (Daniel, from a workbench test: an Atlas
+- **2026-11-05 (Claude), session 18 - THE ARM HARDPOINT GRID; WEAPONS BLOCK WEAPONS** (the owner, from a workbench test: an Atlas
   with 8 medium lasers pinned to one rail of its right arm showed "6 in line with each other, most of which shots would be blocked
   by the one in front of it and a 7th off on its own. No idea where laser 8 is." His fix: "a 6x6 grid laid over the end of the
   arm. The inner 4 squares tend to be reserved for the hand, the middle ring of 12 are the normal weapon slots and the outer ring
@@ -1668,10 +1668,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Weapons count as obstacles in the clear-muzzle check (`Sink.items`); line rails place their items SIDE BY SIDE.
   - New missile mount "post" for the humanoid (launcher pods on top of the side torsos: the Catapult). Shields and electronics
     facing other directions are not built yet.
-  - Daniel's test now: 8 medium lasers with a hand ring the wrist; without a hand they make a grid of ports over the arm's end;
+  - The owner's test now: 8 medium lasers with a hand ring the wrist; without a hand they make a grid of ports over the arm's end;
     0 floating, 0 clipping, 0 blocked muzzles (also 3 large lasers, 2 PPCs, an AC/20).
 
-- **2026-11-05 (Claude), session 18 - WORKBENCH BUNDLE FOR A WINDOWS DESKTOP** (Daniel: "So? no link to it?" - the cloud
+- **2026-11-05 (Claude), session 18 - WORKBENCH BUNDLE FOR A WINDOWS DESKTOP** (the owner: "So? no link to it?" - the cloud
   preview never reached him; "D:\Claude\Model viewer. You have permission to push the required files into that folder"). This
   cloud session cannot reach his computer (no folder shared), so the workbench ships as a zip he unzips there.
   REVIEW PENDING (higher-level model). Art only.
@@ -1680,7 +1680,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     starts the server on 127.0.0.1:8765, opens the browser; README.txt). Tested unzipped on Linux; the .bat is untested.
   - `token_workbench.py --host` (127.0.0.1 on a desktop; 0.0.0.0 stays the default for the cloud preview).
 
-- **2026-11-04 (Claude), session 18 - COMBAT LAB WORKBENCH** (Daniel: "a viewer that lets me manually set what blocks are being
+- **2026-11-04 (Claude), session 18 - COMBAT LAB WORKBENCH** (the owner: "a viewer that lets me manually set what blocks are being
   used. Sliders for tonnage and mobility, and drop down menus for weapon loadouts with the ability to control which mounts they
   use. Basically full control over any combination. Which will let me systematically do testing."). REVIEW PENDING
   (higher-level model). Art only; the shell test passes.
@@ -1695,7 +1695,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - `INTEGRATION__shell_items.place_items` honours `unit["force_rails"]` ({zone: {item index: rail}}) for the workbench's rail
     pins; the shuffle is unchanged otherwise.
 
-- **2026-11-04 (Claude), session 18 - TEST RANGE FACETED FROM THE NAME HASH; PER-SLOT HASH FIX** (Daniel: "go ahead and generate
+- **2026-11-04 (Claude), session 18 - TEST RANGE FACETED FROM THE NAME HASH; PER-SLOT HASH FIX** (the owner: "go ahead and generate
   our smaller test batch's hash values as faceted"). REVIEW PENDING (higher-level model). Art only; the three art checks pass.
   - The viewer gets a fifth variant, "Faceted, name hash" (`tools/token_3d.py --range`, `facet_hash`): each range chassis built
     with no reference tags, as an untagged unit would be.
@@ -1705,10 +1705,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     units change look too.
   - Heads are fitted to the Head budget as a whole (glass, canopy and ears included: the bubble head was 1.7x over); the bird
     body's nose cockpit may scale 0.6-1.6 (the Locust's was capped short).
-  - Seen, not changed (for Daniel): the name-hash Archer has a missile rack standing at an odd angle off its round torso's top
+  - Seen, not changed (for the owner): the name-hash Archer has a missile rack standing at an odd angle off its round torso's top
     edge; the name-hash JagerMech (a bird body) shows an amber plate on its canopy.
 
-- **2026-11-04 (Claude), session 18 - BLOCK VARIANTS FOR EVERY BODY PART** (Daniel: "systematically add variant blocks for each
+- **2026-11-04 (Claude), session 18 - BLOCK VARIANTS FOR EVERY BODY PART** (the owner: "systematically add variant blocks for each
   body part. Lets try to build up the dictionary before regenerating the full list of mechs. I will want to look at each set of
   parts as seperate pieces."). REVIEW PENDING (higher-level model). Art only; the three art checks pass.
   - New blocks: legs box / tapered; knees spike / twin; feet claw / pad; pauldrons fin / shell; forearms hex / tapered. New slots:
@@ -1716,9 +1716,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     `data/token_dictionary.json` `shell_mapping.facet_blocks` lists every block and the tag that forces it.
   - Lineups of all 13 slots (tools/token_lineup.py): every block passes joined / ground / clip / clear-muzzle. Fixed on the way:
     the claw foot's hub sat below the ground; a ball or block hand blocked guns lying along the forearm.
-  - The 47 chart chassis are NOT regenerated yet (Daniel: build the dictionary first).
+  - The 47 chart chassis are NOT regenerated yet (the owner: build the dictionary first).
 
-- **2026-11-04 (Claude), session 18 - BAY HOUSINGS, ATTACHED SHOULDERS, PART LINEUP TOOL** (Daniel: "Doors on the atlas are
+- **2026-11-04 (Claude), session 18 - BAY HOUSINGS, ATTACHED SHOULDERS, PART LINEUP TOOL** (the owner: "Doors on the atlas are
   overshadowed by the missile launchers clipping. Archers arms are also not attatched and the missiles are still clipping";
   "I will want to look at each set of parts as seperate pieces. Parts that have mounting brackets should indicate where those
   are."). REVIEW PENDING (higher-level model). Art only; the three art checks pass.
@@ -1731,7 +1731,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     with the MOUNTING BRACKETS marked (green: joint sockets; orange: hardpoint rails, numbered) and the checks per block.
     The brackets come from `_record_brackets` (model["_brackets"]).
 
-- **2026-11-04 (Claude), session 18 - HEAD BLOCK LIBRARY** (Daniel: "Start a pass of designing a group of heads blocks. Think we'll
+- **2026-11-04 (Claude), session 18 - HEAD BLOCK LIBRARY** (the owner: "Start a pass of designing a group of heads blocks. Think we'll
   tackle one location at a time and build a library of interchangeable blocks."). REVIEW PENDING (higher-level model). Art only;
   the three art checks pass.
   - `INTEGRATION__shell_facet.head_block`: box, skull, dome, wedge, bubble, visor, turret, hood (`BLOCKS["head"]`, sizes
@@ -1742,7 +1742,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     plates vanished under the head otherwise).
   - Seen on the way, not changed: the Atlas's left side torso missile-bay door stands up in front of its head.
 
-- **2026-11-04 (Claude), session 18 - CT DEPTH RATIO, ROUND TORSO, CLEAR MUZZLES** (Daniel: keep the centre torso within a ratio
+- **2026-11-04 (Claude), session 18 - CT DEPTH RATIO, ROUND TORSO, CLEAR MUZZLES** (the owner: keep the centre torso within a ratio
   of the side torsos' depth "otherwise we could see a distinct cross shape from overhead"; "Archer needs a geometry pass. Could put
   negative space in front of weapons to prevent them from being blocked by clipping ... Solution might be the Round blocks used on
   the 'Old blocks' variant of the urbanmech"). REVIEW PENDING (higher-level model). Art only; the three art checks pass.
@@ -1755,7 +1755,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     blocked is drawn and counted (`model["blocked_muzzles"]`, which tests/test_token_shell.py requires to be 0). All eight range
     chassis: 0.
 
-- **2026-11-04 (Claude), session 18 - SHOULDERS OUT, WAIST AND PELVIS, FORWARD MISSILE BAYS** (Daniel: "shoulder joints should
+- **2026-11-04 (Claude), session 18 - SHOULDERS OUT, WAIST AND PELVIS, FORWARD MISSILE BAYS** (the owner: "shoulder joints should
   generally be farther out then the hip joints ... inflating the torso to push the arms back out will have the added benefit of
   reducing the 'Sandwich mounted sideways on legs' look"; "missiles tend to point towards enemy in battletech. Sometimes they're
   angled upwards"; "the ability to torso twist has been visually lost. we're using twin hip blocks, and are missing the Hips to
@@ -1770,7 +1770,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - `_bay`: racks in the side torso's upper front, aimed forward and about 20 degrees up, each under a door hinged at the top of
     its opening and swung up.
 
-- **2026-11-04 (Claude), session 18 - LEG MYOMER FACTOR** (Daniel: "Give them a factor. This is where paying attention to the
+- **2026-11-04 (Claude), session 18 - LEG MYOMER FACTOR** (the owner: "Give them a factor. This is where paying attention to the
   myomers would matter. Legs would tend to have more of them to support the entire mass of the mech."). REVIEW PENDING
   (higher-level model). Art only, 50 of 50 checks, reference logs identical.
   - `bulk_rule.leg_factor` 1.6 (data/token_densities.json): each leg's structure points count 1.6 times in the bulk share, as the
@@ -1781,7 +1781,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Fixes the factor exposed: racks in a missile bay sit inside the side torso, so their volume goes back to the torso block
     (it was taken out twice); the gun housing never takes more than 45 percent of its side torso.
 
-- **2026-11-04 (Claude), session 18 - BULK BY STRUCTURE POINTS, THREE-PART TORSO** (Daniel: "sometimes the torso feels like its
+- **2026-11-04 (Claude), session 18 - BULK BY STRUCTURE POINTS, THREE-PART TORSO** (the owner: "sometimes the torso feels like its
   just the center torso. The torso of any mech should have 3 parts that fit together. The relative bulk, before considering
   weapons and equipment also in that location should be based on the number of structural points in that location (Head counts
   at 1.5 its structure). This will probably require more depth"; test candidates JagerMech, Atlas, Hunchback). REVIEW PENDING
@@ -1796,7 +1796,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     width 0.50 (0.85). Legs now hold less of the volume than the kits' (JagerMech 30 percent below half height v the kit's 45):
     the structure-point rule gives the legs a smaller share than the actuator calibration did.
 
-- **2026-11-04 (Claude), session 18 - FACETED BLOCKS: POSE, TORSO, HOUSING, MISSILE BAY, STRAIGHT GUN ARM** (Daniel, after the
+- **2026-11-04 (Claude), session 18 - FACETED BLOCKS: POSE, TORSO, HOUSING, MISSILE BAY, STRAIGHT GUN ARM** (the owner, after the
   Syllogy kit comparison - Syllogy's models are MWO's: "Archer does not have launchers above the head. Those are the protective
   doors for the launchers in the torso in a raised position"; "Jagermech: the guns simply line up with the upper arm coming
   straight from the shoulder"; yes to pose, deeper torsos, a torso slot; "Hunchback only gets a bigger hump if it becomes a
@@ -1810,9 +1810,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     depth up (JagerMech 0.69 v the kit's 0.73, Hunchback 0.37 v 0.54), poses now bent and leaning. Still narrower and less bulky
     than the medium / heavy kits (Hunchback width 0.52 v 0.85, bulk 0.067 v 0.107); since the kits are MWO's and the MWO Atlas /
     Timber Wolf matched our budgets, the remaining gap is either our volume budgets or our height curve against MWO's heights:
-    Daniel's call.
+    the owner's call.
 
-- **2026-11-04 (Claude), session 18 - FACETED BLOCK LIBRARY** (Daniel: "Go ahead" on giving the humanoids their own identities).
+- **2026-11-04 (Claude), session 18 - FACETED BLOCK LIBRARY** (the owner: "Go ahead" on giving the humanoids their own identities).
   REVIEW PENDING (higher-level model). Art only, 50 of 50 checks.
   - `INTEGRATION__shell_facet.py`: `BLOCKS` per slot (leg prism / slab / pillar / greave; knee drum / cap / guard; foot heel_toe /
     wedge / three_toe; pauldron box / slant / drum / collar; forearm octagon / square / round), `TAG_PICKS` (tags that force a
@@ -1822,7 +1822,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Next: blocks for the torso (the UrbanMech's dome reads as a box from the front), heads and the bird body; then the 47 chart
     chassis (phase 2).
 
-- **2026-11-04 (Claude), session 18 - FACETED LOOK ON THE WHOLE TEST RANGE** (Daniel: "what about extending this style to the
+- **2026-11-04 (Claude), session 18 - FACETED LOOK ON THE WHOLE TEST RANGE** (the owner: "what about extending this style to the
   other models?"; on the Atlas chest width: "similar, not perfect"). REVIEW PENDING (higher-level model). Art only, 50 of 50 checks.
   - `INTEGRATION__shell_facet.py` now builds all eight range chassis (`FACET_RANGE` = `SHELL_RANGE`). New tag-driven blocks in
     the humanoid body: chest profile from `profile` (dome, bell, prow, ... else the V-chest), `tall_slab` / slab torsos taller,
@@ -1835,7 +1835,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     ground / clip audit for the faceted ones). The viewer has a "Faceted (experiment)" variant on every range chassis.
   - Known: the humanoids still share one leg, foot and pauldron set (the block library would give them choices).
 
-- **2026-11-04 (Claude), session 18 - FACETED LOOK: ATLAS, HARDPOINT RAILS** (Daniel: "Core shape is good, the length of those
+- **2026-11-04 (Claude), session 18 - FACETED LOOK: ATLAS, HARDPOINT RAILS** (the owner: "Core shape is good, the length of those
   arms could easily be made a variable based on how much stuff is in them ... where all the hard point spots on that model would
   be located to deal with other configurations. And certainly go ahead with the Atlas."). REVIEW PENDING (higher-level model).
   Art only, 50 of 50 checks.
@@ -1851,7 +1851,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     ground, clip 0. Still narrower in the chest than the kit (convex sections at the budget's volume).
   - `build_layers`: torso myomer sized from each section's own box (it floated out of the Mad Cat's small side blocks).
 
-- **2026-11-04 (Claude), session 18 - FACETED-LOOK EXPERIMENT, MAD CAT** (Daniel: "Lets experiment with the madcat. See if its
+- **2026-11-04 (Claude), session 18 - FACETED-LOOK EXPERIMENT, MAD CAT** (the owner: "Lets experiment with the madcat. See if its
   worth pursuing", after a low-poly Mad Cat print). REVIEW PENDING (higher-level model). Art only, 50 of 50 checks.
   - New `INTEGRATION__shell_facet.py`, used only for the Mad Cat / Timber Wolf and only when `build_model(..., style="facet")`:
     one faceted solid per part (octagonal prisms with chamfered ends, drums across the knee, hock, hip, shoulder and elbow, a
@@ -1862,9 +1862,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     Timber Wolf, edges drawn by default.
   - Fix found on the way: Clan weapons whose canonical name keeps the tech prefix (`CLMG`) were classed "misc", not weapons
     (`shell_items._classify` now reads the family from the cleaned name).
-  - Not covered by tests yet (the experiment is not in `tests/test_token_shell.py`); Daniel decides whether it replaces the plated look.
+  - Not covered by tests yet (the experiment is not in `tests/test_token_shell.py`); the owner decides whether it replaces the plated look.
 
-- **2026-11-04 (Claude), session 18 - SHELL BUILDER: KIT CALIBRATION, NO STEPPED PLATES** (Daniel sent the MWO Atlas and
+- **2026-11-04 (Claude), session 18 - SHELL BUILDER: KIT CALIBRATION, NO STEPPED PLATES** (the owner sent the MWO Atlas and
   Timber Wolf kit models: "skinny legs that are almost all bone, with mini ziggurats built up on their faces ... looks like it was
   built in minecraft"). REVIEW PENDING (higher-level model). Art only, 50 of 50 checks, reference logs identical.
   - Measured both kits at scale (STL volumes): our torsos and arms matched, legs were half the kits', the pelvis a fifth. Cause:
@@ -1873,11 +1873,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - One plate per face (`n_layers` = 1); thick armor shows as a thicker plate. Legs deeper than wide (both kits), lower legs nearly
     as big as thighs, legs 0.52 / 0.53 of the height, feet a heel block with two toes, a pelvis block per hip, faceted box
     pauldrons in place of the domes, torso section widths balanced against their own budgets.
-  - Daniel then sent a low-poly Mad Cat print that reads better than this: the next step is his call (see the reply that day).
+  - The owner then sent a low-poly Mad Cat print that reads better than this: the next step is his call (see the reply that day).
 
 - **2026-11-04 (Claude), session 18 - SKELETON-AND-SHELL BUILDER, PHASE 1 (TEST RANGE)** (spec:
   `INTEGRATION__COMBAT_LAB_SKELETON.md`). REVIEW PENDING (higher-level model). Art only: no engine code, every reference
-  log identical, 50 of 50 checks. STOPPED for Daniel's verdict on the look before phase 2.
+  log identical, 50 of 50 checks. STOPPED for the owner's verdict on the look before phase 2.
   - **Built:** `INTEGRATION__shell_items.py` (the data half: every crit line becomes an item with kind, slots, tons from
     `mechsim/equipment.json` with a flagged fallback, volume = tons / density; hardpoint capacity read from `unit["slots"]`;
     the name-hash shuffle onto rails; location volume budgets from items, structure, armor, engine, gyro, cockpit),
@@ -1888,7 +1888,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     `tests/test_token_shell.py`, a clip measure in `tools/token_audit.py`, the dictionary mapping
     (`data/token_dictionary.json` `shell_mapping`: every tag term expressed, approximated or FLAGGED), a third "Old blocks"
     variant in the viewer.
-  - **Layers (Daniel's follow-up, same day):** every part carries a layer (`shell.LAYER_OF`): armor (core, plates, covers),
+  - **Layers (the owner's follow-up, same day):** every part carries a layer (`shell.LAYER_OF`): armor (core, plates, covers),
     equipment (visible mounts plus the unseen engine, gyro, cockpit, ammo and other items drawn INSIDE the shell), myomer
     (spindle bundles round each bone and the torso) and skeleton (bones and ball joints). The viewer has a switch per layer,
     presets (all / armor / equipment / myomer / skeleton only) and an X-ray armor option; the default view (armor + equipment)
@@ -1904,12 +1904,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     the ground, arm / torso and leg / leg clip 0 on 16 models. `test_token_volume.py` skips the old density law for shell models.
   - **2D from 3D:** for shell models the 2D tokens already project the very convex solids the mesh hulls, so they cannot
     disagree; the old 2D path stays for old-builder units until phase 2.
-  - **Not done / for Daniel's eye:** the look. Known weak points (FLAGGED in the dictionary mapping): no Hunchback hump, no
+  - **Not done / for the owner's eye:** the look. Known weak points (FLAGGED in the dictionary mapping): no Hunchback hump, no
     Archer tall launcher boxes, no Atlas notch, no Mad Cat wing bays, plates read stepped on steep limbs, physical weapons,
     martian / quad / tripod skeletons (phase 3). Weapon masses with no table value use the fallback list
     (`INTEGRATION__shell_items.FALLBACKS`: mostly ammo and heat sinks).
 
-- **2026-11-04 (Claude), session 18 - COMBAT LAB 3D - REVIEW PASS (Daniel: "a higher tier pass at the combat lab 3d
+- **2026-11-04 (Claude), session 18 - COMBAT LAB 3D - REVIEW PASS (the owner: "a higher tier pass at the combat lab 3d
   assets; see what problems you can find and fix").** REVIEW PENDING (higher-level model). Art only: no engine code, every
   reference log identical, 49 of 49 checks.
   - **Measured, not eyeballed:** new `tools/token_audit.py` builds every chart unit and measures the meshes the viewer
@@ -1947,8 +1947,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     step toward "military hardware"; surfaces are flat-shaded convex hulls with no bevels or decals; the audit counts
     floating, not ugly overlaps between non-arm blocks.
 
-- **2026-11-03 (Claude), session 17 - WEAPON-CHOICE LOOKUP TABLES (Daniel's design).** REVIEW PENDING
-  (higher-level model). Daniel: "Choice should be: 'For that target, what is the base TN, and what is
+- **2026-11-03 (Claude), session 17 - WEAPON-CHOICE LOOKUP TABLES (the owner's design).** REVIEW PENDING
+  (higher-level model). The owner: "Choice should be: 'For that target, what is the base TN, and what is
   the range' After that it should just be a look up table to find the precomputed best mix of weapons
   for that situation. And that Cache is only refreshed if the mech takes battle damage that changes its
   options." Speed only: 47 of 47 checks, every reference log identical (also --round-trip), the 12 v 12
@@ -1957,7 +1957,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     a query's movement heat only filters them (`knapsack_levels` + `best_within` - the same answer and
     tie-break as solving at that budget, `tests/test_fire_tables.py`). `select_weapons_to_fire` split into
     `heat_limits` / `fire_candidates` / `_finish_choice` (unchanged behaviour). Rust `knapsack_levels`
-    in `fastcore` (default on, Daniel).
+    in `fastcore` (default on, the owner).
   - Shared across scorers: `shared_fire_table`, keyed by both units' `fire_state` (damage incl. every
     slot and bin, heat, prone / shutdown, TAG, Narc pods, stealth, TSEMP / IMP, sinks switched off) plus
     the weapons that can't fire, dissipation, other heat and the scorer's role (aimed / unaimed / future
@@ -1977,7 +1977,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     weapon), i.e. the per-weapon pricing - that is the loop to move as a whole, over flat per-weapon data.
 
 - **2026-11-03 (Claude), session 17 - RUST TRIAL + WEAPON-KIND CACHES.** REVIEW PENDING (higher-level
-  model). Daniel: "Move on to testing if rust will give us any extra speed" (long run: Rust or C; keep
+  model). The owner: "Move on to testing if rust will give us any extra speed" (long run: Rust or C; keep
   Python's modularity for now). Speed only: 46 of 46 checks, every reference log identical, benchmark
   501 / 495.
   - Profile, 12 v 12 Gladiator v Gladiator (Legate on), 4 turns under cProfile (~2x slower than real):
@@ -1999,7 +1999,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     weapon-kind caching and per-turn flat weapon descriptors in Python (cheap, ~same results check),
     then the per-spot scoring (to-hit + weapon choice for plain weapons) in Rust over those descriptors.
 
-- **2026-11-03 (Claude), session 17 - PYPY TRIED: NO GAIN (no code changed).** Daniel: "Test PyPy" (long
+- **2026-11-03 (Claude), session 17 - PYPY TRIED: NO GAIN (no code changed).** The owner: "Test PyPy" (long
   run: Rust or C, keeping Python's modularity for now). PyPy 7.3.20 (Python 3.11) + numpy 2.4.6, in the
   scratchpad only. The dice are identical (same stream hash as CPython). Speed: the 10-turn benchmark
   8.0-8.4 s v 2.5-3.1 s under CPython 3.13 (same result, 501 / 495); the reference battles 51 s v 20 s;
@@ -2012,7 +2012,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   flat-data work (Pick up here 13).
 
 - **2026-11-03 (Claude), session 17 - SAVED STATES (end of turn).** REVIEW PENDING (higher-level
-  model). Daniel: "load the board, units, their states and positions, and probably a count of how many
+  model). The owner: "load the board, units, their states and positions, and probably a count of how many
   rnd numbers have been used, and from there the engine will just continue"; a branch keeps the same
   dice by default, with a switch for fresh dice. Built:
   - `orchestrator`: `run_skirmish` split into `Battle` (units, board, dice, result, stats, turns done),
@@ -2038,7 +2038,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Engine results unchanged: 45 of 45 checks, every reference log identical, benchmark 501 / 495.
 
 - **2026-11-03 (Claude), session 17 - RNG CLEAN-UP: ONE POOL OF DICE.** REVIEW PENDING (higher-level
-  model). Daniel: "Do a clean up pass" (first step of the saved states). Every roll of a battle already
+  model). The owner: "Do a clean up pass" (first step of the saved states). Every roll of a battle already
   came from its `BattleRNG`; the leftovers are gone: the orchestrator's `random.seed` (nothing drew from
   it since the tripod fix of 2026-10-21; its comment was stale), config's fallbacks to Python's `random` /
   numpy's global generator (now `config.active_rng()`: the battle's pool, or a private unseeded
@@ -2048,7 +2048,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   tripods) with Python's `random` and numpy's global generator booby-trapped (shown to catch a planted
   draw). Speed-only change: 44 of 44 checks, every reference log identical, benchmark 501 / 495.
 
-- **2026-11-03 (Claude), session 17 - ARCHER BV CONFIRMED.** Daniel pasted a BV breakdown for the
+- **2026-11-03 (Claude), session 17 - ARCHER BV CONFIRMED.** The owner pasted a BV breakdown for the
   Archer ARC-2R: 1,477 (defensive 786.6, offensive 689.92), the same as `INTEGRATION__battle_value`.
   The 2026-10-29 review's recalled 1,415 was wrong; review item (b) now holds only the Crusader
   CRD-3R. New check in `tests/test_battle_value.py`. No engine change.
@@ -2070,26 +2070,26 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
 - **2026-11-03 (Claude), session 16 - COMBAT LAB TOKENS v4 + BLOCK LIBRARY.** REVIEW PENDING
   (higher-level model). Tokens (output only, no engine change; `python tests/run_checks.py` 43 of 43):
   `plan` / `profile` / `hips` features (so top and side differ), armor thinning per location (thinner
-  when under-armored, never thicker; Daniel 2026-11-01), the `read_unit` armor-parser fix (it never
+  when under-armored, never thicker; the owner 2026-11-01), the `read_unit` armor-parser fix (it never
   matched, so armor bulk had been constant), mounts for shoulder racks, then a block library from a
-  study of a fan-made MWO Timber Wolf parts kit Daniel uploaded (files kept out of the repo, only
+  study of a fan-made MWO Timber Wolf parts kit the owner uploaded (files kept out of the repo, only
   descriptions and original shapes committed): chamfered boxes, `canopy` torso with wing bays, lozenge
   pod arm, knee disc covers, weapon sections by kind. Notes: `INTEGRATION__COMBAT_LAB.md`; vocabulary:
   `data/token_blocks.json`; sheet republished (claude.ai artifact CS8cdEG8rBR2jU5o3t1Y8a).
 
 - **2026-10-31 (Claude) - DOCS: COMBAT LAB FRONT END = HTML; COMPILED PHYSICS CORE QUEUED.** REVIEW PENDING
-  (higher-level model). Daniel chose the HTML front end (local `.exe` + browser, offline) and asked that
+  (higher-level model). The owner chose the HTML front end (local `.exe` + browser, offline) and asked that
   condensing the physics core into a faster language go on next week's list, bots staying in Python
   (pick-up items 12-13). No code changed.
 
 - **2026-10-30 (Claude), session 15 (cont.) - COMBAT LAB GUI WISH LIST FILED (docs only).** REVIEW PENDING
-  (higher-level model). Daniel's notes (as summarized by GPT) split into
+  (higher-level model). The owner's notes (as summarized by GPT) split into
   `INTEGRATION__COMBAT_LAB.md`: Part A future ideas, Part B functional spec, each with Claude's notes
-  (state snapshot is the foundation; tkinter v. HTML and `.blk` v. `.mtf` questions for Daniel).
+  (state snapshot is the foundation; tkinter v. HTML and `.blk` v. `.mtf` questions for the owner).
   Pick-up item 12 added. No code changed.
 
 - **2026-10-30 (Claude), session 15 (cont.) - COHESION REWARD BUILT (OFF): IT GROUPS THE FORCE BUT
-  DOESN'T WIN BATTLES.** REVIEW PENDING (higher-level model). Daniel: "Reward staying within a range
+  DOESN'T WIN BATTLES.** REVIEW PENDING (higher-level model). The owner: "Reward staying within a range
   braket of its allies, stronger at short, much weaker at long. And how many allies are in mutual
   support range." `legate._Cohesion` (`config.LEGATE_COHESION`, off): per teammate (at its estimated /
   real end spot) a spot in its short / medium / long bracket earns `LEGATE_COHESION_REWARD` 2 / 1 /
@@ -2097,7 +2097,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   taken off the damage taken. Refinements: `LEGATE_COHESION_MAX_ALLIES` (best N teammates count);
   `LEGATE_COHESION_THREATENED_ONLY` (a spot no enemy can reach needs no support - counts as fully
   supported; the first build gave it ZERO, which pulled units into the enemy's reach: 15 / 2 / 3, a
-  bug, fixed); `LEGATE_COHESION_PAIRING` "either" (Daniel: "A fire support unit in the back will feel
+  bug, fixed); `LEGATE_COHESION_PAIRING` "either" (the owner: "A fire support unit in the back will feel
   like its out of position because its not in cohesion with a short ranged back stabber up front. The
   back stabber however will feel fine since it has covering fire" - the pair is judged by whichever
   unit covers the other; support inside either support range). `baseline_battery.py --cohesion
@@ -2107,10 +2107,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   x2 12 / 5 / 3 (3.65 / 1.4; 4%) - the force balls up; "either" + 3 allies + threatened only x0.5
   8 / 6 / 6 (2.8 / 1.95; 20%, Princess 21%), x1 13 / 4 / 3 (4.35 / 1.4; 16%). Best is "either" x0.5,
   level with no cohesion within 20 battles' noise; stronger is worse. Default stays off. Replay of an
-  "ally" x0.5 battle published for Daniel. Reference logs unchanged; 43/43 checks.
-- **2026-10-30 (Claude), session 15 - LEGATE DIAGNOSIS: DANIEL'S FIVE SUSPECTS MEASURED; THE
+  "ally" x0.5 battle published for the owner. Reference logs unchanged; 43/43 checks.
+- **2026-10-30 (Claude), session 15 - LEGATE DIAGNOSIS: THE OWNER'S FIVE SUSPECTS MEASURED; THE
   FIRE SPLIT NOW COVERS THIS TURN TOO, AND IS THE DEFAULT.** REVIEW PENDING (higher-level model).
-  Daniel's suspects: the IF/THEN estimate leads units astray; units model their move off the wrong
+  The owner's suspects: the IF/THEN estimate leads units astray; units model their move off the wrong
   unit; weights; a systemic error; poor cohesion - and "measure not just how wrong the prediction
   was, but to the degree it was wrong". New probe battery `tests/legate_probe.py` (report:
   `tests/legate_probe_report.py`; same results as the battery, so the probes don't perturb): it
@@ -2138,11 +2138,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Battery, same 20 seeds (Princess wins / draws / Gladiator wins; 'Mechs left P / G): baseline
   8 / 8 / 4 (3.3 / 1.9); estimate replaced by "stands still" 11 / 5 / 4 (3.9 / 1.3); fire split with
   this turn too 8 / 4 / 8 (2.65 / 2.1) - the best yet; + herding 9 / 4 / 7 (3.1 / 2.25). DEFAULTS NOW
-  `LEGATE_FIRE_SPLIT = "proportional"` and `LEGATE_SPLIT_THIS_TURN = True` (Daniel's rule: defaults
+  `LEGATE_FIRE_SPLIT = "proportional"` and `LEGATE_SPLIT_THIS_TURN = True` (the owner's rule: defaults
   match the best measured). Reference logs unchanged (duels; Legate needs 2+ enemies). 43/43 checks.
 - **2026-10-29 (Claude), session 14 (cont.) - TEAM AWARENESS: FIRE SPLIT, HERDING,
   TEAM VALUE, EXCHANGE - BUILT AS OPTIONS, NONE BEATS THE BASELINE YET.** REVIEW
-  PENDING (higher-level model). Daniel's designs (Pick up here 0000), all in
+  PENDING (higher-level model). The owner's designs (Pick up here 0000), all in
   `INTEGRATION__legate`, all off by default: `LEGATE_FIRE_SPLIT` (fire_share),
   `LEGATE_HERDING` (_Herd), `LEGATE_TEAM_VALUE` "sum" / "product" (_TeamFire: the
   enemy's fire this turn distributed over the team, greedy "most hurt, not
@@ -2166,22 +2166,22 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `--fire-split`, `--herding`, `--team-value`, `--fire-order`.
 - **2026-10-29 (Claude), session 14 - KILL CURVE, FIRE DIRECTOR, BIG GUNS FIRST;
   TWO CRASH FIXES; WHY GLADIATOR LOSES.** REVIEW PENDING (higher-level model).
-  Summary for Daniel and the next session: `INTEGRATION__BOTS.md`.
-  - `INTEGRATION__kill_curve` (Daniel: "a function that takes incoming damage and
+  Summary for the owner and the next session: `INTEGRATION__BOTS.md`.
+  - `INTEGRATION__kill_curve` (the owner: "a function that takes incoming damage and
     converts it into a % chance of mission kill ... rule of thumb ... 5 point
     clusters"): 100 trials of 5-point groups through `attack_resolution.
     _resolve_hit` on a pickled copy, own dice (config's roll functions swapped),
     cached per unit / side / damage state; ~0.05-0.1 s a curve. Mission kill:
-    STUB_MISSION_KILL ("destroyed" default; "no_ranged_weapons"), after Daniel
+    STUB_MISSION_KILL ("destroyed" default; "no_ranged_weapons"), after the owner
     ruled out the book's Crippled ("that pilot should run") and noted spotting
     has no worth yet.
   - Fire director (STUB_GLADIATOR_TARGET "kill_curve", not the default): worth x
     (kill chance added on top of friends' declared fire + KILL_CURVE_PROGRESS_WEIGHT
-    x useful damage / damage still needed). The softening term came from Daniel:
+    x useful damage / damage still needed). The softening term came from the owner:
     "are units taking long shots to marginally increase a kill vs a hurt unit
     instead of applying stronger damage vs a unit that needs to be softened
     first?" - they were (a 1% gain beat a full volley 100 to 1).
-  - Big guns first (GLADIATOR_FIRE_ORDER, default; Daniel's rule).
+  - Big guns first (GLADIATOR_FIRE_ORDER, default; the owner's rule).
   - Speed only: `mech_state.mech_shields` remembers a 'Mech with no shield.
   - Crash fixes (both reproduced, tests added): a charger / pusher / DFA
     attacker advancing into its target's old hex goes through the domino code
@@ -2197,18 +2197,18 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     enemies' damage a turn, so a unit's life looks ~3 turns long and bad trades
     score well (Pick up here 000 "how much fire a single unit would take").
     Also: no cohesion pull (heavies' nearest friend 6.4 hexes v Princess's 4.2
-    on entry). Daniel's question "is it starting positions?": the first movers
+    on entry). The owner's question "is it starting positions?": the first movers
     see ~2 enemies on turn 1 but end further back than Princess's, not worse.
-  - Daniel's next topics are Pick up here 0000; ammo conservation is item 3.
+  - The owner's next topics are Pick up here 0000; ammo conservation is item 3.
 - **2026-10-29 (Claude), session 14 - BATTERY RE-RUN WITH THE PRINCESS FIX; KILL-
-  CURVE IDEA.** Daniel: "Rerun the 20 battle set with the corrected princess.
+  CURVE IDEA.** The owner: "Rerun the 20 battle set with the corrected princess.
   Mostly for curiosity." Same 20 seeds, stub + Legate (both defaults), after the
   `max_damage_at_range` fix below: Princess 7 wins / 9 draws / Gladiator 4 wins
   (unchanged from before the fix); damage dealt Gladiator 1274 / Princess 1601
   a battle (was 1235 / 1543); 'Mechs left Princess 3.2 / Gladiator 1.8 (was
   3.65 / 2.10); 249 s a battle. Rows in `run_stats/baseline/pg_legate_princess_plan_
   seed12345_*`. Ammo conservation for Gladiator added to Pick up here 3.
-  Daniel's next idea (discussion, nothing built): a 'Mech's "vulnerability" as
+  The owner's next idea (discussion, nothing built): a 'Mech's "vulnerability" as
   the curve f(N) = P(destroyed after N more damage) from its current state, by
   damage grouping; target value = expected output / vulnerability; a hit's
   worth = how much it shortens the damage still needed. A scratch prototype
@@ -2219,7 +2219,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   arm was worth ~0, 10 into the centre torso 13, 10 into the head 116.
 
 - **2026-10-29 (Claude), session 14 - AMMO RUNS OUT; PRINCESS'S QUICK ESTIMATE FIX.**
-  Daniel: "did that emperor in battle 10 still have ammo by that point, and if it
+  The owner: "did that emperor in battle 10 still have ammo by that point, and if it
   didnt, was it still acting like it did?" Battle 10 re-run (same seed) with
   every bin read at each end phase. Gladiator's Emperor fired its two Rotary
   AC/5s at `STUB_RATE_OF_FIRE = "max"` (6 shots each a turn): 120 rounds, 36 left
@@ -2237,11 +2237,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   the firing-plan utility - so Princess planned with empty guns and read an
   enemy's empty guns as a threat. Now skipped; `close_range_incentive` memoizes
   it per ranking (45 us a call). No reference log changed (no Princess battle
-  in them runs dry). OPEN, Daniel's (a research stub): Gladiator's
+  in them runs dry). OPEN, the owner's (a research stub): Gladiator's
   rate-of-fire policy ("max" empties an Emperor in ~10 turns of fire).
 
 - **2026-10-29 (Claude), session 14 - WHY 12 v 12 BATTLES STALL (diagnosis, no code).**
-  Daniel: "Based on the game records can you get a feel for why the games are
+  The owner: "Based on the game records can you get a feel for why the games are
   stalling out?" Four of the 9 cap draws of the stub + Legate run (battles 2, 9,
   10, 18) re-run with replays and read turn by turn. Three causes:
   (1) THE CAP IS TIGHT FOR 24 UNITS: battles 2 and 18 were mop-ups (Gladiator's
@@ -2260,12 +2260,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   with no line of sight for 11 of 12 turns. Analysis scripts were in the session
   scratchpad (per-turn and per-unit tables from replay JSON).
 
-- **2026-10-29 (Claude), session 14 - LEGATE ON BY DEFAULT.** Daniel: "Legate on
+- **2026-10-29 (Claude), session 14 - LEGATE ON BY DEFAULT.** The owner: "Legate on
   by default in multi unit games." `config.LEGATE = True` (it only acts with 2+
   enemies on the board, so duels and every reference log are unchanged);
   `baseline_battery.py` follows the config (`--no-legate` for the old Gladiator).
 
-- **2026-10-29 (Claude), session 14 - GLADIATOR TARGET CHOICE STUB.** Daniel:
+- **2026-10-29 (Claude), session 14 - GLADIATOR TARGET CHOICE STUB.** The owner:
   "a good test to stub in until we teach gladiator how to focus fire and account
   for target saturation." `config.STUB_GLADIATOR_TARGET` (default
   "princess_plan", "nearest" = the old pick), `stubs.stub_gladiator_target`: a
@@ -2287,7 +2287,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   damage to Gladiator is unchanged - Gladiator still takes about twice what it
   deals. Target choice is part of the gap, not most of it: the rest is where
   Gladiator stands (movement) and how much fire it soaks.
-  STUB + LEGATE (Daniel: "Stub plus legate. Go."), same 20 seeds (stub+Legate /
+  STUB + LEGATE (the owner: "Stub plus legate. Go."), same 20 seeds (stub+Legate /
   Legate alone, recorded 2026-10-28): Princess won 7 / 15, draws 9 / 5,
   GLADIATOR WON 4 / 0 (battles 1, 13, 15, 20 - its first wins in a 12 v 12);
   Gladiator wiped out in 7 / 15; turns 42.8 / 39.6; Princess 'Mechs left 3.65 /
@@ -2301,7 +2301,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   more.
 
 - **2026-10-29 (Claude), session 14 - REVIEW OF SESSIONS 12-13 (Sonnet's work).**
-  Daniel: "quickly review the work done by Sonnet models. If they're kosher we
+  The owner: "quickly review the work done by Sonnet models. If they're kosher we
   can clear their 'review this' flags." Read against the Core Rulebook and
   MegaMek's source (main 4f22bf6): (1) multi-unit battles - Unequal Numbers
   reproduces both p.41 tables (18 v 10, 14 v 5); the domino effect and the
@@ -2309,7 +2309,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   "target's height" matches MegaMek's Core rules (a standing 'Mech 1, prone 0):
   OK. (2) Map picker: OK (minor: a pack map extracted to the temp folder is never
   refreshed if the pack changes). Map stitching: the seam-parity question is
-  Daniel's (Section 0 REVIEW QUEUE (a)). (3) Movement cache: BUG FIXED - a magma
+  the owner's (Section 0 REVIEW QUEUE (a)). (3) Movement cache: BUG FIXED - a magma
   crust that breaks becomes liquid (+1 MP, TO:AR p.30), but `_BoardCache` kept
   the crust's step cost for the rest of the battle; `test_hazards.py`'s cache
   check only passed because it read the stale 1 MP entry. Now
@@ -2323,7 +2323,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   enemy (a slight pull toward its hex - harmless while it is only an estimate).
   42 of 42 checks pass.
 
-- **2026-10-28 (Claude), session 13 - LEGATE (first version).** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: "making gladiator less myopic ... a multi-unit
+- **2026-10-28 (Claude), session 13 - LEGATE (first version).** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: "making gladiator less myopic ... a multi-unit
   bot layer at the start of the movement phase ... I call this layer Legate; it's
   in charge of keeping tabs on the battlefield", then his answers: the IF/THEN
   runs 12 rounds; ties in a round go by picker score and can cascade; a unit
@@ -2346,7 +2346,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   s (was 123-152). Three battles say little about strength; Legate costs about 2x
   at this size. To do (Pick up here 000): map reading, concentrated-fire estimate,
   speed, on-by-default decision.
-  20-BATTLE RUN (Daniel: "a battery of 20 tests"), Princess (Red) v Legate
+  20-BATTLE RUN (the owner: "a battery of 20 tests"), Princess (Red) v Legate
   Gladiator (Blue), seed 12345, 4 cores x 5 battles, about 25 minutes: Red
   (Princess) won 15, 5 draws at the 50-turn cap, Gladiator won none; Gladiator
   was wiped out in 15 of them and kept 1-3 'Mechs in the draws; 23-50 turns;
@@ -2363,7 +2363,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   more: no Gladiator wins either way, and the draws are stragglers at the cap
   (5 v 6), the anti-stall item. Princess still wins every decisive battle.
 
-- **2026-10-28 (Claude), session 13 - BASELINE TEST BATTERY.** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: "4 maps stitched together, 12 mechs vs 12
+- **2026-10-28 (Claude), session 13 - BASELINE TEST BATTERY.** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: "4 maps stitched together, 12 mechs vs 12
   mechs, mixed but mirrored (3 assault, 3 heavy, 3 medium, 3 light); Princess vs
   Princess, Princess vs Gladiator, Gladiator vs Gladiator. Mostly seeing if it
   works and how long it takes. Results will be recorded as a yard stick." Then,
@@ -2374,7 +2374,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   KTO-19, Griffin GRF-1N, Hunchback HBK-4G, Jenner JR7-D, Commando COM-2D, Locust
   LCT-1V; gunnery 4 / piloting 5; 50-turn cap; seed 12345, battle n uses
   battle_seed). YARDSTICK, each battle on ONE core (the three batteries ran at
-  once on a 4-core box - Daniel: that is the 1-core baseline and keeps the
+  once on a 4-core box - the owner: that is the 1-core baseline and keeps the
   yardstick the same size every time), code at the group-behaviors merge (PR #98):
   | setup | results (3 battles) | turns | seconds a battle (a turn) |
   |---|---|---|---|
@@ -2389,7 +2389,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   a setup is a yardstick, not statistics.
 
 - **2026-10-28 (Claude), session 13 - PRINCESS FOR TEAMS + BATTLE VALUE.**
-  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: "I think 1-5 are do able. 6
+  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: "I think 1-5 are do able. 6
   requires us to calculate BV ... As usual use Megamek as source material where
   needed." Source: MegaMek main 7205e4d (a newer commit than the fd2edfb the
   modern clone was made from; the group code is the same in v0.50.07 where it
@@ -2425,7 +2425,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   allowed here), so BV was checked against published values rather than against
   MegaMek's own output.
 
-- **2026-10-28 (Claude), session 12 - MAP PICKER.** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: "Wire in the map picker. Will need it for the
+- **2026-10-28 (Claude), session 12 - MAP PICKER.** **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: "Wire in the map picker. Will need it for the
   next trick, making the program easily accessible by a person, which is GUI
   work." `INTEGRATION__map_picker` in two layers so the GUI can reuse the
   first: the library (`list_maps` - the loose boards in data/ plus the
@@ -2444,12 +2444,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `list_maps()` for the list, `playable()` on demand (about 0.1 s a map, so not
   for all 356 at once), `compatible_maps()` per slot, `apply_choice()` to set.
 - **2026-10-28 (Claude), session 12 - MAP STITCHING + OFFICIAL NAME.**
-  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: "Short Grid is the official
+  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: "Short Grid is the official
   name now. Map stitching up and running." The name is recorded (the
   "placeholder" notes are gone). `config.STITCH_MAPS` works: `STITCH_BOARDS`
   (board files, row-major), `STITCH_GRID_COLS` x `STITCH_GRID_ROWS`;
   `orchestrator._load_map` calls the existing `board_parser.stitch_boards`
-  (blank hex row / column at each seam, Daniel 2026-07-20; same-size rule), then
+  (blank hex row / column at each seam, the owner 2026-07-20; same-size rule), then
   `prepare_board` as for one board; a list that doesn't fill the grid is
   refused. Home edges, deployment, LOS, the movement cache and the replay
   viewer need nothing special (a 6v6 on two stitched 16x17 maps, 33x17, ran 14
@@ -2460,7 +2460,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   approach marches. 38 of 38 checks pass, reference logs unchanged.
 - **2026-10-28 (Claude), session 12 - MOVEMENT TABLE CACHE (speed only).**
   **REVIEWED 2026-10-29 (higher-level model; see the review entry).**
-  Daniel's idea: compute only the hexes inside a unit's movement footprint
+  The owner's idea: compute only the hexes inside a unit's movement footprint
   and share them between units and turns. `pathfinder._BoardCache` (one per
   loaded board, filled on demand): hex info by (x, y); step cost, terrain
   PSRs and hazard per (from, to, backward, level limit incl. superheavy);
@@ -2479,7 +2479,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `movement_cache_sees_a_broken_crust`, which fails without it). Smoke also
   lives on hex infos but nothing the search reads.
 - **2026-10-28 (Claude), session 12 - MULTI-UNIT BATTLES.**
-  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** Daniel: units on
+  **REVIEWED 2026-10-29 (higher-level model; see the review entry).** The owner: units on
   teams, a lance / company against like forces, a free for all, a 3-way battle
   - "unleash a group of bots to operate independently". The two-'Mech battle
   is the same code with two units: every battle in the 15 reference logs
@@ -2526,7 +2526,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (hold still first + neighbour climb), against the recorded 2026-10-27/28
   runs: 8 scenarios x 20 battles, same seeds (Short Grid reproduced its
   recorded numbers exactly). `tests/pick_quality.py --perfect-cache FILE`
-  (Daniel: "since Perfect is slow to generate, but once generated..."):
+  (the owner: "since Perfect is slow to generate, but once generated..."):
   Perfect's prices are saved per decision and reused while the battle
   follows the recorded path - scenarios 1-6 ran ~2x faster from the cache
   (`run_stats/`, git-ignored, lost with the session). FIRST MOVER (2,716
@@ -2543,14 +2543,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   of first-mover picks (Short Grid 18%, Perfect 11%). Moving second it is
   Perfect (every spot). One 'Mech against one, it costs about Short Grid's
   time - its saving is meant for multi-unit play (Section 5).
-- **2026-10-28 (Claude):** IF/THEN neighbour climb (Daniel: "I like option
+- **2026-10-28 (Claude):** IF/THEN neighbour climb (the owner: "I like option
   2"), `config.MOVEMENT_IF_THEN_NEIGHBOUR_CLIMB` (on): after the back and
   forth, from the best attempt's hex score every state of that hex and its 6
   neighbours by the two-ply score, move to the best neighbour while it
   beats the current hex (`movement_selection._neighbour_climb`); test
   `if_then_neighbour_climb_ends_on_a_local_best`. `tests/pick_quality.py
   --pickers` (only the named pickers; Perfect always runs). Quick read
-  (Daniel: "general feel, not full stats"): Catapult vs Jenner and Kontio vs
+  (the owner: "general feel, not full stats"): Catapult vs Jenner and Kontio vs
   Hammerhead, 8 battles each, FIRST MOVER (% of range / got best / rank pct /
   hexes off / closer / ms - ms run beside the test suite, so high):
     Perfect             100.0 / 100% / 100% / 0.00 / +0.00 / 2678
@@ -2561,7 +2561,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   The climb is worth ~5-6 points of range for ~100 ms; the lean in shrinks
   but stays (+1.5 hexes).
 - **2026-10-28 (Claude):** IF/THEN fixed steps, `config.MOVEMENT_IF_THEN_STEPS`
-  (Daniel: "run like 10 to 15 steps, with an early stop if it lands on the
+  (the owner: "run like 10 to 15 steps, with an early stop if it lands on the
   same hex again. Then pick the best"): 0 = the climb (default), N = up to N
   attempts whatever they score, early stop on a hex already tried, the
   best-scoring attempt is the pick. Pick-quality picker "IF/THEN 12 steps";
@@ -2578,7 +2578,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   ~4-5 attempts (12 attempts in 4% of picks); the best attempt is #1 in 31%,
   #2 28%, #3 15%, #4+ 26%.
 - **2026-10-28 (Claude):** IF/THEN's first attempt is now holding still
-  (Daniel: "Its first step is 'If I hold still then...'" - to remove the lean
+  (the owner: "Its first step is 'If I hold still then...'" - to remove the lean
   from a high score against a stationary target, and to lock in quickly when
   holding still is best); without a Stand Still state (standing up, entering)
   it starts from the best spot against the enemy where it stands, as before.
@@ -2594,19 +2594,19 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   lower score 168, repeat / no answer 24. The answer step still assumes the
   enemy stands frozen at its reply, so the answer's honest score usually comes
   in lower than the attempt before and the climb stops there.
-- **2026-10-28 (Claude):** Daniel's IF/THEN first-mover picker ("IF I don't
+- **2026-10-28 (Claude):** the owner's IF/THEN first-mover picker ("IF I don't
   move, where will the enemy end up ... If the Second mover would move there,
   where should I go ... until the first mover generates a lower score than its
   previous attempt ... or until it picks the same location twice").
   `config.MOVEMENT_SEARCH` / `MECH_*_CONFIG["search"]` = "if_then" - an
   option, the default is unchanged (all reference logs identical).
   `movement_selection._if_then_search`: attempt 1 = the best spot (every
-  reachable spot) against the enemy where it stands (Daniel: "Project its
+  reachable spot) against the enemy where it stands (the owner: "Project its
   own move vs the 2nd movers static position first"); each attempt is scored
   by its modeled reply (`MOVEMENT_ASSUMED_ENEMY_SEARCH`, short list by
   default), the next attempt is the best spot against that reply; stops when
   an attempt doesn't score higher (keeps the one before), repeats a spot, or
-  has no reply. Daniel declined hedging against several replies and extra
+  has no reply. The owner declined hedging against several replies and extra
   seeds ("measure the best it can do"). A second mover with "if_then" scores
   every spot (it already knows where the enemy stands). Also
   `tests/pick_quality.py` pickers "IF/THEN" and "IF/THEN perfect" (exhaustive
@@ -2630,7 +2630,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   fixed enemy hex is usually close in (the enemy "holds still"), and the
   honest score of the next answer is usually lower, so it mostly keeps the
   static best's answer - a lean in. A perfect reply model doesn't help.
-- **2026-10-28 (Claude):** Ultralight and superheavy 'Mechs (Daniel: "Go
+- **2026-10-28 (Claude):** Ultralight and superheavy 'Mechs (the owner: "Go
   borrow from megamek to get superheavy and ultra light mechs working").
   RULES_REVIEW F70-F71. From MegaMek: the structure table for 10-15 and
   105-200 tons (a superheavy head 4), superheavy slots - an item takes half
@@ -2654,13 +2654,13 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   allies). Reference logs: only the summary's gap-list text changed;
   benchmark unchanged (HP 501 / 495). New tests/test_superheavy.py (9
   checks).
-- **2026-10-28 (Claude):** Industrial tools deferred (Daniel: "Defering
+- **2026-10-28 (Claude):** Industrial tools deferred (the owner: "Defering
   industrial tools") - Pick up here 10, the summary's gap list. Section 4's
   stale "rules gaps" paragraph refreshed. Reference logs regenerated (gap
   text only).
-- **2026-10-28 (Claude):** Interstellar Operations weapons from Daniel's
+- **2026-10-28 (Claude):** Interstellar Operations weapons from the owner's
   pasted rules (TSEMP pp.88-91, iATM, IMP and IIW rounds) and MegaMek's
-  values for what the pastes don't give (Daniel: "There should either be a
+  values for what the pastes don't give (the owner: "There should either be a
   weapons table to look up, or megamek's values to use. Borrow from megamek
   for the nail gun too"; "Build what could be used. Custom units are and
   will be a thing"). RULES_REVIEW F66-F69. `INTEGRATION__advanced_weapons`:
@@ -2675,14 +2675,14 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   equipment.json "intops_pass": TSEMP rows (slots 5 / 3 / 7 - each slot
   had been read as its own TSEMP), iATM rows, Improved weapons' slots
   (Improved AC/5, SRM 6, LRM 15 / 20 had been doubled or quadrupled) and
-  shots, Improved Gauss explosive (Daniel), nail gun range / heat / shots,
+  shots, Improved Gauss explosive (the owner), nail gun range / heat / shots,
   nail ammo not explosive. Placeholders `TSEMP_EFFECT_WORTH` 5,
   `IMP_EFFECT_WORTH` 2 (Pick up here 3). Reference logs regenerated: only
   the summary's gap-list text and new munition-choice stub lines (the
   HeatGear test 'Mech's SRM inferno bins are now an option - the greedy
   stub keeps firing standard); no battle result moved. Benchmark unchanged
   (HP 501 / 495). New tests/test_intops.py (8 checks).
-- **2026-10-28 (Claude):** Daniel's answers to the TO questions. (1) Princess
+- **2026-10-28 (Claude):** the owner's answers to the TO questions. (1) Princess
   prices hazards like MegaMek's checkPathForHazards: every hex her ground
   path stands in (`ranged_combat.PathBook` - the path the project's search
   found, the searches shared per pick), each once, the last as the end
@@ -2701,7 +2701,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   princess_prices_the_whole_path, tests/test_advanced_gear.py
   every_gauss_rifle_explodes.
 - **2026-10-28 (Claude):** Tactical Operations weapons, equipment and hex
-  types (Daniel: "wire in functionality of missing weapons, equipment, and
+  types (the owner: "wire in functionality of missing weapons, equipment, and
   hex types already noted"; rules from the TO:AUE / TO:AR summary layers of
   `logajam/battletech-rules-index`, page-cited in the code). RULES_REVIEW
   F57-F64. New modules `INTEGRATION__hazards`, `INTEGRATION__smoke`,
@@ -2715,10 +2715,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (no battle result moved - none of their 'Mechs or boards carry the new items). Found, not fixed
   (Core data, out of scope): Light / Heavy / Improved Heavy Gauss rows are
   not marked explosive, though Core p.184's Gauss rule covers every Gauss
-  rifle. Not built, for Daniel: 'Mech UMUs, the chain whip's grapple,
+  rifle. Not built, for the owner: 'Mech UMUs, the chain whip's grapple,
   Princess checking every path hex for hazards (MegaMek does; the clone
   prices the end hex - on lava maps she can walk through lava).
-- **2026-10-27 (Claude):** Two questions from the pick-quality battery (Daniel:
+- **2026-10-27 (Claude):** Two questions from the pick-quality battery (the owner:
   "why was princess hiding? Also it seems gladiator is blood thirsty. I
   wonder if there is a case where it will break off an attack to preserve
   itself"). Scratch study (not in the repo): the 8 pick-quality scenarios x
@@ -2746,8 +2746,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   It disengages when the exchange is bad, not when it is in danger. A
   self-preservation pull when crippled would be new bot logic - it goes
   with forced withdrawal (Pick up here 5, and Princess's own withdrawal,
-  item 00) - Daniel's call.
-- **2026-10-27 (Claude):** Do the short list's rules of thumb hold up? (Daniel:
+  item 00) - the owner's call.
+- **2026-10-27 (Claude):** Do the short list's rules of thumb hold up? (the owner:
   "Set up a battery of tests using a diversified set of combatants across a
   range of maps. At least one set should be a faster unit with longer range
   that wants to kite ... For each turn's board state take a measurement of"
@@ -2792,7 +2792,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   your own spot from the short list too (Short-Short) costs another ~7%
   and adds a slight lean in (strongest moving first, +0.9 hexes) for ~40%
   less time.
-- **2026-10-27 (Claude):** The MODERN Princess (Daniel: "Clone the entire
+- **2026-10-27 (Claude):** The MODERN Princess (the owner: "Clone the entire
   modern suit for Princess. Do a sanity check vs the results of one of the
   previous runs thats already recorded, see if she improves"). MegaMek main
   at fd2edfb (2026-10-26): new `INTEGRATION__princess_modern.py` (posture,
@@ -2815,7 +2815,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   6-7 -> 7-8 turns, Atlas 9-11 -> 10-14). Modern Princess is better, most
   of all as the faster brawler (the close-range pull, squaring up); it still
   trails Gladiator in every seat, and is still pushed off the board often.
-- **2026-10-27 (Claude):** Short-Short, best few states + grid prune (Daniel:
+- **2026-10-27 (Claude):** Short-Short, best few states + grid prune (the owner:
   "Keep only the best few states. Also wonder if short list hexes tend to be
   continuous. If so then a grid search prune on them would reduce the total
   that need to be checked"). `movement_selection.own_short_list`: per
@@ -2833,12 +2833,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Cataphract-Emperor 2-17-1 / 1-19-0 / 1-19-0, 98 / 105 / 73 ms. Results
   within noise; Short-Short battles end sooner (9-10 turns vs 16-18 on two
   matchups). Default unchanged; all checks pass.
-- **2026-10-27 (Claude):** "Short-Short" for Gladiator, BEGUN (Daniel: "second
+- **2026-10-27 (Claude):** "Short-Short" for Gladiator, BEGUN (the owner: "second
   mover only tests its short list vs the opponent's short list to pick a
-  movement option"; Daniel near his usage limit). `MOVEMENT_SEARCH` /
+  movement option"; the owner near his usage limit). `MOVEMENT_SEARCH` /
   `"search"` = "short_list": the second mover scores only the reachable
   states in its own hex and at the short-list distances from the enemy
-  (`short_list_distances`); CORRECTED the same day (Daniel: "I want the
+  (`short_list_distances`); CORRECTED the same day (the owner: "I want the
   First mover to only evaluate against its own short list vs the 2nd movers
   short list. Basically both sides are only picking from their own short
   lists"): the first mover too scores only its own hex and the hexes at the
@@ -2851,8 +2851,8 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   --set short-short`. First check, Kontio-Hammerhead, 20 battles: Short Grid
   13-5-2, Short-Short 13-7-0 (34 s vs 40 s, same winner 10/20). Default
   unchanged. Open: wider A/B, a speed and agreement row (bot_agreement),
-  Daniel's confirmation that this is the reading he meant.
-- **2026-10-27 (Claude):** Princess vs Gladiator SPEED (Daniel: "how fast is
+  the owner's confirmation that this is the reading he meant.
+- **2026-10-27 (Claude):** Princess vs Gladiator SPEED (the owner: "how fast is
   princess compared to gladiator? Either in terms of operations to reach a
   decision, or just measure how long its turns take"). `tests/bot_agreement.py`
   now times each picker on the same positions and counts its operations -
@@ -2870,12 +2870,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   physical choice ~0.3-0.5 ms a call for either bot. (Princess's Kontio
   turns stay slow: a fast 'Mech has ~1,500 spots, all ranked with its fire
   control's heat plans.)
-- **2026-10-27 (Claude):** Princess vs Gladiator, longer and wider (Daniel:
+- **2026-10-27 (Claude):** Princess vs Gladiator, longer and wider (the owner:
   "Longer and wider comparison runs. Also get a sense for how often princes's
   top pick matches the 'Perfect Knowledge' and the current default setting
   (Needs a nick name.) if it were gladiator"). Nickname used for now: the
   default Gladiator = **"Short Grid"** (grid search + short-list look-ahead,
-  after Daniel's "Simple Short Grid") - made the official name 2026-10-28;
+  after the owner's "Simple Short Grid") - made the official name 2026-10-28;
   "Perfect" = exhaustive own search and look-ahead.
   A/B, `ab_batches.py 100 ... --set bots --turns 50`, 100 battles a setting,
   wins of the side Princess takes over (baseline both Gladiator -> that side
@@ -2898,7 +2898,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   to move): Princess vs Perfect 4% / 9% / 3.6, Short Grid vs Perfect 39%;
   moving second: 24% / 37% / 1.8, Short Grid vs Perfect 68%. Least agreement
   on the terrain boards (7-9% same spot), most Akuma-Highlander (~20%).
-- **2026-10-27 (Claude):** The Princess clone (Daniel: "I would like to
+- **2026-10-27 (Claude):** The Princess clone (the owner: "I would like to
   make a clone of Megamek's Princess bot to compare it against"; "work until
   the task is complete"). New `INTEGRATION__princess.py` (BasicPathRanker:
   the path utility, both enemy estimates, ConvexBoardArea / HexLine ported
@@ -2923,7 +2923,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   against 14-18) and its turns are a little faster (no look-ahead).
   Replays now record each side's bot (`"bot"` in the mech header) and show it
   in the title ("Kontio (Princess) vs Hammerhead (Gladiator)").
-- **2026-10-27 (Claude):** Bots per unit, stage 1 (Daniel: "The ability to
+- **2026-10-27 (Claude):** Bots per unit, stage 1 (the owner: "The ability to
   select what type of bot each unit uses. The current system ... shall be
   called 'Gladiator'"). New `INTEGRATION__bots.py`: `config.BOT` (default
   "gladiator") and an optional `"bot"` key in each `MECH_*_CONFIG`; the
@@ -2933,10 +2933,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   v0.50.07). New `tests/test_bots.py`. Results unchanged: every reference
   log identical, 33 of 33 checks pass.
 
-- **2026-10-24 (Claude):** Daniel's "simple short list" two-ply look-ahead,
-  the DEFAULT (`MOVEMENT_ASSUMED_ENEMY_SEARCH = "short_list"`; Daniel: "we
+- **2026-10-24 (Claude):** the owner's "simple short list" two-ply look-ahead,
+  the DEFAULT (`MOVEMENT_ASSUMED_ENEMY_SEARCH = "short_list"`; the owner: "we
   push 'Simple Short list' for the first movers evaluation"; both movers keep
-  the grid search for their own spots). Research first (Daniel's theory: "the
+  the grid search for their own spots). Research first (the owner's theory: "the
   move second side ... will consistently tend to pick a spot from a more
   limited selection of locations"): 30 full-fidelity battles (both sides
   exhaustive; 5 matchups, 3 boards, ~156k modeled replies). In one decision
@@ -2948,7 +2948,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   first mover, the replier's own hex, the replier's `MOVEMENT_SHORT_LIST_DROPS`
   = 2 biggest damage drops and one past the first mover's (rough damage by
   range at pre-TN 6); ~80% of exact replies. Each listed hex is scored once
-  per movement mode at its best TMM, facing the first mover (Daniel:
+  per movement mode at its best TMM, facing the first mover (the owner:
   "Location, best tmm of any move to that hex per movement type. Expected
   incoming damage as if its facing you"; the facing isn't checked as
   reachable, and the first mover's return fire counts as front hits - "The
@@ -2968,7 +2968,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `ranged_combat.turned_option`; tests short_list_reply_follows_its_rule,
   damage_drops_sit_on_bracket_ends; test_replay reads the outcome from the
   result instead of pinning it. Reference logs updated (all 15 - intended).
-- **2026-10-21 (Claude):** Daniel's answers: Thumper 20 shots a ton / 5
+- **2026-10-21 (Claude):** the owner's answers: Thumper 20 shots a ton / 5
   heat, Sniper 10 / 10 (equipment.json; no more unlimited-ammo stub); homing
   rounds' 5 AE hits every other unit in the hex; TAG can designate the
   ground (`STUB_TAG_AIM`, Section 6; homing then 5 AE to the 'Mech there).
@@ -2983,10 +2983,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   source yet). test_weapons tag_and_homing_artillery. Reference logs
   updated: the Asymptote mounts TAG, so the new stub's lines and the
   known-missing wording - battle results unchanged.
-- **2026-10-21 (Claude):** Thumper / Sniper artillery as Arrow IV (Daniel's
+- **2026-10-21 (Claude):** Thumper / Sniper artillery as Arrow IV (the owner's
   wiring; RULES_REVIEW F55): their own damage (15/5, 20/10), slots fixed
   (15, 20), the parser joins a three-location split; homing damage recorded
-  for TAG. Open for Daniel: shots per ton (unlimited, loud stub) and heat.
+  for TAG. Open for the owner: shots per ton (unlimited, loud stub) and heat.
   test_weapons thumper_and_sniper_artillery. Reference logs updated: the
   known-missing note's wording only.
 - **2026-10-21 (Claude):** Torpedo launchers (RULES_REVIEW F54, pp.127,
@@ -3031,18 +3031,18 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   destroy, +1 a hit, no PSR from its hits or from running, +2 to jump with
   hits; the .mtf gyro type is now read. Chemical laser ammo checked - already
   right (G31). test_rules heavy_duty_gyro. Reference logs unchanged.
-- **2026-10-21 (Claude):** To-do list refilled (Daniel: "Are there any weapons
+- **2026-10-21 (Claude):** To-do list refilled (the owner: "Are there any weapons
   or equipment that don't have rules implemented yet"): a survey of every
   unit in `data/meks.zip` against the Core Rulebook's Weapons & Equipment
   chapter - RULES_REVIEW G23-G33 (Pick up here 7a), plus the list of items
   with no effect in a duel and non-Core items.
-- **2026-10-21 (Claude):** Clubs (Daniel): holding one never blocks fire
+- **2026-10-21 (Claude):** Clubs (the owner): holding one never blocks fire
   (the code already let it fire), firing an arm weapon rules out the club
   attack that turn (already so, p.79); `CLUB_PICKUP` now on - a mech that
   fires nothing picks up a club in its hex. PPC capacitors noted for their
   own session (Pick up here 8). Reference logs regenerated where clubs got
   picked up.
-- **2026-10-21 (Claude):** "Follow the rules, not my calls" (Daniel). Quads'
+- **2026-10-21 (Claude):** "Follow the rules, not my calls" (the owner). Quads'
   leg damage by the book (RULES_REVIEW F43, pp.238-239): lost legs -1
   Walking MP / +1 PSR each for the first two, three = a biped with one leg
   lost (still mobile), four = immobile (was: destroyed at three, Walking MP
@@ -3050,9 +3050,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   effect, later ones do; two lost legs bring a hip hit's effects.
   `mech_state.hip_effects` / `ground_level_limited` (the level limit now
   goes through it everywhere). `POOL_CLUSTER_DAMAGE` default False. Sweep
-  of other "Daniel's rule" spots: the 2-per-slot component explosion is the
+  of other "the owner's rule" spots: the 2-per-slot component explosion is the
   book's (p.96) - comment fixed; `FIGHT_TO_THE_DEATH` briefly flipped on,
-  then back off at Daniel's word (speed). Reference logs regenerated: 12
+  then back off at the owner's word (speed). Reference logs regenerated: 12
   changed by the pooling default; one winner flipped (Bombardier 14K vs
   Black Hawk: Blue -> Red). test_rules quad_leg_damage_by_the_book.
 - **2026-10-21 (Claude):** PSR special cases cleared from the rules
@@ -3062,10 +3062,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   disabled, quad -2 only with all legs, +1 per lost leg (first two), no PSR
   to stand, one lost leg forces no run / jump PSR. test_rules
   psr_modifiers_by_the_book. Reference logs regenerated (13 changed in the
-  detail, 3 in the result, same winners). Found on the way: Daniel's quad
+  detail, 3 in the result, same winners). Found on the way: the owner's quad
   leg-loss MP / destruction house rule differs from p.238 - left, asked
   (Section 4).
-- **2026-10-21 (Claude):** Line of sight rebuilt to the Core Rulebook (Daniel:
+- **2026-10-21 (Claude):** Line of sight rebuilt to the Core Rulebook (the owner:
   "make sure the LOS rules match those in the rules and fix prone mechs";
   RULES_REVIEW F41, D8 decided, G7 built). `pathfinder/los.py`: LOS levels
   with heights (standing 2, prone 1), the p.57 intervening test, hills /
@@ -3103,7 +3103,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (jump-capable mechs), same winners; the Asymptote mirror still hits the
   cap but trades more (6 / 6 damage -> 15 / 27). Benchmark 495 / 495. Not
   built: G12 (a charge after a backward step - the charge planner's paths
-  are forward-only; a bot option). G7 (prone LOS height) waits for Daniel
+  are forward-only; a bot option). G7 (prone LOS height) waits for the owner
   with D8 - `pathfinder/los.py` is his ruleset ("don't change without
   asking").
 - **2026-10-21 (Claude):** Armored components (RULES_REVIEW G14 -> F37),
@@ -3121,7 +3121,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   the next bracket for its damage too (p.127, Snub-Nose PPC / VSP). New
   checks in test_water (18). Reference logs regenerated for the known-
   missing-rules text only (no battle changed).
-- **2026-10-21 (Claude):** Rules gaps, physics first (Daniel: "I'm basically
+- **2026-10-21 (Claude):** Rules gaps, physics first (the owner: "I'm basically
   after getting the environment and physics of the game correct before
   worrying too much about the bots behavior"). (1) G20 "damage PSRs fall in
   the END hex" is the RULE (p.113: movement-mode PSRs are made at the end of
@@ -3138,7 +3138,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Cataphract, Black Hawk vs Cataphract (Military Base) - same winners.
   Benchmark unchanged (495 / 495). New checks: test_special_attacks
   charge_end_of_movement_psrs, test_pathfinder 9b.
-- **2026-10-21 (Claude):** Daniel's two known issues fixed (Daniel: "Start
+- **2026-10-21 (Claude):** the owner's two known issues fixed (the owner: "Start
   with known issues"). (1) Scatter vs the firing arc (pp.182-183): a missed
   Arrow IV / artillery cannon now walks its scatter path hex by hex and
   stops at the last hex its launcher's firing arc still covers
@@ -3151,13 +3151,13 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   once (`fire_modes.mga_firing_guns`, `take_array_rounds`). New checks in
   `tests/test_weapons.py` (14 now). `run_checks.py`: 31 of 31, every
   reference log unchanged (neither case arose in them).
-- **2026-10-21 (Claude):** Session 6 wrap-up (Daniel: "Good session. Wrap it
+- **2026-10-21 (Claude):** Session 6 wrap-up (the owner: "Good session. Wrap it
   up. make sure everything is updated and ready to go for the next
   session."). Section 0 rewritten for session 6 (summary, the speed item's
   status and open follow-ups); Section 6's movement row names the new
   search settings; README's A/B line updated. Clean baseline at hand-off:
   `run_checks.py --bench` 31 of 31 in 60 s, benchmark 495 / 495 in 3.5 s.
-- **2026-10-21 (Claude):** Knowledge A/B (Daniel: "If Red moves perfectly,
+- **2026-10-21 (Claude):** Knowledge A/B (the owner: "If Red moves perfectly,
   and thinks Blue will move perfectly But blue moves using the fast method
   ... See how much of an advantage perfect knowledge is vs close enough").
   `tests/ab_batches.py --set knowledge`, 20 battles a setting, same seeds,
@@ -3175,9 +3175,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   what a side assumes about the enemy's search made no consistent
   difference. A perfect side runs 0.3-0.6x the default's speed. Output:
   `run_stats/ab_knowledge_2026-10-21.txt`.
-- **2026-10-21 (Claude):** The grid search is the DEFAULT (Daniel: "I think it
+- **2026-10-21 (Claude):** The grid search is the DEFAULT (the owner: "I think it
   should become the default"), and each side can have its own search
-  (Daniel: "See how much of an advantage perfect knowledge is vs close
+  (the owner: "See how much of an advantage perfect knowledge is vs close
   enough"). `config.MOVEMENT_SEARCH` (how a mech picks its own spot - the
   first mover's two-ply candidates, the second mover's real pick) and
   `MOVEMENT_ASSUMED_ENEMY_SEARCH` (how a first mover assumes the reply
@@ -3199,7 +3199,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`fire_modes.damage_per`), so an aimed Heavy Gauss Rifle shot (variable
   damage, no listed figure) crashed the Atlas AS7-S2 vs Kintaro battle;
   `_resolve_aimed_hit` now takes the damage (`tests/test_equipment.py`).
-- **2026-10-21 (Claude):** Grid spin A/B (Daniel: "clockwise vs counter
+- **2026-10-21 (Claude):** Grid spin A/B (the owner: "clockwise vs counter
   clockwise grid spin ... no more then a single set of 20 sims").
   `config.MOVEMENT_GRID_SPIN`: the two mirror-image 1-in-7 nets, cube
   (q + 3r) or (q + 5r) mod 7 - range-3 net hexes "2 out, then 1 turning
@@ -3208,7 +3208,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (`--set grid-spin`): clockwise 11 / 8 / 1 draw, 14.7 turns, dealt 42.0 /
   44.0; counter-clockwise 12 / 7 / 1, 18.2 turns, 47.4 / 48.0 - no
   difference beyond dice noise; kept clockwise. Defaults unchanged.
-- **2026-10-21 (Claude):** Always-checks for the grid search (Daniel: "add a
+- **2026-10-21 (Claude):** Always-checks for the grid search (the owner: "add a
   short list of always checks. Your starting position for standing still,
   the targets position for charging. And the 6 hexes around it for melee";
   then "Always checks wouldn't help the first mover"). `_grid_search` always
@@ -3224,7 +3224,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   57 / 41 / 2; without the always-checks 38 / 61 / 1), 3.5x faster than the
   baseline batch; 5 battles hit the 50-turn cap (baseline 1) - watch.
   Benchmark with both grids on: 3.4 s (exhaustive ~14 s).
-- **2026-10-21 (Claude):** Guess-and-follow two-ply search (Daniel: "check a
+- **2026-10-21 (Claude):** Guess-and-follow two-ply search (the owner: "check a
   sample of all the places you could end up, pick the best ranking one and
   then check the hexes around it. If a better choice exists follow it"), as
   switches, default OFF - every reference log and the benchmark (501 / 495)
@@ -3235,7 +3235,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   neighbours (`movement_selection._grid_search`; a hex looked at scores all
   its facings / modes). `config.MOVEMENT_REPLY_SEARCH` = "grid" does the
   same for the second mover, in the modeled reply and in its real pick
-  (Daniel: "what happens if second mover uses the same picker formula").
+  (the owner: "what happens if second mover uses the same picker formula").
   Offline first (230 recorded two-ply decisions, 14 matchups): ~5 local
   peaks among ~58 hexes a decision; grid 1/7 + climb = 28% of the work,
   exact best 52%, within 2 points 78%; sparser nets lose accuracy but save
@@ -3253,10 +3253,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (the right adjacent hex and facing for its claws), the hardest kind of
   peak for a sparse net to find. Benchmark with both on: ~14 s -> 3.0 s.
   Also: `ab_batches.py` gained --set / --turns / --board / --seed, damage /
-  HP / identical-battle / speed columns; Daniel's 20-battle rule (Section 7);
+  HP / identical-battle / speed columns; the owner's 20-battle rule (Section 7);
   `tests/test_movement_selection.py` grid_search_net_and_follow. Output:
   `run_stats/ab_search_2026-10-21.txt`, `ab_noise_...`, `ab_both_...`.
-- **2026-10-21 (Claude):** Speed pass (session 6; Daniel: "Back to trying to
+- **2026-10-21 (Claude):** Speed pass (session 6; the owner: "Back to trying to
   speed up a simulation run"). Speed only - every reference log and the
   benchmark's 501 / 495 are unchanged. Benchmark ~17.9 s -> ~13.4 s (about
   25% less, averaged over 3 runs each in this container). (1)
@@ -3277,17 +3277,17 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (313-629 in the benchmark) x every reply spot (396-634), up to ~400k
   pairs a pick, at about 3 memo lookups each; the one-time LOS fill is
   ~25% of a cold 10-turn benchmark but is paid once per worker in a batch.
-  Further big gains need fewer pairs (a bot change - Daniel's call) or a
+  Further big gains need fewer pairs (a bot change - the owner's call) or a
   compiled hot path (Pick up here 1).
-- **2026-10-21 (Claude):** Session 5 wrap-up (Daniel: "Go ahead and wrap
+- **2026-10-21 (Claude):** Session 5 wrap-up (the owner: "Go ahead and wrap
   this one up. All files up to date. List of future problems to solve
   updated. Workspace cleaned up for the next session."). Section 0 rewritten
   for session 5; Pick up here item 7 reorganized (map leftovers; breach-risk
   pricing G21 noted but NOT to be built yet; full building rules G22
   deferred); the breach plan saved in the Section 6 Memo; Section 5 records
-  Daniel's calls. No code change.
+  the owner's calls. No code change.
 
-- **2026-10-21 (Claude):** The movement subphase (Daniel's design, Section 5;
+- **2026-10-21 (Claude):** The movement subphase (the owner's design, Section 5;
   RULES_REVIEW F32; G11, G19 done).
   - `terrain_rules`: `step_psrs` / `turn_psrs` / `step_psr_causes`
     (rubble, sand with a level change, water when running, mud facing
@@ -3315,7 +3315,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     changed only in KNOWN_MISSING_RULES. Hill boards ~5-10% slower.
 
 - **2026-10-21 (Claude):** Deployment depth and stuck terrain; water
-  leftovers (Daniel's calls, Section 5; RULES_REVIEW F31, G20).
+  leftovers (the owner's calls, Section 5; RULES_REVIEW F31, G20).
   - New `INTEGRATION__deployment.py`: `start_hexes(mech, board, edge)` -
     hexes 0..`config.DEPLOYMENT_DEPTH` (default 0) in from the home edge
     that the mech can enter (roofs too: `terrain_rules.step_cost(None, roof)`
@@ -3356,7 +3356,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     changed only in KNOWN_MISSING_RULES' water line. Benchmark 501 / 495.
     Sweep: 64 water maps x 2 seeds, 128 battles, no errors.
 
-- **2026-10-21 (Claude):** MAPS, part 2 - water rules, part 1 (Daniel: water
+- **2026-10-21 (Claude):** MAPS, part 2 - water rules, part 1 (the owner: water
   "Also Yes as the next task"). New `INTEGRATION__water.py` (page cites in
   each function); RULES_REVIEW F29, G6 is now part 2.
   - `terrain_rules.prepare_board`: a depth 1+ water hex's `level` becomes
@@ -3392,7 +3392,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     `data/16x17_Large_Lakes_1.board` (seed 1: jumps and runs into water, a
     halved fall, fire held across the water line, submerged sinks).
 
-- **2026-10-21 (Claude):** MAPS, part 1 (Daniel, after the survey of
+- **2026-10-21 (Claude):** MAPS, part 1 (the owner, after the survey of
   MegaMek's 192 16x17 maps: "1. Yes ... 3. set an option (Set to on) to
   treat buildings as passive terrain"). Before: 31 maps played correctly, 29
   crashed (depth-0 water, bridges, ultra-heavy woods, stacked costs), 20
@@ -3423,7 +3423,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     solid walls.
   - Replay viewer draws buildings (B3 = roof level 3), roads / pavement,
     rough / rubble, water depth.
-  - `data/maps.zip` (Daniel's map pack), `tests/survey_maps.py` (which maps
+  - `data/maps.zip` (the owner's map pack), `tests/survey_maps.py` (which maps
     play), `tests/test_terrain.py` (10 checks), new reference battle Black
     Hawk F vs Cataphract CTF-3D on `data/16x17_Military_Base_1.board` (seed 1,
     3 roof landings). The other reference logs are unchanged (flat board).
@@ -3431,7 +3431,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - RULES_REVIEW F24-F28 (G2, G3 done), G6 now the water rules, new G19
     (terrain PSRs mid-move). Section 4: "Map terrain waiting on rules".
 
-- **2026-10-21 (Claude):** Session 4 wrap-up (Daniel: "Cap the test battles
+- **2026-10-21 (Claude):** Session 4 wrap-up (the owner: "Cap the test battles
   length to 50 ... Anti-stall rule for the bot is added to the future tasks
   list ... the work space is set for the next instance"). Reference battles
   run with `config.MAX_TURNS = 50` (`check_reference_logs.TEST_BATTLE_MAX_TURNS`);
@@ -3446,19 +3446,19 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Section 7 notes (50-turn cap; a parallel instance). Benchmark 501 / 495.
 
 - **2026-10-21 (Claude):** New default movement objective: "lifetime" with
-  the history blend, K = 3 (Daniel: "Switch this system to the new default").
+  the history blend, K = 3 (the owner: "Switch this system to the new default").
   `tests/test_movement_selection.py`'s brute-force helpers now score with the
   configured objective (they used the ratio formula directly). All reference
   logs regenerated (intended). Benchmark 477 / 468 -> 501 / 495 (15.3 s).
-  FINDING for Daniel: mirror matches stall. The Asymptote mirror reference
+  FINDING for the owner: mirror matches stall. The Asymptote mirror reference
   battle went from ~100 turns to 488 (cap 500): shots fired in only 55 of 488
   turns, up to 33 turns in a row with none; it ended on a head hit. Equal
   future damage on both sides means each fights only when this turn's trade
   beats 1:1, so neither commits. That one battle makes run_checks.py take
-  ~12 min (was ~1.5). Options for Daniel: an anti-stall rule, or a turn cap
+  ~12 min (was ~1.5). Options for the owner: an anti-stall rule, or a turn cap
   for that reference battle.
 
-- **2026-10-21 (Claude):** Time tracker (Daniel: "put a tracker on them to see
+- **2026-10-21 (Claude):** Time tracker (the owner: "put a tracker on them to see
   where they're spending their time. We still need more speed"). New
   `INTEGRATION__timing.py`: `timing.section(name)` timers that nest (movement >
   picking a spot > two-ply look-ahead > reply scoring ...), each battle's
@@ -3488,9 +3488,9 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   of 40. Replays, seed 766213648170853994 (pushed off turn 8 under ratio, wins
   turn 16 with history): https://claude.ai/artifact/C1ZBQWqzZmAnkp3tJfun5w
   (ratio), https://claude.ai/artifact/44yfKRLbr1XDTatWiBDCX9 (history K=3).
-  Waiting on Daniel: make lifetime + history K=3 the default?
+  Waiting on the owner: make lifetime + history K=3 the default?
 
-- **2026-10-21 (Claude):** History blend for the lifetime objective (Daniel:
+- **2026-10-21 (Claude):** History blend for the lifetime objective (the owner:
   "We can't predict the future. But we can record the past"; "go with History
   blended K for now"; no destruction filter - "Works for pushes. Doesn't work
   elsewhere"; "I'm willing for a desperate mech to take chances later in the
@@ -3517,7 +3517,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   6507740548082236446 (Hammerhead wins turn 19 under ratio, dies turn 4
   under lifetime): https://claude.ai/artifact/7bjL7ePCNvjvWtF7dHb2M9 (ratio),
   https://claude.ai/artifact/5aWrPwb9mXCLkznRnpZaHV (lifetime). Waiting on
-  Daniel: keep / adjust / drop the lifetime option.
+  the owner: keep / adjust / drop the lifetime option.
 
 - **2026-10-20 (Claude):** The two-ply look-ahead models MASC / supercharger
   speed. The modeled second mover's moves were built before its booster roll
@@ -3526,7 +3526,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   3486141480966086336, turn 3). New `equipment_systems.boost_multiplier`
   (the bot's own use decision without the stub warning, the 3+ roll counted
   as a success) and `modeled_boost`; `movement_selection._opponent_options`
-  builds the reply's moves at that speed (the rule Daniel set: the reply is
+  builds the reply's moves at that speed (the rule the owner set: the reply is
   chosen "by the same rule the real second mover uses"), and
   `future_damage.best_tmm` counts a working booster (BEST TMM). Affects both
   objectives. Reference log `Asymptote_vs_HeatGear_seed5` regenerated (its
@@ -3549,7 +3549,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Reference logs regenerated (intended: fewer "spots with LOS" where the
   missed hex had woods); benchmark 458 / 466 -> 477 / 468.
 
-- **2026-10-20 (Claude):** Movement objective option "lifetime" (Daniel's
+- **2026-10-20 (Claude):** Movement objective option "lifetime" (the owner's
   design, Section 5 "Movement objective option"). New
   `INTEGRATION__future_damage.py` (future damage per turn; `best_tmm` reads
   Running / Jumping MP without compute_tmm's side effect);
@@ -3561,7 +3561,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   checks in `tests/test_movement_selection.py`. Default unchanged: reference
   logs match, benchmark 458 / 466.
 
-- **2026-10-20 (Claude):** Battle replays (Daniel: "build outputs both text
+- **2026-10-20 (Claude):** Battle replays (the owner: "build outputs both text
   and visual you can share from battles you run so I can see whats going on
   without me having to download the current version and run it myself").
   New `INTEGRATION__replay.py` (recorder + page writer) and
@@ -3575,7 +3575,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   data round-trips). Default off: no result changes, benchmark 458 / 466.
   Also logged the movement-objective finding (Section 4, Pick up here 0).
 
-- **2026-10-20 (Claude):** Actuator Enhancement System, Core p.206 (Daniel:
+- **2026-10-20 (Claude):** Actuator Enhancement System, Core p.206 (the owner:
   "if AES is the only thing not built in this test, lets get that fixed").
   `mech_state.arm_aes_working` / `leg_aes_working` (cached per mech, refreshed
   on a crit): leg AES -2 in `piloting_rolls.special_case_modifier`, -1 to
@@ -3593,7 +3593,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   four effects were already built (2 points per pip, -2 TAC while armor
   remains, +1 PSR, -1 Running MP).
 
-- **2026-10-20 (Claude):** New default matchup (Daniel: "Asymptote is an
+- **2026-10-20 (Claude):** New default matchup (the owner: "Asymptote is an
   uninteresting match"; "kontio vs hammerhead ... Because its the example in
   the game's starter set"). `data/Kontio.mtf` and `data/Hammerhead.mtf`
   (from `meks.zip`, RG21 / RG05 - the only version of each) are
@@ -3606,7 +3606,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   scenarios had left Red to the default). Reference logs regenerated: the
   only change to the old ones is the AES line. Benchmark unchanged (458 / 466).
 
-- **2026-10-20 (Claude):** One-command baseline (Daniel: "probably need to
+- **2026-10-20 (Claude):** One-command baseline (the owner: "probably need to
   establish a briefer way to get a clean baseline. I sense that test bloat
   has taken hold."). New `tests/run_checks.py`: every test file and every
   reference battle run side by side (one per CPU core), one line each, a
@@ -3615,27 +3615,27 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   container: ~5 min one at a time -> ~1.6 min. No checks removed, no result
   changes (logs regenerate byte-identical; benchmark 458 / 466).
 
-- **2026-10-20 (Claude):** Session 3 wrap-up (Daniel: "Good pass. Clean
+- **2026-10-20 (Claude):** Session 3 wrap-up (the owner: "Good pass. Clean
   up."). Section 0 rewritten for the next instance; Section 4 "Known issues to
   fix later" (scatter vs firing arc; MG array ammo check); Section 5 session-3
   decisions; Section 7 three standing notes. Dead code removed
   (`fire_modes.mml_size`, `weapon_rules.is_laser_ams`). No result changes.
 
-- **2026-10-20 (Claude):** Non-functional weapons (Daniel: "Fixing non
+- **2026-10-20 (Claude):** Non-functional weapons (the owner: "Fixing non
   functional weapons just became top priority"; review F18-F20). New
   `INTEGRATION__weapon_profiles.py`, read by `fire_modes`: variable damage by
   bracket (heavy Gauss 25/20/10, Snub-Nose PPC 10/8/5, VSP 5/4/3, 9/7/5,
-  11/9/7 - Daniel), HAG (C5 on the 20/30/40 column, +2 short / -2 long),
+  11/9/7 - the owner), HAG (C5 on the 20/30/40 column, +2 short / -2 long),
   M-pods (15/10/5 column, C1), machine gun arrays (p.185: +2, the guns'
   column, one location; guns linked per location), bombast lasers (8/12/16
   at +0/+1/+2, heat 6/9/12 - a munition-stub choice), rifles (-3 vs 'Mechs),
   flamer / plasma heat on the target (`heat.resolve_heat_phase` outside
   heat, cap 15, p.102), Arrow IV (hex attack 7-17 hexes, Gunnery + 4, 20 AE,
   scatter MOF/2, 10 next door) and artillery cannons (AE, no immobile -4,
-  scatter, Long Tom splash 10). Apollo saturation mode (Daniel's hex-attack
+  scatter, Long Tom splash 10). Apollo saturation mode (the owner's hex-attack
   ruling: `Planner(hex_offset=)` drops the target's TMM / immobile / prone /
-  Void modifiers). MML LRM grouping 5 (Daniel: table typo). New optional
-  rule `POOL_CLUSTER_DAMAGE` (default True, Daniel): an attacker's cluster
+  Void modifiers). MML LRM grouping 5 (the owner: table typo). New optional
+  rule `POOL_CLUSTER_DAMAGE` (default True, the owner): an attacker's cluster
   damage of one grouping size (and damage type) is summed per phase, then
   grouped. New knob `TARGET_HEAT_WORTH` (placeholder 0.5). equipment.json:
   Clan flamers, plasma rifle / cannon, M-pod, B-pod, Snub-Nose PPC type,
@@ -3650,7 +3650,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   regenerated (pooled cluster damage changes missile battles; banner text).
   Benchmark unchanged (458 / 466).
 
-- **2026-10-20 (Claude):** Weapon-use options with stub decisions (Daniel:
+- **2026-10-20 (Claude):** Weapon-use options with stub decisions (the owner:
   "Work on including the functionality of choice, but use a stub for the
   actual decision"; review F14-F15). New `INTEGRATION__fire_modes.py`:
   Ultra (1-2) / Rotary (1-6) AC rapid fire (pp.182-183: heat and ammo per
@@ -3667,7 +3667,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   factors and `bonus_per_hit`) and movement scoring, and makes the decision
   at declaration. New stubs (all loud at the decision): `munition_choice`,
   `rate_of_fire`, `unjam`, `escalating_use` (MASC / supercharger / radical,
-  `equipment_systems.use_escalating`; default = Daniel's cycle, results
+  `equipment_systems.use_escalating`; default = the owner's cycle, results
   unchanged). Ammo: `parse_bin` returns (weapon, munition, kind); LB-X
   cluster / ATM ER-HE / MML bins now feed their weapons; " - Half" bins hold
   half; `take` draws a chosen kind. Data: IS machine gun (p.248) and IS MG
@@ -3692,7 +3692,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   4,162 units had a wrong weapon count. `mtf_parser._join_split_items`: a
   weapon split between two locations is one item.
 
-- **2026-10-20 (Claude):** Artemis, Narc and ECM (Daniel: "Artemis and Narc.
+- **2026-10-20 (Claude):** Artemis, Narc and ECM (the owner: "Artemis and Narc.
   Since they both affect Missiles and are affected by ECM in similar ways";
   review F11-F13). New `INTEGRATION__electronics.py`: Artemis IV / V FCS
   linked to launchers (p.197: +2 Cluster; V -1 to hit, +3; needs the
@@ -3706,7 +3706,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `FireControl` per shot (`DeclaredAttack.fire`) carries the munition and
   bonuses into to-hit (`tn_adjuster`), resolution, the AMS (`ams.
   expected_damage_engaged` / `damage_factors` take it) and movement scoring
-  (`MoveEvaluator` - same factors). Pod value per Daniel (Section 6, readings
+  (`MoveEvaluator` - same factors). Pod value per the owner (Section 6, readings
   in Section 4); AMS engages pods for half of it. **Ammo-bin fix** (F10):
   `ammo.parse_bin` reads the munition off the bin name and finds the weapon
   via the bin's equipment.json ammo row - 1,541 units had bins that fed
@@ -3726,7 +3726,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (458 / 466).
 
 - **2026-10-20 (Claude):** Anti-Missile Systems (Core p.206; review G13 ->
-  F9), Daniel: "AMS functionality will be implemented". New
+  F9), the owner: "AMS functionality will be implemented". New
   `INTEGRATION__ams.py`: once both sides have declared, each defender's live
   AMS engage the missile (Type M) hits on it from inside their location's
   firing arc (INTEGRATION__arcs, with the declared twist / flip), at most 2
@@ -3742,7 +3742,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Expected damage: `ams.damage_factors` (value_scale) in the Ranged-phase
   weapon choice and in `ranged_combat.MoveEvaluator` (scorers and best-twist
   memos keyed by the engagements the other side's AMS can make from that
-  spot - `ams.Coverage`). Bot choices in Section 6; readings for Daniel in
+  spot - `ams.Coverage`). Bot choices in Section 6; readings for the owner in
   Section 4 ("AMS readings"); new knob `config.AMS_HEAT_LIMIT` (13). Data
   fix: equipment.json IS laser AMS takes 2 critical slots (p.250), not 1 -
   units with one had two separate laser AMS. New `tests/test_ams.py` (10
@@ -3767,12 +3767,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Reference logs regenerated (explosion log wording and the uncapped base
   damage in the log line; no battle outcome changed).
 
-- **2026-10-20 (Claude):** Daniel's calls on rules review D1-D7 (Section 5).
+- **2026-10-20 (Claude):** the owner's calls on rules review D1-D7 (Section 5).
   New OPTIONAL RULES section in `INTEGRATION__config.py`:
   `FLOATING_CRITICALS` (default True; False = the standard Through-Armor
   Critical, Core p.91: damage stays on the torso the 2 hit, plus one crit
   check there, following the damage transfer if that torso is gone) and
-  `FIGHT_TO_THE_DEATH` (default False = Daniel's rule, a mech rendered
+  `FIGHT_TO_THE_DEATH` (default False = the owner's rule, a mech rendered
   immobile for good - destroyed gyro, both legs - is destroyed; True = rules
   as written: a destroyed gyro falls and can't stand (p.98), both legs gone
   is immobile (pp.49, 90; `mech_state.is_immobile` now includes it), and an
@@ -3805,7 +3805,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
 
 - **2026-10-20 (Claude):** Rules review, first pass - new
   `INTEGRATION__RULES_REVIEW.md` (Core Rulebook vs code: fixed items, gaps,
-  and Core-vs-project-rule questions for Daniel, all page-cited). Fixed: the
+  and Core-vs-project-rule questions for the owner, all page-cited). Fixed: the
   target-in-woods to-hit modifier (+1 light / +2 heavy, Core p.66 / pp.68-69)
   was missing - added to the LOS result in `pathfinder/los.py`, so every attack
   and the movement scoring see it (DFA ignores terrain as before); partial
@@ -3841,10 +3841,10 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   logs match, benchmark HP 460 / 450); benchmark 21.5 s → 16.3 s in this
   container. Also measured: the LOS traces (~15% of a cold benchmark) are
   cached per board for the life of a worker, so they amortize in a batch.
-  Language switch deferred (Daniel agreed: get it right in Python first).
+  Language switch deferred (the owner agreed: get it right in Python first).
 
 - **2026-10-20 (Claude):** Club pick-up switched OFF (`config.CLUB_PICKUP =
-  False`, Daniel) - the rules stay; the decision waits for the
+  False`, the owner) - the rules stay; the decision waits for the
   future-capability Memo (Section 6). Section 0 rewritten as a hand-off for a
   new instance; `CLAUDE.md` added (points here); `tests/benchmark_turns.py`
   added (the fixed 10-turn speed benchmark). Two reference logs regenerated
@@ -3896,11 +3896,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Physical attacks were NOT folded into the weapon list: profiling showed the
   physical layer at ~20% before / ~4% after these changes, and a combined
   list would need a second to-hit axis (Piloting) in the weapon tables.
-- **2026-10-20 (Claude):** `data/meks.zip`: 4,227 MegaMek `.mtf` units (Daniel's
+- **2026-10-20 (Claude):** `data/meks.zip`: 4,227 MegaMek `.mtf` units (the owner's
   upload); 4,162 parse (ultralights < 20 t, superheavies, LAMs don't).
 
 - **2026-10-19 (Claude):** Physical attacks in the movement picker and the
-  Ranged-phase twist (Daniel: "add physical attacks to the location picker,
+  Ranged-phase twist (the owner: "add physical attacks to the location picker,
   which may affect the ranged phase twist"). Spots next to the enemy now
   score the best arc action x physical plan (punch with one / both arms,
   kick, physical weapon) as ranged fire without that limb's weapons + the
@@ -3912,7 +3912,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Not counted: structure weighting of physical damage, kick PSR falls,
   charges / DFA / pushes / clubs (not built). Reference logs regenerated.
 
-- **2026-10-19 (Claude):** Reference logs regenerated (`--update`, Daniel's
+- **2026-10-19 (Claude):** Reference logs regenerated (`--update`, the owner's
   go-ahead) - they now reflect movement selection, firing arcs and arc actions.
 
 - **2026-10-19 (Claude):** Arc actions - the rest of the torso-twist rules
@@ -3931,7 +3931,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   default tripods now twist further).
 
 - **2026-10-19 (Claude):** Firing arcs and torso twists (Core pp.60-62), from
-  Daniel's Firing Arcs Diagram screenshot. New `INTEGRATION__arcs.py`: the arc
+  the owner's Firing Arcs Diagram screenshot. New `INTEGRATION__arcs.py`: the arc
   a target is in = angle of the centre-to-centre line from the attacker's
   facing (forward within 60 deg, side 60-120, rear beyond 120; boundary hexes
   go to the non-rear arc - all 15 hexes labelled on the diagram reproduce).
@@ -3948,7 +3948,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   twists, turrets, twist -> Physical Attack Phase. Reference logs differ again.
   Cost: roughly 1.5-2x per turn (~1.1 s) from scoring up to 3 twists per side.
 - **2026-10-19 (Claude):** Structure-damage weighting for movement scoring
-  (Daniel's design: per weapon x hit-location table, no chaining). New
+  (the owner's design: per weapon x hit-location table, no chaining). New
   `INTEGRATION__structure_weight.py`: for each weapon (cluster weapons per
   grouping), each hit-table roll on the attack side counts the part of a hit
   that gets past armor into structure at `config.MOVEMENT_STRUCTURE_WEIGHT`
@@ -3963,11 +3963,11 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   bonus falls as hexes moved rise (+3 / +2 / +1 / 0), so the Section 5c
   reduction (keep max hexes moved) is unsafe for it. `reduced_options` now
   keeps every (forward count, MP) variant for a mech with a live Void-
-  Signature System (Daniel's call); new test. Logged as open (Daniel, not yet
+  Signature System (the owner's call); new test. Logged as open (the owner, not yet
   built): (1) terrain that forces a PSR on entry and mine fields should add
   expected damage to the movement cost like the movement PSR does; (2)
   internal-structure damage should count for more than armor damage in the
-  objective (Daniel suggested ~2x, value to be picked).
+  objective (the owner suggested ~2x, value to be picked).
 - **2026-10-19 (Claude):** Movement selection built (replaces
   `stub_select_movement`). New `INTEGRATION__movement_selection.py` and
   `INTEGRATION__los_cache.py` (compute-once LOS / entry-direction / distance
@@ -3975,7 +3975,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   reuses weapon scorers; `evaluate_going_second` is now a wrapper, output
   byte-identical on 5 reference logs before wiring); `piloting_rolls` gained
   `movement_psr_trigger`, `movement_psr_target_number`, `fall_damage`.
-  Daniel's decisions: objective = dealt / (received + .001); two-ply so both
+  The owner's decisions: objective = dealt / (received + .001); two-ply so both
   sides move intelligently; closing fallback ported as-is; armor-exposure
   weighting by actual hit direction; movement-phase PSR expected damage added
   to the denominator (damage-caused PSRs ignored); dropping `compute_score`'s
@@ -3988,20 +3988,20 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
 - **2026-08-28 (Claude):** Consolidated `INTEGRATION__PROJECT_MAP.md` +
   both source projects' project maps/design notes/call graphs/change-record
   archives into this single doc. No code touched.
-- **2026-08-30 (Daniel):** Resolved Pile 1 reconciliation — `combat_turn.py`
+- **2026-08-30 (the owner):** Resolved Pile 1 reconciliation — `combat_turn.py`
   / `sim_runner.py` cannibalized into the orchestrator then deleted from
   this project (source projects unaffected).
 - **2026-08-30 (Claude):** Built `INTEGRATION__orchestrator.py` skeleton —
   map loading, RNG wiring, config attachment, initiative, Section-2 turn
   loop with Movement/Ranged as stubs, End Phase wired, `run_batch()`.
-- **2026-08-31 (Daniel):** Confirmed initiative procedure — both sides
+- **2026-08-31 (the owner):** Confirmed initiative procedure — both sides
   roll 2d6, both reroll on ties, high roll wins and moves second.
 - **2026-08-31 (Claude):** Wired confirmed initiative; wired damage-aware
   MP into `_phase_movement()` via `_compute_available_mp()`.
 - **2026-09-02 / 09-05 (Claude):** Movement envelope
   (`_build_movement_envelope`); `INTEGRATION__ranged_combat.evaluate_going_second()`
   (unreduced, unranked candidate list with real weapon tables).
-- **2026-10-18 (Daniel):** TMM from actual hexes moved; stub defaults
+- **2026-10-18 (the owner):** TMM from actual hexes moved; stub defaults
   approved; loud warnings fine; "hammer out something with the semblance
   of working."
 - **2026-10-18 (Claude): first end-to-end run.**
@@ -4032,7 +4032,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     test copies of the MECHSIM/PATHFINDER files transcribed from this
     Project (logic verbatim, docstrings trimmed) and a test equipment.json
     with the mini DB's stats.
-- **2026-10-18 (Daniel):** Heat rules — max_heat is dissipation + the set
+- **2026-10-18 (the owner):** Heat rules — max_heat is dissipation + the set
   value; movement heat Walk 1 / Run 2 / Jump max(3, hexes, or ceil(hexes/2)
   with Improved JJ); heat is saved state across turns; cooldown logic later.
 - **2026-10-18 (Claude):** Wired the heat rules. `weapon_selection.select_weapons_to_fire`
@@ -4044,7 +4044,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   Tested: Asymptote mirror 22 turns (5-laser alphas, heat stays 0 vs 22
   sinks); synthetic mech climbs 0→7→8 and holds at max_heat 8; movement
   heat formula unit-checked; same seed → identical log.
-- **2026-10-18 (Daniel):** Movement scoring should be heat-aware.
+- **2026-10-18 (the owner):** Movement scoring should be heat-aware.
 - **2026-10-18 (Claude):** `INTEGRATION__ranged_combat.evaluate_going_second`
   now scores each spot's dealt/received with `select_weapons_to_fire` (the
   same heat-limited pick Ranged Combat uses), with the spot's own movement
@@ -4056,7 +4056,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   (opponent's position final) the pick's expected damage equals what the
   combat phase then fires — 22/22 turns mirror, 7/7 synthetic; a 3-heat
   jump under a 19-heat budget scores 4 lasers (14.00) instead of 5 (17.50).
-- **2026-10-19 (Daniel):** Moved the project to GitHub
+- **2026-10-19 (the owner):** Moved the project to GitHub
   (`Logajam/battletech-monte-carlo-sim`). Retire the prefixed
   PATHFINDER/MECHSIM source files except ones that still hold context for
   useful features.
@@ -4064,7 +4064,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   `make_run_dir.py` used to build). `INTEGRATION__make_run_dir.py` removed:
   nothing left to convert. Prefixed `MECHSIM__*`/`PATHFINDER__*` copies
   retired; the live modules are `mechsim/` and `pathfinder/`. Reference
-  files stay in the claude.ai Project, not the repo (Daniel):
+  files stay in the claude.ai Project, not the repo (the owner):
   `PATHFINDER__combat_turn.py` (two-ply look-ahead, closing fallback),
   `PATHFINDER__report.py` / `terrain_colors.py` / `MECHSIM__sim_runner.py`'s
   record-sheet printing (output/visual helpers, for a future GUI shell),
@@ -4072,7 +4072,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   imports an absent `simulate`). Verified: a run from the repo
   matches `reference_logs/Asymptote_vs_Asymptote_seed12345.txt`
   except for file paths, stdout and stderr both.
-- **2026-10-19 (Claude):** From Daniel's `battletech-monte-carlo.zip`
+- **2026-10-19 (Claude):** From the owner's `battletech-monte-carlo.zip`
   (a parallel repo package, all code identical to this repo): added
   `data/BigBlank.board` (50x50, parses), `requirements.txt`, its
   `.gitignore`, and its sample logs, which use repo-relative paths and name
@@ -4080,12 +4080,12 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   TEST_Synthetic_Loadout, max_heat 8, seed 777). Its README, docs and
   `make_run_dir.py` not taken.
 - **2026-10-19 (Claude):** `PATHFINDER__validation.py` rebuilt as
-  `tests/test_pathfinder.py` (Daniel asked). Same tests and expected
+  `tests/test_pathfinder.py` (the owner asked). Same tests and expected
   values; paths point at `pathfinder/` and `data/`; old test 5 removed (it
   needed the absent `simulate.py`, whose import blocked every test); runs
   all tests and exits non-zero on any failure. Result: 8/8 pass. Sanity
   check: setting heavy-woods cost to 3 in a scratch copy fails test 7.
-- **2026-10-19 (Daniel):** Full equipment DB goes in the repo, replacing the
+- **2026-10-19 (the owner):** Full equipment DB goes in the repo, replacing the
   14-entry mini.
 - **2026-10-19 (Claude):** `mechsim/equipment.json` replaced with the full DB.
   The mini's 14 entries have identical stats in it (only alias lists grew).
@@ -4096,7 +4096,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   regenerated. Added `tests/check_reference_logs.py` (re-runs both
   reference battles and compares; `--update` rewrites them) so the check
   works on Windows without diff tools.
-- **2026-10-19 (Daniel):** Fill the equipment DB's missing weapon stats from
+- **2026-10-19 (the owner):** Fill the equipment DB's missing weapon stats from
   his rulebook table rips (Total Warfare, Tactical Operations: AUE,
   Interstellar Operations).
 - **2026-10-19 (Claude):** Rulebook fill pass on `mechsim/equipment.json`.
@@ -4111,7 +4111,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   long = medium convention for "no long range". `verified` flags unchanged.
   Effect: Asymptote mirror unchanged; Synthetic battle now fires its LB
   10-X AC and ends turn 4 (was 8); its reference log regenerated.
-- **2026-10-19 (Daniel):** One-shot launchers: thought removed from the JSON
+- **2026-10-19 (the owner):** One-shot launchers: thought removed from the JSON
   (they aren't - 41 OS/IOS entries are present); add their stats someday.
   Missing minimum range is a problem that needs to be corrected.
 - **2026-10-19 (Claude):** Added `range.min` to 170 weapon entries from the
@@ -4120,7 +4120,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   check, plus both Heavy MGs (row has no long range; min cell 0). A dash in
   the min cell (7 rows) is stored as 0. No other field changed; battles are
   unchanged because nothing reads `range.min` yet.
-- **2026-10-19 (Daniel):** Confirmed the minimum-range rule ((min - range) + 1
+- **2026-10-19 (the owner):** Confirmed the minimum-range rule ((min - range) + 1
   per hex inside), missing minimum = 0, and OS launchers = base launcher's
   range/damage stats with a fire-once limit.
 - **2026-10-19 (Claude):** Minimum-range penalty wired into
@@ -4135,7 +4135,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   banner; Synthetic battle now ends turn 7 (its LRM 15 takes +1 at range 6
   and is dropped for a laser at range 1; UAC/5 and AC/5 take +2/+3 at range
   1). Both reference logs regenerated.
-- **2026-10-19 (Daniel):** "Get heat fully wired in", from his rules index
+- **2026-10-19 (the owner):** "Get heat fully wired in", from his rules index
   (`Battletech Rule Reference Index`, Core Rulebook Heat chapter pp.102-107;
   errata v0.1 has no heat entries).
 - **2026-10-19 (Claude):** Heat Scale wired; `stub_heat_effects` removed.
@@ -4157,7 +4157,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     subtracts the heat penalty after the damage floor (may reach 0, p.104);
     Hardened running floor skipped at 0 MP; `compute_heat_dissipation` adds
     +3 for a working Partial Wing (p.103). `mtf_parser` reads `Myomer:`.
-  - **Claude's reading, for Daniel to confirm:** engine-hit heat comes out
+  - **Claude's reading, for the owner to confirm:** engine-hit heat comes out
     of the weapon heat budget (`select_weapons_to_fire(engine_heat=...)`),
     so max_heat still caps the end-of-turn level. Shutdown override /
     restart use the "pilot" crew role's consciousness (multi-crew mechs).
@@ -4177,7 +4177,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     Synthetic (max_heat 8) diverges at turn 2 (heat 5 after turn 1 -> -1
     Walking MP; at 8 it fires at +1); now ends turn 8 (was 7). Both
     regenerated. 300 quiet battles at max_heat 30: no crashes.
-- **2026-10-19 (Daniel):** Engine-hit heat confirmed (charged in the Heat
+- **2026-10-19 (the owner):** Engine-hit heat confirmed (charged in the Heat
   Phase of the turn the hit lands, then budgeted). Heat work goes straight
   to `main` - QC later, once he starts playing with it. Add stealth, coolant
   pods, radical heat sinks, inferno extra rolls, TSM, torso-mounted cockpit
@@ -4216,7 +4216,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - `equipment.json`: `coolantpod` was category "ammo" (so it would have
     been a heat-explosion candidate with the 20-point ammo default) - now
     misc, 2-point explosion (p.208).
-  - **Claude's readings, for Daniel to confirm:** the p.192 inferno text says
+  - **Claude's readings, for the owner to confirm:** the p.192 inferno text says
     rolls "at 19, 23, and 28" but its table starts at 10 - the table is
     used. Inferno heat is always the 30 cap (bins are never empty).
     Coolant pods / radical heat sinks don't work while shut down (p.104's
@@ -4231,7 +4231,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
     maxheat30 battle now has aimed shots at the shut-down synthetic mech
     (ends turn 7, was 8). 300 quiet gear-mech battles: no crashes; failed
     escalating rolls ~1 in 36 as the 3+ table predicts.
-- **2026-10-19 (Daniel):** Engine-hit heat confirmed. "Search for stubs
+- **2026-10-19 (the owner):** Engine-hit heat confirmed. "Search for stubs
   that have answers in the rules and correct them." Keep files up to date
   (commit to main as I go).
 - **2026-10-19 (Claude):** Every stub with a rules answer replaced, from
@@ -4270,7 +4270,7 @@ removed 2026-11-20). Entries are cited by date and title: look here for any date
   - Effects worth knowing: the synthetic test mech carries no LB-X or Ultra
     AC ammo, so those never fire now; the IS Machine Gun has no
     equipment.json entry at all (only Light/Heavy/Clan MGs).
-  - Open for Daniel: Core-vs-MECHSIM PSR differences and the firing-arc
+  - Open for the owner: Core-vs-MECHSIM PSR differences and the firing-arc
     diagram (Section 4).
 - **2026-10-19 (Claude):** Added the rules library zip to the repo as
   `rules/Battletech_Rule_Reference_Index.zip` so later sessions can read it.

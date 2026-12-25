@@ -28,7 +28,7 @@ function drawTeams() {
   pg.scrollTop = pageTop;
 }
 
-// the team strip (Daniel, 2026-12-02): one chip per team, the current one lit; the arrows step through the teams, and at the last team
+// the team strip (the owner, 2026-12-02): one chip per team, the current one lit; the arrows step through the teams, and at the last team
 // the right arrow becomes a plus that adds a team. The chip after the last team does the same.
 const teamBv = (t) => t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
 function drawStrip() {
@@ -46,9 +46,9 @@ function drawStrip() {
   const on = chips.querySelector(".chip.on");
   if (on) { const l = on.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft, r = l + on.offsetWidth; if (l < chips.scrollLeft) chips.scrollLeft = l; else if (r > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = r - chips.clientWidth; }
 }
-// the action bar's spare slot (Daniel, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
+// the action bar's spare slot (the owner, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
 // phone's Map tab, "Preview map"; otherwise Spectate when only bots play, else empty
-// SPECTATE (Daniel, 2026-12-16: "If team 1 and 2 are bots, Context button slot 1 can become a Spectate button. Toggling it will set the run counter to
+// SPECTATE (the owner, 2026-12-16: "If team 1 and 2 are bots, Context button slot 1 can become a Spectate button. Toggling it will set the run counter to
 // 1"): a toggle; while it is on, the big button reads Watch and starts one watched battle (no Team 3 to add: `playGame` adds an empty person's team
 // to the setup it hands over). Off again, the Runs counter shows the count it had.
 const canSpectate = () => !lab.teams.some((t) => t.bot === "human") && lab.teams.filter((t) => t.units.length).length >= 2;
@@ -74,7 +74,7 @@ function addTeam() { if (lab.locked) return; setTeamCount(lab.teams.length + 1);
 
 // the unit picker slides down over the top of the page (it is the old Unit Browser); the force list stays in view beneath it
 function updatePickerTitle() { const t = lab.teams[lab.addTo]; $("picker-title").textContent = `Add units to ${t ? t.name : "a team"}`; }
-// the picker sits at the top of the column of the team it adds to, as wide as that team's panel (Daniel, 2026-12-02)
+// the picker sits at the top of the column of the team it adds to, as wide as that team's panel (the owner, 2026-12-02)
 function placePicker(ti) { const col = $("teams").children[ti]; const pk = $("picker"); if (col && pk.parentElement !== col) col.insertBefore(pk, col.firstChild); }
 function openPicker(ti) { selectTeam(ti); placePicker(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
 function closePicker() { $("picker").hidden = true; }
@@ -101,9 +101,9 @@ function onLongPress(el, fn, hint) {
   el.addEventListener("contextmenu", (e) => { if (timer || fired) e.preventDefault(); });
 }
 
-// the Play / Run button: its wording follows the setup, and it needs a press and hold like the Viewer's commit button (Daniel, 2026-12-02)
+// the Play / Run button: its wording follows the setup, and it needs a press and hold like the Viewer's commit button (the owner, 2026-12-02)
 function commitMode() {
-  // connected to a network game: the big button is the lobby's READY button, never a local game (Daniel, 2026-12-05: "If you've connected to a
+  // connected to a network game: the big button is the lobby's READY button, never a local game (the owner, 2026-12-05: "If you've connected to a
   // networked game, you should stay in that game"); its wording and whether it is off follow the lobby's Ready button
   const ON = window.__online;
   if (ON && ON.on) { const rd = $("ready-btn"); return { lab: rd.querySelector(".l").textContent, sub: "hold to confirm", off: rd.disabled, human: true, online: true }; }
@@ -125,7 +125,7 @@ function drawCommit() {
   drawSpare();
 }
 const startNow = () => { if (window.__online && window.__online.on) return window.__online.press(); return commitMode().human ? playGame() : runBatch(); };
-// the Ready flag on each team box's title bar (Daniel, 2026-12-05): who has pressed Ready; painted by the lobby whenever its status changes
+// the Ready flag on each team box's title bar (the owner, 2026-12-05): who has pressed Ready; painted by the lobby whenever its status changes
 function readyFlag(ti) {
   const ON = window.__online; if (!ON || !ON.on || ON.started) return "";
   const on = ON.readyOf ? ON.readyOf(ti) : ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false;
@@ -194,7 +194,7 @@ function classIcon(tons) {
   return `<span class="grip">&#8942;&#8942;</span><svg class="cls cls-${c}" viewBox="0 0 20 20" role="img" aria-label="${c}"><title>${c[0].toUpperCase() + c.slice(1)} (${c === "superheavy" ? "over 100" : lo + "-" + hi} t)</title>${CLASS_SHAPES[c]}</svg>`;
 }
 
-// a unit's name in two parts, as the unit file writes them (Daniel, 2026-12-15: "a units Name and its Model ... in separate columns"): the
+// a unit's name in two parts, as the unit file writes them (the owner, 2026-12-15: "a units Name and its Model ... in separate columns"): the
 // library's list carries chassis and model; a unit that carries its own text (custom, modified) is read from that text, and a modified one
 // keeps "(modified)" on its model
 const UNIT_PARTS = new Map();         // unit text or id -> { unit, model }
@@ -216,7 +216,7 @@ function unitParts(u) {
   UNIT_PARTS.set(key, out);
   return out;
 }
-// a skill box with its own up and down arrows (Daniel, 2026-12-15: "The Gunnery and pilot values should have up down arrows next to them"). The
+// a skill box with its own up and down arrows (the owner, 2026-12-15: "The Gunnery and pilot values should have up down arrows next to them"). The
 // column is exactly as wide as the box and its arrows (lab.css --step-w), so an upright phone shows Configure and Remove without scrolling sideways.
 // An arrow that would go past 0 or 8 is greyed out.
 const SKILL_MIN = 0, SKILL_MAX = 8;
@@ -331,7 +331,7 @@ function addUnits(t, ids) {
 
 // a .mtf file (dropped on a team panel, or picked with the browser's From file...). The desktop Lab copies it into the project's unit
 // folder and adds it; the website (and a phone) cannot write files, so there it is kept as a custom unit that travels in the team
-// (custom_units.js; Daniel, 2026-12-01: "Phones need custom mechs").
+// (custom_units.js; the owner, 2026-12-01: "Phones need custom mechs").
 async function addFiles(t, list) {
   for (const f of list) {
     if (!/\.mtf$/i.test(f.name) && !(lab.vehicles && /\.blk$/i.test(f.name))) { setStatus(`${f.name}: only ${lab.vehicles ? ".mtf and .blk" : ".mtf"} unit files can be added`); continue; }
@@ -351,7 +351,7 @@ async function addFiles(t, list) {
   save(); drawTeams();
 }
 
-// ---------------------------------------------------------------- sizes (Daniel, 2026-11-15)
+// ---------------------------------------------------------------- sizes (the owner, 2026-11-15)
 // Column widths: drag the right edge of a header. The widths are kept per table kind ("ub" = the Unit Browser, "team") in the
 // layout; a table with saved widths gets a fixed layout, wider than its box if need be (the box scrolls sideways).
 function colResize(table, kind) {
@@ -440,8 +440,8 @@ function weaponLabel(id) {
   let s = id, clan = false;
   if (/^CL/.test(s)) { clan = true; s = s.slice(2); } else if (/^IS/.test(s)) s = s.slice(2);
   s = s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
-  s = s.replace(/^Arrow IV System$/, "Arrow IV");   // the unit files spell it "ISArrowIVSystem" in some and "Arrow IV" in others: one name (Daniel, 2026-12-07)
-  s = s.replace(/\bC 3/g, "C3").replace(/(\d)([A-Z][a-z])/g, "$1 $2");      // "C3", "C3i" and "C3 Master" have no space (Daniel, 2026-12-09)
+  s = s.replace(/^Arrow IV System$/, "Arrow IV");   // the unit files spell it "ISArrowIVSystem" in some and "Arrow IV" in others: one name (the owner, 2026-12-07)
+  s = s.replace(/\bC 3/g, "C3").replace(/(\d)([A-Z][a-z])/g, "$1 $2");      // "C3", "C3i" and "C3 Master" have no space (the owner, 2026-12-09)
   return clan ? `${s} (Clan)` : s;
 }
 // a name as it is compared: capitals, spaces and hyphens do not matter, so "C 3", "c3" and "C3" all find the C3 items
@@ -466,7 +466,7 @@ const checksHtml = (name, values, picked) => `<div class="checks">${values.map((
 
 // the suggestion list: every item the Library and the linked accounts' units carry, each ONCE (items that differ only in capitals, spaces
 // or hyphens are one entry; the list's own spelling wins). It is shown in the page's OWN drop-down (`showWeaponDrop`), not the browser's
-// <datalist>: a datalist hands the field to the browser's and keyboard's suggestion and autofill systems (Daniel, 2026-12-09: "I am
+// <datalist>: a datalist hands the field to the browser's and keyboard's suggestion and autofill systems (the owner, 2026-12-09: "I am
 // uncomfortable even being near saved personal information")
 function wlistLabels() {
   const seen = new Map();
@@ -474,7 +474,7 @@ function wlistLabels() {
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }
 
-// The page's OWN drop-down under a text field (Daniel, 2026-12-09: "a filtering drop down menu like MekBay does"; "I am uncomfortable even being near saved
+// The page's OWN drop-down under a text field (the owner, 2026-12-09: "a filtering drop down menu like MekBay does"; "I am uncomfortable even being near saved
 // personal information"): `items()` gives [[value, note]]; those containing what is typed (spaces, hyphens and capitals ignored) are listed under the
 // field, tapped to choose. Not a <datalist>: that hands the field to the browser's and the keyboard's suggestion and autofill systems.
 function attachDrop(input, items) {
@@ -617,7 +617,7 @@ async function initBrowser() {
   drawBrowser();
 }
 
-// The table's columns (Daniel, 2026-11-15): Unit, Tons and BV are always there; every other column appears only while the
+// The table's columns (the owner, 2026-11-15): Unit, Tons and BV are always there; every other column appears only while the
 // search uses it (a range, a pick list or a weapon), so a plain browse stays narrow. `on` says when; `show` is the cell.
 const COLS = [
   { key: "move", head: "Move", title: "Walk / run / jump MP", num: true, on: () => "walk" in adv.ranges || "jump" in adv.ranges, show: (u) => UT.move(u), sort: "walk" },
@@ -641,7 +641,7 @@ function drawBrowser() {
   UT.drawBar();
   const words = nameWords($("ub-name").value);
   const cls = $("ub-class").value;
-  // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
+  // the name search reads the chassis AND the model (the owner, 2026-12-09: "if I search as7 I get an atlas back")
   const list = lab.units.filter((u) => UT.shown(u) && nameHit(u, words) !== null && (!cls || classOf(u.tons) === cls) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
@@ -663,7 +663,7 @@ function drawBrowser() {
   body.querySelectorAll("tr").forEach((tr) => {
     const u = browse.shown[+tr.dataset.i];
     tr.querySelector("[data-eye]").addEventListener("click", (e) => { e.stopPropagation(); openSheet(u.id, null, null); });
-    // a double click adds the unit; on a touch screen a double TAP does (a phone sends no dblclick), and a long press opens its sheet (Daniel, 2026-12-07)
+    // a double click adds the unit; on a touch screen a double TAP does (a phone sends no dblclick), and a long press opens its sheet (the owner, 2026-12-07)
     const addOnce = () => { if (!u.ok || Date.now() - (tr._added || 0) < 600) return; tr._added = Date.now(); addUnits(lab.teams[lab.addTo], [u.id]); };
     tr.addEventListener("dblclick", addOnce);
     let tapAt = 0, tapX = 0, tapY = 0;

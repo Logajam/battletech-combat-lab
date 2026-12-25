@@ -1,6 +1,6 @@
 # Player decisions audit: what a human has to be asked (BattleROM, step 1)
 
-Daniel, 2026-11-21: "Time to start making it real. Step 1. Need an audit of game mechanic choices that the UI needs an
+The owner, 2026-11-21: "Time to start making it real. Step 1. Need an audit of game mechanic choices that the UI needs an
 interface for."
 
 Method: every place the engine asks a bot, or a stub, to choose. Sources: `BotSet` in `engine/core/src/orchestrator.rs`
@@ -30,7 +30,7 @@ Auto = the engine rolls or resolves it with no choice offered; None = the engine
 
 Plus a dozen stubs that are decisions the book gives to the player but the engine answers by default (Sections 2 to 5).
 
-**Resume mechanism (Daniel, 2026-11-21, corrects my first draft).** The engine has no clock; it only knows which decision
+**Resume mechanism (the owner, 2026-11-21, corrects my first draft).** The engine has no clock; it only knows which decision
 comes next, so it can simply wait for the answer. Replay is the same decision list, recorded on the human's side, which is
 what allows backtracking to a point and changing one answer. My earlier worry (synchronous calls) applies only to the
 browser build, where the engine runs on the page's one thread and must not block it: run the engine in a Web Worker and
@@ -143,7 +143,7 @@ Voluntary shutdown, forced withdrawal and crippled-unit retreat (PROJECT_MAP bac
 hull-down, building entry and climbing (buildings are deferred; "passive buildings" is a config switch), minefields,
 searchlights, skidding, swarm / leg attacks, vehicles and infantry as playable units. The mockup shows a foot platoon and
 tanks as placeholders; the engine is BattleMech-only so far (my reading of Section 1 and the unit loader; confirm). Each
-of these is a **Daniel scope call** before it gets a control.
+of these is an **owner scope call** before it gets a control.
 
 ## 10. What I would do with this (recommendations)
 
@@ -154,14 +154,14 @@ of these is a **Daniel scope call** before it gets a control.
 2. **Per-category "Ask me / Bot decides"** (Section 3): ships with the stub defaults, so a first playable build asks only
    for movement, targets, weapons, twist, physical attack. Everything marked Pri 2 / 3 stays on its stub until built.
 3. **Settle the resume mechanism** (Section 1) before step 2.
-4. **Park the Section 9 items** in PROJECT_MAP Section 4 as "not modelled, needs a Daniel scope call", not in this build.
+4. **Park the Section 9 items** in PROJECT_MAP Section 4 as "not modelled, needs an owner scope call", not in this build.
 
-## 11. Open questions for Daniel
+## 11. Open questions for the owner
 
 Answered 2026-11-21 (Section 12). Still open: (a) the book's rule on declaration order, to verify in the library;
 (b) MegaMek's simultaneous-firing behaviour and the exact LOS split code, to verify from source.
 
-## 12. Daniel's answers, 2026-11-21 (these override the tables above where they differ)
+## 12. The owner's answers, 2026-11-21 (these override the tables above where they differ)
 
 **Play model.** A force set to Human in the Combat Lab force builder (which already exists) runs the battle slowly,
 waiting at each human decision, instead of Monte Carlo speed. During a replay a checkbox on a unit ("take control") makes
@@ -170,7 +170,7 @@ Mid-game option changes are decisions too and are recorded in the decision list 
 
 **Order.** Initiative is a report only. In Movement the bots move and the human may move any unit not yet moved, when
 it is their side's turn (Q1: yes). Declaration order is an option at setup: simultaneous declaration (default) or players
-taking turns declaring. Q2: Daniel is fairly sure the book has players take turns declaring fire; **to verify in the
+taking turns declaring. Q2: the owner is fairly sure the book has players take turns declaring fire; **to verify in the
 library before building** (the engine today declares both sides blind and resolves together).
 
 **Automated in the UI, no prompt:** torso twist and arm flip (target something that needs one and it happens: one arm's
@@ -201,10 +201,10 @@ when the angle falls on a hex edge, its comment says the situation resolves in f
 side with the larger to-hit modifier automatically; no player choice. MegaMek's options `simultaneous_firing`,
 `simultaneous_targeting`, `simultaneous_physical` all default to off; what they change was not confirmed.
 
-**Known shortfalls (Daniel: leave out for now, record that they are missing):** ejection and voluntary shutdown. Their
+**Known shortfalls (the owner: leave out for now, record that they are missing):** ejection and voluntary shutdown. Their
 solution is recorded above; the UI controls come later. Other unit types: later.
 
-## 13. Heat Phase and End Phase decisions (Daniel asked)
+## 13. Heat Phase and End Phase decisions (the owner asked)
 
 Heat is mostly rolls. The real choices, from the code (`heat.rs`, `orchestrator.rs` `phase_end`):
 
@@ -222,7 +222,7 @@ Everything else in those phases (shutdown and ammo-explosion avoid rolls, restar
 and destroyed checks) is a roll with a report, no choice. Radical heat sinks / MASC / supercharger are decided in
 Movement, not here.
 
-## 14. More decisions from Daniel, 2026-11-21 (later the same day)
+## 14. More decisions from the owner, 2026-11-21 (later the same day)
 
 - **Equipment switches live in the critical hit tables**, as in MegaMek: coolant pods, AMS, Blue Shield, radical heat sinks,
   heat sinks and the other after-physical-phase equipment. A switch set before the Heat or End Phase counts from next turn.
@@ -294,7 +294,7 @@ tapping the real controls at 390 x 780; not in `run_checks.py`).
 
 ## 17. Second pass (2026-11-21, evening): what was added to the first slice, and what is still missing
 
-Daniel: "Skip 5 and 7. Work on getting everything else working." (5 = take-control checkbox, declaration order, option changes
+The owner: "Skip 5 and 7. Work on getting everything else working." (5 = take-control checkbox, declaration order, option changes
 mid-game; 7 = the browser build. Saving and resuming a game is "if we have spare compute".) Built and tested, in the order of
 Section 16's gap list:
 
@@ -319,9 +319,9 @@ move); a person is no longer asked in a forecast (`BotSet::move_pick_forecast`).
 - **Not tried on a real phone**; only a 390 x 800 headless browser. Colour-blind palettes not checked with a simulator.
 - Not built by choice: 5 (take-control checkbox, declaration order, option changes), 7 (browser build), saving and resuming a game (spare compute).
 
-## 18. BattleROM in the browser (2026-11-22; Daniel: "Getting the browser version built and pushed to the public website")
+## 18. BattleROM in the browser (2026-11-22; the owner: "Getting the browser version built and pushed to the public website")
 
-Item 7 (the browser build), which Daniel had skipped, built. REVIEW PENDING (higher-level model).
+Item 7 (the browser build), which the owner had skipped, built. REVIEW PENDING (higher-level model).
 
 **The problem.** The browser's engine module has no threads and cannot wait, but a human battle must stop at every question
 until the person answers. **How it works.** One Web Worker plays the whole battle (`engine/wasm/web/playworker.js`) and
@@ -351,9 +351,9 @@ in a phone-sized window with no page error.
 **Not done / to watch.** Not tried on a real phone. iPhone Safari needs the service worker too (supported since iOS 15.2).
 The play tab holds the battle in memory only. A panic in the engine during a human game ends it ("the engine stopped"), as on the desktop.
 
-## 19. First impressions from Daniel (2026-11-22) and what was done
+## 19. First impressions from the owner (2026-11-22) and what was done
 
-Daniel, after trying the browser version: (1) cycle through the 'Mechs checking movement options before committing one: it locked
+The owner, after trying the browser version: (1) cycle through the 'Mechs checking movement options before committing one: it locked
 you into the first unit selected; (2) the player has control during deployment too, within the game's deployment rules; (3) the
 map should be the same map as in the replay and the map browser; (4) the turn button did not work when another unit was in the
 hex you wanted to turn towards; (5) most of the functionality of the art demo (the mockup) is missing.
@@ -375,7 +375,7 @@ Equipment); the formatted combat report popup; hazard confirm popups; MegaMek sp
 silhouette); landscape and wide layouts, the Terminal and Amber looks, text size S / M / L, the REC button and the Anatomy overlay;
 the dashed-outline-plus-band range display (reach is still tinted hexes with a dashed border).
 
-## 20. Weapon panel and detail sheet (2026-11-22; Daniel: "Weapon panel and details")
+## 20. Weapon panel and detail sheet (2026-11-22; the owner: "Weapon panel and details")
 
 Built from Sections 4 and 5 of `INTEGRATION__BATTLEROM_UI.md`. REVIEW PENDING (higher-level model).
 
@@ -401,19 +401,19 @@ unit's weapon list once with its slot names (`weapons` in `units_json`), and `da
 (its own question): so previous / next target arrows are not there either; "missiles-only" renamed Strike levels; rear armour pips (shown as a number only);
 the armour silhouette is a box layout, not a drawn 'Mech.
 
-## 21. Waypoints (2026-11-22; Daniel: "So long as the final destination and movement mode that the waypoint method selects is the same, letting the auto route figure out how to get there while maximizing TMM is fine. It becomes a known issue rather than a bug.")
+## 21. Waypoints (2026-11-22; the owner: "So long as the final destination and movement mode that the waypoint method selects is the same, letting the auto route figure out how to get there while maximizing TMM is fine. It becomes a known issue rather than a bug.")
 
 Built from Section 3 of `INTEGRATION__BATTLEROM_UI.md`. REVIEW PENDING (higher-level model). Each tap on a lit hex adds a numbered waypoint; the range re-lights from the
 last one with the points left; the cluster reads the points used out of the points allowed (counting the whole way through the waypoints, turns included), and
 the drawn line goes through them. The last waypoint is the destination; the turn arrows, mode buttons and Move! work on it as before; the x (or Esc) removes the last
 waypoint, then the destination. Engine: the query `way` {unit, waypoints} (`play_session.rs` `way_query`, ground moves only): stage by stage it finds the cheapest way to each
-waypoint from each facing the previous one could be left in, then lists what is reachable from the last, the cheapest points per hex, facing and mode. UPDATE 2026-11-25 (Daniel, 2026-11-24: "Follow the route as drawn"): the answer now carries the waypoints, and the unit WALKS THE ROUTE AS DRAWN (`drawn_route.rs`); the numbers shown (hexes, TMM, heat, piloting rolls, terrain damage) are those of the route drawn, and a route round a hazard avoids it (see PROJECT_MAP Section 4). Jumps, stand-up moves and entering the map take no waypoints (the destination alone). Not done: waypoint chains through a charge or
+waypoint from each facing the previous one could be left in, then lists what is reachable from the last, the cheapest points per hex, facing and mode. UPDATE 2026-11-25 (the owner, 2026-11-24: "Follow the route as drawn"): the answer now carries the waypoints, and the unit WALKS THE ROUTE AS DRAWN (`drawn_route.rs`); the numbers shown (hexes, TMM, heat, piloting rolls, terrain damage) are those of the route drawn, and a route round a hazard avoids it (see PROJECT_MAP Section 4). Jumps, stand-up moves and entering the map take no waypoints (the destination alone). Not done: waypoint chains through a charge or
 death from above; backward steps inside a waypoint leg; illegal paths drawn grey (the lit range only shows legal ones).
 
-## 22. The audit against the mockup (2026-11-22; Daniel: "Audit time. Compare the working version to the art version.")
+## 22. The audit against the mockup (2026-11-22; the owner: "Audit time. Compare the working version to the art version.")
 
 REVIEW PENDING (higher-level model). Compared at 390 px wide: mockup (move, fire, Weapons tab) against the working page (deployment, move, fire, Armor tab); the rest read from the
-mockup's code and `INTEGRATION__BATTLEROM_UI.md`. Daniel's answers, and what was built from them:
+mockup's code and `INTEGRATION__BATTLEROM_UI.md`. The owner's answers, and what was built from them:
 
 | Point | Decision | Done |
 |---|---|---|
@@ -425,13 +425,13 @@ mockup's code and `INTEGRATION__BATTLEROM_UI.md`. Daniel's answers, and what was
 | Actual TN | The number to hit must be the real one, per weapon, not a general text. | Every weapon row carries its own number (the declaration's and the target step's), "To-hit number" shows base + range band and the weapon's own modifiers = the number, the info bar shows it with the odds. |
 | Stand still | No button of its own: Move! with the unit left where it is is the stay. Move! is a long press. | The Stay buttons are gone; Move! (a 0.6 s hold with a fill that shows progress) is shown whenever a move can be planned and with no destination chosen it stays; a plain tap never commits (a keyboard activation does). |
 
-Defended differences (kept on purpose, Daniel agreed): the real map with hex numbers; the move readout counting the whole waypoint route; waypoints use the engine's best-TMM route (known issue).
+Defended differences (kept on purpose, the owner agreed): the real map with hex numbers; the move readout counting the whole waypoint route; waypoints use the engine's best-TMM route (known issue).
 Still open from the audit: hazard confirmations and the combat report popup; dashed-outline range display and grey illegal paths; landscape and the Terminal / Amber looks; text size;
 ammo-pile and mode buttons on the weapon rows; a drawn silhouette and MegaMek sprites; placards still overlap near the start hex.
 
-## 23. Second round after the audit (2026-11-22; Daniel's play-through of the first fixes)
+## 23. Second round after the audit (2026-11-22; the owner's play-through of the first fixes)
 
-REVIEW PENDING (higher-level model). Daniel: the number beside the target was wrong and could not be opened for its parts; the report counted running as walking (unverified) and showed
+REVIEW PENDING (higher-level model). The owner: the number beside the target was wrong and could not be opened for its parts; the report counted running as walking (unverified) and showed
 things before they happened and should sit on top of everything; the Target! button locked the player in ("Select weapon. Click on a target. Push the fire button. Click on another target,
 fire on a secondary target. That's how it works in the demo."); hazard confirmation, the combat report after the firing phase and the extra weapon buttons are wanted; deployment should use
 the same action button; placards were not really done.
@@ -439,7 +439,7 @@ the same action button; placards were not really done.
 | Point | Done |
 |---|---|
 | Fire flow | The target question is now the FIRE SCREEN. The engine's `preview` query returns, for every enemy, the declaration as it would be asked (weapon rows with their numbers, breakdown); the page lets the person assign weapons to any number of targets (arrows, chips, hexes pick the target in view; the target symbol assigns; a weapon moves from one target to another by assigning it again), and **Fire!** plays the engine's questions from the plan: the primary target (a forward-arc target if any, p.64) and its weapons, then each secondary target and its weapons. Engine: `RangedBot::next_secondary` / `BotSet::next_secondary` / `Controller::secondary` (a person's split fire, a `secondary` target question; bots are untouched and still use the STUB_SPLIT_FIRE policy), `target_preview` with a `primary` (the others are worked out as secondary targets, +1, or refused in words), `set` answered in the target question. |
-| Real TN | Every weapon row and every enemy hex carries the real number for the weapon in focus; tapping a number opens its line items (gunnery, how the attacker moved, the target's movement, terrain / line of sight, cover, heat, prone, stealth, other, the range band, the weapon's own modifiers = the number to hit and its odds). The to-hit breakdown now names the attacker's movement mode. NOT REPRODUCED: "the screen says 7 for 4 + run 2 + medium 2 + target movement": in scripted games a run counts +2 and the log says `[Run]`; the line items will show where a number differs from the sum Daniel expects. |
+| Real TN | Every weapon row and every enemy hex carries the real number for the weapon in focus; tapping a number opens its line items (gunnery, how the attacker moved, the target's movement, terrain / line of sight, cover, heat, prone, stealth, other, the range band, the weapon's own modifiers = the number to hit and its odds). The to-hit breakdown now names the attacker's movement mode. NOT REPRODUCED: "the screen says 7 for 4 + run 2 + medium 2 + target movement": in scripted games a run counts +2 and the log says `[Run]`; the line items will show where a number differs from the sum the owner expects. |
 | Report | A pop-up over every screen and button (Esc or Close). Bot reasoning is never shown. A movement line appears once that unit has moved; the firing, physical and heat phases wait until that phase is over. After the firing phase a formatted combat report (each attack, each weapon: needed, rolled, hit or miss) opens by itself; the Report button on the detail header shows the whole report, movement in words ("ran to 0103, 7 movement points..."). |
 | Move! | Hold about 0.6 s; the Stay button is gone (Move! with nothing planned stays). **Place!** in deployment is the same big hold button (my choice: placing is as hard to undo as a move; a plain tap there would be one line to change). |
 | Hazards | Holding Move! on a path with piloting rolls, terrain damage or dangerous terrain lists each and asks "Move anyway". |
@@ -448,12 +448,12 @@ the same action button; placards were not really done.
 
 Known: the unit's own best-TMM route, not the planned route (Section 21); an enemy strip chip shows no TN pill; a split-fire plan whose secondary refuses is played as far as the engine allows (the rest is dropped, the error shows).
 
-## 24. Daniel's list of bugs and features after the second play-through (2026-11-22, night) - RECORDED, NOT STARTED
+## 24. The owner's list of bugs and features after the second play-through (2026-11-22, night) - RECORDED, NOT STARTED
 
 **Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
 
-Daniel: "Adding bugs and features to the list. Record and save. Compute for the week is too low for any more real tasks." Nothing here is built or investigated yet (a note says
-where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL = a decision for Daniel is still open. Daniel's own words are quoted where they carry the meaning.
+The owner: "Adding bugs and features to the list. Record and save. Compute for the week is too low for any more real tasks." Nothing here is built or investigated yet (a note says
+where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL = a decision for the owner is still open. The owner's own words are quoted where they carry the meaning.
 
 ### A. Movement
 1. FIXED 2026-11-24 FEAT **Jump option when moving.** "Possibly give the Move readout a jump toggle. The chosen option is remembered from one turn to the next."
@@ -467,18 +467,18 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 4. FIXED 2026-11-24 (title bar: who has the initiative, units still to move per side; the dice in the report) FEAT **Initiative in the title bar:** "Who won initiative, how many units need to be activated, and where we're at in whose turn to activate should probably be displayed in the Title
    bar. (Phones might make me change my mind.)"
 
-   (1, 3, 4 DONE 2026-11-24, with two new items of Daniel's the same day: "a clear signal of torso twists made by both sides" (an amber torso arrow on
+   (1, 3, 4 DONE 2026-11-24, with two new items of the owner's the same day: "a clear signal of torso twists made by both sides" (an amber torso arrow on
    any twisted unit) and "Attack lines drawn for both sides ... Long press on the attack line to get details of that attack" (the latest turn's attacks,
    ranged and physical, from the released report lines, hits / shots on each, a tap or long press opens that attack's report; View menu "Attack lines").
-   The jump toggle sits in the move readout at the lower left ("slated to become a conditional button and information spot", Daniel) and is kept per unit.)
+   The jump toggle sits in the move readout at the lower left ("slated to become a conditional button and information spot", the owner) and is kept per unit.)
 
 ### B. Firing
 5. MOVED TO THE ENGINE PASS 2026-11-24 (PROJECT_MAP Section 4, item 4; the rules found there) FEAT **Ground targeting is missing:** "My ability to target the ground seems to be missing." Rule: a -4 to hit when targeting the ground for many weapons ("AE attacks do not get it";
-   Daniel means area-effect attacks). Source the rule from the library (CLAUDE.md), cite the page.
+   the owner means area-effect attacks). Source the rule from the library (CLAUDE.md), cite the page.
 6. PARKED 2026-11-24 FEAT **Fire! with no weapons selected** "should both give a pop up warning, and count as holding fire."
 7. PARKED 2026-11-24 BUG **The Alpha Strike button is missing from underneath the weapons list** (the mockup puts Strike / Alpha Strike under the list on the map; the page has it only in the dock's Plan tab).
 8. PARKED 2026-11-24 FEAT **The Fire button should turn red.**
-   (6-8 PARKED, Daniel 2026-11-24: "Some of this may be premature since my more recent thoughts may supersede your changes ... Hold onto the ideas
+   (6-8 PARKED, the owner 2026-11-24: "Some of this may be premature since my more recent thoughts may supersede your changes ... Hold onto the ideas
    for comparison later." Built for the old weapon list, kept as `reference_art/battlerom_ui/parked_fire_screen_B6_B7_B8.patch` (deleted 2026-12-03, in git history); the critical-table overlay
    of UI_DECISION_HOMES Section 10 item 2 may replace them.)
 9. FEAT **Stacked weapons:** the target symbol "should fill up from left to right in partial increments" (n of m assigned).
@@ -498,7 +498,7 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
     ends the person's whole ranged phase. Possibly the page's `tag` answer or the engine's TAG-then-fire sequence; not traced. Likely a regression-test gap: `check_web_play.py` answers TAG with no target.) CAUSE: not TAG. After Fire!, the page plays the engine's
     questions from the plan; the engine asks "another target?" only while another enemy could be a secondary target, so with one enemy left (or the other outside the forward arc)
     the plan was never closed and answered that 'Mech's NEXT target question, a turn later, with "hold fire" on its own. TAG was just the last thing seen before it. The plan now
-    answers only the question straight after its own last answer. `check_web_play.py` part 5 reproduces Daniel's game (one Raven, Skip TAG, Fire!) and fails on the old page.
+    answers only the question straight after its own last answer. `check_web_play.py` part 5 reproduces the owner's game (one Raven, Skip TAG, Fire!) and fails on the old page.
 16. FIXED 2026-11-24 BUG **TAG's to-hit number is not expanded in the round report.** And: "since TAG is used in its own sub phase it would be reported before the ranged attack phase begins."
     DONE: the engine's [TAG] line carries the number's parts like the [Ranged] lines ("needs 8 (range 1; gunnery 4 + AMM 1 [Walk] + LOS 0 + heat 0 + TMM 3
     + range 0)"); the report gives TAG its own section, shown as soon as the TAG step is over (before any weapon is declared), as "TAG: X -> Y needs N (...), rolled R".
@@ -513,8 +513,8 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 
     (17-21 DONE 2026-11-24: the engine writes "[Resolve] A -> T: weapon" before each attack's damage; the report puts each hit's location and damage
     under its roll, boils the damage down ("-> Blue 3 Right Torso", "armour 11 -> 6, structure 15 -> 14"), shows a critical hit as one highlighted
-    "CRITICAL HIT: Blue 3 Right Leg - Lower Leg Actuator" with its critical check roll (always shown, Daniel 2026-11-24: "The dice rolls for critical hits
-    should be shown") and, with the menu option "Dice details in the report" (on by default; Daniel: "Showing dice rolls may need to be an optional
+    "CRITICAL HIT: Blue 3 Right Leg - Lower Leg Actuator" with its critical check roll (always shown, the owner 2026-11-24: "The dice rolls for critical hits
+    should be shown") and, with the menu option "Dice details in the report" (on by default; the owner: "Showing dice rolls may need to be an optional
     setting"), the slot roll ("slot roll 3 on 1D6", now logged by the engine), the hit-location and cluster rolls; no pool or slot lists; a heading per
     phase, opening at the latest; Get Results hands the battle to the Lab's Results tab as a one-battle run (a replay from there is the bots' battle).)
 
@@ -522,7 +522,7 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 22. FEAT **Use the same weapons table on screen as the ranged attacks, complete with a commit button.**
 23. FEAT **Do not list every limb that can make an attack:** "Always use the best available limbs with the highest expected damage."
 
-24a. FIXED 2026-11-24 FEAT **Physical attack damage goes into the "Per weapon" stats in the results** (Daniel, 2026-11-22, later: "Physical attack damage should be recorded in the \"Per weapon\" stats in results."). Punches, kicks, charges and so on counted as weapons there, next to the ranged ones. (Check what the per-weapon stats cover now.)
+24a. FIXED 2026-11-24 FEAT **Physical attack damage goes into the "Per weapon" stats in the results** (the owner, 2026-11-22, later: "Physical attack damage should be recorded in the \"Per weapon\" stats in results."). Punches, kicks, charges and so on counted as weapons there, next to the ranged ones. (Check what the per-weapon stats cover now.)
 
 ### F. Armour and placards
 24. FIXED 2026-11-24 (the mockup's lrBar: armour and structure split at the centre, each side wearing in from its outer edge; centre torso and head count half to each side) BUG **The right / left health bars did not make it into the port** (the mockup's placard bars wear in from the left and right edges so the damaged side shows; see
@@ -532,21 +532,21 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 
 ### G. REC, replay and the Lab
 26. FEAT **The REC button opens the bar used in replay to control which event is shown**, so the game can be rewound to a specific point in time.
-27. CALL **Should Play and Replay become one tab?** "While the Run simulation button dynamically becomes Play, or if we just keep it as run simulation either way." (Open: Daniel asked the question.)
+27. CALL **Should Play and Replay become one tab?** "While the Run simulation button dynamically becomes Play, or if we just keep it as run simulation either way." (Open: the owner asked the question.)
 28. FEAT **Heat maps:** "Need to complete them for replays for the other bots. I want them to be toggles, probably in another tab of the detail sheet that lets the player see things like
     damage envelopes."
 
 ### Notes
 - Items 5, 11 and 15-16 touch rules and the engine; the rulebook comes from the library (CLAUDE.md), not from memory. Items 10 and 15 may be engine bugs: reproduce with the scripted
   harness (`tests/check_play.py` style) before changing anything.
-- The weeks' compute is low (Daniel): keep each piece small, and record what is done in the Change Record as before.
+- The weeks' compute is low (the owner): keep each piece small, and record what is done in the Change Record as before.
 
 
 ## 25. Audit: the design record against the working page (2026-11-24, session 35; Section 24 item 25, "audit only")
 
 **Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
 
-Daniel: "I feel like I need to send you on an audit of this entire conversation looking for missed details." The chats themselves are not in the repo; what
+The owner: "I feel like I need to send you on an audit of this entire conversation looking for missed details." The chats themselves are not in the repo; what
 they left is `INTEGRATION__BATTLEROM_UI.md` (the 2026-11-21 design record, Sections 1-5), `INTEGRATION__UI_DESIGN_NOTES.md` (the 2026-11-24 summaries),
 `INTEGRATION__UI_DECISION_HOMES.md` and Sections 22-24 here. Each design point was checked against `engine/lab/web/play.js` / `play.html`. Listed: only what
 is MISSING or PARTIAL and not already an item of Section 24 or the session 35 work order (PROJECT_MAP Section 4). Nothing was changed. "Overlay?" = may be
@@ -561,7 +561,7 @@ replaced by the critical-table weapon overlay (DECISION_HOMES Section 10 item 2)
 | 5 | BATTLEROM_UI 3 | MASC / supercharger: when both, the lower TN goes first unless the player picks | BUILT 2026-12-02: chosen with the destination; a move that needs one of two lists both with their numbers in the hazard pop-up and the player picks (default: lowest number, MASC on a tie) | yes (pop-up above Commit) |
 | 6 | BATTLEROM_UI 4 | A fired weapon shows a red target on a black row | Not built (`fired = false` placeholder in `declSheet`) | yes (overlay: "fired = struck through") |
 | 7 | BATTLEROM_UI 4, NOTES 5-6 | Strike has THREE steps: Strike / Alpha Strike / ALPHA STRIKE! (everything at every target); missile-boat and machine-gun wordings ("personality"); a 3-dot step indicator | Two steps, one target, standard wording, no indicator | partly (the button's place) |
-| 8 | BATTLEROM_UI 4 | Ammunition choice per weapon remembered between turns (Daniel: "absolutely") | Bin choice is kept by the engine's player choices; NOT CHECKED that a mode (e.g. LRM indirect) carries to the next turn | no |
+| 8 | BATTLEROM_UI 4 | Ammunition choice per weapon remembered between turns (the owner: "absolutely") | Bin choice is kept by the engine's player choices; NOT CHECKED that a mode (e.g. LRM indirect) carries to the next turn | no |
 | 9 | BATTLEROM_UI 4 | LRM Direct / Indirect mode | Modes exist where the engine offers them; indirect needs a spotter (Section 24-era work); not checked on the page | no |
 | 10 | BATTLEROM_UI 5 | Looks: SL-HIS Dark (default), Light, Win95, Modern, TERMINAL, AMBER | Four looks; Terminal and Amber missing (already "still open" in Section 22) | no |
 | 11 | BATTLEROM_UI 5 | Colour-blind mode: second palette PLUS line patterns and a letter on each range band | Palette and dashes; no letters on the bands | no |
@@ -573,7 +573,7 @@ replaced by the critical-table weapon overlay (DECISION_HOMES Section 10 item 2)
 | 17 | NOTES 4 | Manual turning / command editing in the Inspector (spin in place, override the path finder) | Not built (turning in place now works from the map, 2026-11-24) | no |
 | 18 | NOTES 4, BATTLEROM_UI 3 | Facing choices show their MP cost | Arrows coloured by mode; the cost shows only after a tap (readout) | no |
 | 19 | NOTES 5-6 | Placard: Gunnery / Piloting, current movement, heat against capacity with escalating colours, a WARNING MARK (pilot hits, criticals) that opens the Inspector | Name and three bars; heat bar one colour; no G/P, movement, warning mark | yes (two-placard design) |
-| 20 | NOTES 6 | Two placards: simple on every unit, expanded under the selected unit (DECISION_HOMES Section 10 item 1, Daniel's ruling pending) | One placard style | yes |
+| 20 | NOTES 6 | Two placards: simple on every unit, expanded under the selected unit (DECISION_HOMES Section 10 item 1, the owner's ruling pending) | One placard style | yes |
 | 21 | NOTES 5-6 | Context actions shown only when legal (Charge, DFA, Club, Push, Stand, Aimed Shot) beside the placard | Charge / DFA by tapping an enemy while moving; Stand as a question; Club, Aimed Shot not offered to a person (the engine has aimed shots for bots: T16) | partly |
 | 22 | NOTES 6 | Overlays (movement, firepower, LOS, heat) several at once, one colour scale, an on-screen legend | Weapon range rings only (heat maps: Section 24 item 28) | no |
 | 23 | NOTES 2, 6 | Desktop conveniences: keyboard shortcuts, movable / dockable windows | Esc only | no |
@@ -586,7 +586,7 @@ Inspector (B13), turning in place (A2).
 
 ## 26. Rules-first audit, chapter 1: Movement (Core Rulebook pp.42-53; backlog P33; 2026-12-08)
 
-Daniel (2026-12-08): go through the rules and find every place a player makes a choice, then see whether it is built; the bots do not
+The owner (2026-12-08): go through the rules and find every place a player makes a choice, then see whether it is built; the bots do not
 know about a choice nobody programmed, so the first audit (Section 1, which started from the bots' questions) cannot find those.
 His hint for the wording: "opportunity" and "assigned". Method: the whole chapter read in the library's full text (not the summaries),
 each choice checked against the engine source and the play page by search. NOT PLAYED: "Page" means a control exists in the page code,
@@ -618,15 +618,15 @@ and altered speeds (automatic), PSRs (rolled, not chosen), displacement and forc
 
 **Gaps for the backlog:** M15 (new: twist / flip before TAG); M16 and M17 already known (bridges with buildings; hidden units not built).
 
-**Questions for Daniel:**
+**Questions for the owner:**
 - Q1 (M9): is a prone 'Mech's walk / run taken from the planned move good enough, or should the player declare it before the stand roll
   as the book has it? It only matters if a player wants to declare Run and then stop short.
-  ANSWER (Daniel, 2026-12-08): "I consider that good enough. (That is also a rule that is commonly dropped among players, so my worry
+  ANSWER (the owner, 2026-12-08): "I consider that good enough. (That is also a rule that is commonly dropped among players, so my worry
   is low.)" M9 stays derived from the plan; no separate declaration.
 
 ## 27. Rules-first audit, the rest of the Core Rulebook (backlog P33; 2026-12-08)
 
-Daniel (2026-12-08): "Go ahead and search through the rest of the book via summaries." Method: the library's SUMMARY records
+The owner (2026-12-08): "Go ahead and search through the rest of the book via summaries." Method: the library's SUMMARY records
 (`summary/core-rules/*.yaml`; Section 26 showed they keep every choice), filtered for choice words (may, choose, declare, assign,
 opportunity, instead, option, activate...) and read around each hit; then each choice checked against the engine (`player_choices.rs`,
 `play_session.rs` questions and switches, `stubs.rs`) and the play page by search. NOT PLAYED. Left out as out of scope ('Mech on 'Mech):

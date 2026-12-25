@@ -1,4 +1,4 @@
-//! A C3 Master, plain or Boosted, works as a TAG (Core p.199, p.200; Daniel, 2026-12-09). Input: the `cov_arrow_tag` scenario's Blue, whose TAG item
+//! A C3 Master, plain or Boosted, works as a TAG (Core p.199, p.200; the owner, 2026-12-09). Input: the `cov_arrow_tag` scenario's Blue, whose TAG item
 //! is renamed to each C3 item in turn (the master carries a TAG's range brackets in the equipment table too).
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;

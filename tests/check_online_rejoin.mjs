@@ -1,4 +1,4 @@
-// REJOIN (Daniel, 2026-12-12): the connection layer's own parts of a rejoin, without a browser. online.js runs here against the relay's own logic
+// REJOIN (the owner, 2026-12-12): the connection layer's own parts of a rejoin, without a browser. online.js runs here against the relay's own logic
 // (online_relay/handler.js, a clock this test moves). What a page that came back needs: the moves it sent are put back and sent again from where the
 // other side stands; a side that holds more of our moves than we kept is SAID, not hidden; the room is touched to keep it, and a room the relay no
 // longer has stops the tries (an older relay, with no /touch, does not count as gone). The full two-browser rejoin is tests/check_web_online.py.
@@ -86,7 +86,7 @@ assert.ok(joined.guest);
   p.room.gen = 3; p._roomChanged();
   assert.equal(seen && seen.gen, 3);
 }
-// 5. RETRY SCHEDULE (Daniel, 2026-12-15): fast for 2 minutes, slower to 5, occasional to 15, then nothing; a finished game not at all.
+// 5. RETRY SCHEDULE (the owner, 2026-12-15): fast for 2 minutes, slower to 5, occasional to 15, then nothing; a finished game not at all.
 {
   const R = OnlinePeer.RETRY, MIN = 60 * 1000;
   assert.equal(JSON.stringify(R.map((w) => w.until)), JSON.stringify([2 * MIN, 5 * MIN, 15 * MIN])); assert.equal(OnlinePeer.GAME_AUTO_MS, 15 * MIN); assert.equal(OnlinePeer.AUTO_MS, 5 * MIN);

@@ -79,10 +79,10 @@ fn a_scripted_player_plays_a_battle_to_its_end() {
             }
             "target" => json!({"target": r["enemies"][0]["id"]}),
             "declaration" => {
-                // Daniel, 2026-12-09: a weapon the target is outside every firing arc of (standing, or with any twist) is offered with no number
+                // The owner, 2026-12-09: a weapon the target is outside every firing arc of (standing, or with any twist) is offered with no number
                 // and cannot be picked: every row that can be picked has the target's hex in its (twisted) arc
                 for w in r["weapons"].as_array().unwrap() {
-                    // Daniel, 2026-12-10 (GATOR): the number is shown as its separate items, none of them nothing, and they add up to it
+                    // The owner, 2026-12-10 (GATOR): the number is shown as its separate items, none of them nothing, and they add up to it
                     if let (Some(tn), Some(parts)) = (w["tn"].as_i64(), w["parts"].as_array()) {
                         let sum: i64 = parts.iter().map(|p| p[1].as_i64().unwrap()).sum();
                         assert_eq!(sum, tn, "{}: the parts {:?} add up to the number", w["name"], parts);
@@ -386,7 +386,7 @@ fn control_changes_hand_a_team_to_a_bot_or_to_the_person() {
     assert!(a["replay"] != b["replay"]);
 }
 
-/// P32 (Daniel, 2026-12-11: starting a multiplayer game from a save): a `branch` with `at_resume` hands a team over at the point where the saved
+/// P32 (the owner, 2026-12-11: starting a multiplayer game from a save): a `branch` with `at_resume` hands a team over at the point where the saved
 /// part ends, whatever step that is. The bot team asks its person from the first decision after the replay; the engine says at which step
 /// (`{"q": "takeover"}`) so the page can write it as an ordinary `after_step`, and the list written that way plays back to the same game.
 #[test]
@@ -697,7 +697,7 @@ fn a_closed_game_frees_its_battle() {
     panic!("the closed game's thread did not end");
 }
 
-/// The secret-declarations house rule (Daniel, 2026-12-12; Batch 5): with the switch on every request that lists declared fire says `secret`, so the page
+/// The secret-declarations house rule (the owner, 2026-12-12; Batch 5): with the switch on every request that lists declared fire says `secret`, so the page
 /// shows each player only their own team's; off (the book) it says nothing.
 #[test]
 fn the_secret_declarations_switch_marks_the_requests_that_list_declared_fire() {
@@ -726,7 +726,7 @@ fn the_secret_declarations_switch_marks_the_requests_that_list_declared_fire() {
     }
 }
 
-/// SPECTATOR PLAYBACK (Daniel, 2026-12-15): a battle with no person's units in it (the Lab's Watch) feeds every replay step to the page as it
+/// SPECTATOR PLAYBACK (the owner, 2026-12-15): a battle with no person's units in it (the Lab's Watch) feeds every replay step to the page as it
 /// happens: the first one carries the units and the board, the steps come in order, and the bots' moves carry their route and their
 /// attacks their weapons, so the page can show them one at a time.
 #[test]
@@ -753,7 +753,7 @@ fn a_watched_battle_feeds_its_steps_as_they_happen() {
     for (n, f) in steps.iter().enumerate() {
         assert_eq!(f["i"].as_u64(), Some(n as u64), "the steps come in order");
     }
-    // PLAYBACK BY DECLARATION (Daniel, 2026-12-16: "So I fire 1. It fires 1. I don't fire 1. It fires 1."): every fire slot is sent as it is declared,
+    // PLAYBACK BY DECLARATION (the owner, 2026-12-16: "So I fire 1. It fires 1. I don't fire 1. It fires 1."): every fire slot is sent as it is declared,
     // numbered by the step it follows, a hold included, with its own weapons; the attacks resolved later are the same pairs in the same order
     let decls: Vec<&Value> = feed.iter().filter(|f| f["step"]["k"] == "decl").collect();
     assert!(decls.iter().all(|f| f["d"].as_u64().is_some_and(|d| d >= 1)), "a declaration item has its place after its step");
@@ -787,7 +787,7 @@ fn a_watched_battle_feeds_its_steps_as_they_happen() {
 
 #[test]
 fn a_watcher_with_no_units_counts_as_a_person_and_leaves_the_battle() {
-    // Daniel 2026-12-15: "the game needs to accept starting with more players then there are teams". A human team with no units is a
+    // The owner 2026-12-15: "the game needs to accept starting with more players then there are teams". A human team with no units is a
     // watcher: it is taken out of the battle but still counted among the people, and the human teams with units are played by the page.
     let mut setup = json!({"teams": [
         {"name": "Watcher", "bot": "human", "units": []},

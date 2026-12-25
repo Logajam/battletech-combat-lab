@@ -1,4 +1,4 @@
-//! The to-hit number in its parts (Daniel, 2026-12-10: "do not show modifier titles that are not present ... and do show every separate
+//! The to-hit number in its parts (the owner, 2026-12-10: "do not show modifier titles that are not present ... and do show every separate
 //! item. Follow the GATOR format"): Core p.63, G.A.T.O.R. = Gunnery, Attacker movement, Target movement, Other, Range.
 //!
 //! The engine adds the number up as a few lumps (the line of sight's total, the firing conditions' total, the weapon's own change);

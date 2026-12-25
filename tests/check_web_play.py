@@ -209,9 +209,9 @@ const POLICY = (r) => {
     kinds.add(st.kind);
     // THE CRASH RECORD (Soon plan Batch 5): a step the engine refuses leaves the event list but is kept, with its error, as a separate record in the save
     if (step === 2 && !out.crashRec) out.crashRec = await page.evaluate(async () => { const n = SAVE.events.length, r = await api1("play_answer", { answer: { __no_such_answer: 1 } }); const f = saveFile(true); return { err: !!(r && r.error), same: SAVE.events.length === n, rec: !!SAVE.crash, kind: SAVE.crash && SAVE.crash.kind, inFile: !!(f && f.crash), notReplayed: !(f && JSON.stringify(f.orders.events).includes("__no_such_answer")) }; });
-    // the combat report covers the action bar now (Daniel, 2026-12-05): close it before acting (its Close is the Report button)
+    // the combat report covers the action bar now (the owner, 2026-12-05): close it before acting (its Close is the Report button)
     if (st.kind !== 'target' && await page.evaluate(() => document.getElementById('report').style.display === 'block') && !(out.pop === undefined)) { await page.locator('[data-act="report-close"]').first().click(); await page.waitForTimeout(150); }
-    // situational awareness (Daniel's session 35 work order): the turn line's count of units to move, the done mark, attack lines, Jump on the MP display
+    // situational awareness (the owner's session 35 work order): the turn line's count of units to move, the done mark, attack lines, Jump on the MP display
     await page.waitForTimeout(450);   // the board is drawn a moment after the question arrives (the log is released, the unit's reach asked for)
     const aw = await page.evaluate(() => ({ title: /to move: /.test(document.getElementById('phase').innerText), moved: !!document.querySelector('#strip .fchip.done'), atk: ['movement', 'move_order', 'stand_up', 'boost', 'jump_boost'].includes(window.__bm.req && window.__bm.req.kind) && document.querySelectorAll('#map [data-atk]').length > 0,   /* only a Movement Phase question counts: the lines are right after the shooting */ fired: (window.__bm.shown || []).some((l) => /^\s{4}.+?: needs \d+/.test(l)), jump: /Jump/.test((document.querySelector('.mpw .hint') || {}).textContent || "") }));
     out.aware = out.aware || {}; for (const k of Object.keys(aw)) out.aware[k] = out.aware[k] || aw[k];
@@ -328,7 +328,7 @@ const POLICY = (r) => {
   out.steps = kinds.size; out.lastKind = await page.evaluate(() => ({ kind: window.__bm.req && window.__bm.req.kind, seq: window.__bm.seq, over: window.__bm.over, phase: document.getElementById('phase').innerText }));
   out.page = { lastKind: out.lastKind, aware: out.aware, pop: out.pop, leak: out.leak, over, kinds: [...kinds], arrow: out.arrow, panel: out.panel, way: out.way, target: out.target, tapIgnored: out.tapIgnored, stand: out.stand, phys: out.phys, fireorder: out.fireorder };
   mark("5 solo");
-  // ---- 5: a Fire! plan never answers a LATER question by itself (Daniel's bugs B10 / B15, 2026-11-22: "skip TAG ended my firing
+  // ---- 5: a Fire! plan never answers a LATER question by itself (the owner's bugs B10 / B15, 2026-11-22: "skip TAG ended my firing
   // phase"). One Raven (it carries TAG) against one Atlas: each turn the real "Skip TAG" button, then a weapon and the real Fire!
   // button. With one enemy the engine never asks "another target?", so the old page kept the plan and answered the Raven's NEXT
   // target question with "hold fire" by itself. Every answer the page sends is logged with whether a tap made it.
@@ -357,9 +357,9 @@ const POLICY = (r) => {
     if (st.kind === 'tag') {
       // the second time: designate (bug B16: the TAG line, with its number's parts, is in the report before the ranged phase); then skip
       solo.tags++;
-      // the attack format (Daniel, 2026-12-03): the first target is already selected; holding Commit designates it, and with none selected it skips
+      // the attack format (the owner, 2026-12-03): the first target is already selected; holding Commit designates it, and with none selected it skips
       if (solo.tags === 1) solo.tagUi = await page.evaluate(() => {
-        // the TAG step plays like the Weapon Attack Phase (Daniel, 2026-12-06): the TAG is the one live box of the grid, a tap on the target's hex picks it, a second tap
+        // the TAG step plays like the Weapon Attack Phase (the owner, 2026-12-06): the TAG is the one live box of the grid, a tap on the target's hex picks it, a second tap
         // aims at its hex (when that has a number), and a line is drawn
         const bx = attackBoxes(), live = bx.filter((h) => /class="wb (on|rdy)"/.test(h)).length, grey = bx.filter((h) => /class="wb out"/.test(h)).length;
         const c = S.req.candidates[0], hex = (unit(c.id) || {}).hex; S.tag.sel = null; const t1 = tagTap(hex), picked = S.tag.sel === c.id, a1 = S.tag.aim; tagTap(hex); drawMap();
@@ -388,7 +388,7 @@ const POLICY = (r) => {
       else if (k === "declaration") send({ weapons: [] });
       else send({ target: null, use: false }); });
   }
-  // Initiative shown (Daniel, 2026-11-24): the title-bar chip with the throws, and the report's Initiative lines carry the dice
+  // Initiative shown (the owner, 2026-11-24): the title-bar chip with the throws, and the report's Initiative lines carry the dice
   solo.init = await page.evaluate(() => ({ lines: __bm.log.filter((l) => /Initiative/.test(l)).length, rolled: __bm.log.filter((l) => /Initiative.*\(rolled [^)]*\d/.test(l)).length }));
   const sent = await page.evaluate(() => __sent);
   // GET RESULTS (bug B21): at the end the commit button becomes Get Results, which opens the Lab's Results tab with this one battle
@@ -793,7 +793,7 @@ const POLICY = (r) => {
   dk.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save")); return { cand: SAVE.candidate, parent: !!f.parent, branch: f.orders.events.filter((e) => e.branch).length }; });
   out.dk = dk;
   mark("13 two humans");
-  // ---- 13: TWO HUMAN TEAMS IN ONE BROWSER (Daniel, 2026-12-17: "Playing both teams as a human. The engine is considering one side to be the enemy and
+  // ---- 13: TWO HUMAN TEAMS IN ONE BROWSER (the owner, 2026-12-17: "Playing both teams as a human. The engine is considering one side to be the enemy and
   // won't show me that side's weapon tab in the wings, even though its that team's turn."): "my" team follows the team being asked, every question, and
   // the acting unit's Weapons tab is its controls (not "Enemy unit: view only") for BOTH teams
   await page.close();
@@ -895,7 +895,7 @@ def main():
         cd = tg.get("card") or {}
         report(cd.get("shown") and cd.get("rows", 0) >= 4 and cd.get("total") and cd.get("onTop"), f"a long press on a number opens the inspector's to-hit view, on top of everything ({cd})")
         pp = out["page"].get("pop") or {}
-        report(pp.get("title") == "Combat report" and pp.get("onTop") and pp.get("coversBar") and pp.get("closeBtn") and pp.get("lines", 0) >= 1 and pp.get("heads", 0) >= 1 and pp.get("shots", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, over the bottom half of the map area including the action bar; the Report button turns into its Close, in the same place (Daniel, 2026-12-05) ({pp})")
+        report(pp.get("title") == "Combat report" and pp.get("onTop") and pp.get("coversBar") and pp.get("closeBtn") and pp.get("lines", 0) >= 1 and pp.get("heads", 0) >= 1 and pp.get("shots", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, over the bottom half of the map area including the action bar; the Report button turns into its Close, in the same place (the owner, 2026-12-05) ({pp})")
         pl = tg.get("plan") or {}
         report(pl.get("weapons", 0) >= 1 and pl.get("label") == "Fire!", f"weapons can be assigned to targets, several targets in one plan, Commit says Fire! ({pl})")
         report(bool(out["page"].get("tapIgnored")), "a plain tap on Commit does not commit; holding it does")
@@ -963,7 +963,7 @@ def main():
         hx = out.get("hot") or {}
         report(len(hx.get("asked") or {}) == 2 and not hx.get("wrong") and len(hx.get("weapons") or {}) == 2 and not hx.get("enemyTab"), f"two human teams in one browser: each question makes the asked team the player's own, and both teams' Weapons tabs are their controls on their own turn ({hx})")
         aw = out["page"].get("aware") or {}
-        report(aw.get("title") and aw.get("moved") and not aw.get("atk") and aw.get("jump"), f"the turn line counts the units still to move, moved units carry a check, attack lines are gone in the Movement Phase (Daniel, 2026-11-28) and a jumper's MP display offers Jump ({aw})")
+        report(aw.get("title") and aw.get("moved") and not aw.get("atk") and aw.get("jump"), f"the turn line counts the units still to move, moved units carry a check, attack lines are gone in the Movement Phase (the owner, 2026-11-28) and a jumper's MP display offers Jump ({aw})")
         ph = out["page"].get("phys")
         if ph is not None:
             report(ph.get("boxes", 0) > 0, f"the Physical Attack Phase shows its attacks as boxes in the limbs' places ({ph})")

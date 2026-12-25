@@ -1,4 +1,4 @@
-// Vehicular mine dispenser (TO:AUE pp.136-137; Daniel, 2026-12-10: "All of those need to be built"). A ground unit lays a minefield in its
+// Vehicular mine dispenser (TO:AUE pp.136-137; the owner, 2026-12-10: "All of those need to be built"). A ground unit lays a minefield in its
 // own hex at the start or end of its Movement Phase; a dispenser holds 2 shots and every shot is worth 10 damage whatever the mine type
 // (two of the 5-point damage groupings of the Core minefield, p.156). It has no ammunition to explode and makes no heat.
 // The kind of mine is chosen before play, one for a dispenser's two shots (TO:AUE p.137), and kept as the item's `munition`: conventional,

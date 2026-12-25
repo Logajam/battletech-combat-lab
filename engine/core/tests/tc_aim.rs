@@ -1,4 +1,4 @@
-// A targeting computer's aimed shot at a MOBILE 'Mech (Core pp.200-201; soon plan Batch 2 item 1, Daniel 2026-12-12): +3, never at the head;
+// A targeting computer's aimed shot at a MOBILE 'Mech (Core pp.200-201; soon plan Batch 2 item 1, the owner 2026-12-12): +3, never at the head;
 // at an immobile target the target's -4 stands (the head, +3 net, is the old rule).
 use btsim_core::attack_resolution::{aimed_tn_adjust, AIMED_HEAD_ADJUST, AIMED_MOBILE_ADJUST};
 

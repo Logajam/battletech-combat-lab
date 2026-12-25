@@ -1,5 +1,5 @@
 """
-tools/make_lab_demo.py - the Combat Lab pages as ONE self-contained page with canned answers, so Daniel can look at them
+tools/make_lab_demo.py - the Combat Lab pages as ONE self-contained page with canned answers, so the owner can look at them
 without running the program (CLAUDE.md: he does not run the code himself; INTEGRATION__COMBAT_LAB_SPECS.md CL4 "Done
 when").
 

@@ -4,7 +4,7 @@
 // weapons, physical attack, End Phase switches) and sends the answer; while a question waits it can also ask the engine for
 // a route, re-price a weapon after a mode / ammunition change, and set equipment switches.
 // THIS PAGE'S CODE IS IN 8 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
-// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_playback.js (spectator playback: the other team's actions shown one at a time), play_sound.js (the sounds: clicks, switches, steps, jumps; Daniel 2026-12-16), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
+// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_playback.js (spectator playback: the other team's actions shown one at a time), play_sound.js (the sounds: clicks, switches, steps, jumps; the owner 2026-12-16), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 let GAME = +qs.get("game");
@@ -92,8 +92,8 @@ addEventListener("pagehide", (e) => {
   } catch (err) { /* the page is going: nothing more to do */ }
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
-// TIME TRAVEL (P4, P15 step 3; Daniel: "Time to start on the ability to meddle"): the REC button lists every question of this game, newest first; "Go back here" makes a
-// NEW TIMELINE: the list cut just before that question, a fresh dice seed written into it ({"reseed": n}, Daniel 2026-11-19: a branch gets its own seed, recorded),
+// TIME TRAVEL (P4, P15 step 3; the owner: "Time to start on the ability to meddle"): the REC button lists every question of this game, newest first; "Go back here" makes a
+// NEW TIMELINE: the list cut just before that question, a fresh dice seed written into it ({"reseed": n}, the owner 2026-11-19: a branch gets its own seed, recorded),
 // and the game resumed from there, so the same question is asked again and you can answer it differently. The game you leave is kept as the branch's
 // "parent": Menu > "Back to the earlier timeline" returns to it (where it stood when you left).
 function timeTravelCard() {
@@ -133,7 +133,7 @@ function saveToFile() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
   a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.battlerom-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-// REPORT A PROBLEM (Daniel, 2026-12-11: the report button "needs to come back ... with as much automation of data collection as we can manage"):
+// REPORT A PROBLEM (the owner, 2026-12-11: the report button "needs to come back ... with as much automation of data collection as we can manage"):
 // Menu > Game > Report a problem. A card with a link to a new GitHub issue filled in by bug_report.js (build, browser, screen, recent errors) and
 // by this page (game mode, turn and phase, the dice seed, answers recorded). The game file is the battle record: too big for the issue's
 // address, so the card offers it as a download to drag into the issue. Team names are left out (an online team is named after its player).
@@ -203,7 +203,7 @@ function perfCard() {
   showCard(`<b>Performance report</b><div class="msg">Copy the report and paste it into a message, or download it.</div><div class="row"><button data-act="perf-copy">Copy report</button><button data-act="perf-download">Download report</button></div><pre class="perfpre">${esc(head)}</pre>`);
 }
 let PROBLEM = null;   // the last report's details, for Copy report and Download report (no GitHub account): the same text, uncut
-// ONLINE PLAY (P6, Daniel 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
+// ONLINE PLAY (P6, the owner 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
 // (window.opener.__online.peer, an OnlinePeer from online.js). Both machines play the WHOLE battle (both teams are Human on both) and trade only the
 // answers: my answers and my state-changing queries go to the other machine (`sendGame`), and a question about THEIR team waits for their answers
 // (`remoteWait`). The engine is deterministic, so the two battles stay the same (engine/core/src/seat_link.rs tests that idea).
@@ -270,7 +270,7 @@ function api(name, body) {
   return api1(name, body);
 }
 async function api1(name, body) {
-  // A COPY of the query, not the object itself (Daniel's two saves of one game, 2026-12-12: the PC's listed the fire screen's later target hexes in
+  // A COPY of the query, not the object itself (the owner's two saves of one game, 2026-12-12: the PC's listed the fire screen's later target hexes in
   // its earlier previews, the phone's did not): the fire screen keeps adding to the very list it sent, so the save showed what the list became
   const queryEvent = name === "play_query" && SAVE.setup && !isLook(body) ? { query: JSON.parse(JSON.stringify(body.query)) } : null;
   if (queryEvent) SAVE.events.push(queryEvent);   // the REC layer's look at the record is not part of the game
@@ -282,7 +282,7 @@ async function api1(name, body) {
   const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
     : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
   if (r && r.crashed) { gameCrashed(r.error); return r; }   // the engine is gone: the answer or look that did it stays in the list
-  // THE CRASH RECORD (Soon plan Batch 5, Daniel 2026-12-12: "keep the crashing step and its error in the saved game for issue reports"): a step the engine
+  // THE CRASH RECORD (Soon plan Batch 5, the owner 2026-12-12: "keep the crashing step and its error in the saved game for issue reports"): a step the engine
   // refused leaves the event list (a resume must not replay it) but is kept here, with the error, as a separate record that is never replayed; the next step
   // the engine takes clears it. Report a problem plus the saved file then holds the very moment that broke.
   if (own && r && r.error) { SAVE.events.pop(); SAVE.crash = { step: JSON.parse(JSON.stringify(body.answer)), kind: "answer", error: String(r.error).slice(0, 500), after: SAVE.events.length }; saveSoon(); }

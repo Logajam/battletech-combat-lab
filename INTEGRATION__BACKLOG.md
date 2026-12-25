@@ -1,6 +1,6 @@
 # The backlog: every open bug, wish, idea and rules check in one place
 
-Started 2026-12-03 (Daniel: "Merge then purge. Lets consolidate the lists to a specific location in the project. Then go
+Started 2026-12-03 (the owner: "Merge then purge. Lets consolidate the lists to a specific location in the project. Then go
 through the lists and purge any task that has already been completed.").
 
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
@@ -12,22 +12,22 @@ through the lists and purge any task that has already been completed.").
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
   `INTEGRATION__UI_DECISION_HOMES.md`, `INTEGRATION__ORDER_FORMAT.md`, `INTEGRATION__TIMELINE_SYNC.md`, `INTEGRATION__HYDRA.md`,
   `INTEGRATION__MEGAMEK_BRIDGE.md`. Those files are records; their open items are copied here.
-- Daniel's own words for a list are kept where they were written: `INTEGRATION__UI_FLAWS_2026-11-29.md` (P18),
+- The owner's own words for a list are kept where they were written: `INTEGRATION__UI_FLAWS_2026-11-29.md` (P18),
   `INTEGRATION__PLAYER_DECISIONS.md` Section 24 (the 2026-11-22 BattleROM list), `INTEGRATION__HISTORY.md` (the old
   "Pick up here" list).
 - The merge and purge of 2026-12-03 is in the Change Record ("THE BACKLOG IN ONE FILE"); the lists as they were before it are in
   git history (main at `df62a86`).
 
 Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharing; engine rules; Lab and tools; art).
-3. Rules checks and readings Daniel may overrule. 4. Bots. 5. Research. 6. Parked or waiting on Daniel. 7. REVIEW QUEUE.
+3. Rules checks and readings the owner may overrule. 4. Bots. 5. Research. 6. Parked or waiting on the owner. 7. REVIEW QUEUE.
 
 ---
 
-## 0a. RELEASE PLAN for 2026-12-25 (Daniel, 2026-12-14)
+## 0a. RELEASE PLAN for 2026-12-25 (the owner, 2026-12-14)
 
 The dated plan to the public release (batches, days, budgets, freeze on 12/22) is `INTEGRATION__RELEASE_PLAN_2026-12-25.md`.
 Its items are worked from that file; finished items go to the Change Record as usual.
-- RELEASE TRAILER (the owner, 2026-12-24), not built: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` (private). Start at its Section 0 (built as the parallel replay, P43); its Section 15 holds his open questions.
+- RELEASE TRAILER (the owner, 2026-12-24), not built: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` (private). Start at its Section 0 (built as the parallel replay, P43); its Section 15 holds his open questions. ON HOLD (the owner, 2026-12-25: "I think video is on hold. Turns out the bots are too random to make good actors.").
 
 ---
 
@@ -36,14 +36,14 @@ Its items are worked from that file; finished items go to the Change Record as u
 - **A few charges have no route** (found 2026-12-24, on `main` too): `ranged_combat::path_to` finds none for a charge the bot is offered. SEEN: a Saladin at 0805 facing N on level clear ground, target at 0814, the stop 0914 facing SW (Walk, 4 hexes, 8 MP). What the game then does was not checked.
 - **Atlas HD model: thumb meets the knee ring at the last degree of the elbow (82)** (found 2026-12-23 by `lowpoly_articulate.py`, which used to stop at 75). Art only. The Commando and Catapult HD models have older clips too (run the tool).
 - THE MEGAMEK BRIDGE DOES NOT KNOW THE MP LEFT AFTER A MINE (found 2026-12-23, `btsim --bridge-parity`; 'Mechs too, on `main`): a unit that a mine stopped is asked for a new move with the MP it has left, and the snapshot (`bridge.rs` `state_json`) does not carry that number, so the bot in the bridge plans with the whole turn's MP. The bridge is parked.
-- **TN breakdowns, what is left (Daniel, 2026-12-07; the rest built 2026-12-10, P39e):** a PSR from a caller that has not named its items (rare terrain cases) shows one "modifiers for this roll" line; the Hex tab / unit card TN boxes show only the number.
-**Known gaps from the switch prune** (Daniel, 2026-12-03)
+- **TN breakdowns, what is left (the owner, 2026-12-07; the rest built 2026-12-10, P39e):** a PSR from a caller that has not named its items (rare terrain cases) shows one "modifiers for this roll" line; the Hex tab / unit card TN boxes show only the number.
+**Known gaps from the switch prune** (the owner, 2026-12-03)
 - DOMINO DODGE FOR A PERSON: Core p.114 lets the controlling player step aside after a passed domino PSR. The bots never
   do (as MegaMek's); offering it to a person needs a hazard warning on the play page first. `DOMINO_DODGE` stays a visible
   option (off) until then.
 
 **Engine and bots**
-- DRAWN ROUTES, what is left (2026-12-13; stand-up moves and charges now take waypoints, CR-SOON4): a jump still takes the shortest path (Daniel: "for now"); a jump's choice among its equally short paths is not built.
+- DRAWN ROUTES, what is left (2026-12-13; stand-up moves and charges now take waypoints, CR-SOON4): a jump still takes the shortest path (the owner: "for now"); a jump's choice among its equally short paths is not built.
 
 ---
 - (2026-12-24) The cargo test `stage2_pathfinder` (`movement_tables_match_python`, against the frozen answers) fails on main as well as after the gear work; neither `run_checks.py` nor the pull request checks run it. Find whether a rule change meant it, then mend or retire it.
@@ -69,9 +69,9 @@ Its items are worked from that file; finished items go to the Change Record as u
   2026-12-25: reworked on today's blocks, clashes 0 of 4,227 (`tools/lowpoly_clash.py`, run it after every new block or option), walking on the private test page (CR-HASHED-CLASH). LEFT: his look at them.
   **THE WARBOOK** is on the site with all the models (CR-3D-PUBLIC). LEFT: the rolled body's arms are its weakest part (57% of the outline); whether names may roll a signature part; an online opponent does not see a saved look; the picture for units that are no 'Mech.
 
-- RANDOM MAP (Daniel, 2026-12-10, back burner "if its more work than its worth"): a 16x17 "Random map" entry in the map list that rolls a new map for every battle of a bot-on-bot run, or hides the map from a human player. His faster idea: set up a 2x2 grid of maps and assign Random to each place, for results from many environments. Today's "Random map" button fills the stitched grid ONCE. Needs per-battle generation from the battle's seed and the map recorded in the results.
+- RANDOM MAP (the owner, 2026-12-10, back burner "if its more work than its worth"): a 16x17 "Random map" entry in the map list that rolls a new map for every battle of a bot-on-bot run, or hides the map from a human player. His faster idea: set up a 2x2 grid of maps and assign Random to each place, for results from many environments. Today's "Random map" button fills the stitched grid ONCE. Needs per-battle generation from the battle's seed and the map recorded in the results.
 
-### 2a-refine. "We have the basics but need to refine it" (Daniel, 2026-12-13)
+### 2a-refine. "We have the basics but need to refine it" (the owner, 2026-12-13)
 
 - **Targeting computer: one aimed-shot button per weapon.** Each weapon that can make an aimed shot with the computer needs its own aimed-shot mode button in the Weapons tab (today there is one Targeting computer row that sets aim for all of them; R10, Core pp.70, 200).
 - **Aimed-shot button needs a Cancel.** Pressing it opens the location list, and there is no way to close it again. Add a cancel button.
@@ -88,53 +88,53 @@ Its items are worked from that file; finished items go to the Change Record as u
   - Weapon Attack Phase: "Weapons", opening the Weapons tab, as the dots already do. Physical Attack and End Phases: the dots, unchanged.
   - Press and hold opens the inspector on the phase's tab in every phase. Check both words fit the 390 px phone bar (Next target is 46 px wide, two lines); `tests/check_web_spot.py` finds the button by `data-act="more"`.
   - Later, a new unit type's rare action takes the button first (`INTEGRATION__UNIT_TYPES_PLAN.md` Section 9e).
-- P36. GROUP 1: THE DEFENDER'S MID-PHASE CHOICES (from P33 (a); Daniel, 2026-12-08: "Fairly sure megamek already has stubs that pick.
+- P36. GROUP 1: THE DEFENDER'S MID-PHASE CHOICES (from P33 (a); the owner, 2026-12-08: "Fairly sure megamek already has stubs that pick.
   we'll use their system (Still.)"). No question to the other player: each is decided the way MegaMek decides it, from MegaMek's
   source (cite "MegaMek" in the code). LOS exactly on a hex border R12 (Core pp.56, 73); failed-DFA displacement P10 (pp.80-81); the
   domino step H7 (p.114); which attacks AMS takes R22 (p.206). The engine already decides each one (2026-12-12 audit: `los.rs`,
   `dfa.rs`, `domino.rs`, `ams.rs`); left: check each against MegaMek's source and record where ours matches.
-- P39 (rest). NOTES ON THE PLAY PAGE (Daniel, 2026-12-09). The help-text pass (CR-HELP) and the Menu's "Help notes" switch (CR-BETA) are built. LEFT:
-  Daniel's editing pass on the wording; the front page has no help switch; battle log lines still cite pages (his call whether they go too); the
+- P39 (rest). NOTES ON THE PLAY PAGE (the owner, 2026-12-09). The help-text pass (CR-HELP) and the Menu's "Help notes" switch (CR-BETA) are built. LEFT:
+  the owner's editing pass on the wording; the front page has no help switch; battle log lines still cite pages (his call whether they go too); the
   tone of the Lab's "cores" note (his F2). The draft rewrite, note by note, is this item as it stood before 2026-12-24 (git history).
-- DUMPING AMMUNITION before the game (a wish from P38c; no switch exists; ask Daniel when the rules allow it).
-- P29. ARTILLERY LEFTOVERS (Daniel, 2026-12-03; the 18+ hex shot works, and artillery already fires only at hexes): the TO special case that lets artillery target a UNIT (not now); the TAG and spotting interplay Daniel started to describe.
-- P22b. LATER (from P22, Daniel 2026-12-06): the target detail card as the placard's CLOSE-RANGE INSPECTION MODE (items 1-7 of P22 are built: Change Record 2026-12-06).
-- P21. SPOTTING / TAG / FIRE-PHASE TODO LIST (Daniel, 2026-12-03; "We'll let Sonnet work on them later"). Rules first from
+- DUMPING AMMUNITION before the game (a wish from P38c; no switch exists; ask the owner when the rules allow it).
+- P29. ARTILLERY LEFTOVERS (the owner, 2026-12-03; the 18+ hex shot works, and artillery already fires only at hexes): the TO special case that lets artillery target a UNIT (not now); the TAG and spotting interplay the owner started to describe.
+- P22b. LATER (from P22, the owner 2026-12-06): the target detail card as the placard's CLOSE-RANGE INSPECTION MODE (items 1-7 of P22 are built: Change Record 2026-12-06).
+- P21. SPOTTING / TAG / FIRE-PHASE TODO LIST (the owner, 2026-12-03; "We'll let Sonnet work on them later"). Rules first from
   the library (Core pp.62, 70, 198-199, 203; TO:AUE p.136), cite pages.
   - (b) leftovers (the order itself is built, Change Record 2026-12-03 FIRE ORDER): the declared-fire arrows do not cover attacks
     aimed at a HEX (no target numbers for hex weapons); spot toggles made while looking at one unit stay if another is then picked.
 - P20 FOLLOW-UP, A BUILDING IS ITS OWN TARGET (the owner, 2026-12-03: "Technically a building is a different target then the hex, even though it has terrain like qualities."; 2026-12-19: "build it in to be prepared for later"). Core p.56. BUILT (CR-BUILDING-TARGET): a building hex is known as a building (`HexCtx::building`, its Construction Factor), a ranged attack from an adjacent hex always hits it, the declaration names it, and a hit logs the damage it WOULD do (a cluster weapon counts its best result). The damage itself: with `CORE_BUILDINGS` on (C2). NOT BUILT: a separate "building" Aim in split fire (it is still a hex Aim), the page's own building choice (a building hex is picked as a hex), bots targeting buildings.
-- P22. SITUATIONAL AWARENESS PASS (Daniel, 2026-12-03). The owner, 2026-12-19: "Camera work is done. Still need better sounds." Left: BETTER SOUNDS (and vibration; P3d, `INTEGRATION__UI_SYNC.md` Sections 13 / 13a). The rest of the old P3d list (variable replay speed, movement animation, the line-of-sight highlight C7 (g)) was not mentioned: not re-checked.
+- P22. SITUATIONAL AWARENESS PASS (the owner, 2026-12-03). The owner, 2026-12-19: "Camera work is done. Still need better sounds." Left: BETTER SOUNDS (and vibration; P3d, `INTEGRATION__UI_SYNC.md` Sections 13 / 13a). The rest of the old P3d list (variable replay speed, movement animation, the line-of-sight highlight C7 (g)) was not mentioned: not re-checked.
 - DESIGN-RECORD AUDIT, still open (2026-11-24, `INTEGRATION__PLAYER_DECISIONS.md` Section 25; re-checked against the page
   2026-12-12, done and stale items removed, numbers kept): (2) range display as MegaMek's: the rings are built, the translucent
   band inside the outer line is not; (3) stacks shrink the sprites; (7) the three Strike steps are built, the "personality" wordings and a step indicator are not; (10) Terminal and Amber
   looks; (13) type floor 11 px, tap targets 32 px; (16) move by DRAGGING a 'Mech with a
-  live path; (18) withdrawn: the MP counts on the turn arrows were removed (Daniel, 2026-12-15); (19) placard: G/P and movement on the map placards, heat colour steps, a
+  live path; (18) withdrawn: the MP counts on the turn arrows were removed (the owner, 2026-12-15); (19) placard: G/P and movement on the map placards, heat colour steps, a
   warning mark that opens the Inspector (see P24); (22) several overlays at once with one colour scale and a legend; (23)
   keyboard shortcuts (only WASD panning and Esc exist); (24) open questions: the cut-off line for fire resolving after the
   turn, and which looks stay (the "assigned elsewhere" cue is built).
 - FRONT PAGE (2026-12-02, `INTEGRATION__BATTLEROM_UI_CHECKLIST.md`): phone passes for the Accounts dialog, Options and Results. (The save
   format's `meddle` key and the engine's Rust names keep the old word: renaming them breaks saved games.)
-- O1. A new repo for BattleROM: Daniel's decision (`INTEGRATION__BATTLEROM_UI.md` Section 8). The name is in use already.
-- NOT OFFERED TO A PERSON (Daniel: skip for now): option changes mid-game; a mid-game switch of a team to hydra / caspar /
+- O1. A new repo for BattleROM: the owner's decision (`INTEGRATION__BATTLEROM_UI.md` Section 8). The name is in use already.
+- NOT OFFERED TO A PERSON (the owner: skip for now): option changes mid-game; a mid-game switch of a team to hydra / caspar /
   bttt (they need per-team structures built at the start; see P15 snapshots).
 - C7 (g) LINE-OF-SIGHT HIGHLIGHT: the shot line and the hexes that hurt or block it. C7 (h) a warning mark on the unit list for units that
   have not moved.
 
 ### 2b. Website, online play, sharing and downloads
 
-- P6 (rest). MULTIPLAYER ONLINE (Daniel, 2026-12-07: what is built is taken as working; new problems get reported again). Built: seats (`seat_link.rs`), the page side
+- P6 (rest). MULTIPLAYER ONLINE (the owner, 2026-12-07: what is built is taken as working; new problems get reported again). Built: seats (`seat_link.rs`), the page side
   (`online.js`, `lab_online.js`), the room-code relay (deployed: `play.battlerom.com`), automatic reconnect (P31 / P39f, tested by
   `check_web_online.py`). Left: the real two-device test (the online bugs in Section 1) and a real-device reconnect test (the relay was
   redeployed 2026-12-17); commit-then-reveal for simultaneous declarations (Section 6). One team per player; bot
   allies and more than two players wait for a joint design (DECISION_HOMES Section 9a, rows O1-O9).
-- P17 (rest). BRING YOUR OWN UNITS AND FORCES: the owner calls it done (2026-12-19, with the Mordel and MekBay links); NOT closed: route (b), a `.MUL` force file loader, is not built (nothing reads `.mul`),. Works (Daniel, 2026-12-03): `.mtf` file picks, Mordel.Net units, MekBay
+- P17 (rest). BRING YOUR OWN UNITS AND FORCES: the owner calls it done (2026-12-19, with the Mordel and MekBay links); NOT closed: route (b), a `.MUL` force file loader, is not built (nothing reads `.mul`),. Works (the owner, 2026-12-03): `.mtf` file picks, Mordel.Net units, MekBay
   custom units and saved forces (Change Record 2026-12-01 / 2026-12-02). Left, found by a code search 2026-12-03: route (b), a
   `.MUL` FORCE FILE loader (nothing in the code reads `.mul`; MekBay forces arrive through MekBay's own service; MekBay's
   `mul-file.util.ts` is the format to read, credit MegaMek in `CREDITS.md`); (Vehicles / infantry / aero are refused plainly; building them is C6.)
-- P6b. PLAY BY EMAIL / ASYNC ONLINE PLAY: CONCEPT PLAN (Daniel, 2026-12-05; "a next week problem", when he has compute to
+- P6b. PLAY BY EMAIL / ASYNC ONLINE PLAY: CONCEPT PLAN (the owner, 2026-12-05; "a next week problem", when he has compute to
   spare). Idea: the live game stays peer to peer, and the relay's Durable Object becomes a facilitator that also keeps the
-  game when a player is away. The model for the hard part: HAND THE PROTOCOL SPEC to Opus (Daniel asked; Claude's advice:
+  game when a player is away. The model for the hard part: HAND THE PROTOCOL SPEC to Opus (the owner asked; Claude's advice:
   the drop / reconnect races are the risky part), Sonnet builds to the spec, Opus reviews (REVIEW QUEUE).
   - MODES. (1) Both online: WebRTC as today (`online.js`), the server carries no game traffic. (2) One away: the player still
     there sends each action to the server, which stores it (numbered, as `sendGame`'s outbox is) and sends a web-push
@@ -166,17 +166,17 @@ Its items are worked from that file; finished items go to the Change Record as u
     kept). (4) A "start a game to play over days" lobby screen. (5) Push notifications.
   - Relation to P15 (snapshots) and P11 (one order format): the action list the server stores is the same record; a typed
     order format would make it safer to validate on the server.
-- P11. ONE ORDER FORMAT (Daniel, 2026-11-24: "saving, sharing and branching for free is the winning combo"): one typed,
+- P11. ONE ORDER FORMAT (the owner, 2026-11-24: "saving, sharing and branching for free is the winning combo"): one typed,
   versioned schema for every decision answer (move, fire with twist / flip / ammo / mode, physical, switches), used by
   live play (`play_answer`), the MegaMek bridge (`pick_json`, `decl_json`, `phys_json`, `path_steps`), bots, saved games
   and replays. First slice built (`RecordingLink` / `ReplayLink`, `INTEGRATION__ORDER_FORMAT.md`). Left: the `Choice`
   catch-all of `human_bots.rs` becomes typed fields, and input validation per answer kind; the reference battles unchanged.
   (The saved game names its order format and is refused by another; done.)
-- P15 (rest). SNAPSHOTS (Daniel's idea, 2026-11-27): a per-phase snapshot of the battle state plus every bot's memory
+- P15 (rest). SNAPSHOTS (the owner's idea, 2026-11-27): a per-phase snapshot of the battle state plus every bot's memory
   (`BotMemory`, INTEGRATION__STATE.md) restores a game fast; the record stays the truth. Test: resume from a snapshot and the
   rest of the battle equals the uninterrupted one (the reference battles); this is also CL6 (battle from a saved state). Also D3
   (saves inside a turn, a readable state, `--round-trip` in run_checks). PLAY BY EMAIL: see P6b (concept plan). The REC / Replay redesign hand-off: `INTEGRATION__TIMELINE_SYNC.md`.
-- P19. THE ORACLE: "PLAY OUT THE GAME FROM HERE" (Daniel, 2026-12-01; IDEAS LIST, not scheduled). From any position, or a
+- P19. THE ORACLE: "PLAY OUT THE GAME FROM HERE" (the owner, 2026-12-01; IDEAS LIST, not scheduled). From any position, or a
   constructed one, hand BOTH sides to bots and play the game out many times. USES: (1) for a player, "a fast read of your
   odds right now" (bot per side, number of simulations), or a run from the end of EVERY turn drawn as a win-ratio graph,
   so the turn where the odds swung shows (this includes the older wish: after a meddle, a Monte Carlo set from that point
@@ -186,31 +186,31 @@ Its items are worked from that file; finished items go to the Change Record as u
   Gladiator or Princess mid-game, `tests/check_play.py`. OPEN: Hydra, CASPAR and BTTT cannot take a team mid-game until
   snapshots exist; the graph costs turns x simulations battles (about 40 a point); the odds are the bots', not the
   humans' (say so); a feature that rolls a different number of dice shifts every later battle.
-- P5. KEEP THE DOWNLOAD UP TO DATE and add a download button to the website (Daniel, 2026-11-24). The newest zip is
-  `CombatLab-alpha-3.zip` (2026-11-25, `downloads` branch; it includes BTTT, which may be public). Daniel, 2026-12-01: store
+- P5. KEEP THE DOWNLOAD UP TO DATE and add a download button to the website (the owner, 2026-11-24). The newest zip is
+  `CombatLab-alpha-3.zip` (2026-11-25, `downloads` branch; it includes BTTT, which may be public). The owner, 2026-12-01: store
   the zip on the PUBLIC repo, fetched the same way as from the private one; a download button is fine if the program and
   the site stay IN SYNC (one publish step builds both from the same commit, same build stamp). E6: the public repo's
-  front-page download link waits for Daniel ("Lets refine before making it too public").
-  DESIGN (Daniel, 2026-12-03): a "Download desktop version" item in the Menu. It opens a pop-up that says what is being
+  front-page download link waits for the owner ("Lets refine before making it too public").
+  DESIGN (the owner, 2026-12-03): a "Download desktop version" item in the Menu. It opens a pop-up that says what is being
   downloaded, where it comes from, and what it is for (mostly more simulations, faster); the pop-up's link goes to the
   GitHub download. To settle before building: the public repo's download link (E6, "Lets refine before making it too
   public"); the zip carries its source (PROJECT_MAP E5, GPL); the site and the program publish from one commit with one
   build stamp (see above); how the pop-up says what the desktop build does better (needs checking, not assumed).
 - P2 / E7 (a), what is left: `btsim` cannot open a Lab run file (the file names its Lab version and build since 2026-12).
-- P12. TOURNAMENT / BATTLE-SERIES PAGE in the Lab (Daniel, 2026-11-24; also E-bench's "tournament tab"): pick the pool
+- P12. TOURNAMENT / BATTLE-SERIES PAGE in the Lab (the owner, 2026-11-24; also E-bench's "tournament tab"): pick the pool
   (all, or by weight, era, BV band), format (round robin, or Swiss / adaptive pairing, about N log N battles), battles per
   pairing with sides swapped, bot, map, seeds; runs in the background on the resumable record path (`btsim --stream`,
   `trial_records/progress/`, the long-set SOP) and shows a live Elo table to export. Build on `tools/round_robin.py` /
   `tools/fair_duels.py`. DECIDED: every pairing swaps sides; Elo is BV-BLIND. Keep per-mech records (win / loss / draw,
-  damage, turns) beside the rating: the ratings feed Daniel's valuation work (Elo v BV). Open: duels v lance fights may
+  damage, turns) beside the rating: the ratings feed the owner's valuation work (Elo v BV). Open: duels v lance fights may
   rank differently. Huge runs belong on the desktop build. P9 (the grand Elo tournament) is the first run of it.
 - P13. JOKE: a "Pay Your Bills" button on the front page in the gold "Premium content" sheen (shimmer, bevel, glow),
-  leading to a page saying the program is free (GPL v3 or later) and suggesting a donation to a charity Daniel picks (no
+  leading to a page saying the program is free (GPL v3 or later) and suggesting a donation to a charity the owner picks (no
   payment taken, no tracking). Small, obviously a gag; check it on a phone and in the dark look.
 - P14. COMMUNITY CROSS-LINKS research (feeds P13's page): charities with a BattleTech link, artists for hire, content
   creators. A short "Elsewhere in the community" page: only what a live page confirms (date and URL per entry); public
-  businesses, official channels and people who advertise their work; links only; Daniel approves the final list.
-- P23. GAME FRAME FOR EVERY GAME (idea, Daniel 2026-12-06, asked whether solo play could reuse the online mode; NOT started, tidy-up round, not urgent): open every game (solo Play, Resume, Open game file, replay) in the frame `lab_online.js` `openGame` already uses for online games, with the Lab page kept underneath. Then `toLab` loses its "tab" exit and the `window.opener` fallback; Watch replay / Get Results show the Lab's own pages in place (no second Lab tab, so the connection page never sits in the background); the `localStorage` handoffs `bm_play_setup`, `bm_replay`, `bm_play_result` can go (`bm_save` stays for resume after a reload). Keep `play.html` runnable on its own so the checks and direct links stay. Networking untouched. Touches every game start path: needs a full check run.
+  businesses, official channels and people who advertise their work; links only; the owner approves the final list.
+- P23. GAME FRAME FOR EVERY GAME (idea, the owner 2026-12-06, asked whether solo play could reuse the online mode; NOT started, tidy-up round, not urgent): open every game (solo Play, Resume, Open game file, replay) in the frame `lab_online.js` `openGame` already uses for online games, with the Lab page kept underneath. Then `toLab` loses its "tab" exit and the `window.opener` fallback; Watch replay / Get Results show the Lab's own pages in place (no second Lab tab, so the connection page never sits in the background); the `localStorage` handoffs `bm_play_setup`, `bm_replay`, `bm_play_result` can go (`bm_save` stays for resume after a reload). Keep `play.html` runnable on its own so the checks and direct links stay. Networking untouched. Touches every game start path: needs a full check run.
 
 - SECRETS KEPT IN ONE PLACE (paranoia check F5): the Mordel.Net key and the MekBay id are also copied into IndexedDB records (`mordel-try`, `mekbay-try`,
   the list caches) beside local storage.
@@ -226,7 +226,7 @@ Its items are worked from that file; finished items go to the Change Record as u
   an upper floor's way onto a hill next door, VTOL battle armor flying in, QuadVees on their tracks and large vehicles). Left for both: bots aiming at a building to bring it down, and bots still price a kick at a 'Mech half inside a one-level building as if
   it hurt the 'Mech; starting inside a building when a mission says so (Core p.132). Bridges, fuel tanks and elevators still stop
   a map loading (`terrain_rules.rs` `UNSUPPORTED_FEATURES`). Solaris arena maps are walled (their east / west edges are all
-  building): arenas need a deployment zone inside (Daniel's call).
+  building): arenas need a deployment zone inside (the owner's call).
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
   snow heat bonus and avalanches, fire spreading, extreme temperatures, TO:AR optional weather.
 - C6. Other unit types are BUILT behind "Combined Arms" (vehicles, battle armor, infantry, ProtoMechs, QuadVees, LAMs; `INTEGRATION__UNIT_TYPES_PLAN.md`).
@@ -259,10 +259,10 @@ Its items are worked from that file; finished items go to the Change Record as u
   a WiGE's take-off and landing, letting go of a swarm, and a VTOL's landing hex anywhere but the end of its move; leg, swarm and brushing-off attacks are asked on a card, not as boxes in the ring round the target; the faction filter knows only 'Mechs (it leaves the
   others in); the units have pictures, no 3D models. Switched on by "Combined Arms" on the Options tab.
 - CHAIN WHIP GRAPPLE, a person's release button (the grapple itself is built; it ends only by a failed roll or a destroyed limb).
-- E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; Daniel has
+- E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; the owner has
   the Tactical Operations options on hold).
 - LATER / ONLY WITH AN OPTION: evading movement (TO:AR p.16); searchlights (with a night option); Tactical Genius (not
-  in the indexed books); the TO:AR hull down (Daniel, 2026-12-02:
+  in the indexed books); the TO:AR hull down (the owner, 2026-12-02:
   the Tactical Operations options can stay on hold); auto-eject on an ammunition explosion and ejecting from a prone
   'Mech's stand question.
 
@@ -283,16 +283,16 @@ Its items are worked from that file; finished items go to the Change Record as u
   (battle restored from a saved state) and CL7 (analysis overlays, `analyze(seed, step, unit, bot, what)`); analysis must
   not draw dice.
 - D8 (rest). A FASTER CHECK SUITE (ideas 1-3 done 2026-12-03, Change Record: `--full` 1337 s -> ~800 s, same checks). Still open:
-  (4) DANIEL'S CALL, not to build without him: a lighter set of website checks for routine engine changes, keeping `--full` as the
+  (4) THE OWNER'S CALL, not to build without him: a lighter set of website checks for routine engine changes, keeping `--full` as the
   gate before a merge (the website group, ~450 s, is now the long pole; `--web-beside` saves ~300 s but flaked 2 runs in 5: `check_web_online.py` ~330-400 s plays a whole online game,
   `check_web_play.py` ~320 s of which ~270 s is one battle played through the page). If wanted without cutting coverage: split
   `check_web_play.py` into two probes run side by side (its sections 6-12 are separate games, ~17 s each).
- 'MECH ON THE RESULTS TAB (2026-12-03, from the retired kill curve: Daniel, "Kill curve is only
+ 'MECH ON THE RESULTS TAB (2026-12-03, from the retired kill curve: the owner, "Kill curve is only
   interesting if it has ideas that could be useful for unit stats in the results tab"): pour 5-point groups into a fresh
   copy of the 'Mech through the engine's own damage code (criticals, ammo explosions, head hits) about 100 times and report
   the damage it takes to destroy it (median, and a spread), from the front and from the rear. Measured with the real rules,
   unlike a sum of armor. Analysis only: its own dice, never the battle's. How it worked: `INTEGRATION__RETIRED_SWITCHES.md`.
-- E-bench LATER (Daniel, 2026-11-19): a deeper map-edge bias study; a dedicated CASPAR v Princess run. (BV as a predictor
+- E-bench LATER (the owner, 2026-11-19): a deeper map-edge bias study; a dedicated CASPAR v Princess run. (BV as a predictor
   of win rate: first look done, `tools/benchmark_report.py`, r = 0.53; the deeper question is Section 5 R and P12 / P9.)
 
 ### 2e. Art and sound
@@ -300,8 +300,8 @@ Its items are worked from that file; finished items go to the Change Record as u
 - C7 (c) DYNAMIC REPLAY (after "3D models worth a damn"): units shooting while they move, each shot timed to the step where
   it becomes possible, misses scorching the terrain (needs a per-step line-of-sight query).
 - C7 (d) SOUNDS, original only (never BTTT's): lasers, PPCs, autocannon, missiles, impacts, explosions, heat
-  warning. (Clicks, switches, footsteps and jumps are built as placeholders, CR-SOUND1; the real files wait for Daniel's picks.) C7 (e) JOKE SOUNDS as an opt-in switch ("Authentic 1987 Sound Mode"), the good set the default.
-- E3b. LOW-POLY REFERENCE MODELS (`reference_art/`, PRIVATE): the early plan (T15, T15c) was overtaken by the drafts of every 'Mech: `reference_art/START_HERE.md`. Daniel's calls waiting: should an old unit
+  warning. (Clicks, switches, footsteps and jumps are built as placeholders, CR-SOUND1; the real files wait for the owner's picks.) C7 (e) JOKE SOUNDS as an opt-in switch ("Authentic 1987 Sound Mode"), the good set the default.
+- E3b. LOW-POLY REFERENCE MODELS (`reference_art/`, PRIVATE): the early plan (T15, T15c) was overtaken by the drafts of every 'Mech: `reference_art/START_HERE.md`. The owner's calls waiting: should an old unit
   look old; the 20 merges of `prune_1`; whether the common dozen look right.
 
 ---
@@ -309,11 +309,11 @@ Its items are worked from that file; finished items go to the Change Record as u
 - NEWER UNITS (2026-12-23, found while matching MekBay's list): MegaMek's data holds 82 'Mechs that `data/meks.zip` does not, about half of them the "3025 CCE" set (Charger CGR-1A2, Archer ARC-2D, UrbanMech UM-R61...); a MekBay force with one says it is missing.
 - SENDING A TEAM TO MEKBAY (idea, 2026-12-23): a MekBay share link can be made from a BattleROM team, since the ids are known; not built.
 
-## 3. Rules checks, and readings Daniel may overrule
+## 3. Rules checks, and readings the owner may overrule
 
-- MINE DISPENSER TYPES (Claude, 2026-12-15; CR-TEAMLIST): Daniel asked for 2 bins so a dispenser carries more than one mine type; TO:AUE p.136
+- MINE DISPENSER TYPES (Claude, 2026-12-15; CR-TEAMLIST): the owner asked for 2 bins so a dispenser carries more than one mine type; TO:AUE p.136
   says both shots are "of the same mine type", chosen before play. Built as the book says (one menu, Conventional only until the other mine kinds
-  of the TO:AR rules are built). Waiting on Daniel's call.
+  of the TO:AR rules are built). Waiting on the owner's call.
 - PLAY PAGE ATM KINDS (Claude, 2026-12-15): the play page's ammo choice groups a weapon's rounds by munition only (`play_session.rs`), so an ATM
   with ER and HE bins does not show the kinds apart. The engine fires the kind the plan names; the picker needs the kind added.
 - AMS READINGS (Claude, 2026-10-20): p.206 "the attack direction covered by the firing arc of the location": read as the
@@ -325,48 +325,48 @@ Its items are worked from that file; finished items go to the Change Record as u
   ECM" read as jamming the unit's OWN Artemis; 31 units carry Artemis FCS with only standard ammo (no bonus, p.197); an FCS
   belongs to a launcher only by location, linked in slot order.
 - WEAPON-USE READINGS: heat put on the target (flamers, plasma) is priced at `TARGET_HEAT_WORTH` (0.5 damage a point), a
-  placeholder for Daniel; unjam attempts are declared at the start of the Movement Phase (the rule only says "during");
-  the Core Ultra AC has no jam rule (only the Rotary jams), followed as written. Placeholders of the same kind for Daniel:
+  placeholder for the owner; unjam attempts are declared at the start of the Movement Phase (the rule only says "during");
+  the Core Ultra AC has no jam rule (only the Rotary jams), followed as written. Placeholders of the same kind for the owner:
   `TASER_` / `TSEMP_` / `IMP_EFFECT_WORTH` (config.json), the worth of those weapons' effects.
 - STUBS that pick where the book leaves the choice to the controller (`engine/core/src/stubs.rs`, knobs in
   `engine/defaults/config.json`): ammo data, Blue Shield, capacitor charge / start, charge spikes, console swap, distant
-  artillery, escalating use (MASC / supercharger / radical heat sink: Daniel's 1-on / 1-off), fire TAG, heat explosion bin,
+  artillery, escalating use (MASC / supercharger / radical heat sink: the owner's 1-on / 1-off), fire TAG, heat explosion bin,
   munition choice, raise shield, rate of fire, split fire, spot, TAG aim, unconfirmed weapon data, unjam, vibroblade. Each is
   "research" until a bot decides it (some are already replaced for SOME bots: spot, unjam and the radical heat sink for the
-  Princess family; Hydra plans its own spots). `stub_distant_artillery` has no caller left (dead code: remove it). TO DO (Daniel, 2026-12-03: "keep the stubs. we need them to function. Getting
+  Princess family; Hydra plans its own spots). `stub_distant_artillery` has no caller left (dead code: remove it). TO DO (the owner, 2026-12-03: "keep the stubs. we need them to function. Getting
   them fixed should be on the todo list"): replace each stub with a real bot decision, one at a time, A/B against the stub.
   The aimed-shot location (Center Torso, `attack_resolution::AIMED_SHOT_LOCATION`), whom a Gladiator plans against (the
   nearest foe, `forces.rs`; was `FOE_CHOICE`) and the escalating cycle's on-turns (odd, `equipment_systems::cycle_on`; was
   `ESCALATING_CYCLE_ON_ODD_TURNS`) joined this list when their settings were built in. Since 2026-12-03 the stubs, and every
-  Gladiator / Legate / Hydra tuning knob, are hidden from the Lab (Daniel: "hide the stubs. Just include them in the 'We need
+  Gladiator / Legate / Hydra tuning knob, are hidden from the Lab (the owner: "hide the stubs. Just include them in the 'We need
   to make this better' list"); they stay in `engine/defaults/config.json` for `btsim --set` A/Bs.
 
-- **Equipment audit, Core p.182-209 (2026-12-10, Daniel asked; the engine follows the book; the fixes are in the Change Record,
-  P38p / P38q / P38r).** STILL OPEN (Daniel, 2026-12-10): (1) Nemesis pod timing: the book does not say whether the redirect comes
-  before or after the attack roll; Daniel is asking the community (built: at the hit); (2) the bots never charge a weapon nor fire the
+- **Equipment audit, Core p.182-209 (2026-12-10, the owner asked; the engine follows the book; the fixes are in the Change Record,
+  P38p / P38q / P38r).** STILL OPEN (the owner, 2026-12-10): (1) Nemesis pod timing: the book does not say whether the redirect comes
+  before or after the attack roll; the owner is asking the community (built: at the hit); (2) the bots never charge a weapon nor fire the
   special iNarc pods ("Yes, but we'll deal with it later"); (3) Apollo saturation on a hex with a building: the building and the people
   in it are not charged (a future rules question for later). NOT YET CHECKED: armour and structure types, cockpits, pods, MML / ATM
   modes (part of the physical weapons and the composite / reinforced structure explosions were checked in CR-GB).
 - NOVA CEWS: its rule was built from the owner's paste; Interstellar Operations is indexed now, so check the engine against the page.
-- AMMO CHOICES ON ARTEMIS-CAPABLE AND MML BINS (found 2026-12-13, CR-AMMO1): `ammo::bin_choices` returns nothing for a bin with a kind (Artemis-capable, MML LRM/SRM), so those launchers offer no special munition (Narc, inferno, semi-guided...). Core pp.192-193 allow special missile munitions for LRM / SRM launchers. Daniel's call: should an Artemis-capable bin be able to switch munition (MegaMek treats Artemis-capable as its own munition type)?
+- AMMO CHOICES ON ARTEMIS-CAPABLE AND MML BINS (found 2026-12-13, CR-AMMO1): `ammo::bin_choices` returns nothing for a bin with a kind (Artemis-capable, MML LRM/SRM), so those launchers offer no special munition (Narc, inferno, semi-guided...). Core pp.192-193 allow special missile munitions for LRM / SRM launchers. The owner's call: should an Artemis-capable bin be able to switch munition (MegaMek treats Artemis-capable as its own munition type)?
 - **iNarc at an empty hex (2026-12-12, CR-TWIST):** the engine lets a person fire an iNarc (or a Narc) at a hex; a pod needs a unit to stick
-  to, so the shot can do nothing. Daniel (2026-12-12): "Yes. weapons can fire at any target." So firing at a hex stays allowed.
+  to, so the shot can do nothing. The owner (2026-12-12): "Yes. weapons can fire at any target." So firing at a hex stays allowed.
   He also said Nemesis pods fired at a hex still attract fire, and a pod icon may be needed. The rules library (Core p.194, TW p.142,
-  TacOps AUE) only describes Nemesis on a tagged unit, and the engine keeps no pod state on hexes. Daniel (2026-12-12): the books'
+  TacOps AUE) only describes Nemesis on a tagged unit, and the engine keeps no pod state on hexes. The owner (2026-12-12): the books'
   "'Mech" wording covers any unit or target, and the hex ruling comes from a forum ruling. BUILT 2026-12-12 (Change Record CR-HEXPOD): a Nemesis
-  pod lies in the hex it hits and draws fire; pod flags on units and a pod mark in hexes. Open questions for Daniel in CR-HEXPOD.
+  pod lies in the hex it hits and draws fire; pod flags on units and a pod mark in hexes. Open questions for the owner in CR-HEXPOD.
 
-- **TO audit (2026-12-10): built, Change Record P39a / P39b / P39d.** Daniel, 2026-12-10: add NO more bot rules for these until the
+- **TO audit (2026-12-10): built, Change Record P39a / P39b / P39d.** The owner, 2026-12-10: add NO more bot rules for these until the
   bots are taken up (maybe January); no bot uses the new rounds yet (Section 4 B). Incendiary fires use the inferno count as a stand-in
   for the TO:AR Starting Fires table (on hold).
-- **REMEMBER LATER (dropped items, Daniel 2026-12-10: "put on a list so they can be remembered"):** drone operating system and console (24 units), collapsible command module (2), remote sensor dispenser (15), searchlight (42; needs night rules), lift hoist (63), cargo (26), ejection seat (26), environmental sealing (33), liquid storage / sprayer (20), industrial tools (76; Total Warfare p.134, not indexed), laser heat sink night/dusk effect (weather), and the munitions not asked for: tracer AC; mortar anti-personnel / flare / semi-guided / smoke (airburst and shaped charge built, CR-TOAMMO; these four load as named bins and fire as shaped charge, loudly); Harpoon SRM (Daniel, 2026-12-13: skip for now); fluid-gun fluids and mines other than thunder (Daniel, 2026-12-13: back burner); artillery cluster and flechette (Daniel, 2026-12-13: skip for now), Long Tom artillery (not in the engine; its Copperhead is 15); Arrow IV illumination / air-defence, and LASER-INHIBITING Arrow IV (Daniel, 2026-12-13: "can definitely get built", the next ammo item: a smoke-style hex effect, TO:AUE p.168).
-- **Tactical Operations equipment / weapons / ammo audit (2026-12-10, Daniel asked; TO:AUE pp.86-187 and tables pp.216-228, TO:AR
+- **REMEMBER LATER (dropped items, the owner 2026-12-10: "put on a list so they can be remembered"):** drone operating system and console (24 units), collapsible command module (2), remote sensor dispenser (15), searchlight (42; needs night rules), lift hoist (63), cargo (26), ejection seat (26), environmental sealing (33), liquid storage / sprayer (20), industrial tools (76; Total Warfare p.134, not indexed), laser heat sink night/dusk effect (weather), and the munitions not asked for: tracer AC; mortar anti-personnel / flare / semi-guided / smoke (airburst and shaped charge built, CR-TOAMMO; these four load as named bins and fire as shaped charge, loudly); Harpoon SRM (the owner, 2026-12-13: skip for now); fluid-gun fluids and mines other than thunder (the owner, 2026-12-13: back burner); artillery cluster and flechette (the owner, 2026-12-13: skip for now), Long Tom artillery (not in the engine; its Copperhead is 15); Arrow IV illumination / air-defence, and LASER-INHIBITING Arrow IV (the owner, 2026-12-13: "can definitely get built", the next ammo item: a smoke-style hex effect, TO:AUE p.168).
+- **Tactical Operations equipment / weapons / ammo audit (2026-12-10, the owner asked; TO:AUE pp.86-187 and tables pp.216-228, TO:AR
   combat chapters).** Method: the TO:AUE combat-data table (every 'Mech-usable weapon row) compared with `equipment.json` by script, the
   4,252 library units counted by what they carry (unit counts below), the engine source searched for each rule. RESULT: every weapon's
   heat, damage, range and shots a ton match the book, with TWO exceptions found (the 12-10 Core audit missed them, because the data names
   `ISSBGR` / `ISImprovedHeavyGaussRifle`): the **Silver Bullet Gauss** has no minimum range in the data (book: 2; 11 units) and the
   **Improved Heavy Gauss** none (book: 3; 15 units). Both are Core-table rows too (Core p.248). Both are fixed (P39a). The gear and special-ammo gaps it listed are built (P39a / P39b / P39d) or on REMEMBER LATER above.
-  NOT BUILT, TO:AR optional rules that touch weapons (all on hold: Daniel, 2026-12-02, "the Tactical Operations options can stay on hold"):
+  NOT BUILT, TO:AR optional rules that touch weapons (all on hold: the owner, 2026-12-02, "the Tactical Operations options can stay on hold"):
   hot-loading missiles (p.101), PPC overcharging and the disengage inhibitor (pp.101-102), energy dial-back / dial-down (p.100, the Lab's
   help text already says "not built"), AMS as a weapon and enhanced AMS defence (p.98), AC / MG rapid fire and multiple targets (pp.98, 100),
   linking weapons (p.83), bracing, careful aim, opportunity fire, suppressing fire, extreme range, called shots, glancing / direct blow, expanded
@@ -391,10 +391,10 @@ the same names)
 - A5. Peril leftovers: arcs for units that stand still; smoke rebuild of the visibility table; the ~2x turn cost; Legate
   reading terrain; holding back until the force can engage together; tiered movement order (retired untranslated
   2026-12-03, design in `INTEGRATION__RETIRED_SWITCHES.md`).
-- A6. Team awareness (Daniel's designs, to talk through): drawing fire for a weak unit, movement order, active choices
+- A6. Team awareness (the owner's designs, to talk through): drawing fire for a weak unit, movement order, active choices
   priced in one currency, indirect fire and spotting.
 - A8. Not priced in movement scoring (terrain-entry PSRs and hazards are priced now): attack-caused PSRs and minefields (add
-  expected damage to the spot's cost, as the movement PSR already does), hull-breach risk (G21: DON'T BUILD YET, Daniel; notes
+  expected damage to the spot's cost, as the movement PSR already does), hull-breach risk (G21: DON'T BUILD YET, the owner; notes
   in the PROJECT_MAP Section 6 Memo). Also: aimed shots at immobile targets; the internal-structure weighting in the real weapon choice
   (movement only now).
 - A9. Measurement, what is left (`tools/round_robin.py` reports a mean margin per pairing; `tools/hydra_scenarios.py` builds a
@@ -405,10 +405,10 @@ the same names)
   TAG standoff, sprinting, multi-target fire (only for Multi-Tasker / dedicated gunner / Multi-Trac), unit orders.
 - T16 (built and merged 2026-11-20: MegaMek's heat-equipment manager, RAC unjam, aimed-shot choice, the BotClient /
   Princess audit), what is left: the A/B old v new (`tools/round_robin.py --bots princess,caspar`, 20 battles) for
-  Daniel; the stealth controlled test (`tools/feature_test.py`, feature "stealth"). No engine rule yet for: evade,
+  the owner; the stealth controlled test (`tools/feature_test.py`, feature "stealth"). No engine rule yet for: evade,
   searchlights, Tactical Genius.
 - Bots choosing the special ammunition rounds (N10).
-- Gladiator / Hydra stealth by an End Phase forecast: ON HOLD (Daniel, 2026-11-20).
+- Gladiator / Hydra stealth by an End Phase forecast: ON HOLD (the owner, 2026-11-20).
 
 **Hydra (H)** (Claude's own list; what was tried and dropped, H1 and H7 among them: `INTEGRATION__HYDRA.md` "Making the enemy come")
 - H2. HIDING FOR A SPOT THAT NEVER COMES: the mover counts a hidden hex's indirect fire when a friend sees the enemy NOW;
@@ -436,7 +436,7 @@ the same names)
 
 - R. FAIR DUELS AND THE BV QUESTION (`tools/fair_duels.py`, `tools/duel_value.py`; results so far: Change Record 2026-11-20
   "FAIR DUELS", "DUEL VALUE SYSTEM", "CONTROLLED TEST OF HARDENED ARMOR"; the duel-strength model v BV is fitted). NEXT: the
-  fitted value as a per-'Mech table Daniel can read; more pools (TRO 3039, Clan; the battery was Inner Sphere only); 2 v 2 to
+  fitted value as a per-'Mech table the owner can read; more pools (TRO 3039, Clan; the battery was Inner Sphere only); 2 v 2 to
   see whether duel fairness carries to teams (a duel is not the battle BV was built for); CASPAR's range curve skips
   variable-damage weapons (Snub-Nose PPC, VSP, Heavy Gauss): check MegaMek's DamageProfile. CONTROLLED TESTS next: heat
   sinks, jump, targeting computer (reactive and reflective armor depend on the opponent's weapons: not tested).
@@ -445,13 +445,13 @@ the same names)
 
 ---
 
-## 6. Parked, or waiting on Daniel
+## 6. Parked, or waiting on the owner
 
 - AMS HEAT LINE FOR A PERSON (parked 2026-12-12; the on / off switch is built): a person's AMS still follows the bots' heat rule (it holds fire when
   engaging would leave the projected end-of-turn heat above max(its max heat, 13); `ams::AMS_HEAT_LIMIT`).
 - SECRET DECLARATIONS, TRUE COMMIT-THEN-REVEAL (left open 2026-12-13): the option hides declarations on the page only. Sealing them online needs a two-pass
-  declaration step in the engine, plus TAG and Physical phases listing their declarations. Daniel's call whether to build it.
-- P33 (d) OPTIONAL RULES NOT MODELLED (Daniel, 2026-12-08: "They can sit on the to do later list"): hidden units, Edge, the
+  declaration step in the engine, plus TAG and Physical phases listing their declarations. The owner's call whether to build it.
+- P33 (d) OPTIONAL RULES NOT MODELLED (the owner, 2026-12-08: "They can sit on the to do later list"): hidden units, Edge, the
   low-visibility sensor check. (Forced Withdrawal is built, CR-GB3.)
 - P7 / E4. THE MEGAMEK BRIDGE: parked 2026-12-10 in `parked/megamek_bridge/` (README and the bridge spec there; Section 8b is
   where to pick up). MegaMek added a hack that mimics walking onto the board; using the bridge again means working out how to
@@ -459,18 +459,18 @@ the same names)
 - N7 / T17. UNDERWATER MOVEMENT (TO:AUE 'Mech UMUs): no longer waits: the owner, 2026-12-22, has no notes, "VTOL movement solves that"
   (C7 (b)); plan in TASK_SPECS T17. Submarines and VTOLs are built now; 'Mech UMUs are not.
 - C5 / T9 (b). THE UNIT EDITOR'S CONSTRUCTION RULES: construction numbers, MASC and armor slot rules. They waited on the
-  TechManual, which the rules library now has (with Interstellar Operations, 2026-12-11): ready to build when Daniel wants it.
+  TechManual, which the rules library now has (with Interstellar Operations, 2026-12-11): ready to build when the owner wants it.
 - C7 (a) DYNAMIC MAPS: elevators that change hex levels between turns (refused today, see C2). (C7 (b), water movement, is N7.)
   C7 (f) BTTT's optional rules to check against our switches (floating criticals and 3+ teams are built): snake-eyes always
   fails, enhanced missile defence, engine explosions on 10+, one-armed prone fire, enhanced flamers; procedural biome maps
   from a seed; step-by-step damage narration.
 - TOKEN / SHELL ART (the `INTEGRATION__shell*.py` / `INTEGRATION__token*.py` modules, the `token_*` tools, `survey_mtf.py`,
-  `tools/workbench_windows/`, the three token tests): SHELVED, NOT DEAD (Daniel, 2026-12-03: "a side project that we'll still
+  `tools/workbench_windows/`, the three token tests): SHELVED, NOT DEAD (the owner, 2026-12-03: "a side project that we'll still
   need someday hopefully, its just been shelved" for the rules and UI work). Keep it; do not prune it in house cleaning.
 
 ---
 
-## 7. REVIEW QUEUE (Daniel's standing order, 2026-10-28)
+## 7. REVIEW QUEUE (the owner's standing order, 2026-10-28)
 
 Work waiting for a higher-level model's review. When a review is done, remove the line and note it in the Change Record.
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
@@ -566,7 +566,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (cr-building-looks, 2026-12-24) Building class art and the collapse: `tabletop.js` `BLD_LOOK` / `collapse`, `play_playback.js` `pbCollapse`: Change Record CR-BUILDING-LOOKS.
 - **(cr-sound2) SOUND WIRING 2026-12-17**: `play_sound.js` (`sndBefore`, `sndMapTap`, `SND.seq`, the button listener, select / reselect / press), `play_controls.js` (`act` wraps `act0`), `play_map.js` (one capture click listener). Look at: no press makes two sounds; a drag on the map makes none; nothing here can stop a press (all wrapped).
 - **(cr-harden) CODE REVIEW FIXES 2026-12-17**: engine.js pool lock (`estimating`, `job`), `relayCall` timeout, `QUERY_LINE` stale drop, online.js `_raw` / `_part` / `brief`, handler.js watch-seat eviction (`era`) + lab_online.js `watcherFor`, play.js `saveText`, mapview.js `setLabels` and the canvas cap, play_session.rs `units_json` once: Change Record CR-HARDEN.
-- **(cr-redraw-clippy) CLIPPY + ENGINE PROFILE 2026-12-17**: CI clippy step, electronics.rs `skip(0)`, move_eval.rs `unavail_hash` (Fx), hit_location.rs `leg_share` table; Change Record CR-REDRAW-CLIPPY. Joined redraws landed (PR 510; K11 re-stamped on Daniel's word). Open: `is_aes` per-mech flag (3.2%), vector growth in the move search.
+- **(cr-redraw-clippy) CLIPPY + ENGINE PROFILE 2026-12-17**: CI clippy step, electronics.rs `skip(0)`, move_eval.rs `unavail_hash` (Fx), hit_location.rs `leg_share` table; Change Record CR-REDRAW-CLIPPY. Joined redraws landed (PR 510; K11 re-stamped on the owner's word). Open: `is_aes` per-mech flag (3.2%), vector growth in the move search.
 - **(cr-harden2) HARDENING 2026-12-17**: meta CSP + app_height.js, online.js `relayUrl` guard, lab_online.js join prompt, tests/check_web_csp.py; Change Record CR-HARDEN2. Open: Cloudflare in front for frame-ancestors; relay response headers (a redeploy: ask the owner).
 - **(cr-last-zone) 2026-12-17**: `lab_map.js` `zoneOf` / `toggleZoneBox` / `zoneGrid` (Clear removed); check_web_ui phone section; Change Record CR-LAST-ZONE.
 - **(cr-hold-touch) 2026-12-17**: `lab_units.js` `wireCommit` (stray / cancel / log), the end of `lab.css` (`.commit` touch-action none); check_web_ui phone section; Change Record CR-HOLD-TOUCH.
@@ -587,7 +587,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (cr-toammo) 'Mech mortar ammo (the editor and configure window now find it; airburst; shaped charge as the default), MML rounds, Copperhead shells: Change Record CR-TOAMMO. Review: `ammo.rs` `parse_bin` (mortar code regex) / `bin_choices` (MML lists), `hex_munitions.rs` `airburst`, `hex_attack.rs` (the no-immobile test, airburst landing), the `is_homing_round` swaps in `hex_attack.rs` / `artillery.rs` / `fire_modes.rs`, `lab_editor.js` `ammoBase`. Check on the page: a mortar design built in the editor; an airburst volley at a hex with two units in it; a Sniper with a Copperhead bin.
 - (cr-ammoui) Ammo names on the play page (Crits tab, bin lists), Configure unit without the Bin column, unit sheet picker overlap, phone team list: Change Record CR-AMMOUI. Review: `mech_state.rs` `loaded_name`, `lab.css` the `.sheet-scroll .picker` reset.
 - (cr-heatcfm) Fire! asks first when the plan ends the turn in a heat roll, with the engine's own heat-roll numbers on each unit: Change Record CR-HEATCFM. Review: `heat.rs` `heat_risks` (each modifier against `check_shutdown` / `check_ammo_explosion` / `life_support_hits`), `play_questions.js` `tabHazards` / `fireHeatRisk`, `play_controls.js` `commitNow` (order with the booby trap question).
-- (cr-hexpod) Nemesis pods lying in hexes (Daniel's forum ruling) and the pod flags / hex mark on the play page: Change Record CR-HEXPOD. Review: `electronics.rs` `HexPod` / `nemesis_redirect` (`NemesisPull`), `artillery.rs` `homing_payload` (the hex draw), `hex_attack.rs` `shot` (Narc at a hex), `play_map.js` `POD_FLAG` / `podsOf` / `drawHexPods`; check in a real browser.
+- (cr-hexpod) Nemesis pods lying in hexes (the owner's forum ruling) and the pod flags / hex mark on the play page: Change Record CR-HEXPOD. Review: `electronics.rs` `HexPod` / `nemesis_redirect` (`NemesisPull`), `artillery.rs` `homing_payload` (the hex draw), `hex_attack.rs` `shot` (Narc at a hex), `play_map.js` `POD_FLAG` / `podsOf` / `drawHexPods`; check in a real browser.
 - (cr-twist) Torso twist and arm flip kept as the unit's state on the play page, the black twist arrow taking its own taps, the rear flip arrow, the plan's twist across targets, the iNarc bin at a hex, query copies in the save: Change Record CR-TWIST. Review: `hex_attack.rs` `chosen_round` (bin first), `play_questions.js` `arrowRing` (`onNow`), `twistReq` / `twistLocked` / `planStance`, `flipArrow`, `plannedStance`; check in a real browser on a PC (far-back camera) and a phone.
 - (cr-soon1) Soon plan Batch 1 (ammo bin that runs dry, mortar at a hex, weapon box names, placard boxes incl. own units, TMM colour, Debug info, install manifest and icons): Change Record CR-SOON1. Review: `fire_modes.rs` `decide` bin filter (no test yet), `play_panels.js` `drawDebug` rAF loop, the icons on the published site (a phone install).
 - (cr-soon3) Soon plan Batch 3 (part): club pick-up, eject from the ground, facing MP, entry_look, minefield clearing, moved-path lines: Change Record CR-SOON3. Review: `entry_look` (new look query), `Battle.moved_route`, `clear_by_blast`.
@@ -607,11 +607,11 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (cr-e2) Code review group E, last four (results unchanged on all 81 reference scenarios): move-scoring planners keep the weapon list, quick AES and shield name checks, no table copy in `legate::combine`, parsed setup kept between battles, browser coordinator in its own worker (not yet checked in a real browser): Change Record CR-E2. Review: `fire_modes::Planner::weapons_of`, `scenario::parsed_parts`, `web/worker.js` "call".
 - (cr-e) Code review group E (speed, results unchanged on all 81 reference scenarios): borrowed Mech in physical options, cached arc classes, allocation-free FireSide memo lookup, leg-cover setting hoisted, replay log kept once, LOS shade answers reused, board caches cleared once per ring: Change Record CR-E. Review: `physical::build_opts`, `move_eval::Classes::of`, `FireSide::score` / `unavail_hash`. E6, E7, E8, E10 done in CR-E2.
 - (cr-s) Code review group S (stability): online switches wait for your own question, numbered play queries, build check in the online hello, zone walk-on, closing games, NaN-safe sorts, seed reading, relay random codes, 8 MB play stack: Change Record CR-S. Review: `play_session.rs` (`Game::close`, `query`), `fcmp.rs`, `dice::parse_seed` / `parse_sim`, `lab_online.js` `buildProblem`, `online_relay/handler.js`.
-- (cr-gb3) Forced withdrawal (Core p.230) with the Core crippled list (p.228), switch FORCED_WITHDRAWAL off by default (Daniel: "Core list, switch off"): Change Record CR-GB3. Review: `withdrawal.rs`, the hook in `move_options::movement_options_snap`, `orchestrator::phase_movement` / `phase_end` / `after_phase`.
+- (cr-gb3) Forced withdrawal (Core p.230) with the Core crippled list (p.228), switch FORCED_WITHDRAWAL off by default (the owner: "Core list, switch off"): Change Record CR-GB3. Review: `withdrawal.rs`, the hook in `move_options::movement_options_snap`, `orchestrator::phase_movement` / `phase_end` / `after_phase`.
 - (cr-gb) Physical weapons may use the punch or kick table at +4 (p.81); a damaged physical weapon is not offered; retractable blade punch crit check and blade loss (p.195, always extended); composite / reinforced structure in explosions (p.205): Change Record CR-GB. Review: `physical::weapon_options`, `physical_gear::blade_punch`, `damage_resolution::apply_explosion`.
 - (cr-ga) Narc missiles fire indirectly at a Narc-podded target with no spotter (Core p.70, p.193); optional Initiative Die switch INITIATIVE_DIE, off (Core p.39); Core foliage and the two Gauss minimum ranges checked, nothing to change: Change Record CR-GA. Review: `attack_resolution::prepare_declaration` (Narc block), `electronics::control_for`, `fire_modes::kind_options`, `forces::turn_initiative_order`.
 - (cr-ga1) Ice +1 PSR in hex, ice over water as ground, thin snow recognized and deep snow refused, map fire hexes burn and fires count as light smoke (Core pp.123-124, errata v0.1): Change Record CR-GA1. Review: `piloting_rolls::ice_modifier`, `terrain_rules::prepare_board`, `hex_attack::set_fire`, `orchestrator::start_battle_with`. Not built: Core snow heat bonus, avalanche, deep snow, open water under ice.
-- (cr-a3) Level 1 Foliage switch LEVEL_1_FOLIAGE, on (TO:AR p.34; Daniel "One level, switch on"): Change Record CR-A3. Review: `los.rs` `woods_height`, `terrain_rules::prepare_board`.
+- (cr-a3) Level 1 Foliage switch LEVEL_1_FOLIAGE, on (TO:AR p.34; the owner "One level, switch on"): Change Record CR-A3. Review: `los.rs` `woods_height`, `terrain_rules::prepare_board`.
 - (cr-b) Code review fixes, group B (B1 PSR damage now/phase start, B2 no foot PSR modifier, B3 rear transfer, B4 DFA prone -2, B5 DFA held fall, B6 head hits from falls, B7 stand-up PSR, B8 blown-off limb not damage, B9 unconscious auto-fail, B10 floating TAC): Change Record CR-B. Review: `piloting_rolls.rs` (DamageState, psr_auto_fail, dfa_holds_fall), `damage_resolution.rs`, `dfa.rs`, `orchestrator.rs` end-of-move after standing.
 - (cr-weapons-list) Weapons list (List mode) as a window in the left wing's area, wing shut while it is up (play_panels.js `#wlistbox`): Change Record CR-WEAPONS-LIST.
 - (cr-2d-roads) 2D map roads joined between hexes (boardart.js): Change Record CR-2D-ROADS. Open: bridges are drawn in neither the 2D map nor the 3D tabletop; the board export sends only a feature's first parameter, so road and bridge exits (`road:1:36`) are guessed from the neighbours.
@@ -638,7 +638,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-p38m) P38m NETWORK EDITOR + AUTO-CONFIGURE 2026-12-09**: `lab_options.js` (`drawC3`, `c3e*`), `lab.js` (`c3Increase`), `lab_units.js`, `lab.css`, `describe.rs` (`unit_c3`), `tests/check_web_c3.py`. Change Record 2026-12-09 P38m. Check: the editor on a real phone (drag inside the taller window), Auto-configure on a real company, a two-computer Master from the library.
 - **(s43-p38h) C3 MASTER AS TAG 2026-12-09**: `tag.rs` `is_tag_name` (a master of either kind, not Slave / C3i / Emergency Master), keeper K9, `tests/c3_master_tag.rs`. Change Record 2026-12-09 P38h.
 - **(s43-p38g) P38g ADVANCED SEARCH 2026-12-09**: `custom_units.js` (`readFacts`, `factsOf`), `lab_units.js` (`weaponLabel`, `nameKey`, `wlistHtml`, `advNeedsFacts`), `describe.rs` (canonical equipment names), `catalog.rs` list number 10. Change Record 2026-12-09 P38g.
-- **(s43-p38c3) P38c NOVA CEWS 2026-12-09**: `equipment_systems.rs` (`nova_*`, `apply_wanted_nova`), `c3.rs` `Kind::Nova`, `electronics::is_ecm`, `smoke::PROBE_RANGES`, `play_session.rs` (`nova_link` / `nova_reset`, `nova` in `equipment_json`), `play_panels.js` `tabNova`, `play_controls.js` `novaSwitch`. Rules from Daniel's paste + MegaMek; check against Interstellar Operations when indexed. Change Record 2026-12-09 slice 3.
+- **(s43-p38c3) P38c NOVA CEWS 2026-12-09**: `equipment_systems.rs` (`nova_*`, `apply_wanted_nova`), `c3.rs` `Kind::Nova`, `electronics::is_ecm`, `smoke::PROBE_RANGES`, `play_session.rs` (`nova_link` / `nova_reset`, `nova` in `equipment_json`), `play_panels.js` `tabNova`, `play_controls.js` `novaSwitch`. Rules from the owner's paste + MegaMek; check against Interstellar Operations when indexed. Change Record 2026-12-09 slice 3.
 - **(s43-p38d) P38d PLAY_TABS.JS FOLDED INTO THE PAGE FILES 2026-12-09**: `play_panels.js` (tab pages, wings, inspector, `tabAct`), `play_questions.js` (`tabHazards`, `hazardList` over `routeHazards`), `play_controls.js` (`warnText` over `planWarning`; the dead `wtab` / `whead` / `itab` / `ictx` cases), deleted dead code (`TABS`, `INSP_*`, `inspHtml`, the old Unit / Target / Move / Weapons / Heat pages, `critsHtml`, `weaponModesHtml`, `weaponsTab`, `armorTab`, `ammoText`, `isDistant`). Look at: the p38 -> tab renames (53 names, `tab*` / `TAB_*`), the flick on a wing header no longer does anything (it changed a tab list nothing drew).
 - **(s43-p38c) ACTIVATED GEAR, SLICE 1 2026-12-09**: `equipment_systems.rs` (`ACTIVATED`, `kind_on`, `has_activated`, `set_activated`, `apply_wanted_activated`, `ecm_live`, `end_turn`), `player_choices.rs` (`activated`), `play_session.rs` (`apply_switches` "activated", `equipment_json` `activated`), `play_panels.js` `tabActivated`, `play_controls.js` "sw-act", test `tests/activated_gear.rs`.
 - **(s43-p38a) P38a WEAPON DESTROYED FROM THE ENGINE 2026-12-09**: `play_session.rs` `units_json` (`destroyed`, `jammed` on each weapon row), `play_tabs.js` `p38wDead`.
@@ -646,26 +646,26 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-flush) FLUSH IN THE FIRING PHASE + WINGS / ACTION BAR + P30 2026-12-09**: `heat.rs` (`expected_end_heat`, `extra_cooling`, per-turn reset), `player_choices.rs` (`coolant_pod`, `heat_tolerance`, `fire_engine_hits`), `equipment_systems.rs` (`use_coolant_pod`), `attack_resolution.rs`, `play_session.rs` (`end_phase`, `equipment_json`, `apply_switches`), `play_controls.js` (`coolantRow`, `radicalRow`, `flush`), `play_questions.js` (`end_phase`), `play_panels.js`, `play_report.js`, `play.html`, `lab_start.js`, `tools/build_web_lab.py`, `tests/check_play.py`. Look at: the unforeseen-heat test (outside heat is counted for the whole turn, including the movement phase's fire / Inferno hex heat).
 - **(s43-bars) PINNED UNIT BARS + TABS MOCKUP v3 2026-12-09**: `play.html` (`#selbar`, `#actbar`, `.mbar`, inspector `--ih` / `--ihf`), `play_panels.js` (`chrome`, `layoutPanels`: insets, camera widget, inspector anchor), `tt_layer.js` (`fitReport`, Inspect copy), `tests/check_web_play.py`; mockup `p38.js` / `p38.css` / `index.html` v3 (five tabs, Hex "you can also", armour chunks from the log, crit slots, heat hazards, weapon controls).
 - **(s43-tabs) TABS MOCKUP v2 2026-12-08**: `reference_art/battlerom_ui/tabs_mockup/` (`p38.js`, `p38.css`, `mock_engine.js`, `index.html`, `recording.json`), `tools/make_tabs_mockup.py`, `tools/record_play_game.py` / `.js`. Mockup only (the live page is unchanged); review p38.js as the code to port.
-- **(s43-keepers) KEEPERS 2026-12-08**: `INTEGRATION__KEEPERS.md`, `tests/check_keepers.py` (parse, fingerprint, suite membership, dropped ids vs origin/main, tombstones, `--stamp` / `--daniel`), `engine/core/tests/keepers.rs` (K1-K3), the K markers in `check_web_hexfire.py`, two tests made strict (`homing_hex.rs`, `hex_attack.rs`), `run_checks.py`. Check: that each keeper's test really pins Daniel's words (not a weaker reading); whether the brace-matching body extractor can be fooled by a `{` in a string; whether K5-K8 should get end-to-end tests like K1.
+- **(s43-keepers) KEEPERS 2026-12-08**: `INTEGRATION__KEEPERS.md`, `tests/check_keepers.py` (parse, fingerprint, suite membership, dropped ids vs origin/main, tombstones, `--stamp` / `--owner`), `engine/core/tests/keepers.rs` (K1-K3), the K markers in `check_web_hexfire.py`, two tests made strict (`homing_hex.rs`, `hex_attack.rs`), `run_checks.py`. Check: that each keeper's test really pins the owner's words (not a weaker reading); whether the brace-matching body extractor can be fooled by a `{` in a string; whether K5-K8 should get end-to-end tests like K1.
 - **(s42-pick) PLAY TEST ROUND 2026-12-07** (homing report hold, TAG Next target, Back up, unit picker columns / account list / advanced search): `play_report.js`, `play_panels.js`, `play_controls.js`, `play_questions.js` (`pickDest`), `lab_units.js`, `custom_units.js`, `lab.css`, `describe.rs` (`chassis`, `model`). Check: Back up on a quad, the account list on a phone.
 - **(s42-tagfree) TAG AT A BARE HEX 2026-12-07**: `tag.rs` (`hex_use`, `hex_targets`, `designate_hex`), `spotting.rs` (`HexSpot.tag`), `artillery.rs` (`HomingCand.hex`), `play_session.rs`, `play_questions.js`, `play_panels.js`, `play_report.js`. Check: a mined hex with LRM 20s, Thunder ammo, an online game.
 - **(s42-homingq) HOMING QUESTION + BLIND FIRE** (2026-12-06): `artillery.rs` (`homing_payload`, `homing_candidates`, `resolve_homing`), `attack_resolution.rs` (`run_ranged_phase`), `hex_attack.rs` (`fire_with`, `blind_homing_weapons`), `play_session.rs` (`Screen::homing_target`), `play_questions.js` (`HANDLERS.homing`), option `HOMING_BLIND_FIRE`. Check: distant homing over a turn, the question online.
-- **(s42-wiring) WIRING INDEX + CROSSED-WIRES CHECK** (2026-12-06): `tools/web_wiring.py`, `INTEGRATION__WIRING.md` (generated), `tests/run_checks.py`, `CLAUDE.md`. Open: Daniel's call whether a per-function reads / produces list is worth building.
-- **(s42-view) PLAY PAGE VIEW ROUND** (2026-12-06): `play_panels.js` (`layoutPanels`, `drawSelCard`, `drawDebug`, `drawIds`), `play_questions.js` (`drawLosShade`, `drawRings`, `drawArcLines`, `drawShotLine`), `play_map.js`, `play_controls.js`, `mapview.js` (`camInfo`), `play.html`, `play_session.rs` (`los_from`), `tests/check_web_view.py`. Open: Daniel's play test of the rings and the shade.
-- **(s42-bug5) BV OF CUSTOM UNITS / READY FLAG ON CHIPS** (2026-12-06): `lab_editor.js` (`askMissingBv`, `fillMissingBv`), `lab_units.js` (`drawStrip`, `paintReadyFlags`, `drawTeams`), `lab.css`. Open: Daniel's two-window play test.
-- **(s42-bug4) ONLINE READY / LOBBY ROSTER / REPORT / NEXT TARGET / NEXT UNIT / STRIKE / AMMO TN** (2026-12-05): `lab_units.js`, `lab_online.js`, `index.html`, `lab.css`, `play_panels.js`, `play_controls.js`, `play_questions.js`, `play_report.js`, `tt_layer.js`, `play.html`, `fire_modes.rs` (`decide`), `play_session.rs` (`weapon_rows`, `apply_weapon_settings`), tests `check_web_fireui.py`, `check_web_online.py`, `check_web_boost.py`, `check_web_play.py`. Check: Next target's order against Daniel's meaning of "Base TN close to far"; the report's bottom edge on a real phone and a short landscape screen; the bin / mode interplay for weapons with several munitions (a mode pick clears a bin pick); the Strike twist fallback on a real game.
-- **(s42-log) DIAGNOSTIC LOG + OPPONENT VIEW** (2026-12-05): `lab_log.js` (new), `lab_online.js` (`applyLocks` no longer forces the own team; add guards), `index.html` / `lab_start.js` (Menu items), `main.rs` `PAGES` 30. Open (round 3, needs Daniel's log): the Source list closing, lists springing back, a unit added by itself on the host.
-- **(s42-onlinebug2) ACCOUNT-LOAD REDRAWS** (2026-12-04): `custom_units.js` (`changed`, `draw`: Source list and linked table not rebuilt per tick), `lab_units.js` (`drawAddTo`, `drawBrowser` scroll). Open: the host's main-page bounce (Units page, ~1.5 s after scrolling) is not reproduced; get Daniel's answers (Change Record).
+- **(s42-wiring) WIRING INDEX + CROSSED-WIRES CHECK** (2026-12-06): `tools/web_wiring.py`, `INTEGRATION__WIRING.md` (generated), `tests/run_checks.py`, `CLAUDE.md`. Open: the owner's call whether a per-function reads / produces list is worth building.
+- **(s42-view) PLAY PAGE VIEW ROUND** (2026-12-06): `play_panels.js` (`layoutPanels`, `drawSelCard`, `drawDebug`, `drawIds`), `play_questions.js` (`drawLosShade`, `drawRings`, `drawArcLines`, `drawShotLine`), `play_map.js`, `play_controls.js`, `mapview.js` (`camInfo`), `play.html`, `play_session.rs` (`los_from`), `tests/check_web_view.py`. Open: the owner's play test of the rings and the shade.
+- **(s42-bug5) BV OF CUSTOM UNITS / READY FLAG ON CHIPS** (2026-12-06): `lab_editor.js` (`askMissingBv`, `fillMissingBv`), `lab_units.js` (`drawStrip`, `paintReadyFlags`, `drawTeams`), `lab.css`. Open: the owner's two-window play test.
+- **(s42-bug4) ONLINE READY / LOBBY ROSTER / REPORT / NEXT TARGET / NEXT UNIT / STRIKE / AMMO TN** (2026-12-05): `lab_units.js`, `lab_online.js`, `index.html`, `lab.css`, `play_panels.js`, `play_controls.js`, `play_questions.js`, `play_report.js`, `tt_layer.js`, `play.html`, `fire_modes.rs` (`decide`), `play_session.rs` (`weapon_rows`, `apply_weapon_settings`), tests `check_web_fireui.py`, `check_web_online.py`, `check_web_boost.py`, `check_web_play.py`. Check: Next target's order against the owner's meaning of "Base TN close to far"; the report's bottom edge on a real phone and a short landscape screen; the bin / mode interplay for weapons with several munitions (a mode pick clears a bin pick); the Strike twist fallback on a real game.
+- **(s42-log) DIAGNOSTIC LOG + OPPONENT VIEW** (2026-12-05): `lab_log.js` (new), `lab_online.js` (`applyLocks` no longer forces the own team; add guards), `index.html` / `lab_start.js` (Menu items), `main.rs` `PAGES` 30. Open (round 3, needs the owner's log): the Source list closing, lists springing back, a unit added by itself on the host.
+- **(s42-onlinebug2) ACCOUNT-LOAD REDRAWS** (2026-12-04): `custom_units.js` (`changed`, `draw`: Source list and linked table not rebuilt per tick), `lab_units.js` (`drawAddTo`, `drawBrowser` scroll). Open: the host's main-page bounce (Units page, ~1.5 s after scrolling) is not reproduced; get the owner's answers (Change Record).
 - **(s42-onlinebug) ONLINE LOBBY BUG HUNT** (2026-12-04): `lab.css` (the Online box no longer forced open), `lab_online.js` (box closes on connect / outside click / Escape), `lab_units.js` (`drawTeams` keeps the page's scroll, `drawStrip` no longer `scrollIntoView`). Check: the Lobby status is still easy to find with the box closed.
 - **(s42-playtest) PLAY-TEST FIXES** (2026-12-03): `fire_modes.rs` (no artillery plan against a unit), `hex_attack.rs` (`effective_round`, distant shot at a hex), `artillery.rs` (`announce_at`), `spotting.rs`, `play_session.rs` (Spot count, weapons tab), page `play_panels.js` (`tabHtml`, idle slots), `play_questions.js` (TAG), `tabletop.js`. Check: the three updated reference battles; bots' artillery (hex aiming for bots is open); TAG on screen; Flush colours.
 - **(s40-fireorder) FIRE ORDER (P21 b)** (2026-12-03): `attack_resolution.rs` `run_ranged_phase` (lazy pick via `RangedBot::fire_slot`), `human_bots.rs` (`fire_slot`, `Decision::FireOrder`), `play_session.rs` (`fire_order` question, `fire_plan`, `declared` list), `battle.rs` (`fire_declared`), page `play_questions.js` (`foReq`, `foSelect`, `syncDeclared`), `play_controls.js`; checks `check_web_fireorder.py`, `check_play.py`. Check: the bots' order and every reference battle unchanged; the plan riding on the pick; dice still drawn at declaration (only hidden from the page).
 - **(s41-d8) A FASTER CHECK SUITE** (2026-12-03): `tests/run_checks.py` (`build_everything`, `CARGO_TEST_ARGS`, the website group on its own worker, `TIMES` line), `engine/Cargo.toml` (the `checks` profile for `cargo test`: check that dropping fat LTO there loses nothing you care about, and that the two website failures seen with `--web-beside` (check_web_play, check_web_ui) were load and not real races).
 - **(s40-prune2) SWITCH PRUNE, ROUND 2** (2026-12-03): the Cluster Hits Table built in (`damage_resolution::CLUSTER_SHOTS` / `CLUSTER_HITS`, generated from the old setting; `Config`'s cache removed), `FOE_CHOICE` and `ESCALATING_CYCLE_ON_ODD_TURNS` built in, the Lab's Options tab down to 11 settings (`HIDDEN_FOLDERS` in `tools/make_options_registry.py`), the seed box blank on every visit (`lab.js` restore). Check the table against Core p.74 once by eye. Change Record 2026-12-03 "SWITCH PRUNE, ROUND 2". REVIEW PENDING.
-- **(s40-prune) SWITCH PRUNE, ROUND 1** (2026-12-03, Daniel's calls): 73 settings removed from `engine/defaults/config.json`; `move_select.rs` (`RATIO_EPSILON`, `SEARCH_STARTS`, fixed grid spin, no Short-Short, no if_then branch), `legate.rs` (guards gone, lifetime always), `attack_resolution.rs` (cluster pooling removed, `AIMED_SHOT_LOCATION` constant), `move_attacks.rs` / `play_session.rs` / `hydra.rs` / `clubs.rs` (charges, DFA, clubs always allowed), `setup.rs` / `ams.rs` (constants), `bridge.rs`, `tools/make_options_registry.py` (`LOCKED`), `lab_options.js` (locked rows). Check that every removed branch was dead on the defaults (reference battles unchanged) and the record `INTEGRATION__RETIRED_SWITCHES.md` against the old Python. Change Record 2026-12-03 "SWITCH PRUNE". REVIEW PENDING.
+- **(s40-prune) SWITCH PRUNE, ROUND 1** (2026-12-03, the owner's calls): 73 settings removed from `engine/defaults/config.json`; `move_select.rs` (`RATIO_EPSILON`, `SEARCH_STARTS`, fixed grid spin, no Short-Short, no if_then branch), `legate.rs` (guards gone, lifetime always), `attack_resolution.rs` (cluster pooling removed, `AIMED_SHOT_LOCATION` constant), `move_attacks.rs` / `play_session.rs` / `hydra.rs` / `clubs.rs` (charges, DFA, clubs always allowed), `setup.rs` / `ams.rs` (constants), `bridge.rs`, `tools/make_options_registry.py` (`LOCKED`), `lab_options.js` (locked rows). Check that every removed branch was dead on the defaults (reference battles unchanged) and the record `INTEGRATION__RETIRED_SWITCHES.md` against the old Python. Change Record 2026-12-03 "SWITCH PRUNE". REVIEW PENDING.
 - **(s40-cleanup) HOUSE CLEANING** (2026-12-03): the page split (`play*.js`, `lab*.js`: check that no part relies on another part's function at load time beyond what the acorn check covers, e.g. a `const` used by a later part's top-level code before an event), the packed-records helpers in `tools/trial_records.py` and the tools moved onto them, the 15 removed Rust functions. Change Record 2026-12-03 "HOUSE CLEANING". REVIEW PENDING.
 - **(s38-p18) PLAY PAGE FLAWS, BATCHES 1 AND 2** (2026-12-01; batch 2: `inspHtml` / `INSP_TABS`, `drawSelCard`, the action bar's scale in `layoutPanels`): `play.js` (action bar in both layouts, wings as panel columns, `strikePick` heat arithmetic, `releaseLog` movement events, WASD, map-controls toggle, black current-facing arrow, quieter arcs, report lines cleared on close), `play.html` (CSS), `mapview.js` and `tabletop.js` (camera glide). Check the wing layout at odd window shapes, and that the glide never fights a hand on the camera.
 - **(s40-hexattack) A HEX IS A TARGET IN THE FIRE PHASE** (2026-12-03, P20): `hex_attack.rs` (new), `los.rs` (`trace_los_to_hex`, p.58 rule), `split_fire.rs` (`Aim`), `spotting.rs` (a spotter may spot a hex), `attack_resolution.rs` (`RangedBot::aim_of` / `next_secondary_aim` / `hex_declaration` / `choose_spot_aim`, fire at the end of the phase), `orchestrator.rs`, `human_bots.rs`, `play_session.rs`, `bridge.rs`, `play.js`; tests `engine/core/tests/hex_attack.rs`, `check_web_hexfire.py`. Check: the to-hit pieces against Core pp.58, 64, 66, 70, 182-183, 193; fire thresholds p.123 / p.136; that the bots never reach a hex (68 reference battles unchanged). Not built: damage to a building, rapid fire / capacitor shots at a hex, arc lists in the hex weapon rows.
-- **(s40-spotaction) SPOTTING AS AN ACTION, TAG ONLY WHEN IT HELPS** (2026-12-03, Daniel): `spotting.rs` (person's spotting action, `tag_helps_team`), `play_session.rs` (`spotters` / `spot` queries, `spots` in the target question and preview, no spot question), `human_bots.rs` (TAG gate), `attack_resolution.rs` / `battle.rs` (`ranged_acted`), `play.js` (Spot toggle on the action bar and in the inspector; hazard-bar outline; warning; the bar's order), `play.html` (bar CSS); `attack_resolution.rs` (automatic no-fire spots; 'Mech mortar with line of sight through a spotter, `Adjuster.mortar`); tests `hex_attack.rs`, `check_play.py`, `check_web_spot.py`. Check: p.70 terms in `spot_terms`; that a person cannot get a spot's benefit without its +1 (a unit that fired cannot spot); TO:AUE p.136 mortar choice (partial cover ignored in the comparison).
+- **(s40-spotaction) SPOTTING AS AN ACTION, TAG ONLY WHEN IT HELPS** (2026-12-03, the owner): `spotting.rs` (person's spotting action, `tag_helps_team`), `play_session.rs` (`spotters` / `spot` queries, `spots` in the target question and preview, no spot question), `human_bots.rs` (TAG gate), `attack_resolution.rs` / `battle.rs` (`ranged_acted`), `play.js` (Spot toggle on the action bar and in the inspector; hazard-bar outline; warning; the bar's order), `play.html` (bar CSS); `attack_resolution.rs` (automatic no-fire spots; 'Mech mortar with line of sight through a spotter, `Adjuster.mortar`); tests `hex_attack.rs`, `check_play.py`, `check_web_spot.py`. Check: p.70 terms in `spot_terms`; that a person cannot get a spot's benefit without its +1 (a unit that fired cannot spot); TO:AUE p.136 mortar choice (partial cover ignored in the comparison).
 - **(s39-ammo) THE REST OF THE CORE AMMUNITION OPTIONS** (2026-12-02): `hex_munitions.rs` (fire, smoke IV, inferno IV, minefields), `fire_modes.rs` (flak, hex-effect plans, thunder missile TN), `damage_resolution.rs` (acid), `electronics.rs`, `ammo.rs` (bin choices), `smoke.rs` (thinning), `heat.rs`, `hazards.rs`, `attack_resolution.rs` (landing), `bridge.rs` (state), `lab.js` (labels), test `ammo_options.rs`. Check: a person firing each round on the play page; whether bots mishandle a unit loaded with them.
 - **(s39-armor) ARMOR TYPES TO THE BOOK (Core pp.201-202), REACTIVE ARMOR BUILT, JUMP TINT = MEGAMEK RED** (2026-12-02): `armor_rules.rs`, `damage_resolution.rs` (`reactive_crit_roll`), `attack_resolution.rs` (`tac_check`), `mech_state.rs` (`Impact`, `Hazard` damage types), `piloting_rolls.rs`, `hazards.rs`, `play.js`, test `armor_types.rs`. Check: the reactive critical second roll on a real battle log, and AX missiles / stealth armor / fire-hex heat (not built or not re-checked).
 - **(s39-boost) MASC / SUPERCHARGER CHOSEN WITH THE DESTINATION, HAZARD POP-UP ABOVE COMMIT, LASER INSULATOR** (2026-12-02): `play_session.rs` (`move_view` / `with_boosts` / `boost_named`, `Screen::movement` + `movement_once`), `equipment_systems.rs` (`roll_chosen_boosters`, `run_mp_by_boosters`), `orchestrator.rs` (`person_boosts`, `take_boost_failures`), `human_bots.rs`, `electronics.rs` (`attach_laser_insulators`), `attack_resolution.rs`, `play.js` (`moveLuck`, `boostPlan`, `confirmMove`, orange tint), tests `boost_choice.rs`, `laser_insulator.rs`, `check_web_boost.py`. Check: a re-asked move after a failed roll on a real game, and the insulator on a real unit (none in the library).
@@ -678,7 +678,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s38-online) ONLINE PLAY STEP 2** (2026-12-01): `online.js`, `lab_online.js`, `play.js` router (`remoteWait`, `reqTeam`, `startOnline`), `tests/check_web_online.py`. Check the resend after a dropped connection (written, never exercised), the Ready flow when a pop-up is blocked, and that no Lab edit path bypasses `save()` (the lobby sends on `save()`).
 - **(s38-seats) ONLINE PLAY STEP 1, TWO SEATS** (2026-12-01): `engine/core/src/seat_link.rs` and `tests/seat_link.rs`. Check that a rejected answer (asked again with an error) stays in step on both machines, and what happens when a seat leaves mid-question (the battle panics with a message today).
 - **(s37-play-b4) PLAY PAGE BATCH 4** (2026-11-28): `damage_resolution.rs` `get_case_tier` (Clan CASE everywhere; two reference battles updated on purpose), `play_session.rs` `route_rolls` + `way` `rolls` query, `drawn_route.rs` `route_path`, `play.js` (`attacksOfLatestTurn`, `luckLines`, `drawTnPill`, `drawArcLines`, `layoutPanels`), `tabletop.js` `frontFace` (chevron band), `mapview.js` / `tabletop.js` `top`. Look at: the rolls list matches `orchestrator::walk_path` cause for cause; the level arc lines. Change Record 2026-11-28.
-- **(s37-uiframe) THE OVERLAY UI DESIGN: LAYOUT TABLE, FRAME MOCKUP 2.5, BUILD CHECKLIST** (2026-11-26): `INTEGRATION__UI_SYNC.md` Sections 10-14 (Daniel's rulings round by round, the layout table, the checklist), `reference_art/battlerom_ui/battlerom_frame_mockup.html` and `frame_build/` (design only, sample data). Look at: whether the checklist (Section 14) captures every ruling in Sections 10-12e; the physical-attack rules cited (Core pp.77, 81-83) and the open punch-target question (12c); the camera view offset used to centre the clear area (`build.py`).
+- **(s37-uiframe) THE OVERLAY UI DESIGN: LAYOUT TABLE, FRAME MOCKUP 2.5, BUILD CHECKLIST** (2026-11-26): `INTEGRATION__UI_SYNC.md` Sections 10-14 (the owner's rulings round by round, the layout table, the checklist), `reference_art/battlerom_ui/battlerom_frame_mockup.html` and `frame_build/` (design only, sample data). Look at: whether the checklist (Section 14) captures every ruling in Sections 10-12e; the physical-attack rules cited (Core pp.77, 81-83) and the open punch-target question (12c); the camera view offset used to centre the clear area (`build.py`).
 - **(s37-uibuild) THE OVERLAY UI ON THE LIVE PLAY PAGE + ITS ENGINE CHANGES** (2026-11-26): `engine/lab/web/play.html`, `play.js` (rewritten UI layer: panels, action buttons, press system, inspector, wings, weapon / physical boxes), `mapview.js` / `tabletop.js` (insets, view offset, base front panel, grid fade); engine: `orchestrator.rs` (`stand_deciding`, `prone_mp_left`, `decides_each_stand`), `piloting_rolls.rs` (`resolve_stand_attempt`), `physical.rs` (`PhysOption::target`), `play_session.rs` (physical `attacks` / `blocked`, `physical_blocked_why`, aimed shot queries, `sinks`), `attack_resolution.rs` (`person_aim`), `player_choices.rs` (`aimed`); `tests/check_web_play.py` part 3 rewritten. Look at: the stand bookkeeping after a fall partway through a move (MP left when the move had started with a stand); the blocked-reason order against Core pp.77, 81-83; split physical targets in the resolution loop (side and base TN per target).
 - **(s36-units3d) P10 BUILD STEP 3, UNITS AND OVERLAYS IN 3D** (2026-11-25): `play.js` (the draw functions converted to `at / P / HP / sc`; `drawMap` split from `redraw`; `syncTabletop`; `onCamera`), `mapview.js` (`at`, `pt`, `hexPts`, `scale`, `order`, `syncView`, `setUnits`, `setOccupied`, `setFocus`), `tabletop.js` (`setUnits`, `unitHeight`, cheaper `applyCam`), `mechsprites.js`, `tools/make_mechsprites.py`, `main.rs`, the build scripts, `check_web_tabletop.py`. Look at: that the flat drawing is unchanged (33 screenshots: a few edge pixels differ from rounding in the new arithmetic, nothing visible); the facing / twist triangles (`tri` in `drawUnits`); placard sizing `cardF`; the cost of `setOccupied` (rebuilds the board's static group each time unit hexes change); that every `MV.order` call keeps the flat order.
 - **(s36-tabletop) P10 BUILD STEP 2, THE 3D BOARD** (2026-11-25): `engine/lab/web/tabletop.js` (new, about 290 lines, mostly the mockup's board code), `three.min.js` (vendored), `mapview.js` (the mode switch, `pinch`, `hexAt`, `project`), `play.js` (the Menu item, `?view=3d`, gestures through `MV`, right-drag, the long press on a hex in 3D), `play.html`, `main.rs` (`PAGES`, 11), the two web build scripts, `tests/check_web_tabletop.py`, `tests/run_checks.py`, `CREDITS.md`. Look at: that `tabletop.js` is the mockup's `buildStatic` / `applyGhost` / `computeGhost` moved with only the data source changed (`normalise`); the two-finger solver (`pinch`: ground pinned at touch-down, four iterations a move); `hexAt` retrying at a fraction of a pixel (a ray through a hex centre slips between the fan triangles); that the flat view is untouched (33 screenshots the same, `tests/play_page_visual.js`); lazy loading.
@@ -690,7 +690,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s36-bttt) BTTT'S BOT, RE-IMPLEMENTED** (2026-11-25): `engine/core/src/bttt.rs` (`choose_movement`, `plan_move`, `walk_toward`, `Limits`, `value_at`, `position_bonus`, `psr_modifiers`, `wants_boost`, `choose_weapons`, `choose_target`, `choose_declaration`, `choose_tag`, `choose_spot`, `move_pick`), `equipment_systems::resolve_movement_boosters` (asks `bttt::wants_boost` for a BTTT unit), the TAG and spot dispatch in `gladiator_bots.rs`, the dispatch in `gladiator_bots.rs`, `drawn_route::route_gate`,
   the route in the bridge's pick JSON (`bridge.rs` `pick_json` / `pick_back`; routes now survive a replayed answer), `Scenario::bttt_teams`, `btsim --bttt`, `lab/src/runs.rs` BOTS, `lab.js` (`botLabel`), `tests/bttt.rs`, the three `bttt_*` reference battles and their
   `check_rust_reference.py` variants. Look at: whether the position bonus's units (a level 0.01, woods +1 or +2, cover 0.5 / 1.25) mean here what they meant there; that damage per hit is the engine's expected value, not BTTT's 0.6 x cluster size; the hash that stands in for
-  "random" unit order; the jump landing (a position past the running MP, valued by the engine's own jump rules); the arc edges (60 degrees counts as front, exactly 120 as side). BTTT against each bot, both seatings of two mirror scenarios (`hy_duel_griffin`, `hy_4v4_lance_woods`), 20 battles a seating, seed 1, `tools/round_robin.py --bots bttt,gladiator,princess,hydra,caspar` (records `bttt_baseline_2026-11-25`): BTTT wins 18% of the decided battles against Gladiator (14 - 63, 3 undecided), 31% against Princess (25 - 55), 11% against Hydra (9 - 70, 1 undecided), 39% against CASPAR (31 - 49), and 19 - 21 against itself (Red - Blue); its strength-left margin is -0.12, -0.15, -0.18 and -0.07 against them. Two scenarios and 80 battles a pair: a first look, not a ranking (Daniel: 40 a seating for a decision, 400 a match-up for a fluke).
+  "random" unit order; the jump landing (a position past the running MP, valued by the engine's own jump rules); the arc edges (60 degrees counts as front, exactly 120 as side). BTTT against each bot, both seatings of two mirror scenarios (`hy_duel_griffin`, `hy_4v4_lance_woods`), 20 battles a seating, seed 1, `tools/round_robin.py --bots bttt,gladiator,princess,hydra,caspar` (records `bttt_baseline_2026-11-25`): BTTT wins 18% of the decided battles against Gladiator (14 - 63, 3 undecided), 31% against Princess (25 - 55), 11% against Hydra (9 - 70, 1 undecided), 39% against CASPAR (31 - 49), and 19 - 21 against itself (Red - Blue); its strength-left margin is -0.12, -0.15, -0.18 and -0.07 against them. Two scenarios and 80 battles a pair: a first look, not a ranking (the owner: 40 a seating for a decision, 400 a match-up for a fluke).
 - **(s36-drawn) ROUTES WALKED AS DRAWN** (2026-11-25): `engine/core/src/drawn_route.rs` (`chain`, `reach`, `finish`, `replay`, `path_of_steps`), `ranged_combat::Pick.route`, `play_session.rs` (`way_query` rebuilt on it; the
   movement answer's `waypoints`; `Chosen::Drawn`), `orchestrator.rs` (`walk_path` and `move_route` take `pick.route`), `engine/lab/web/play.js` (`doCommit` sends the waypoints; the waypoint texts), `tests/drawn_route.rs`,
   `check_play.py` ("drawn"). Look at: the route is the cheapest way to each waypoint in turn, then turns, so a player's "detour" is only as detailed as their waypoints; a drawn route is saved in the decision list
@@ -723,7 +723,7 @@ At the end of every session, add a line here for what was built and mark its Cha
   TAG out of `weapon_rows`. Look at: the stand plan assumes a first-try stand (a later success re-asks the move with the reason); whether the plan's `at` check holds on the browser
   build's question numbers (it passed `check_web_play.py`). Tests: `check_web_play.py` part 5, `check_play.py` (stand plan, no TAG row).
 - **(s34-ui) PLAY UI DESIGN SESSION, DOCS AND SKETCH ONLY** (2026-11-24): `INTEGRATION__UI_DECISION_HOMES.md` (about 115 rows; Section 12 = what the MegaMek bridge expects, items marked verify come from memory, NOT from MegaMek's source), `INTEGRATION__UI_DESIGN_NOTES.md` (second-hand Gemini and GPT summaries), `reference_art/battlerom_ui/weapon_grid_sketch.html` (live sketch, v3), backlog items P1-P14 in Section 0. Look at: the slot-row reading of "legs go in the arm columns" (checked against no unit file), the 26 px one-slot button size, the MegaMek rows marked verify, and whether the sketch's drag rules (paint inside the overlay, carry outside) survive a real phone.
-- **(s33-play) BATTLEROM FIRST PLAYABLE SLICE** (2026-11-21; 2026-11-22 second round: `DeployHook`, `MoveView`, `boardart.js`, Section 19 of PLAYER_DECISIONS; browser build 2026-11-22: `Link` trait in `play_session.rs`, `PageLink` and `play_run` in `engine/wasm/src/lib.rs`, `engine/wasm/web/playworker.js` / `coi.js` / `coi-sw.js`, the play calls in `engine.js`, `tests/check_web_play.py`. Look at: that blocking a worker on `Atomics.wait` is safe if the tab is hidden or throttled for hours; the service-worker reload on first visit; the localStorage hand-over from the Lab page to the play page): `engine/core/src/human_bots.rs`, `play_session.rs` (+ tests `human_bots`, `play_session`), Lab calls in `engine/lab/src/main.rs`, pages `engine/lab/web/play.html` / `play.js`, `tests/check_play.py`. Look at: that a Human unit's decisions never reach the normal bots' state (the pass-through test covers only a controller that forwards everything); the friend-occupied-hex filter in the movement query (a crash was found and fixed there); the automatic twist choice (first arc action that lets every picked weapon fire; assumes the engine lists "no change" first); the physical attack answer (current arc action, no twist choice); `player_choices.rs` (the stubs / ammo / heat code look there first for a person's units: check that an empty store changes nothing, as the 91 reference battles show); the new `BotSet` hooks (`before_move`, `wants_stand_up`, `end_phase`, `choose_tag`, `move_pick_forecast`) and `tag::designation_units`' new parameter; `ammo::auto_bin` (Daniel's order) and `ams_off` no longer needing `heat_managed`.
+- **(s33-play) BATTLEROM FIRST PLAYABLE SLICE** (2026-11-21; 2026-11-22 second round: `DeployHook`, `MoveView`, `boardart.js`, Section 19 of PLAYER_DECISIONS; browser build 2026-11-22: `Link` trait in `play_session.rs`, `PageLink` and `play_run` in `engine/wasm/src/lib.rs`, `engine/wasm/web/playworker.js` / `coi.js` / `coi-sw.js`, the play calls in `engine.js`, `tests/check_web_play.py`. Look at: that blocking a worker on `Atomics.wait` is safe if the tab is hidden or throttled for hours; the service-worker reload on first visit; the localStorage hand-over from the Lab page to the play page): `engine/core/src/human_bots.rs`, `play_session.rs` (+ tests `human_bots`, `play_session`), Lab calls in `engine/lab/src/main.rs`, pages `engine/lab/web/play.html` / `play.js`, `tests/check_play.py`. Look at: that a Human unit's decisions never reach the normal bots' state (the pass-through test covers only a controller that forwards everything); the friend-occupied-hex filter in the movement query (a crash was found and fixed there); the automatic twist choice (first arc action that lets every picked weapon fire; assumes the engine lists "no change" first); the physical attack answer (current arc action, no twist choice); `player_choices.rs` (the stubs / ammo / heat code look there first for a person's units: check that an empty store changes nothing, as the 91 reference battles show); the new `BotSet` hooks (`before_move`, `wants_stand_up`, `end_phase`, `choose_tag`, `move_pick_forecast`) and `tag::designation_units`' new parameter; `ammo::auto_bin` (the owner's order) and `ams_off` no longer needing `heat_managed`.
 - **(s33-ui) BATTLEROM PLAY SCREEN MOCKUP AND DESIGN RECORD** (2026-11-21): `reference_art/battlerom_ui/battlerom_play_mockup.html`, `INTEGRATION__BATTLEROM_UI.md` (design only, no engine change). Look at: the MegaMek facts that are marked NOT VERIFIED (walk = `Color.CYAN`, which constant each movement mode uses, the Esc binding), the grouping rule for weapons (name, arc, ammo bin, mode, TN must all match), the stacking limits and hazard text (placeholders), the contrast figures, and that nothing in the mockup is taken as a rule.
 - **(s31-hydra2) HYDRA SECOND PASS + WEAPON RANGE FIX** (2026-11-21): `hydra::indirect_exchange`, `Entry.net` / `c3_gain` / `forecast_net` / `net_loss`, `c3::without` / `link`, `move_select::IndirectProfile` / `weapon_ranges` (usable weapons only, every bot) / `max_range_megamek`, `spotting::reaches_indirectly`. Look at: the indirect profile's movement modifiers (enemy at a walk when unmoved), the Slave-bonus expectation in `net_loss`, the spotter value counted only when no friend sees the enemy, Princess's range against MegaMek's `isReady`.
 - **(s31-hydra) HYDRA AND THE NEW RULES** (2026-11-21): `hydra::plan_spots` / `choose_spot` (team spotting plan), `MoveEvaluator::with_c3` + `c3::Partners` (C3 range in Hydra's movement estimates, per hex both ways), Hydra on `princess_artillery::distant_aim` (`fire_modes`). Look at: the greedy spot plan's value (friends' gain vs the spotter's own +1), the C3 partners taken where they stand (unmoved ones too), the memo keys that now carry the C3 figure.
@@ -736,7 +736,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s31-n2) PRINCESS SPOTTING AND ARTILLERY** (2026-11-20): `spotting::princess_spot` + `BotSet::choose_spot` (bridge `choose_spot`), the command-console exception (`spotting::console_spots_free`, p.203), `princess_artillery.rs`. Look at: the dry pricing of her plan in `GladiatorBots::choose_spot` (quiet log, no dice?), the aim memory keyed by positions, the hex-based candidates around the chosen target only.
 - **(s31-bv) BV READING KEPT APART** (2026-11-20): `mtf_parser::BvReading` / `parse_mtf_for_bv`, `Mech::bv_view`, `battle_value::bv_slots`. Look at: whether Princess should get the BV reading in battles whose units come from a units.json (they have no `bv_view`, so 224 units weigh by the older BV there).
 - **(s30-14) INDIRECT FIRE, DISTANT ARTILLERY, SPLIT FIRE** (session 30): `spotting.rs`, `artillery.rs`, `split_fire.rs`, their hooks in `attack_resolution` (prepare / finish / run_ranged_phase), `electronics::control_for` (no Artemis indirectly), the stubs STUB_SPOT / STUB_DISTANT_ARTILLERY / STUB_SPLIT_FIRE (all "never"). Look at: the spotter pick (lowest modifier), the AMS list split and merge per target, the area strike's hit side for units in the impact hex, the twist lock during secondaries.
-- **(s32-1) T16 MEGAMEK BOTS' BRAINS, STEPS 1-4** (session 32, branch `claude/task-t16-specs-ecse6a`, merged 2026-11-20 with session 30's fire-support work): `bot_heat_equipment.rs` (stealth / concealment / radical heat sink; new unit fields `heat_managed`, `systems_off`, `radical_on`; `BotSet::manage_heat_equipment`), `fire_modes::princess_declare_unjam` / `walk_only_for_unjam`, `bot_aimed_shots.rs`, the stealth x1/3 in `forces::move_index`, the audit table (Section 6). Look at: the two dice draws use the battle's dice (Daniel OK'd: reproducibility); "big gun" stands in for `getDamage(5) >= 10`; expected damage for the unjam test is firing + physical; every positioned enemy counts as visible for the stealth range test; bridge answers carry no unjam / aim fields yet. Validation (re-record the Princess / CASPAR reference battles, parity, the A/B, `feature_test.py` stealth) waits for the engine work in the other session (Daniel, 2026-11-20); the step-4 move-index change has not been run at all. Change Record: four 2026-11-20 session-32 entries.
+- **(s32-1) T16 MEGAMEK BOTS' BRAINS, STEPS 1-4** (session 32, branch `claude/task-t16-specs-ecse6a`, merged 2026-11-20 with session 30's fire-support work): `bot_heat_equipment.rs` (stealth / concealment / radical heat sink; new unit fields `heat_managed`, `systems_off`, `radical_on`; `BotSet::manage_heat_equipment`), `fire_modes::princess_declare_unjam` / `walk_only_for_unjam`, `bot_aimed_shots.rs`, the stealth x1/3 in `forces::move_index`, the audit table (Section 6). Look at: the two dice draws use the battle's dice (the owner OK'd: reproducibility); "big gun" stands in for `getDamage(5) >= 10`; expected damage for the unjam test is firing + physical; every positioned enemy counts as visible for the stealth range test; bridge answers carry no unjam / aim fields yet. Validation (re-record the Princess / CASPAR reference battles, parity, the A/B, `feature_test.py` stealth) waits for the engine work in the other session (the owner, 2026-11-20); the step-4 move-index change has not been run at all. Change Record: four 2026-11-20 session-32 entries.
 - **(s30-13) HARDENED ARMOR CONTROLLED TEST** (session 30): `tools/feature_test.py` (the draw, the .mtf edits into data/_modified/feature_test/, the report). Look at: the armor-line edit ("Armor:" key only) and the doubled version past each location's legal maximum (intended: free upgrades).
 - **(s30-12) ASYMPTOTE CHALLENGE** (session 30): `duel_value.py` `fit_all` / `challenge_cells` / `stage_challenge` (predict, addendum, play, score). Look at: `challenge_cells` gives the 4 battles over 96 all to Gladiator; the armor-x2 addendum touches only the challenger.
 - **(s30-11) DUEL VALUE ROUND 2 + SNUB-NOSE CAPACITOR** (session 30): `btsim profile` (main.rs; variable-damage pricing), `capacitor::charge_bonus` / `set_charged` (Core p.188, TO:AUE p.148), `duel_value.py` `big_pool` / `battery` / `features2` / `fit2`. Look at: the sustained-damage greedy pick, the held-out-'Mech split (hashing), whether the match-up list is worth keeping.
@@ -757,7 +757,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s28-9) HD REVIEW + COMMANDO ROUNDS** (session 28): `reference_art/blocks/HD_REVIEW.md` (the block plan and slot budgets), the Commando's review rounds (principles 26-32), `lowpoly_hd.turnaround`. Look at: the slot-budget table; whether the block split is the right granularity.
 - **(s28-10) HD BLOCKS + ATLAS FIRST PASS** (session 28): the HD blocks in `tools/lowpoly_hd.py` (`axle_cap`, `limb`, `splay_legs`, `waist_joint`, `wrap_glass`, `helmet`, `pelvis_briefs`, `pelvis_box`, `torso_stack`, `slung_body`, `skull_head`), `tools/lowpoly_fingerprint.py`, `tools/lowpoly_stress.py`, the fire-cut check, `atlas()`. Look at: the block parameters (enough for the Centurion?); the stress test's face search.
 - **(s31-2) BV VS MEGAMEK** (session 31): `engine/core/src/battle_value.rs` (every change is listed in the Change Record entry), `mtf_parser.rs` (variable-size items, prototype slots), `mechsim/equipment.json` slot edits, `tests/check_bv_megamek.py`. Look at the slot edits: they change play, not just BV.
-- **(s31-1) LAB TWEAKS + UNIT STATISTICS + MEGAMEK OPTIONS LIST** (session 31): `CHOICES` in `tools/make_options_registry.py` (check each menu against the engine's accepted words), `Tally.track` / `SideStats.locations` (6 numbers) / `crit_names` / `crit_alive` (battle.rs, results.rs, orchestrator.rs `finish`, attack_resolution.rs `run_ranged_phase`), `runs.rs` unit_stats, lab.js `showCritMap` and the location table, ETA in the progress text, `.win.team::after` grips. `INTEGRATION__MEGAMEK_OPTIONS.md`: Daniel's sort of 252 MegaMek options and the proposed prune of our list.
+- **(s31-1) LAB TWEAKS + UNIT STATISTICS + MEGAMEK OPTIONS LIST** (session 31): `CHOICES` in `tools/make_options_registry.py` (check each menu against the engine's accepted words), `Tally.track` / `SideStats.locations` (6 numbers) / `crit_names` / `crit_alive` (battle.rs, results.rs, orchestrator.rs `finish`, attack_resolution.rs `run_ranged_phase`), `runs.rs` unit_stats, lab.js `showCritMap` and the location table, ETA in the progress text, `.win.team::after` grips. `INTEGRATION__MEGAMEK_OPTIONS.md`: the owner's sort of 252 MegaMek options and the proposed prune of our list.
 - **(s28-11) ATLAS HD + CHECKLIST + ATLAS BLOCKS** (session 28): `atlas()` rounds 1-5, `tools/lowpoly_articulate.py`, `tools/lowpoly_checklist.py`, the measuring test's `measure_explained`, and the Atlas taken apart into 18 placeable blocks (`place_block`). Look at: whether each block's anchor is a sensible point to place it by; the checklist's by-eye verdicts.
 - **(s28-6) SOCKET SKELETON + VIEWER** (session 28): `tools/lowpoly_assemble.py` (fit / plug / seat / settle, the two builds, the one-piece check), `tools/lowpoly_viewer_template.html`. Look at: the seat rays' aim points (hand-chosen fractions of the chest box); the AABB contact test is coarse (boxes, not surfaces).
 - **(s28-5) BLOCK LIBRARY SECOND BATCH (46 blocks, top references, groups without stand-ins)** (session 28): the new generators in `tools/lowpoly_blocks.py` (GENERATORS2), `library.json` `top_reference` / `outline_min` / `not_built`, `reference_art/megamek_sprites/`, `tools/lowpoly_groups.py` heavy and bird. Look at: the verdicts against the sheets; the LOW budgets (the Javelin-kit figure is 950 at LOW).
@@ -765,7 +765,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s28-3) HYDRA EDGE RISK + CHECK LEVELS** (session 28): `hydra::would_be_chargers` / `edge_risk`; `run_bridge_checked`'s log and `btsim --bridge-parity --log`; `check_rust_reference.py --parity`; the levels in `run_checks.py` (`kind_of`, `plan`).
 - **(s28-2) WALK-ON ZONES + LAB ROUND** (session 28): ENGINE `deployment::entry_segments` / `zone_entry_band` (walk-on zones), `tests/zone_entry.rs`; `entryHexes` / `deployDepths` and the zone paint in lab.js; `Player.stop` (browser cancel) in engine.js; the board filter in `build_web_lab.py`.
 - **(s28-1) CAUSE FILTER, CORES, WEB UI TESTS** (session 28): `runs::matches` `cause_is`, `runs::threads_for`, `main.rs::lower_priority` (the Windows FFI), `engine.js` `autoThreads`, `filterByCause` in lab.js, `tests/check_web_ui.py`, the web line in `run_checks.py`.
-- **(s27-1) LOW-POLY REFERENCE MODELS** (session 27): `reference_art/` (private: the 34 originals, 36 AI sheets, 3 models + sheets, `units.json`, `block_taxonomy.json` with mount points, pruning policy and dating, `extra_art/`), `tools/lowpoly_ref.py`, `tests/test_lowpoly_ref.py`, `PRIVATE_PATHS` + `public_files` in `tools/publish_public.py` (the public-copy tree check now ignores private paths: run `publish_public.py` once WITHOUT `--push` after the merge to confirm). Three models (Commando, Javelin, Spider) built as raw shapes. Work is on the session branch `claude/youthful-euler-vv1pfc`, pushed, NOT yet merged to `main` (no PR opened: Daniel was still reviewing). Next: task T15 (`INTEGRATION__TASK_SPECS.md`). Judge the likeness, not the triangle count.
+- **(s27-1) LOW-POLY REFERENCE MODELS** (session 27): `reference_art/` (private: the 34 originals, 36 AI sheets, 3 models + sheets, `units.json`, `block_taxonomy.json` with mount points, pruning policy and dating, `extra_art/`), `tools/lowpoly_ref.py`, `tests/test_lowpoly_ref.py`, `PRIVATE_PATHS` + `public_files` in `tools/publish_public.py` (the public-copy tree check now ignores private paths: run `publish_public.py` once WITHOUT `--push` after the merge to confirm). Three models (Commando, Javelin, Spider) built as raw shapes. Work is on the session branch `claude/youthful-euler-vv1pfc`, pushed, NOT yet merged to `main` (no PR opened: the owner was still reviewing). Next: task T15 (`INTEGRATION__TASK_SPECS.md`). Judge the likeness, not the triangle count.
 - **(s26-9) COMBAT LAB IN THE BROWSER** (session 26): `engine/wasm`, `engine/wasm/web/*.js`, `tools/build_web_lab.py`, `tests/check_web_lab.py`, `SetupPaths.memory` in `scenario.rs`, the wasm32 gates in `lab/src/runs.rs`. The worker-crash path (WebAssembly panics abort; `worker.js` records the seed and restarts the instance) is written but NOT yet exercised: no known unit crashes the engine to try it on. `add_unit` still missing.
 - **(s26-1) REPLAY HEAT MAPS (PRINCESS)** (session 26): `history.rs::heat_now` + the viewer's Heat map box. Terrain-blind reach; Gladiator / Hydra maps still open (CL6 / CL7).
 - **(s26-2) COMBAT LAB RESULTS STATS + RUN FILE** (session 26): engine `Battle.tally` / `SideStats` additions (results only), `runs.rs` unit_stats / causes / export / restore, `main.rs` save_run / load_run, Results page. OPEN FOR OPUS: CL18's live conditions (design in COMBAT_LAB_V2_TASKS).
@@ -794,7 +794,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(ai) MEGAMEK BRIDGE B1** (session 25): `engine/core/src/bridge.rs`, `btsim decide`, `--bridge-parity`, `tests/check_bridge_parity.py` - check the signal list is complete (a bot call added later must be added to `bridge::call` and the `Recorder`), and the state's completeness argument (unit dumps + the fields `state_json` lists).
 - **(ah) MEGAMEK BRIDGE SPEC** (session 25): `INTEGRATION__MEGAMEK_BRIDGE.md` - check its read of MegaMek's source and the design before Sonnet builds it (T14).
 - **(af) HYDRA ALL-ON + TURN CAP 100** (session 25): the five switches' default flipped in `hydra.rs` (OFF values listed there), `scenario::STANDARD_MAX_TURNS`, reference variants reworked (86).
-- **(ae) TRIAL RECORDS** (session 25): `tools/trial_records.py` (every hydra_trial / round_robin battle kept in `trial_records/`, always on), `btsim --sims` / `--max-turns`, `tools/replay_undecided.py`. TABLED (Daniel, 2026-11-12, "We'll table that level of statistics for later"): each unit's fate per battle (turn destroyed, by which attack and attacker) in the records.
+- **(ae) TRIAL RECORDS** (session 25): `tools/trial_records.py` (every hydra_trial / round_robin battle kept in `trial_records/`, always on), `btsim --sims` / `--max-turns`, `tools/replay_undecided.py`. TABLED (the owner, 2026-11-12, "We'll table that level of statistics for later"): each unit's fate per battle (turn destroyed, by which attack and attacker) in the records.
 - **(aa) HYDRA S6, FORECAST CALIBRATION** (session 25): `hydra::Shape` / `forecast_with` / `prices_with`, `scenario::run_recorded`,
   `btsim --ledger`, `tools/hydra_calibrate.py`; default FOCUS 0. Also the stacking fix in `movement_attacks` (both engines).
 - **(z) HYDRA S4, CHARGES AND DFA** (session 25): `hydra::movement_attack` / `weigh_lines_only` (switch `HYDRA_MOVEMENT_ATTACKS`), 2 reference battles.
@@ -840,10 +840,10 @@ At the end of every session, add a line here for what was built and mark its Cha
   `vectorize.py`). Check the logo at 52 px (desktop) and 26 to 34 px (phone) on the real title bar, and that the viewer's `index.html` still opens.
 ---
 
-## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
-Built things that only a person at the game can check. Daniel (2026-12-07): "No news is good news": an item stays here until he has tried it once; he
-reports it again if it is wrong. Claude adds an item when it ships something no check can really play, and takes it out when Daniel says it works.
-When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a
+## 8. PLAY TEST LIST ("Hey owner, go test your own game")
+Built things that only a person at the game can check. The owner (2026-12-07): "No news is good news": an item stays here until he has tried it once; he
+reports it again if it is wrong. Claude adds an item when it ships something no check can really play, and takes it out when the owner says it works.
+When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; the owner, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
 - (2026-12-25, CR-LAST-BARRAGE; needs the site published) Try: set Max turns to 2 or 3, then Watch or Play to the limit. Watch it on your phone and listen.

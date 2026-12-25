@@ -1,26 +1,26 @@
 # Play UI: sync document for the UI session (2026-11-26, written by Sonnet 5.5 for an Opus session)
 
 Purpose: one place that says (1) what the play UI is today, (2) every design record that already exists, (3) the NEW concept
-Daniel pasted on 2026-11-26 ("Yesterday the Map, Today the UI", GPT's summary, "many details technically wrong, but the concept of
+the owner pasted on 2026-11-26 ("Yesterday the Map, Today the UI", GPT's summary, "many details technically wrong, but the concept of
 layout and wiring is generally correct"), (4) where the new concept agrees with, extends or CONFLICTS with the earlier rulings,
-(5) the engine and test facts a UI session needs, (6) the questions only Daniel can settle, and (7) a proposed build order.
-Nothing in here is built by this file. Daniel owns scope and rules; Claude owns implementation and logistics (CLAUDE.md).
+(5) the engine and test facts a UI session needs, (6) the questions only the owner can settle, and (7) a proposed build order.
+Nothing in here is built by this file. The owner owns scope and rules; Claude owns implementation and logistics (CLAUDE.md).
 
-Daniel's standing words for this session (2026-11-25): "We won't push to live yet, just get the fixes in. Need an entire session
+The owner's standing words for this session (2026-11-25): "We won't push to live yet, just get the fixes in. Need an entire session
 about the UI hopefully before the next push." Phone / layout polish was held for this session. DO NOT run
-`tools/publish_public.py` or `tools/publish_web_lab.py` unless Daniel asks. Daniel's warning from 2026-11-24: moving the mockup
+`tools/publish_public.py` or `tools/publish_web_lab.py` unless the owner asks. The owner's warning from 2026-11-24: moving the mockup
 into the live game was "less than successful", so settle each home on paper, then build one home at a time, checked on a phone.
 
 ## 1. Read these first (the design record that already exists)
 
 | File | What it holds | Status |
 |---|---|---|
-| `INTEGRATION__UI_DESIGN_NOTES.md` | Daniel's design principles (a Gemini summary, then a GPT summary, both second-hand): three layers of disclosure, "if information has a location, draw it on the map", intents pipeline, confirm loop, input handling | Principles, accepted |
+| `INTEGRATION__UI_DESIGN_NOTES.md` | The owner's design principles (a Gemini summary, then a GPT summary, both second-hand): three layers of disclosure, "if information has a location, draw it on the map", intents pipeline, confirm loop, input handling | Principles, accepted |
 | `INTEGRATION__BATTLEROM_UI.md` | Session 33 design record: vocabulary (title bar, enemy strip, placard, info bar, action cluster, detail sheet, unit strip, weapons panel, hex card), movement and fire rulings, looks, contrast, type floor 11 px, tap targets 32 px | Partly superseded (see Section 4) |
-| `INTEGRATION__UI_DECISION_HOMES.md` | DRAFT 2: about 115 rows, every player action with a HOME; Section 10 lists the rulings Daniel still owes; Section 12 is what the MegaMek bridge expects; Section 11 says the order of work (rulings, rules audit, state diagram, only then code) | Draft, Daniel has ruled on some rows |
-| `INTEGRATION__PLAYER_DECISIONS.md` | The decision audit; Section 24 is Daniel's bug list (items 9, 12, 14, 22, 23, 26-28 still open), Section 25 an audit list | Source for the homes table |
+| `INTEGRATION__UI_DECISION_HOMES.md` | DRAFT 2: about 115 rows, every player action with a HOME; Section 10 lists the rulings the owner still owes; Section 12 is what the MegaMek bridge expects; Section 11 says the order of work (rulings, rules audit, state diagram, only then code) | Draft, the owner has ruled on some rows |
+| `INTEGRATION__PLAYER_DECISIONS.md` | The decision audit; Section 24 is the owner's bug list (items 9, 12, 14, 22, 23, 26-28 still open), Section 25 an audit list | Source for the homes table |
 | `reference_art/battlerom_ui/` | Mockups (play v16, tabletop, isometric, holotable), `weapon_grid_sketch.html` (v3, the fire-overlay ruling), `parked_fire_screen_B6_B7_B8.patch` (parked fire-screen ideas) | PRIVATE, design only |
-| `INTEGRATION__PROJECT_MAP.md` | P3, P3a (UI homes), P10 (3D tabletop, Section 0 notes), O1, the "Minor bug fixes (Daniel, 2026-11-25)" block | Backlog |
+| `INTEGRATION__PROJECT_MAP.md` | P3, P3a (UI homes), P10 (3D tabletop, Section 0 notes), O1, the "Minor bug fixes (the owner, 2026-11-25)" block | Backlog |
 
 Note on a mistake of mine: earlier in this conversation I proposed to "put your summary in PROJECT_MAP as the UI plan". That was
 before I had read the files above. The right home for the new concept is this file plus a row in the homes table, not a second
@@ -68,7 +68,7 @@ Tests that guard it: `tests/check_web_play.py` (478 lines, drives the page with 
   `drawTargets`, `drawRings` (range bands of the focused weapon), `drawShotLine`, `tnCard`.
 - Inspector today: `inspect(id)` sets `DOCK.unit` and opens the dock at size 2 on the Stats tab (long press on a unit,
   `HOLD_SLOP`). Hex long press -> `showHexCard`. Weapon long press -> `showWeaponCard`. Attack-line tap or long press -> `attackCard`.
-- Attack lines drawn for BOTH sides (Daniel 2026-11-24); the report (`#report`) is sectioned (move / ranged / physical / heat)
+- Attack lines drawn for BOTH sides (the owner 2026-11-24); the report (`#report`) is sectioned (move / ranged / physical / heat)
   and released as questions are answered (`feedLog`, `releaseLog`).
 
 ### 2.3 What exists vs the new concept, region by region
@@ -89,7 +89,7 @@ Tests that guard it: `tests/check_web_play.py` (478 lines, drives the page with 
 | Context actions only when the state allows | Partly: Stand carefully, MASC / jump-boost questions, TAG, spot, aimed-shot pick, drop prone toggle | Pick up club, charge / DFA drag, push not as buttons |
 | Rarely used always-legal actions (Go Prone) in the inspector | `dropRow` / `stand-careful` live in the sheet / cluster; Go Prone is a toggle in the movement cluster | Move to Inspector Movement section, optional peek page |
 
-## 3. The new concept (Daniel's paste, 2026-11-26), restated without GPT's errors fixed (Daniel has not said which details are wrong)
+## 3. The new concept (the owner's paste, 2026-11-26), restated without GPT's errors fixed (the owner has not said which details are wrong)
 
 Philosophy: progressive disclosure; the tactical map is always primary; permanent UI is minimal; information appears when relevant.
 
@@ -112,7 +112,7 @@ Philosophy: progressive disclosure; the tactical map is always primary; permanen
 
 AGREES (no new decision needed):
 - Three layers of disclosure; long press for detail; context-only buttons; confirm before commit (hold-to-commit exists).
-- The data sheet's job moves to the Inspector (Daniel, 2026-11-24).
+- The data sheet's job moves to the Inspector (the owner, 2026-11-24).
 - "Redundant control paths are fine if they call the same backend action" (UI_DESIGN_NOTES Section 6).
 
 EXTENDS (new, consistent with the old):
@@ -123,12 +123,12 @@ EXTENDS (new, consistent with the old):
 - Long-press routing BY ELEMENT to an Inspector SECTION (old plan: long press a unit opens the Inspector; sections proposed in
   homes table Section 1: Status, Criticals, Weapons, Movement, Settings, Debug).
 
-CONFLICTS or OPEN (Daniel must rule; see Section 6):
+CONFLICTS or OPEN (the owner must rule; see Section 6):
 1. EXPANDED PLACARD. The homes table (Section 10 item 1) asked whether the selected unit's placard grows to show Gunnery /
    Piloting, movement, heat, context buttons. The new concept puts that information in the context widget, peek drawers and
    strips instead. These are two different answers to the same question; the new concept is probably meant to replace the
    expanded placard. Not ruled.
-2. FIRE-PHASE WEAPONS. Daniel's ruling of 2026-11-24 (homes table Section 10 item 2): the left-hand weapon list is REPLACED by a
+2. FIRE-PHASE WEAPONS. The owner's ruling of 2026-11-24 (homes table Section 10 item 2): the left-hand weapon list is REPLACED by a
    clear overlay on the map laid out like the critical table (five location columns by 12 slot rows, colour = state, target
    pinned in the centre column, drag-paint groups, drop on an enemy to split fire). The new concept does not mention it, and a
    LEFT peek drawer would sit where the old list / overlay's left columns are. The live page still has the old list (`#wpanel`);
@@ -147,24 +147,24 @@ CONFLICTS or OPEN (Daniel must rule; see Section 6):
    skip a question, so Cancel can only discard the draft, not the decision).
 6. REPORT BUTTON PLACE. Old: dock header (`#rep-btn`) plus Menu > Game > Report. New: the Active Unit line. Fine if the dock goes.
 
-## 5. Opinions on the new concept (what I told Daniel, kept here so the Opus session can agree or push back)
+## 5. Opinions on the new concept (what I told the owner, kept here so the Opus session can agree or push back)
 
 - Build the context widget and the bottom action row first, then the Inspector with long-press routing, THEN decide on peek
   drawers after living with both. Reasons: drawers duplicate the Inspector, need a pages-and-settings UI, and on a phone their
   edge swipes collide with browser back-swipe and map panning.
-- Q3 (inspector position): opening on the lower half keeps the target line visible; upper-half is what Daniel's concept says. Try
+- Q3 (inspector position): opening on the lower half keeps the target line visible; upper-half is what the owner's concept says. Try
   both on a real phone before fixing it. Maybe: upper half on a tall portrait phone, a side panel in landscape.
 - Long press as the only door to detail is hard to discover: keep one visible Unit button (exists: `#det-btn`) and show a hint the
   first time.
 - Rarely used legal actions must stay one step from the unit, not buried (Go Prone, shutdown later, eject later).
 - Lateral shifts and tripod facing changes (built 2026-11-25) have NO page control yet; they belong in the context widget during
   movement, shown only for mechs that can use them (`ground_limit` in `engine/core/src/mech_state.rs` already knows `lateral` and
-  `free_facing`). Ground targeting (any weapon may target the ground, Daniel 2026-11-25, still open on the long press) fits the same
+  `free_facing`). Ground targeting (any weapon may target the ground, the owner 2026-11-25, still open on the long press) fits the same
   pattern: long press on a hex gives "Fire at this hex" as a context action. Not built (engine side is large; see Section 7).
 
-## 6. Questions that only Daniel can settle (collect these before building)
+## 6. Questions that only the owner can settle (collect these before building)
 
-1. Which details of GPT's summary are "technically wrong"? (Daniel said some are. Ask for the list, or ask him to mark a copy.)
+1. Which details of GPT's summary are "technically wrong"? (The owner said some are. Ask for the list, or ask him to mark a copy.)
 2. Expanded placard: dropped in favour of the context widget and peek drawers? (Section 4, item 1)
 3. Weapons: does the 2026-11-24 map overlay (critical-table layout) still stand? If yes, where do the left peek drawer and the
    overlay meet? (Section 4, item 2)
@@ -196,7 +196,7 @@ CONFLICTS or OPEN (Daniel must rule; see Section 6):
   `--full` before a merge only if code changed. The last FULL run predates the 2026-11-25 fixes and the BTTT restore; run it
   before merging. All 68 reference battles pass; `cargo test --test bttt` passes.
 - Looks: layout, tap sizes and map are identical in all looks; type floor 11 px, tap targets at least 32 px; the colour-blind
-  palette adds line patterns. A 4 px grid cleanup with an automated check was advised and wanted by Daniel once the layout is frozen.
+  palette adds line patterns. A 4 px grid cleanup with an automated check was advised and wanted by the owner once the layout is frozen.
 - Looks and drawer / widget choices that are remembered per device use `localStorage` through `pref` / `setPref` (wrapped for
   private windows).
 
@@ -205,32 +205,32 @@ CONFLICTS or OPEN (Daniel must rule; see Section 6):
 - Branch `claude/awesome-darwin-1zre0f`, latest commit `c15ec47` (BTTT restore) plus this document. NOT merged to `main`; `main`
   also lacks the earlier publish fix `d4e9701`. Merge path: pull request, full check run, merge (CLAUDE.md). NOTHING of the
   2026-11-25 batch is published.
-- Open tasks outside the UI: ground targeting (not built), Forced Withdrawal (Daniel: on hold), the TO:AR moves, the
+- Open tasks outside the UI: ground targeting (not built), Forced Withdrawal (the owner: on hold), the TO:AR moves, the
   Initiative Die wish. The 2026-11-25 batch (tripod / quad moves, careful stand, jump boosters) is REVIEW PENDING in the Change Record.
 
-## 9. Proposed order of work for the UI session (Claude's proposal; Daniel rules)
+## 9. Proposed order of work for the UI session (Claude's proposal; the owner rules)
 
-0. Ask Daniel the questions in Section 6 (items 1-4 and 6 block the design; the rest can be defaults).
+0. Ask the owner the questions in Section 6 (items 1-4 and 6 block the design; the rest can be defaults).
 1. Update the homes table (`INTEGRATION__UI_DECISION_HOMES.md`) with the new concept: add rows for the context widget, peek
    drawer, Current Target and Active Unit lines; reroute the expanded-placard row; add the long-press routing table (element ->
    Inspector section). Add the Core Rulebook page column (homes table Next steps 2) and the lateral / tripod / careful-stand /
    jump-booster rows.
 2. Write the interaction / state diagram (Idle, Unit selected, Planning move, Confirming hazards, Fire assigning, Declaring,
-   Physical, End Phase, Inspecting, Drawer open) with one arrow per row. Daniel asked for this before graphics.
+   Physical, End Phase, Inspecting, Drawer open) with one arrow per row. The owner asked for this before graphics.
 3. Build, one home at a time, checked on a phone-size and a landscape screenshot (headless Chromium is installed):
    a. bottom action row and the context widget (movement readout + Jump + lateral / tripod options; heat tracker in combat);
    b. Current Target and Active Unit lines;
    c. Inspector sections and the long-press routing; retire the dock's permanent tabs;
    d. context action buttons not yet present (club, charge / DFA, push, aimed shot);
    e. peek drawers, only if still wanted after a to c;
-   f. the fire-phase weapon overlay (Daniel's 2026-11-24 ruling), once item 3 of Section 6 is answered.
+   f. the fire-phase weapon overlay (the owner's 2026-11-24 ruling), once item 3 of Section 6 is answered.
 4. After each step: `check_web_play.py` policies updated for any new action, a screenshot pass, a Change Record entry marked
-   REVIEW PENDING, and a PROJECT_MAP Section 0 update. No push to the live site until Daniel says so.
+   REVIEW PENDING, and a PROJECT_MAP Section 0 update. No push to the live site until the owner says so.
 
-## 10. Daniel's rulings on Section 6 (2026-11-26, recorded by the Opus UI session)
+## 10. The owner's rulings on Section 6 (2026-11-26, recorded by the Opus UI session)
 
 Process: the previous session is still pushing bug fixes to `main`. Before every merge from the UI branch, fetch `main` and merge
-it in; never overwrite its work (Daniel: "an item on the checklist").
+it in; never overwrite its work (the owner: "an item on the checklist").
 
 1. GPT's wrong details are rules guesses, e.g. "Aimed Shot vs a prone target" (not a rule; the engine allows aimed shots only at an
    immobile target, `bot_aimed_shots.rs`). Take the LAYOUT and WIRING from the concept, never its rules.
@@ -261,11 +261,11 @@ it in; never overwrite its work (Daniel: "an item on the checklist").
    taps to target the ground (so a pan's tap does not target).
 10. Mech bases 2 levels tall: on hold, Sonnet work, not this session.
 
-Found while recording (to settle with Daniel): the engine retries a failed stand by itself until it stands or runs out of MP
+Found while recording (to settle with the owner): the engine retries a failed stand by itself until it stands or runs out of MP
 (`piloting_rolls.rs` `resolve_stand_up`); under ruling 5 the player should be asked after each failure. That is an engine change
 (a new question, or a repeat of `stand_up`, plus `bridge.rs` if it is a bot decision).
 
-### 10a. Further rulings (Daniel, 2026-11-26, second message)
+### 10a. Further rulings (the owner, 2026-11-26, second message)
 
 - "A button lives on the thing it acts on" (the Opus proposal: actions about a unit on its placard, actions about yourself in the
   bottom row) is accepted as the concept.
@@ -276,9 +276,9 @@ Found while recording (to settle with Daniel): the engine retries a failed stand
 - The INSPECTOR opens on "what is in this hex, and what special actions may be available" (the hex page), not on the long-pressed
   element's own page (this replaces the Opus proposal for question 4's first page).
 
-### 10b. Third round (Daniel, 2026-11-26)
+### 10b. Third round (the owner, 2026-11-26)
 
-PLACARD (feedback needed once it is drawn; Daniel expects it may confuse):
+PLACARD (feedback needed once it is drawn; the owner expects it may confuse):
 - Top / bottom border = armor / structure (the existing bars are double-sided: left side / right side damage). Left side = a heat
   scale. Right side = a small white box with the base to-hit number and the range, or two coloured squares.
 - Ideas for the "one location nearly gone" problem: a segmented location bar (green / yellow / red), one vertical bar per location
@@ -321,12 +321,12 @@ INSPECTOR ORDER: as proposed for now (hex page first, ruling 10a); expected to c
 
 ## 11. Frame mockup v1 and its FEATURE LIST (2026-11-26)
 
-`reference_art/battlerom_ui/battlerom_frame_mockup.html` (published privately for Daniel as "BattleROM Frame Mockup"). Sample data;
+`reference_art/battlerom_ui/battlerom_frame_mockup.html` (published privately for the owner as "BattleROM Frame Mockup"). Sample data;
 the map is a flat stand-in for the 3D tabletop; every number is a stand-in.
 
-WHY THIS LIST EXISTS (Daniel, 2026-11-26): the last mockup went wrong in the move to the live game because it "got rebuilt with
+WHY THIS LIST EXISTS (the owner, 2026-11-26): the last mockup went wrong in the move to the live game because it "got rebuilt with
 features missing" instead of being implemented exactly. So: the live build is checked against this list ITEM BY ITEM, and an item
-is only dropped by Daniel's word. Each item names what to see or do. When the mockup changes, this list changes in the same commit.
+is only dropped by the owner's word. Each item names what to see or do. When the mockup changes, this list changes in the same commit.
 
 Layout
 - F1. Landscape: enemy column left, 1:1 map square centre (no header, no footer), friendly column right.
@@ -416,13 +416,13 @@ Known tensions to judge on a phone (Claude's notes, not rulings):
 - Upright, the bands have spare height; it could go to a second chip row or a bigger square.
 - The drawer arrows overlap the square's edges when upright.
 
-## 12. The LAYOUT TABLE (Daniel's rulings, 2026-11-26, later the same day) — supersedes Section 11's layout items
+## 12. The LAYOUT TABLE (the owner's rulings, 2026-11-26, later the same day) — supersedes Section 11's layout items
 
-Course correction (Daniel): mockup v1 "looks too much like a fresh rebuild". Start from the CURRENT play page and modify it. The MAP LAYER
+Course correction (the owner): mockup v1 "looks too much like a fresh rebuild". Start from the CURRENT play page and modify it. The MAP LAYER
 TAKES THE WHOLE SCREEN; the UI goes on top of it, keeping the central 1:1 area clear unless a wing or the inspector covers it. The mockup
 needs no real code (sample data, a stand-in map); the real map must work the same once the new UI is laid over it. Process: table ->
-Daniel rules -> build exactly that -> screenshots -> only then fix tests against the agreed layout. (An attempt to run the real page in an
-artifact and re-lay it out was scrapped by Daniel: "a blind alley".)
+the owner rules -> build exactly that -> screenshots -> only then fix tests against the agreed layout. (An attempt to run the real page in an
+artifact and re-lay it out was scrapped by the owner: "a blind alley".)
 
 Sideways: enemy side = left panel, your side = right panel. Upright: bands above (enemy) and below (yours).
 
@@ -454,10 +454,10 @@ the to-hit number = the inspector with the exact to-hit calculation. A tint may 
 scrollable list on the left.
 
 Mockup of this table: `reference_art/battlerom_ui/battlerom_frame_mockup.html` version 2 (2026-11-26), the holotable mockup (v3.1) with
-its play page replaced by this layout; published for Daniel at the same link as version 1. Its demo control "Name every part" labels each
-region with its row number above. Waiting for Daniel's review before anything moves into the live page.
+its play page replaced by this layout; published for the owner at the same link as version 1. Its demo control "Name every part" labels each
+region with its row number above. Waiting for the owner's review before anything moves into the live page.
 
-### 12a. Round 2 on the mockup (Daniel, 2026-11-26) — built into mockup version 2.1
+### 12a. Round 2 on the mockup (the owner, 2026-11-26) — built into mockup version 2.1
 
 - Action buttons (MP / heat, the extra button, Commit, Undo / Clear) are smaller, and may float over the map just above the Active unit
   line. Built: upright they float there; sideways they stay in the panels' bottom corners, smaller (Claude's reading; to confirm).
@@ -468,7 +468,7 @@ region with its row number above. Waiting for Daniel's review before anything mo
 - The map controls go to the upper left of the map area (they float there), which frees the central spot and moves the Active line back
   up a line.
 
-### 12b. Round 3 on the mockup (Daniel, 2026-11-26) — built into mockup version 2.2
+### 12b. Round 3 on the mockup (the owner, 2026-11-26) — built into mockup version 2.2
 
 - Turn information goes to the upper right corner of the map area; Menu and REC are split out of the title bar, so the whole line moves
   up into the camera controls' line (built: one line along the top of the map area: camera controls, the turn box, REC, Menu; REC and
@@ -483,7 +483,7 @@ region with its row number above. Waiting for Daniel's review before anything mo
 - Wing tabs: open question whether they sit on the screen's sides or the map area's sides; they should look like the multiple-line
   grip art of the Lab's window sizing (built: line-grip tabs on the map area's edges).
 
-### 12c. Round 4 on the mockup (Daniel, 2026-11-26) — built into mockup version 2.3
+### 12c. Round 4 on the mockup (the owner, 2026-11-26) — built into mockup version 2.3
 
 - The strip beside the phone's notch cannot be used by a page (the phone draws its status bar there), so Menu and REC get their own line
   ABOVE THE ENEMY ROSTER, with the BattleROM name. The turn information stays at the upper right of the map area.
@@ -496,11 +496,11 @@ region with its row number above. Waiting for Daniel's review before anything mo
   leg whose weapons did not fire (p.81); only club, DFA, kick and physical weapon attacks reach a prone 'Mech at the same level (p.77).
   Built: Push shows in both arm sections and either lights both; choosing one type greys out the others (a second punch may join the
   first; a kick uses one leg); attacks that cannot be made are blacked out with the reason on a tap.
-  OPEN: Daniel thought two punches cannot go to two targets. The library does not say so: punches are resolved separately, and a target
+  OPEN: the owner thought two punches cannot go to two targets. The library does not say so: punches are resolved separately, and a target
   in a side arc can only be punched by that side's arm (p.82), which implies the two arms may punch different targets. To check against
-  MegaMek's source if Daniel wants it settled.
+  MegaMek's source if the owner wants it settled.
 
-### 12d. Round 5 (Daniel, 2026-11-26) — built into mockup version 2.4
+### 12d. Round 5 (the owner, 2026-11-26) — built into mockup version 2.4
 
 - PUNCHES: selecting one activates both. A secondary target is allowed: turn one punch off, choose the other target, and turn it on again
   there. Built generally: every weapon or physical attack remembers its own target; one aimed at another target shows dashed yellow
@@ -508,7 +508,7 @@ region with its row number above. Waiting for Daniel's review before anything mo
   not modelled in the mockup: the real page must only offer the side-arc target to that side's arm, Core p.82.)
 - Title line: Menu on the left, BattleROM in the centre, REC on the right.
 
-### 12e. Round 6 (Daniel, 2026-11-26) — built into mockup version 2.5
+### 12e. Round 6 (the owner, 2026-11-26) — built into mockup version 2.5
 
 - Commit's letters get a stronger border (built: a hard outline, dark letters with a white edge on the light colours, white letters with
   a black edge on red and orange).
@@ -516,12 +516,12 @@ region with its row number above. Waiting for Daniel's review before anything mo
 - The open wing's grip matches the closed tab (the line grip, with a small arrow for the way it goes).
 - The mockup's source is kept in `reference_art/battlerom_ui/frame_build/` (README there).
 
-## 13. Next ideas (Daniel, 2026-11-26): NOT in the mockup, to settle before or after the build
+## 13. Next ideas (the owner, 2026-11-26): NOT in the mockup, to settle before or after the build
 
-- FEEDBACK: sounds and vibration (Daniel asked for an opinion; see Claude's note below).
+- FEEDBACK: sounds and vibration (the owner asked for an opinion; see Claude's note below).
 - ATTENTION FOCUSING, enemy movement: the camera centres on (or at least tilts toward) an enemy unit as it moves; the move plays step by
   step with a trail behind it; then the camera returns to where the player had it. Purpose: the player sees what the other side does and
-  keeps their bearings. Speed: Daniel's first thought ".2 to .25 hexes moved per second" (Claude reads it as 0.2-0.25 SECONDS per hex,
+  keeps their bearings. Speed: the owner's first thought ".2 to .25 hexes moved per second" (Claude reads it as 0.2-0.25 SECONDS per hex,
   4-5 hexes a second; to confirm).
 - ATTENTION FOCUSING, firing: the shooting enemy is focused, then the attack arrow is followed to its target, and a brief pop-up on the
   map says what was fired and the to-hit numbers.
@@ -530,7 +530,7 @@ Claude's notes: vibration works on Android browsers but not on iPhones (Safari h
 (Web Audio, no sound files to license) and must start off or after the first tap; keep them few (commit, hit, miss, fall), with a Menu
 switch. The enemy-turn replay should be skippable (a tap fast-forwards) and its speed a Menu option.
 
-### 13a. Saved to the to-do list (Daniel, 2026-11-26): NOT in the first build
+### 13a. Saved to the to-do list (the owner, 2026-11-26): NOT in the first build
 - VIBRATION and SOUNDS (feedback; see Claude's note above).
 - REPLAY SPEED, VARIABLE: longer movements spend less time per hex.
 - MOVEMENT ANIMATION: the hex base actually moves: it hops from hex to hex along the path, and jumps over the map when the unit jumps.
@@ -539,10 +539,10 @@ switch. The enemy-turn replay should be skippable (a tap fast-forwards) and its 
 
 ## 14. FEATURE CHECKLIST: frame mockup version 2.5 -> the live play page (2026-11-26)
 
-THE BUILD TARGET. Daniel, 2026-11-26: "make a checklist of every feature we currently have in place" before building it for real.
+THE BUILD TARGET. The owner, 2026-11-26: "make a checklist of every feature we currently have in place" before building it for real.
 Source: `reference_art/battlerom_ui/battlerom_frame_mockup.html` version 2.5 (published link: claude.ai/artifact/G2EzAvnfzpbV4cvLNHKULo;
 source in `reference_art/battlerom_ui/frame_build/`). The live build is checked against this list ITEM BY ITEM (screenshots upright
-844x390 / 390x844 and desktop); an item is only dropped or changed by Daniel's word; a change to the mockup changes this list in the same
+844x390 / 390x844 and desktop); an item is only dropped or changed by the owner's word; a change to the mockup changes this list in the same
 commit. Where the mockup used sample data or stand-in numbers, the live page uses the ENGINE's (its questions, its to-hit lists, its
 heat table). Supersedes Section 11's F-list (mockup version 1). Section 12 is the layout table these items come from.
 
@@ -680,7 +680,7 @@ sideways 844x390, desktop 1280x800) and in the website check that plays a whole 
 far as the engine allows:
 - H2 / H3 / H4: the tap cycle steps through the enemy units in a hex, an empty hex needs two taps, the Hex page offers "Target this hex" /
   "the building", BUT the engine cannot attack a hex or a building yet (no building damage, no hex targets): the second tap and those
-  buttons say so. A rules feature for Daniel to call (backlog).
+  buttons say so. A rules feature for the owner to call (backlog).
 Engine changes the build needed (human units only; the 68 reference battles are unchanged):
 - G3: a person's failed stand is ONE roll; the stand question comes back with the MP left ("again", "spent"); after a fall partway
   through a move the person is asked whether to stand (Core p.51). `BotSet::decides_each_stand`, `piloting_rolls::resolve_stand_attempt`,
@@ -690,7 +690,7 @@ Engine changes the build needed (human units only; the 68 reference battles are 
   (`PhysOption::target`). One type a turn except punching (p.77) is checked.
 - I7: a person's aimed shot at an immobile target (`PlayerChoices::aimed`, `attack_resolution::person_aim`; the preview says `aimable`).
 - The unit list carries `sinks` (heat dissipation) for the heat display.
-Choices made in building (not rulings; Daniel may change them): the heat limit for Fire!'s warning starts at 4 (the heat scale's first
+Choices made in building (not rulings; the owner may change them): the heat limit for Fire!'s warning starts at 4 (the heat scale's first
 effect is at 5); questions with words and no place on the map (MASC, spotting, TAG, End Phase switches, deployment, battle over) show in
 a small question box at the top of the clear area; the hazard confirmation card is gone (the warning on Commit plus the hold replace it;
 a tap on Commit lists the chances).

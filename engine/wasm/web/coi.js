@@ -2,7 +2,7 @@
 // once, so that the play worker can have a shared buffer. Where the host already sends the headers (or the browser cannot
 // run a service worker) it does nothing; Play then says why it cannot start.
 //
-// IN-APP BROWSERS (Daniel, 2026-12-11: a game link sent in Facebook Messenger opened in Messenger's own browser, the front
+// IN-APP BROWSERS (the owner, 2026-12-11: a game link sent in Facebook Messenger opened in Messenger's own browser, the front
 // page worked but the play page could not start; "Id just go for the prompt to use a real browser"): the browser built into
 // an app (Messenger, Facebook, Instagram and the like) often cannot run the service worker, so the page never gets the
 // shared buffer a battle needs. Such a browser is known by its user agent; when the page is still not isolated there and

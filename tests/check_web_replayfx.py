@@ -1,5 +1,5 @@
 """
-tests/check_web_replayfx.py - FIRE, MINES AND SMOKE IN A REPLAY (Daniel, 2026-12-03: "Keeping track of extra features on the battlefield is needed").
+tests/check_web_replayfx.py - FIRE, MINES AND SMOKE IN A REPLAY (the owner, 2026-12-03: "Keeping track of extra features on the battlefield is needed").
 
     python tests/check_web_replayfx.py
 

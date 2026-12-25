@@ -1,5 +1,5 @@
 """
-tests/check_web_ui.py - COMBAT LAB IN THE BROWSER, the page as a person uses it (Daniel, 2026-11-17: "If we need a test
+tests/check_web_ui.py - COMBAT LAB IN THE BROWSER, the page as a person uses it (the owner, 2026-11-17: "If we need a test
 suite go ahead and make it"). tests/check_web_lab.py proves the browser plays the same battles as the desktop; this one
 clicks through the website itself in headless Chromium (Playwright) and checks what a visitor would see:
 
@@ -9,13 +9,13 @@ clicks through the website itself in headless Chromium (Playwright) and checks w
   2. Units: the Unit Browser lists units and its name search narrows the list; an eye opens a unit sheet, two eyes two;
   3. Map: the preview canvas is drawn; Options: the search narrows the list;
   4. a batch run from the Run button finishes, and the win bar and statistics show it;
-  5. CAUSE OF DEATH (Daniel, 2026-11-17): a click on a unit's "How it ended" row shows exactly the battles where that unit
+  5. CAUSE OF DEATH (the owner, 2026-11-17): a click on a unit's "How it ended" row shows exactly the battles where that unit
      ended that way (checked battle by battle against the run's own record), the Find battles form holds that condition,
      the "Survived" row does the same for survivors, and Show all brings every battle back;
   5b. HOW SURE A WIN RATE IS (the owner, 2026-12-22): the 95% range beside each win rate, the "too close to call" line, the bots that played, on opened
      run files (0 wins, all wins, 1 battle, draws, 3 teams, mixed bots), filtered, and in the demo;
   6. a click on a battle opens its replay;
-  7. CORES (Daniel, 2026-11-17: another program crashed when a run took every cycle): with the threads box at 0 the page
+  7. CORES (the owner, 2026-11-17: another program crashed when a run took every cycle): with the threads box at 0 the page
      plays on every core but a quarter of them (at least one left free); a number typed in is used, up to the core count.
      Checked at 1, 2, 4, 8 and 16 reported cores.
 Exit code 0 = every check passed; 77 (skipped) when node / Playwright / the web build cannot be had.
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   const battles = +battlesArg;
   const out = { checks: [], errors: [] };
   const check = (name, ok, detail) => out.checks.push({ name, ok: !!ok, detail: detail === undefined ? "" : String(detail) });
-  // the Play / Run button needs a press and hold (the Viewer's commit style; Daniel, 2026-12-02)
+  // the Play / Run button needs a press and hold (the Viewer's commit style; the owner, 2026-12-02)
   // the Runs box floats open from the Runs button
   const setRuns = async (p, n) => { if (!(await p.isVisible("#battles"))) await p.click("#runs-btn"); await p.fill("#battles", String(n)); await p.keyboard.press("Tab"); };
   const hold = async (p, ms = 900) => { const b = await p.locator("#commit-btn").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
@@ -77,9 +77,9 @@ const { chromium } = require('playwright');
     await p.goto(url); await p.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 20000 }).catch(() => {}); await p.waitForLoadState('load');
     await p.waitForFunction(() => window.LAB_WASM && document.querySelectorAll("#ub-list tbody tr").length > 0, null, { timeout: 120000 });
     check("the page loads and the Unit Browser lists units", true, await p.locator("#ub-list tbody tr").count());
-    // "LAST UPDATED" beside ALPHA in the title bar (Daniel, 2026-12-07, P25): the date comes from build.json
+    // "LAST UPDATED" in the title bar (the owner, 2026-12-07, P25): the date comes from build.json
     await p.waitForFunction(() => /LAST UPDATED \d{4}-\d\d-\d\d/.test(document.getElementById("mode").textContent), null, { timeout: 10000 }).catch(() => {});
-    check("the title bar says ALPHA and when the build was last updated, to the minute (P30, 2026-12-09)", /^ALPHA .* LAST UPDATED \d{4}-\d\d-\d\d \d\d:\d\d$/.test(await p.locator("#mode").textContent()), await p.locator("#mode").textContent());
+    check("the title bar says when the build was last updated (no ALPHA tag), to the minute (P30, 2026-12-09)", /^LAST UPDATED \d{4}-\d\d-\d\d \d\d:\d\d$/.test(await p.locator("#mode").textContent()), await p.locator("#mode").textContent());
 
     for (const tab of ["map", "options", "results", "units"]) {      // the Viewer is a layer opened from Results, not a tab
       await p.click(`#tab-${tab}`);
@@ -95,20 +95,20 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(400);
     const rows = await p.locator("#ub-list tbody tr").count();
     check("the name search narrows the Unit Browser", rows > 0 && rows < before, `${before} -> ${rows}`);
-    // every word typed must be in the name ("jav r": Javelins with an r in the name; Daniel, 2026-11-17)
+    // every word typed must be in the name ("jav r": Javelins with an r in the name; the owner, 2026-11-17)
     await p.fill("#ub-name", "jav r");
     await p.waitForTimeout(400);
     const javr = await p.evaluate(() => [...document.querySelectorAll("#ub-list tbody tr")].map((tr) => tr.children[2].title));
     check("\"jav r\" lists only names with both words, and some", javr.length > 0 && javr.every((n) => /jav/i.test(n) && /r/i.test(n)), javr.slice(0, 4).join("; "));
     const jav = await p.evaluate(async () => (await LAB_WASM.api("list_units", {})).units.filter((u) => /jav/i.test(u.name) && /r/i.test(u.name)).length);
     check("\"jav r\" lists every such unit", javr.length === Math.min(jav, 400), `${javr.length} listed, ${jav} in the catalogue`);
-    // UNIT AND MODEL are two columns (Daniel, 2026-12-07), capped at the 95th percentile rounded up to 5 (15 and 20)
+    // UNIT AND MODEL are two columns (the owner, 2026-12-07), capped at the 95th percentile rounded up to 5 (15 and 20)
     const cols = await p.evaluate(() => { const h = [...document.querySelectorAll("#ub-list thead th")].map((t) => t.textContent.trim()), tr = document.querySelector("#ub-list tbody tr"), a = tr.children[2].textContent, m = tr.children[3].textContent; return { h: h.slice(2, 5), joined: (a + " " + m).trim() === tr.children[2].title, cap: getComputedStyle(tr.children[2].firstChild).maxWidth }; });
     check("the unit list has a Unit and a Model column, capped (15 and 20 characters)", cols.h[0] === "Unit" && cols.h[1] === "Model" && cols.joined && cols.cap !== "none", JSON.stringify(cols));
-    // ADVANCED SEARCH, weapons (Daniel, 2026-12-07): one "Arrow IV" in the list (the unit files also spell it "Arrow IV System"), no weapon twice, and
+    // ADVANCED SEARCH, weapons (the owner, 2026-12-07): one "Arrow IV" in the list (the unit files also spell it "Arrow IV System"), no weapon twice, and
     // a searched weapon narrows the list (typed, or picked from the list, which some phones report as "change")
     await p.evaluate(() => openPicker(0)); await p.fill("#ub-name", ""); await p.click("#ub-adv-btn"); await p.click("#adv-add-weapon");
-    // the page's own drop-down list (Daniel, 2026-12-09: no <datalist>, which hands the field to the keyboard's autofill): its names are wlistLabels()
+    // the page's own drop-down list (the owner, 2026-12-09: no <datalist>, which hands the field to the keyboard's autofill): its names are wlistLabels()
     const wopts = await p.evaluate(() => wlistLabels());
     check("the weapon list names no weapon twice and has one Arrow IV", new Set(wopts).size === wopts.length && wopts.filter((v) => /^arrow iv/i.test(v) && !/clan|\(/i.test(v)).length === 1, wopts.filter((v) => /^arrow iv/i.test(v)).join(" / "));
     const all = await p.evaluate(() => document.getElementById("ub-count").textContent);
@@ -121,7 +121,7 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(300);
     check("a name picked from the list (a change event) filters too, and the old spelling still finds the Arrow IV", (await p.evaluate(() => document.getElementById("ub-count").textContent)) === one);
     await p.click('[data-wd="0"]'); await p.evaluate(() => { document.getElementById("adv").hidden = true; });
-    // TOUCH (Daniel, 2026-12-07): a double tap on a unit adds it, a long press opens its sheet, and the rows are not draggable on a touch screen (a swipe must scroll)
+    // TOUCH (the owner, 2026-12-07): a double tap on a unit adds it, a long press opens its sheet, and the rows are not draggable on a touch screen (a swipe must scroll)
     await p.fill("#ub-name", "Atlas AS7"); await p.waitForTimeout(400);
     const tg = await p.evaluate(async () => {
       const tr = document.querySelector("#ub-list tbody tr"), r = tr.children[2].getBoundingClientRect(), x = r.left + 10, y = r.top + 5, n0 = lab.teams[lab.addTo].units.length;
@@ -133,7 +133,7 @@ const { chromium } = require('playwright');
       fire("pointerdown"); await wait(900); fire("pointerup"); window.openSheet = keep;
       return { added, opened: !!opened };
     });
-    // the eye stays in view when the list is scrolled sideways (Daniel, 2026-12-07: it was off screen to the left)
+    // the eye stays in view when the list is scrolled sideways (the owner, 2026-12-07: it was off screen to the left)
     const sideways = await p.evaluate(() => { document.getElementById("ub-name").value = ""; const L = document.getElementById("ub-lib"); L.style.width = "300px"; adv.weapons = [{ name: "Arrow IV", min: 1 }]; drawBrowser(); L.scrollLeft = 300; const e = document.querySelector("#ub-list [data-eye]").getBoundingClientRect(), l = L.getBoundingClientRect(), r = { sl: L.scrollLeft, in: e.left >= l.left && e.right <= l.right }; adv.weapons = []; L.style.width = ""; drawBrowser(); return r; });
     check("the preview eye stays in view when the unit list is scrolled sideways", sideways.sl > 0 && sideways.in, JSON.stringify(sideways));
     check("a double tap adds the unit and a long press opens its sheet", tg.added === 1 && tg.opened, JSON.stringify(tg));
@@ -152,7 +152,7 @@ const { chromium } = require('playwright');
     await p.fill("#ub-name", "Locust LCT-1V"); await p.waitForTimeout(400);
     await p.locator("#ub-list tbody tr").first().click(); await p.click("#ub-add");
     check("Add selected puts the unit in the team", await p.evaluate(() => lab.teams[0].units.length) === nBefore + 1);
-    // Daniel, 2026-12-03: the chosen row stays lit after an add (the same mech again), and Add selected can be pressed twice
+    // The owner, 2026-12-03: the chosen row stays lit after an add (the same mech again), and Add selected can be pressed twice
     check("the chosen row stays highlighted after Add selected", await p.locator("#ub-list tbody tr.on").count() === 1);
     await p.click("#ub-add");
     check("pressing Add selected again adds the same unit again", await p.evaluate(() => lab.teams[0].units.length) === nBefore + 2);
@@ -170,7 +170,7 @@ const { chromium } = require('playwright');
     await p.fill("#ub-name", "");
     await p.click("#picker-close");
     check("Done closes the picker", !(await p.isVisible("#picker")));
-    // the picker sits above the team it adds to, as wide as that team's panel (Daniel, 2026-12-02)
+    // the picker sits above the team it adds to, as wide as that team's panel (the owner, 2026-12-02)
     for (const ti of [0, 1]) {
       await p.click(`#tadd-${ti}`);
       const fit = await p.evaluate((i) => { const pk = document.getElementById("picker"), col = document.getElementById("teams").children[i], panel = col.querySelector(".win.team");
@@ -188,7 +188,7 @@ const { chromium } = require('playwright');
     const drawn = await p.evaluate(() => { const c = document.getElementById("map-preview"); if (!c || !c.width) return 0;
       const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] + "," + d[i + 1] + "," + d[i + 2]); return seen.size; });
     check("the map preview is drawn", drawn > 3, `${drawn} colours sampled`);
-    // the web build's boards: 16x17 and the 50x50 blank, none with bridges / fuel tanks / elevators (Daniel, 2026-11-17)
+    // the web build's boards: 16x17 and the 50x50 blank, none with bridges / fuel tanks / elevators (the owner, 2026-11-17)
     const boards = await p.evaluate(async () => (await LAB_WASM.api("list_boards", {})).boards);
     check("the 50x50 blank map is on the website", boards.some((b) => b.width === 50 && b.height === 50), boards.length + " boards");
     const texts = await p.evaluate(async (ids) => { const out = []; for (const id of ids) out.push((await LAB_WASM.api("board", { id })).text || ""); return out; }, boards.map((b) => b.id));
@@ -261,7 +261,7 @@ const { chromium } = require('playwright');
     const b0 = await bld(); await flip("CORE_BUILDINGS"); const b1 = await bld(); await flip("HYBRID_BUILDINGS"); const b2 = await bld(); await flip("CORE_BUILDINGS"); const b3 = await bld(); await flip("CORE_BUILDINGS"); const b4 = await bld();
     check("Core buildings and Hybrid buildings turn each other off", [b0, b1, b2, b3, b4].join(" ") === "false,false,false true,false,true false,true,true true,false,true false,false,false", [b0, b1, b2, b3, b4].join(" "));
 
-    // the team strip, Remove team, an empty bot team, and the Play / Run button (Daniel, 2026-12-02)
+    // the team strip, Remove team, an empty bot team, and the Play / Run button (the owner, 2026-12-02)
     await p.click("#tab-units");
     check("the strip has a chip for each team and a plus", (await p.locator("#team-chips [data-team]").count()) === 2 && await p.isVisible("#team-add"));
     await p.click("#team-add");
@@ -277,7 +277,7 @@ const { chromium } = require('playwright');
       check("the Runs counter greys out and shows 1", await p.isDisabled("#runs-btn") && (await p.textContent("#runs-val")) === "1");
       await p.selectOption("#tbot-1", "gladiator");
       check("a bot again: Run N and the counter is back", /^Run /.test(await p.textContent("#commit-btn .lab")) && !(await p.isDisabled("#runs-btn")));
-      // SPECTATE (Daniel, 2026-12-16): with only bots, the spare slot is a Spectate toggle; on, the big button reads Watch, Runs shows 1, and the game
+      // SPECTATE (the owner, 2026-12-16): with only bots, the spare slot is a Spectate toggle; on, the big button reads Watch, Runs shows 1, and the game
       // handed to the play page carries an empty person's team (no Team 3 on the setup page); off, Run N and the count come back
       check("only bots: the spare slot is Spectate", (await p.textContent("#ready-btn .l")) === "Spectate" && !(await p.isDisabled("#ready-btn")));
       await p.click("#ready-btn");
@@ -541,7 +541,7 @@ const { chromium } = require('playwright');
     await mp.click("#ready-btn"); await mp.waitForTimeout(500);
     check("Preview map opens the chosen map as a sheet", await mp.evaluate(() => document.getElementById("chosen-box").classList.contains("open")));
     await mp.click("#map-peek-close"); await mp.click("#tab-units"); await mp.waitForTimeout(300);
-    // off the Map tab it goes back to what it is there: with only bots in the game, Spectate (Daniel, 2026-12-16)
+    // off the Map tab it goes back to what it is there: with only bots in the game, Spectate (the owner, 2026-12-16)
     check("on the Units tab the spare slot is Spectate again (only bots play)", await mp.isVisible("#ready-btn") && (await mp.textContent("#ready-btn .l")) === "Spectate", await mp.textContent("#ready-btn .l"));
     // THE STATUS BAR NEVER HIDES WHAT IT SAYS (the owner, 2026-12-17: "Game isnt starting when I hold down run or watch"): the one-line bar once gave the
     // board name and the loaded count the whole line, so on a phone every refusal was set but had no width and Run looked dead. On an upright phone: the bar
@@ -633,7 +633,7 @@ const { chromium } = require('playwright');
     await mp.waitForTimeout(900); sn = await seen(); hl = await mp.evaluate(() => window.__hl);
     check("a hold the phone takes over (pointercancel) is stopped in words and starts nothing", /took the touch/i.test(sn.text) && !hl.some((x) => /hold complete/.test(x)), JSON.stringify({ hl, text: sn.text }));
     await mp.evaluate((was) => { lab.map = JSON.parse(was); save(); drawBoards(); document.getElementById("run-error").textContent = ""; }, mapWas);
-    // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
+    // THE TEAM LIST ON AN UPRIGHT PHONE (the owner, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
     // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
     // library's longest unit name in the team, at the common phone widths.
     await mp.evaluate(() => { const t = lab.teams[lab.cur], long = lab.units.filter((u) => u.ok).sort((a, b) => b.name.length - a.name.length)[0]; t.units.push(unitEntry(long.id)); save(); drawTeams(); });
@@ -659,7 +659,7 @@ const { chromium } = require('playwright');
     const greyed = await mp.evaluate(() => { const u = lab.teams[lab.cur].units[0]; u.piloting = 0; drawTeams(); const ti = lab.cur; return { dn: document.querySelector(`button[data-step="p-${ti}-0"][data-by="-1"]`).disabled, up: document.querySelector(`button[data-step="p-${ti}-0"][data-by="1"]`).disabled }; });
     check("an arrow that would pass 0 or 8 is greyed out", greyed.dn && !greyed.up, JSON.stringify(greyed));
     await mctx.close();
-    // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
+    // AN ABANDONED GAME COMES BACK BY ITSELF (the owner, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
     const rctx = await b.newContext({ bypassCSP: true, viewport: { width: 800, height: 700 } });
     await rctx.addInitScript(() => { try { if (!localStorage.getItem("bm_seeded")) { localStorage.setItem("bm_seeded", "1"); localStorage.setItem("bm_save", "{}"); } } catch (e) { /* no storage */ } });
     const rp = await rctx.newPage();

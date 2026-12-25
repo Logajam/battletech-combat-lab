@@ -14,24 +14,24 @@
     },
     "ammo_munition_consolidation_pass": {
       "date": "2026-07-15",
-      "note": "Specialty-munition ammo variants (Thunder/Swarm/Artemis/Dead-Fire/Fragmentation/Heat-Seeking/Listen-Kill/Mine Clearance/Multi-Purpose/Narc-capable/Smoke/Anti-TSM/Acid/Inferno/Tandem-Charge/Armor-Piercing/Caseless/Flechette/Precision/Cluster/Slug/Flak/Tracer) folded into aliases of their base ammo entry - sim only needs to know 'LRM-5 ammo is loaded', not which of ~20 warhead flavors. Primitive/Extended/Enhanced/Improved/Rotary/Ultra/LB-X ammo families and ALL ATM/iATM ammo (ER/HE/IIW/IMP) were deliberately left untouched (kept distinct) per Daniel's explicit instruction - ATM ammo explosion implications need review later. A handful of CLIMPAmmoAC*/ProtoMech AC/VGL groups were also skipped due to a pre-existing tech_base mislabeling in the source data (some Caseless/Flak/Tracer/etc. rows are tagged tech_base IS despite the CL/Clan-prefixed canonical name) - flagged for Daniel, not silently fixed. This was a one-off manual edit to equipment.json, NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unconsolidated form and silently undo this pass.",
+      "note": "Specialty-munition ammo variants (Thunder/Swarm/Artemis/Dead-Fire/Fragmentation/Heat-Seeking/Listen-Kill/Mine Clearance/Multi-Purpose/Narc-capable/Smoke/Anti-TSM/Acid/Inferno/Tandem-Charge/Armor-Piercing/Caseless/Flechette/Precision/Cluster/Slug/Flak/Tracer) folded into aliases of their base ammo entry - sim only needs to know 'LRM-5 ammo is loaded', not which of ~20 warhead flavors. Primitive/Extended/Enhanced/Improved/Rotary/Ultra/LB-X ammo families and ALL ATM/iATM ammo (ER/HE/IIW/IMP) were deliberately left untouched (kept distinct) per the owner's explicit instruction - ATM ammo explosion implications need review later. A handful of CLIMPAmmoAC*/ProtoMech AC/VGL groups were also skipped due to a pre-existing tech_base mislabeling in the source data (some Caseless/Flak/Tracer/etc. rows are tagged tech_base IS despite the CL/Clan-prefixed canonical name) - flagged for the owner, not silently fixed. This was a one-off manual edit to equipment.json, NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unconsolidated form and silently undo this pass.",
       "entries_removed": 872,
       "canonical_groups_merged": 78,
       "groups_skipped_tech_base_conflict": 8
     },
     "mech_scope_prune_pass": {
       "date": "2026-07-18",
-      "note": "Removed ship/capital-scale and ProtoMech-only equipment out of scope for a mech-only simulator: naval weapons (18), capital missiles incl. AR10/White Shark/Killer Whale/Peacemaker/Screen (15), Mass Driver (6), torpedo weapons/ammo (63), ProtoMech-only misc equipment - PartialWing/JumpJet/UMU/Standard/Electric Discharge (5), and off-denomination (ProtoMech-scale) LRM/SRM/MRM weapons+ammo (115) - LRM kept at 5/10/15/20, SRM at 2/4/6, ATM at 3/6/9/12 (already standard), MRM at 10/20/30/40. ProtoMech AC/2, AC/4, AC/8 weapons and ammo explicitly KEPT per Daniel instruction. NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unpruned form and silently undo this pass.",
+      "note": "Removed ship/capital-scale and ProtoMech-only equipment out of scope for a mech-only simulator: naval weapons (18), capital missiles incl. AR10/White Shark/Killer Whale/Peacemaker/Screen (15), Mass Driver (6), torpedo weapons/ammo (63), ProtoMech-only misc equipment - PartialWing/JumpJet/UMU/Standard/Electric Discharge (5), and off-denomination (ProtoMech-scale) LRM/SRM/MRM weapons+ammo (115) - LRM kept at 5/10/15/20, SRM at 2/4/6, ATM at 3/6/9/12 (already standard), MRM at 10/20/30/40. ProtoMech AC/2, AC/4, AC/8 weapons and ammo explicitly KEPT per the owner instruction. NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unpruned form and silently undo this pass.",
       "entries_removed": 222
     },
     "infantry_support_weapon_prune_pass": {
       "date": "2026-07-18",
-      "note": "Removed MegaMek's man-portable infantry/support-weapon catalog (Rifle/Shotgun/Sniper Rifle/Laser Rifle/Laser Carbine/Pulse Laser Rifle/Blazer Rifle/Needler/Gyroslug/Gel Gun/Revolver/Paint Gun families, Portable/Semi-Portable/Support/Vintage/Bearhunter Machine Gun & Autocannon variants, Support Laser/Pulse Laser/PPC, Particle Cannon (Semi-Portable/Support), Support-scale Gauss weapons (Grand Mauler, Tsunami Heavy, Thunderstroke/II, Gungnir Heavy Support - ammo-only, orphaned), Plasma Rifle (Man-Portable), Flamer (Man-Portable), Grenade Launcher (Compact), and Prosthetic weapons - none of these are mech-mountable. Also removed Tele-operated Missile (Kraken T) + Kraken/KrakenT ammo, a capital missile missed by the earlier naval/capital prune pass. ISMagshotGR (Magshot Gauss Rifle) and its ammo were explicitly KEPT per Daniel's instruction and both marked explosive=true (explosion_damage left null pending confirmation - not invented). 'Rifle (Cannon' was explicitly KEPT - it's a data-merge artifact of the legitimate mech-mountable IS Light/Medium/Heavy Rifle Cannon family (see build_equipment_db.py merge bug, flagged separately, not fixed here). NOT mirrored in build_equipment_db.py.",
+      "note": "Removed MegaMek's man-portable infantry/support-weapon catalog (Rifle/Shotgun/Sniper Rifle/Laser Rifle/Laser Carbine/Pulse Laser Rifle/Blazer Rifle/Needler/Gyroslug/Gel Gun/Revolver/Paint Gun families, Portable/Semi-Portable/Support/Vintage/Bearhunter Machine Gun & Autocannon variants, Support Laser/Pulse Laser/PPC, Particle Cannon (Semi-Portable/Support), Support-scale Gauss weapons (Grand Mauler, Tsunami Heavy, Thunderstroke/II, Gungnir Heavy Support - ammo-only, orphaned), Plasma Rifle (Man-Portable), Flamer (Man-Portable), Grenade Launcher (Compact), and Prosthetic weapons - none of these are mech-mountable. Also removed Tele-operated Missile (Kraken T) + Kraken/KrakenT ammo, a capital missile missed by the earlier naval/capital prune pass. ISMagshotGR (Magshot Gauss Rifle) and its ammo were explicitly KEPT per the owner's instruction and both marked explosive=true (explosion_damage left null pending confirmation - not invented). 'Rifle (Cannon' was explicitly KEPT - it's a data-merge artifact of the legitimate mech-mountable IS Light/Medium/Heavy Rifle Cannon family (see build_equipment_db.py merge bug, flagged separately, not fixed here). NOT mirrored in build_equipment_db.py.",
       "entries_removed": 175
     },
     "mfuk_removal_and_os_ios_fold_pass": {
       "date": "2026-07-26",
-      "note": "MFUK Plasma Rifle (mfukplasmarifle) removed entirely per Daniel: not canon. This was the only Clan Plasma Rifle entry in the DB - CLPlasmaRifle/ClanPlasmaRifle have no replacement entry now; Clan Plasma Cannon (clplasmacannon) is unaffected and distinct. OS/I-OS/IOS one-shot launcher pass: per Daniel, OS entries remain separate from their base full-size weapon and from ammo (distinct mechanic - single shot, no reload), but IOS/I-OS (Improved One-Shot) folded into their paired OS entry as pure aliases since OS vs IOS is not functionally distinguished in this sim. 40 IOS/I-OS entries folded into 40 paired OS entries. 7 OS-only entries with no IOS/I-OS counterpart in the source data were left untouched: CLSRMT1OS, CLSRT3OS, CLSRT5OS, ISImprovedNarc(OS), CLAdvancedSRM2/4/6OS. NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unpruned/unfolded form.",
+      "note": "MFUK Plasma Rifle (mfukplasmarifle) removed entirely per the owner: not canon. This was the only Clan Plasma Rifle entry in the DB - CLPlasmaRifle/ClanPlasmaRifle have no replacement entry now; Clan Plasma Cannon (clplasmacannon) is unaffected and distinct. OS/I-OS/IOS one-shot launcher pass: per the owner, OS entries remain separate from their base full-size weapon and from ammo (distinct mechanic - single shot, no reload), but IOS/I-OS (Improved One-Shot) folded into their paired OS entry as pure aliases since OS vs IOS is not functionally distinguished in this sim. 40 IOS/I-OS entries folded into 40 paired OS entries. 7 OS-only entries with no IOS/I-OS counterpart in the source data were left untouched: CLSRMT1OS, CLSRT3OS, CLSRT5OS, ISImprovedNarc(OS), CLAdvancedSRM2/4/6OS. NOT mirrored in build_equipment_db.py - re-running that script will regenerate the unpruned/unfolded form.",
       "entries_removed": 1,
       "entries_folded_as_aliases": 40
     },
@@ -43,13 +43,13 @@
     },
     "rulebook_table_fill_pass": {
       "date": "2026-10-19",
-      "source": "Daniel's Weapon_Rules_Tables rip: Total Warfare pp. 303-306, Tactical Operations: AUE pp. 216-230, Interstellar Operations pp. 217-226",
+      "source": "The owner's Weapon_Rules_Tables rip: Total Warfare pp. 303-306, Tactical Operations: AUE pp. 216-230, Interstellar Operations pp. 217-226",
       "note": "Filled only fields that were null (210 fields across 104 weapon entries); never overwrote an existing value except the Extended LRM range correction. Matching validated first against already-filled entries: 368/372 values agreed, the 4 disagreements were the Extended LRM ranges (corrected). Skipped: special-rules weapons (ATM/iATM, HAG, MML, VSP, Heavy Gauss, Snub-Nose PPC, artillery, Narc, mortars, plasma, TSEMP, AMS, pods, MG arrays, Silver Bullet Gauss), damage cells carrying footnotes (flamers, Nail/Rivet Gun), one-shot (OS/IOS) launchers (no table rows; need a ruling), and items with no table row. Each filled entry's notes field names the table row used. verified flags unchanged. shots_per_ton and minimum range not filled.",
       "min_range": "range.min added to 161 weapons whose short/medium/long match their rulebook row exactly (7 from a dash cell, read as 0 = no minimum). Weapons without a matching row have no range.min - treat as unknown, not 0. A second pass matched 7 more by word order, accepting a row only if its short/medium/long equal the entry's."
     },
     "one_shot_fill": {
       "date": "2026-10-19",
-      "note": "One-shot (OS/I-OS) launchers given their base launcher's damage_type/damage/heat/range/rack_size where theirs were null (Daniel: same range and damage stats as the primary). The fire-once limit is not enforced - INTEGRATION__stubs.stub_one_shot warns each time one fires."
+      "note": "One-shot (OS/I-OS) launchers given their base launcher's damage_type/damage/heat/range/rack_size where theirs were null (the owner: same range and damage stats as the primary). The fire-once limit is not enforced - INTEGRATION__stubs.stub_one_shot warns each time one fires."
     },
     "coolant_pod_fix": {
       "date": "2026-10-19",
@@ -76,7 +76,7 @@
     },
     "intops_pass": {
       "date": "2026-10-28",
-      "source": "Interstellar Operations rules pasted by Daniel (TSEMP pp.88-91, iATM, IMP / IIW) and MegaMek's values for the stats those pastes don't give (Daniel: 'There should either be a weapons table to look up, or megamek's values to use')",
+      "source": "Interstellar Operations rules pasted by the owner (TSEMP pp.88-91, iATM, IMP / IIW) and MegaMek's values for the stats those pastes don't give (the owner: 'There should either be a weapons table to look up, or megamek's values to use')",
       "note": "TSEMP, iATM and Improved weapon rows filled / slot counts fixed; Improved Gauss explosive; nail / rivet gun from MegaMek. Not mirrored in build_equipment_db.py."
     }
   },
@@ -252,7 +252,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/large/ISXPulseLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Large' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Large'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Large X-Pulse Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/large/ISXPulseLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Large' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Large'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Large X-Pulse Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "iserlargelaser": {
@@ -410,7 +410,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/medium/ISXPulseLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Medium' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Medium'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/medium/ISXPulseLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Medium' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Medium'.",
       "rack_size": null
     },
     "issmallpulselaser": {
@@ -476,7 +476,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/small/ISXPulseLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Small' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Small'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/small/ISXPulseLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'X-Pulse Laser, Small' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'X-Pulse Laser, Small'.",
       "rack_size": null
     },
     "isersmalllaser": {
@@ -636,7 +636,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/ISBinaryLaserCannon.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Binary Laser (Blazer) Cannon' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Binary Laser (Blazer) Cannon'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Binary (Blazer) Cannon' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/ISBinaryLaserCannon.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Binary Laser (Blazer) Cannon' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Binary Laser (Blazer) Cannon'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Binary (Blazer) Cannon' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "lightblazer": {
@@ -725,7 +725,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLHeavyLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Large Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Large Laser'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Heavy Large Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLHeavyLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Large Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Large Laser'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Heavy Large Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "cllargepulselaser": {
@@ -849,7 +849,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/medium/CLHeavyLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Medium Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Medium Laser'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Heavy Medium Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/medium/CLHeavyLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Medium Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Medium Laser'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Heavy Medium Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "clmediumpulselaser": {
@@ -1036,7 +1036,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/small/CLHeavyLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Small Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Small Laser'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/small/CLHeavyLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Small Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Small Laser'.",
       "rack_size": null
     },
     "clermicrolaser": {
@@ -1066,7 +1066,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/CLERLaserMicro.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'ER Micro Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'ER Micro Laser'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/CLERLaserMicro.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'ER Micro Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'ER Micro Laser'.",
       "rack_size": null
     },
     "clmicropulselaser": {
@@ -1096,7 +1096,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/CLPulseLaserMicro.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Micro Pulse Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Micro Pulse Laser'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/CLPulseLaserMicro.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Micro Pulse Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Micro Pulse Laser'.",
       "rack_size": null
     },
     "climprovedheavylargelaser": {
@@ -1219,7 +1219,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLChemicalLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Large' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Large'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Chemical Laser, Large' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-20 (Claude): shots_per_ton 10 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLChemicalLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Large' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Large'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Chemical Laser, Large' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-20 (Claude): shots_per_ton 10 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
       "rack_size": 1
     },
     "clmediumchemicallaser": {
@@ -1250,7 +1250,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/medium/CLChemicalLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Medium' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Medium'. | 2026-10-20 (Claude): shots_per_ton 30 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/medium/CLChemicalLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Medium' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Medium'. | 2026-10-20 (Claude): shots_per_ton 30 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
       "rack_size": 5
     },
     "clsmallchemicallaser": {
@@ -1281,7 +1281,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/small/CLChemicalLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Small' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Small'. | 2026-10-20 (Claude): shots_per_ton 60 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/small/CLChemicalLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Chemical Laser, Small' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Chemical Laser, Small'. | 2026-10-20 (Claude): shots_per_ton 60 (Clan weapons table p.252) - a chemical laser uses ammo (p.185).",
       "rack_size": 3
     },
     "ppc": {
@@ -1528,7 +1528,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Flamer' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Flamer'. | 2026-10-20 (Claude): damage_per_shot 2 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
+      "notes": "2026-10-19: heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Flamer' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Flamer'. | 2026-10-20 (Claude): damage_per_shot 2 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
     },
     "flamer": {
       "canonical_name": "Flamer",
@@ -1592,7 +1592,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISVehicleFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Flamer (Vehicle)' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Flamer (Vehicle)'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISVehicleFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Flamer (Vehicle)' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Flamer (Vehicle)'.",
       "rack_size": 2
     },
     "clheavyflamer": {
@@ -1623,7 +1623,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Heavy Flamer' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Heavy Flamer'. | 2026-10-20 (Claude): damage_per_shot 4 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Heavy Flamer' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Heavy Flamer'. | 2026-10-20 (Claude): damage_per_shot 4 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
     },
     "heavyflamer": {
       "canonical_name": "Heavy Flamer",
@@ -1653,7 +1653,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISHeavyFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Heavy Flamer' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Heavy Flamer'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISHeavyFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Heavy Flamer' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Heavy Flamer'.",
       "rack_size": 2
     },
     "erflamer": {
@@ -1684,7 +1684,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISERFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ER Flamer' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ER Flamer'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek flamers/innerSphere/ISERFlamer.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ER Flamer' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ER Flamer'.",
       "rack_size": null
     },
     "clerflamer": {
@@ -1714,7 +1714,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ER Flamer' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ER Flamer'. | 2026-10-20 (Claude): damage_per_shot 2 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ER Flamer' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ER Flamer'. | 2026-10-20 (Claude): damage_per_shot 2 from the Clan weapons table p.252 (heat to the target: INTEGRATION__weapon_profiles)"
     },
     "autocannon/2": {
       "canonical_name": "Autocannon/2",
@@ -1905,7 +1905,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/2' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/2' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clprotomechac4": {
       "canonical_name": "CLProtoMechAC4",
@@ -1934,7 +1934,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/4' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/4' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/4' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/4' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/4' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/4' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clprotomechac8": {
       "canonical_name": "CLProtoMechAC8",
@@ -1963,7 +1963,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/8' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/8' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/8' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'ProtoMech AC/8' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'ProtoMech AC/8' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'ProtoMech AC/8' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "autocannon/2p": {
       "canonical_name": "Autocannon/2p",
@@ -2026,7 +2026,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'Ultra AC/2'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'Ultra AC/2'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 2
     },
     "isultraac5": {
@@ -2059,7 +2059,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Total Warfare row 'Ultra AC/5'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Total Warfare row 'Ultra AC/5'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 5
     },
     "isultraac10": {
@@ -2089,7 +2089,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/10'. | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/10'. | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "isultraac20": {
@@ -2119,7 +2119,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC20.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/20'. | 2026-10-20 (Claude): slots 1 -> 10 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISUAC20.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/20'. | 2026-10-20 (Claude): slots 1 -> 10 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Ultra AC/20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "clultraac2": {
@@ -2151,7 +2151,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Total Warfare row 'Ultra AC/2'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Total Warfare row 'Ultra AC/2'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clultraac5": {
       "canonical_name": "CLUltraAC5",
@@ -2180,7 +2180,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/5'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/5'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clultraac10": {
       "canonical_name": "CLUltraAC10",
@@ -2211,7 +2211,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/10' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/10' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clultraac20": {
       "canonical_name": "CLUltraAC20",
@@ -2242,7 +2242,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/20'. | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/20' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Ultra AC/20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Ultra AC/20'. | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Ultra AC/20' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "islbxac2": {
       "canonical_name": "ISLBXAC2",
@@ -2271,7 +2271,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 2-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Total Warfare row 'LB 2-X AC'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 2-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 2-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Total Warfare row 'LB 2-X AC'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 2-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "islbxac5": {
       "canonical_name": "ISLBXAC5",
@@ -2300,7 +2300,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 5-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'LB 5-X AC'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 5-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 5-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'LB 5-X AC'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 5-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "islbxac10": {
       "canonical_name": "ISLBXAC10",
@@ -2332,7 +2332,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 10-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 10-X AC'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 10-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 10-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 10-X AC'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 10-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "islbxac20": {
       "canonical_name": "ISLBXAC20",
@@ -2361,7 +2361,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 20-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 20-X AC'. | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 20-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 20-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 20-X AC'. | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'LB 20-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "cllbxac2": {
       "canonical_name": "CLLBXAC2",
@@ -2392,7 +2392,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 2-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Total Warfare row 'LB 2-X AC'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 2-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 2-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Total Warfare row 'LB 2-X AC'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 2-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "cllbxac5": {
       "canonical_name": "CLLBXAC5",
@@ -2423,7 +2423,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 5-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'LB 5-X AC'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 5-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 5-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'LB 5-X AC'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 5-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "cllbxac10": {
       "canonical_name": "CLLBXAC10",
@@ -2452,7 +2452,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 10-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 10-X AC'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 10-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 10-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 10-X AC'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 10-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "cllbxac20": {
       "canonical_name": "CLLBXAC20",
@@ -2483,7 +2483,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 20-X AC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 20-X AC'. | 2026-10-20 (Claude): slots 1 -> 9 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 20-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'LB 20-X AC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LB 20-X AC'. | 2026-10-20 (Claude): slots 1 -> 9 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'LB 20-X AC' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "isrotaryac2": {
       "canonical_name": "ISRotaryAC2",
@@ -2513,7 +2513,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISRAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Rotary AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rotary AC/2'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Rotary AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISRAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Rotary AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rotary AC/2'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Rotary AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 2
     },
     "isrotaryac5": {
@@ -2544,7 +2544,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISRAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Rotary AC/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rotary AC/5'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Rotary AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISRAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Rotary AC/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rotary AC/5'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Rotary AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 5
     },
     "lightautocannon/2": {
@@ -2577,7 +2577,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISLAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light AC/2'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISLAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light AC/2'.",
       "rack_size": 2
     },
     "lightautocannon/5": {
@@ -2610,7 +2610,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISLAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light AC/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light AC/5'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Light AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISLAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light AC/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light AC/5'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Light AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 5
     },
     "hypervelocityautocannon/2": {
@@ -2642,7 +2642,7 @@
       "special_rules": false,
       "special_rules_ref": "TO:AUE p.97",
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Hyper-Velocity AC/2'. | 2026-10-27: shots_per_ton 30 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 2 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Hyper-Velocity AC/2'. | 2026-10-27: shots_per_ton 30 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 2 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
       "rack_size": 2
     },
     "hypervelocityautocannon/5": {
@@ -2674,7 +2674,7 @@
       "special_rules": false,
       "special_rules_ref": "TO:AUE p.97",
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Hyper-Velocity AC/5' (table shows a dash = no minimum). | 2026-10-27: shots_per_ton 15 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 4 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Hyper-Velocity AC/5' (table shows a dash = no minimum). | 2026-10-27: shots_per_ton 15 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 4 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
       "rack_size": 5
     },
     "hypervelocityautocannon/10": {
@@ -2706,7 +2706,7 @@
       "special_rules": false,
       "special_rules_ref": "TO:AUE p.97",
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Hyper-Velocity AC/10' (table shows a dash = no minimum). | 2026-10-27: shots_per_ton 8 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 6 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISHVAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Hyper-Velocity AC/10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Hyper-Velocity AC/10' (table shows a dash = no minimum). | 2026-10-27: shots_per_ton 8 from TO:AUE Heavy Weapons and Equipment Combat Data (pp.216-222); misfeed on a to-hit 2 and smoke behind the firer (TO:AUE p.97, INTEGRATION__advanced_weapons). | 2026-10-27: slots 1 -> 6 from the TO:AUE Heavy Weapons and Equipment Construction Data table (pp.217-223) - each slot was read as its own weapon.",
       "rack_size": 10
     },
     "isgaussrifle": {
@@ -2770,7 +2770,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISSilverBulletGauss.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Silver Bullet Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 2 added (Core p.248 row 'Silver Bullet Gauss'; it had none).",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISSilverBulletGauss.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Silver Bullet Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 2 added (Core p.248 row 'Silver Bullet Gauss'; it had none).",
       "rack_size": 15
     },
     "clgaussrifle": {
@@ -2830,7 +2830,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISLGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light Gauss Rifle' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'Light Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Light Gauss Rifle' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISLGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light Gauss Rifle' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Total Warfare row 'Light Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Light Gauss Rifle' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
       "rack_size": null
     },
     "isheavygaussrifle": {
@@ -2860,7 +2860,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISHGaussRifle.java (main branch, fetched 2026-07-14). MegaMek damage field is non-literal (DAMAGE_VARIABLE) - range/ammo-variable, left null PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min=4 from Total Warfare row 'Heavy Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Heavy Gauss Rifle' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISHGaussRifle.java (main branch, fetched 2026-07-14). MegaMek damage field is non-literal (DAMAGE_VARIABLE) - range/ammo-variable, left null PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min=4 from Total Warfare row 'Heavy Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Heavy Gauss Rifle' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
       "rack_size": null
     },
     "isimprovedheavygaussrifle": {
@@ -2890,7 +2890,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISImpHGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Improved Heavy Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 3 added (Core p.248 row 'Improved Heavy Gauss'; it had none).",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISImpHGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Improved Heavy Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 3 added (Core p.248 row 'Improved Heavy Gauss'; it had none).",
       "rack_size": null
     },
     "clhag20": {
@@ -2920,7 +2920,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 20' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
+      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 20' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
     },
     "clhag30": {
       "canonical_name": "CLHAG30",
@@ -2949,7 +2949,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 30' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
+      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 30' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
     },
     "clhag40": {
       "canonical_name": "CLHAG40",
@@ -2978,7 +2978,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 10 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 40' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
+      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 10 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'HAG 40' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X."
     },
     "clapgaussrifle": {
       "canonical_name": "CLAPGaussRifle",
@@ -3007,7 +3007,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/clan/CLAPGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'AP Gauss Rifle' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'AP Gauss Rifle'. | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/clan/CLAPGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'AP Gauss Rifle' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'AP Gauss Rifle'. | 2026-10-28: explosive (the owner: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
       "rack_size": null
     },
     "lightmachinegun": {
@@ -3038,7 +3038,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek mgs/innerSphere/ISLightMG.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light Machine Gun' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light Machine Gun'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek mgs/innerSphere/ISLightMG.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Light Machine Gun' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light Machine Gun'.",
       "rack_size": 1
     },
     "heavymachinegun": {
@@ -3069,7 +3069,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek mgs/innerSphere/ISHeavyMG.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Machine Gun' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Machine Gun' (row has no long range, so the range-equality check could not be used; min cell is 0).",
+      "notes": "Not confirmed | Stats sourced from MegaMek mgs/innerSphere/ISHeavyMG.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Machine Gun' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Machine Gun' (row has no long range, so the range-equality check could not be used; min cell is 0).",
       "rack_size": 3
     },
     "islightmachinegunarray": {
@@ -3187,7 +3187,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Light Machine Gun' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light Machine Gun'."
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Total Warfare pp. 303-306 weapons table, row 'Light Machine Gun' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Light Machine Gun'."
     },
     "clheavymg": {
       "canonical_name": "CLHeavyMG",
@@ -3216,7 +3216,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Machine Gun' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range filled from Total Warfare Clan table (1/2/no long range), long set = medium to match the existing IS Heavy Machine Gun entry's convention. | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Machine Gun' (row has no long range, so the range-equality check could not be used; min cell is 0)."
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat filled from Total Warfare pp. 303-306 weapons table, row 'Heavy Machine Gun' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range filled from Total Warfare Clan table (1/2/no long range), long set = medium to match the existing IS Heavy Machine Gun entry's convention. | 2026-10-19: range.min=0 from Total Warfare row 'Heavy Machine Gun' (row has no long range, so the range-equality check could not be used; min cell is 0)."
     },
     "clanmachinegunarray": {
       "canonical_name": "Clan Machine Gun Array",
@@ -3521,7 +3521,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 5' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 5' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 5
     },
     "lrm10(os)": {
@@ -3570,7 +3570,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 10' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 10' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "lrm15(os)": {
@@ -3619,7 +3619,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 15' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 15' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "lrm20(os)": {
@@ -3668,7 +3668,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'LRM 20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "cllrm5": {
@@ -3699,7 +3699,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 5'.",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 5'.",
       "rack_size": 5
     },
     "cllrm10": {
@@ -3730,7 +3730,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 10'. | 2026-10-20 (Claude): slots 2 -> 1 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 10'. | 2026-10-20 (Claude): slots 2 -> 1 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "cllrm15": {
@@ -3761,7 +3761,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 15'. | 2026-10-20 (Claude): slots 3 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 15'. | 2026-10-20 (Claude): slots 3 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "cllrm20": {
@@ -3792,7 +3792,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 20'. | 2026-10-20 (Claude): slots 5 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'LRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'LRM 20'. | 2026-10-20 (Claude): slots 5 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "cllrm5(os)": {
@@ -3829,7 +3829,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/oneShot/CLLRM5OS.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type, range.min copied from base launcher 'CLLRM5' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/oneShot/CLLRM5OS.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type, range.min copied from base launcher 'CLLRM5' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 5
     },
     "cllrm10(os)": {
@@ -3864,7 +3864,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM10' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM10' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 10
     },
     "cllrm15(os)": {
@@ -3899,7 +3899,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM15' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM15' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "cllrm20(os)": {
@@ -3934,7 +3934,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLLRM20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "clstreaklrm5": {
@@ -3965,7 +3965,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 5'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 5'.",
       "rack_size": 5
     },
     "clstreaklrm10": {
@@ -3996,7 +3996,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "clstreaklrm15": {
@@ -4027,7 +4027,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 15'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 15'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "clstreaklrm20": {
@@ -4058,7 +4058,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 20'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/streak/CLStreakLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Streak LRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Streak LRM 20'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "closstreaklrm5": {
@@ -4090,7 +4090,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM5' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM5' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 5
     },
     "closstreaklrm10": {
@@ -4122,7 +4122,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM10' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM10' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "closstreaklrm15": {
@@ -4154,7 +4154,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM15' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM15' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "closstreaklrm20": {
@@ -4186,7 +4186,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "extendedlrm5": {
@@ -4219,7 +4219,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 5'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 5'.",
       "rack_size": 5
     },
     "extendedlrm10": {
@@ -4252,7 +4252,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "extendedlrm15": {
@@ -4285,7 +4285,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 15'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 15'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "extendedlrm20": {
@@ -4318,7 +4318,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 20'. | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISExtendedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Extended LRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range CORRECTED 7/14/21 -> 12/22/38 per Tactical Operations: AUE weapons table (the 7/14/21 was inherited from the LRM base class, never confirmed). | 2026-10-19: range.min=10 from Tactical Operations: AUE row 'Extended LRM 20'. | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Extended LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "enhancedlrm5": {
@@ -4348,7 +4348,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 5'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 5'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 5' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 5
     },
     "enhancedlrm10": {
@@ -4378,7 +4378,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 10'. | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "enhancedlrm15": {
@@ -4408,7 +4408,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 15'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 15'. | 2026-10-20 (Claude): slots 1 -> 6 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "enhancedlrm20": {
@@ -4438,7 +4438,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 20'. | 2026-10-20 (Claude): slots 1 -> 9 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/innerSphere/enhancedLRM/ISEnhancedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20 | 2026-10-19: damage_type filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Enhanced LRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Tactical Operations: AUE row 'Enhanced LRM 20'. | 2026-10-20 (Claude): slots 1 -> 9 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Enhanced LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "srm2": {
@@ -4611,7 +4611,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 2' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 2' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 2
     },
     "issrm4os": {
@@ -4658,7 +4658,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM4OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 4' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM4OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 4' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 4
     },
     "issrm6os": {
@@ -4705,7 +4705,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM6OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 6' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/oneShot/ISSRM6OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type, range.min copied from base launcher 'SRM 6' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 6
     },
     "clsrm2": {
@@ -4740,7 +4740,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 2'.",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 2'.",
       "rack_size": 2
     },
     "clsrm4": {
@@ -4775,7 +4775,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 4' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 4'.",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 4' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 4'.",
       "rack_size": 4
     },
     "clsrm6": {
@@ -4810,7 +4810,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 6' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 6'. | 2026-10-20 (Claude): slots 2 -> 1 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "2026-10-19: damage_per_shot, heat, range, rack_size filled from Total Warfare pp. 303-306 weapons table, row 'SRM 6' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'SRM 6'. | 2026-10-20 (Claude): slots 2 -> 1 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 6
     },
     "clsrm2(os)": {
@@ -4857,7 +4857,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/oneShot/CLSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'CLSRM2' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/oneShot/CLSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'CLSRM2' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 2
     },
     "clsrm4(os)": {
@@ -4902,7 +4902,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLSRM4' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLSRM4' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 4
     },
     "clsrm6(os)": {
@@ -4947,7 +4947,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLSRM6' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLSRM6' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 6
     },
     "isstreaksrm2": {
@@ -5077,7 +5077,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM2' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM2OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM2' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 2
     },
     "isstreaksrm4os": {
@@ -5114,7 +5114,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM4OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM4' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM4OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM4' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 4
     },
     "isstreaksrm6os": {
@@ -5150,7 +5150,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM6OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM6' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Streak SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/innerSphere/streak/oneShot/ISStreakSRM6OS.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type, range.min copied from base launcher 'ISStreakSRM6' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Streak SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 6
     },
     "clstreaksrm2": {
@@ -5282,7 +5282,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM2' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM2' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 2
     },
     "clstreaksrm4(os)": {
@@ -5317,7 +5317,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM4' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM4' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 4
     },
     "clstreaksrm6(os)": {
@@ -5351,7 +5351,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM6' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakSRM6' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak SRM 6' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 6
     },
     "clsrt1": {
@@ -5453,7 +5453,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_per_shot, rack_size copied from base launcher 'CLSRT1' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_per_shot, rack_size copied from base launcher 'CLSRT1' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 1
     },
     "clsrt3os": {
@@ -5540,7 +5540,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 10'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 10'.",
       "rack_size": 10
     },
     "rl15": {
@@ -5576,7 +5576,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher15.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 15'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Rocket Launcher 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher15.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 15'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Rocket Launcher 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "rl20": {
@@ -5612,7 +5612,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 20'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Rocket Launcher 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/rocketLauncher/RocketLauncher20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'Rocket Launcher 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'Rocket Launcher 20'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Rocket Launcher 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "clatm3": {
@@ -5762,7 +5762,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-28 (intops_pass): iATM (Interstellar Operations, Daniel's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM3 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
+      "notes": "Not confirmed | 2026-10-28 (intops_pass): iATM (Interstellar Operations, the owner's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM3 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
       "rack_size": 3
     },
     "cliatm6": {
@@ -5792,7 +5792,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-28 (intops_pass): iATM (Interstellar Operations, Daniel's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM6 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
+      "notes": "Not confirmed | 2026-10-28 (intops_pass): iATM (Interstellar Operations, the owner's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM6 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
       "rack_size": 6
     },
     "cliatm9": {
@@ -5822,7 +5822,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 4: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): iATM (Interstellar Operations, Daniel's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM9 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
+      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 4: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): iATM (Interstellar Operations, the owner's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM9 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
       "rack_size": 9
     },
     "cliatm12": {
@@ -5852,7 +5852,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 5: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): iATM (Interstellar Operations, Daniel's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM12 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
+      "notes": "Not confirmed | 2026-10-20 (Claude): slots 1 -> 5: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): iATM (Interstellar Operations, the owner's paste): an ATM firing like a Streak when direct; slots / heat / rack / shots per ton from MegaMek (main branch, fetched 2026-10-28) CLIATM12 and its ammo; range and damage from the ammunition (fire_modes.ATM_KINDS).",
       "rack_size": 12
     },
     "fusillade": {
@@ -5913,7 +5913,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "mrm20": {
@@ -5945,7 +5945,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 20'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 20'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "mrm30": {
@@ -5977,7 +5977,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM30.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 30' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 30'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 30' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM30.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 30' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 30'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 30' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 30
     },
     "mrm40": {
@@ -6009,7 +6009,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM40.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 40' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 40'. | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 40' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/mrm/ISMRM40.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot filled from Total Warfare pp. 303-306 weapons table, row 'MRM 40' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Total Warfare row 'MRM 40'. | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 40' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 40
     },
     "mrm10(os)": {
@@ -6046,7 +6046,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 10' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 10' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "mrm20(os)": {
@@ -6083,7 +6083,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "mrm30(os)": {
@@ -6120,7 +6120,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 30' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 30' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 30' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 30' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 30
     },
     "mrm40(os)": {
@@ -6157,7 +6157,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 40' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 40' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'MRM 40' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'MRM 40' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 40
     },
     "isnarcbeacon": {
@@ -6226,7 +6226,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISNarcOS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min copied from base launcher 'ISNarcBeacon' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 (Core Rulebook Weapons and Equipment Tables pp.250-254) | 2026-10-20 (Claude): damage_per_shot 0: a homing pod does no damage (table '**', p.188; explosive pods 4 / 6 are INTEGRATION__ammo)",
+      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISNarcOS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min copied from base launcher 'ISNarcBeacon' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 (Core Rulebook Weapons and Equipment Tables pp.250-254) | 2026-10-20 (Claude): damage_per_shot 0: a homing pod does no damage (table '**', p.188; explosive pods 4 / 6 are INTEGRATION__ammo)",
       "rack_size": 1
     },
     "clnarcbeacon": {
@@ -6292,7 +6292,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek other/clan/CLNarcOS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min copied from base launcher 'CLNarcBeacon' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): damage_per_shot 0: a homing pod does no damage (table '**', p.188; explosive pods 4 / 6 are INTEGRATION__ammo)",
+      "notes": "Not confirmed | Stats sourced from MegaMek other/clan/CLNarcOS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: range.min copied from base launcher 'CLNarcBeacon' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): damage_per_shot 0: a homing pod does no damage (table '**', p.188; explosive pods 4 / 6 are INTEGRATION__ammo)",
       "rack_size": 1
     },
     "isimprovednarc": {
@@ -6803,7 +6803,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek artillery/Thumper.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-21 (Claude): slots 1 -> 15 - the crit-line runs in data/meks.zip (1 + 7 + 7, 3 + 12 across torsos). Damage is Daniel's Arrow IV wiring (INTEGRATION__weapon_profiles.ARTILLERY: 15 / 5). Shots per ton 20, heat 5 - Daniel, 2026-10-21.",
+      "notes": "Not confirmed | Stats sourced from MegaMek artillery/Thumper.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-21 (Claude): slots 1 -> 15 - the crit-line runs in data/meks.zip (1 + 7 + 7, 3 + 12 across torsos). Damage is the owner's Arrow IV wiring (INTEGRATION__weapon_profiles.ARTILLERY: 15 / 5). Shots per ton 20, heat 5 - the owner, 2026-10-21.",
       "rack_size": 15
     },
     "issniper": {
@@ -6836,7 +6836,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek artillery/Sniper.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-20 (Claude): slots 1 -> 10: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-21 (Claude): slots 10 -> 20 - every Sniper in data/meks.zip is split 10 + 10 or 12 + 8 across a torso and its arm (the 10-slot reading made two Snipers of one). Damage: INTEGRATION__weapon_profiles.ARTILLERY (20 / 10). Shots per ton 10, heat 10 - Daniel, 2026-10-21.",
+      "notes": "Not confirmed | Stats sourced from MegaMek artillery/Sniper.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-20 (Claude): slots 1 -> 10: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-21 (Claude): slots 10 -> 20 - every Sniper in data/meks.zip is split 10 + 10 or 12 + 8 across a torso and its arm (the 10-slot reading made two Snipers of one). Damage: INTEGRATION__weapon_profiles.ARTILLERY (20 / 10). Shots per ton 10, heat 10 - the owner, 2026-10-21.",
       "rack_size": 20
     },
     "arrowiv": {
@@ -7002,7 +7002,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Rotary AC/2 (Clan)' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Rotary AC/2 (Clan)' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Rotary AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Rotary AC/2 (Clan)' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Rotary AC/2 (Clan)' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 4 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Rotary AC/2' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "clrotaryac5": {
       "canonical_name": "CLRotaryAC5",
@@ -7032,7 +7032,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Rotary AC/5 (Clan)' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Rotary AC/5 (Clan)' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Rotary AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Rotary AC/5 (Clan)' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'Rotary AC/5 (Clan)' (table shows a dash = no minimum). | 2026-10-20 (Claude): slots 1 -> 8 from the Core Rulebook Weapons and Equipment Tables, p.251, Clan row 'Rotary AC/5' (a multi-slot weapon listed as fewer slots parsed as several weapons)"
     },
     "israilgun": {
       "canonical_name": "ISRailGun",
@@ -7261,7 +7261,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt5.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt-5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt-5'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt5.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt-5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt-5'.",
       "rack_size": null
     },
     "thunderbolt10": {
@@ -7294,7 +7294,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt10.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–10'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "thunderbolt15": {
@@ -7327,7 +7327,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt15.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–15'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt15.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–15'. | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "thunderbolt20": {
@@ -7360,7 +7360,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–20'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/ISThunderbolt20.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'Thunderbolt–20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=5 from Tactical Operations: AUE row 'Thunderbolt–20'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "thunderbolt5(os)": {
@@ -7397,7 +7397,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 5' (Daniel: OS weapons have the same range and damage stats as their primary)."
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 5' (the owner: OS weapons have the same range and damage stats as their primary)."
     },
     "thunderbolt10(os)": {
       "canonical_name": "Thunderbolt 10 (OS)",
@@ -7435,7 +7435,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt10OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 10' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt10OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 10' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "thunderbolt15(os)": {
@@ -7474,7 +7474,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt15OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 15' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt15OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 15' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "thunderbolt20(os)": {
@@ -7513,7 +7513,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt20OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek missiles/innerSphere/thunderbolt/oneShot/ISThunderbolt20OS.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, damage_per_shot, heat, range copied from base launcher 'Thunderbolt 20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.250, IS row 'Thunderbolt 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "nail/rivetgun": {
@@ -7551,7 +7551,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISNailAndRivetGun.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, heat filled from Total Warfare pp. 303-306 weapons table, row 'Nail/Rivet Gun' (Daniel's Weapon_Rules_Tables rip). | 2026-10-28 (intops_pass): Daniel 2026-10-28: borrow MegaMek (MegaMek (main branch, fetched 2026-10-28) NailRivetGunWeapon / NailRivetGunHandler / TWDamageManager): range 1, heat 0, 1D6 a hit (INTEGRATION__advanced_weapons), no damage to a location with armor of BAR 5+ left; 300 shots a ton.",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/innerSphere/ISNailAndRivetGun.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-19: damage_type, heat filled from Total Warfare pp. 303-306 weapons table, row 'Nail/Rivet Gun' (the owner's Weapon_Rules_Tables rip). | 2026-10-28 (intops_pass): the owner 2026-10-28: borrow MegaMek (MegaMek (main branch, fetched 2026-10-28) NailRivetGunWeapon / NailRivetGunHandler / TWDamageManager): range 1, heat 0, 1D6 a hit (INTEGRATION__advanced_weapons), no damage to a location with armor of BAR 5+ left; 300 shots a ton.",
       "rack_size": null
     },
     "isvehiculargrenadelauncher": {
@@ -7610,7 +7610,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek c3/ISC3RemoteSensorLauncher.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type, heat filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'C3 Remote Sensor Launcher' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'C3 Remote Sensor Launcher'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek c3/ISC3RemoteSensorLauncher.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type, heat filled from Tactical Operations: Advanced Units & Equipment pp. 216-230 weapons table, row 'C3 Remote Sensor Launcher' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Tactical Operations: AUE row 'C3 Remote Sensor Launcher'.",
       "rack_size": 1
     },
     "improvedautocannon/2": {
@@ -7640,7 +7640,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Interstellar Operations row 'Improved Autocannon/2'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 45 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC2.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=4 from Interstellar Operations row 'Improved Autocannon/2'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 45 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 2
     },
     "improvedautocannon/5": {
@@ -7670,7 +7670,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Interstellar Operations row 'Improved Autocannon/5'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 20 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC5.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Interstellar Operations row 'Improved Autocannon/5'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 20 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 5
     },
     "improvedautocannon/10": {
@@ -7700,7 +7700,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Autocannon/10'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 6 (was 1: each slot read as its own weapon) and shots per ton 10 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC10.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Autocannon/10'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 6 (was 1: each slot read as its own weapon) and shots per ton 10 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 10
     },
     "improvedautocannon/20": {
@@ -7730,7 +7730,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC20.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Autocannon/20'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 9 (was 1: each slot read as its own weapon) and shots per ton 5 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek autoCannons/clan/CLImprovedAC20.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Autocannon/20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Autocannon/20'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 9 (was 1: each slot read as its own weapon) and shots per ton 5 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 20
     },
     "improvedsrm2": {
@@ -7760,7 +7760,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM2.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 2' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 2'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 50 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM2.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=2 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 2' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 2'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 50 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 2
     },
     "improvedsrm4": {
@@ -7790,7 +7790,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM4.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 4' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 4'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 25 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM4.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=4 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 4' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 4'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 25 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 4
     },
     "improvedsrm6": {
@@ -7820,7 +7820,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM6.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 6' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 6'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 15 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek srms/clan/improvedSRM/CLImprovedSRM6.java (main branch, fetched 2026-07-14). damage_per_shot = 2/missile (standard rule) x rack_size=6 | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved SRM 6' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved SRM 6'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 15 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 6
     },
     "improvedlrm5": {
@@ -7851,7 +7851,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 5' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 5'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 24 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM5.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=5; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 5' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 5'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 24 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 5
     },
     "improvedlrm10": {
@@ -7882,7 +7882,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 10' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 10'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 12 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM10.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=10; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 10' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 10'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 1 (was 1: each slot read as its own weapon) and shots per ton 12 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 10
     },
     "improvedlrm15": {
@@ -7913,7 +7913,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 15' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 15'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 8 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM15.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=15; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 15' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 15'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 2 (was 1: each slot read as its own weapon) and shots per ton 8 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 15
     },
     "improvedlrm20": {
@@ -7944,7 +7944,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 20' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 20'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 4 (was 1: each slot read as its own weapon) and shots per ton 6 from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lrms/clan/improvedLRM/CLImprovedLRM20.java (main branch, fetched 2026-07-14). damage_per_shot = 1/missile (standard rule) x rack_size=20; range 7/14/21 inherited from LRMWeapon.java base class (not restated per-launcher) | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved LRM 20' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=6 from Interstellar Operations row 'Improved LRM 20'. | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 4 (was 1: each slot read as its own weapon) and shots per ton 6 from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": 20
     },
     "improvedgaussrifle": {
@@ -7974,7 +7974,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/clan/CLImprovedGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Gauss Rifle' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Interstellar Operations row 'Improved Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 6: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (Daniel 2026-10-28): slots 6 (was 1: each slot read as its own weapon) and shots per ton 8 from MegaMek (main branch, fetched 2026-10-28). | 2026-10-28 (intops_pass): explosive like every Gauss rifle (Daniel 2026-10-28; MegaMek GaussWeapon).",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/clan/CLImprovedGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Gauss Rifle' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=2 from Interstellar Operations row 'Improved Gauss Rifle'. | 2026-10-20 (Claude): slots 1 -> 6: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot) | 2026-10-28 (intops_pass): Improved (primitive Clan) weapon - normal rules, own stats (the owner 2026-10-28): slots 6 (was 1: each slot read as its own weapon) and shots per ton 8 from MegaMek (main branch, fetched 2026-10-28). | 2026-10-28 (intops_pass): explosive like every Gauss rifle (the owner 2026-10-28; MegaMek GaussWeapon).",
       "rack_size": null
     },
     "improvedlargelaser": {
@@ -8004,7 +8004,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLImprovedLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Large Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Large Laser'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLImprovedLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Large Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Large Laser'.",
       "rack_size": null
     },
     "improvedlargepulselaser": {
@@ -8035,7 +8035,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLImprovedPulseLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Large Pulse Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Large Pulse Laser'. | 2026-10-28 (intops_pass): slots 2 (was 1) from MegaMek (main branch, fetched 2026-10-28).",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/clan/large/CLImprovedPulseLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved Large Pulse Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Improved Large Pulse Laser'. | 2026-10-28 (intops_pass): slots 2 (was 1) from MegaMek (main branch, fetched 2026-10-28).",
       "rack_size": null
     },
     "improvedppc": {
@@ -8066,7 +8066,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek ppc/clan/CLImprovedPPC.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved PPC' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Interstellar Operations row 'Improved PPC'. | 2026-10-28 (intops_pass): slots 2 (was 1) from MegaMek (main branch, fetched 2026-10-28). MegaMek also marks it explosive - not taken (no rule in hand; no unit carries it).",
+      "notes": "Not confirmed | Stats sourced from MegaMek ppc/clan/CLImprovedPPC.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Improved PPC' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=3 from Interstellar Operations row 'Improved PPC'. | 2026-10-28 (intops_pass): slots 2 (was 1) from MegaMek (main branch, fetched 2026-10-28). MegaMek also marks it explosive - not taken (no rule in hand; no unit carries it).",
       "rack_size": null
     },
     "isfireextinguisher": {
@@ -8706,7 +8706,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM5' (Daniel: OS weapons have the same range and damage stats as their primary).",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM5' (the owner: OS weapons have the same range and damage stats as their primary).",
       "rack_size": 5
     },
     "cliosstreaklrm10": {
@@ -8738,7 +8738,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM10' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM10' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 10' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 10
     },
     "cliosstreaklrm15": {
@@ -8770,7 +8770,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM15' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM15' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 3 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 15' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 15
     },
     "cliosstreaklrm20": {
@@ -8802,7 +8802,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM20' (Daniel: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range, rack_size copied from base launcher 'CLStreakLRM20' (the owner: OS weapons have the same range and damage stats as their primary). | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.252, Clan row 'Streak LRM 20' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": 20
     },
     "smallre-engineeredlaser": {
@@ -8833,7 +8833,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/small/ISReengineeredLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Small Re-Engineered Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Small Re-Engineered Laser'.",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/small/ISReengineeredLaserSmall.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Small Re-Engineered Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Small Re-Engineered Laser'.",
       "rack_size": null
     },
     "mediumre-engineeredlaser": {
@@ -8864,7 +8864,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/medium/ISReengineeredLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Medium Re-Engineered Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Medium Re-Engineered Laser'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Medium Re-engineered Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/medium/ISReengineeredLaserMedium.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Medium Re-Engineered Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Medium Re-Engineered Laser'. | 2026-10-20 (Claude): slots 1 -> 2 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Medium Re-engineered Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "largere-engineeredlaser": {
@@ -8895,7 +8895,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/large/ISReengineeredLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Large Re-Engineered Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Large Re-Engineered Laser'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Large Re-engineered Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
+      "notes": "Not confirmed | Stats sourced from MegaMek lasers/innerSphere/large/ISReengineeredLaserLarge.java (main branch, fetched 2026-07-14). | 2026-10-19: damage_type filled from Interstellar Operations pp. 217-226 alternate-era table, row 'Large Re-Engineered Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'Large Re-Engineered Laser'. | 2026-10-20 (Claude): slots 1 -> 5 from the Core Rulebook Weapons and Equipment Tables, p.249, IS row 'Large Re-engineered Laser' (a multi-slot weapon listed as fewer slots parsed as several weapons)",
       "rack_size": null
     },
     "tsempcannon": {
@@ -8925,7 +8925,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPCannon.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations pp.90-91 (Daniel's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - Daniel: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsempcannon.",
+      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPCannon.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations pp.90-91 (the owner's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - the owner: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsempcannon.",
       "rack_size": null
     },
     "tsempone-shot": {
@@ -8955,7 +8955,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPOneShot.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations pp.90-91 (Daniel's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - Daniel: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsempone-shot.",
+      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPOneShot.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations pp.90-91 (the owner's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - the owner: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsempone-shot.",
       "rack_size": null
     },
     "tsemprepeatingcannon": {
@@ -8985,7 +8985,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPRepeatingCannon.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations p.88 (Daniel's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - Daniel: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsemprepeatingcannon.",
+      "notes": "Not confirmed | Stats sourced from MegaMek other/innerSphere/ISTSEMPRepeatingCannon.java (main branch, fetched 2026-07-14). PARTIAL: damage_per_shot not resolved - needs manual review. | 2026-10-28 (intops_pass): Interstellar Operations p.88 (the owner's paste): no damage, an effects roll (INTEGRATION__advanced_weapons); explosive, 2 per slot (Core p.96 - the owner: the Core rule overrides IntOps' 10). Slots, heat 10, range 5/10/15 from MegaMek (main branch, fetched 2026-10-28) TSEMPWeapon / tsemprepeatingcannon.",
       "rack_size": null
     },
     "isapds": {
@@ -9041,7 +9041,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Interstellar Operations pp. 217-226 alternate-era table, row 'RISC Hyper Laser' (Daniel's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'RISC Hyper Laser'. | 2026-10-20 (Claude): slots 1 -> 3: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot)"
+      "notes": "Not confirmed | 2026-10-19: damage_type, damage_per_shot, heat, range filled from Interstellar Operations pp. 217-226 alternate-era table, row 'RISC Hyper Laser' (the owner's Weapon_Rules_Tables rip). | 2026-10-19: range.min=0 from Interstellar Operations row 'RISC Hyper Laser'. | 2026-10-20 (Claude): slots 1 -> 3: not in the Core Rulebook tables; the crit-line runs in data/meks.zip's MegaMek files (each item is written as one line per slot)"
     },
     "isvehicleflamerammo": {
       "canonical_name": "IS Vehicle Flamer Ammo",

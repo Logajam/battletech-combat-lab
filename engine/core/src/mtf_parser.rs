@@ -308,7 +308,7 @@ fn combinations(items: &[ItemId], k: usize) -> Vec<Vec<ItemId>> {
 
 thread_local! {
     /// "IS" or "CL": the unit's tech base while its slots are read, for generic weapon names ("ER Small Laser") that the table lists
-    /// only with a prefix. MegaMek reads such a name in the unit's own tech base (Daniel, 2026-11-20: "the weapons should match the tech
+    /// only with a prefix. MegaMek reads such a name in the unit's own tech base (the owner, 2026-11-20: "the weapons should match the tech
     /// base unless noted"). Set by parse_mtf; used only under `BvReading`.
     static TECH_PREFIX: std::cell::Cell<&'static str> = const { std::cell::Cell::new("") };
     /// on while `parse_mtf_for_bv` reads a unit (see `BvReading`)
@@ -555,7 +555,7 @@ pub fn parse_mtf(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech,
         Some(s) if s.wing.is_some() => Err("a Land-Air 'Mech is not yet supported by this simulator (it plays only where the VEHICLES setting takes it).".to_string()),
         // QUADVEES ARE LEFT OUT where only 'Mechs are asked for: the unit lists of the Lab and the website (the owner, 2026-12-18: "Lets leave
         // quadvee's out for the moment"). A battle reads its units with `unit_kind::parse_unit`, and the VEHICLES setting says who may play.
-        Some(_) => Err("a QuadVee is not yet supported by this simulator (QuadVees are left out for now: the owner, 2026-12-18).".to_string()),
+        Some(_) => Err("a QuadVee is not yet supported by this simulator (QuadVees are left out for now).".to_string()),
         None => Ok(mech),
     }
 }
@@ -817,7 +817,7 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
     let overrides = structure_overrides(text, mech_type);
     let mut structure = match structure_for_tonnage(mass, mech_type) {
         Ok(s) => s,
-        Err(e) if overrides.is_empty() || mass > 200 => return Err(e),      // nothing above 200 t plays (Daniel, 2026-11-15)
+        Err(e) if overrides.is_empty() || mass > 200 => return Err(e),      // nothing above 200 t plays (the owner, 2026-11-15)
         Err(_) => structure_for_tonnage(200, mech_type)?,
     };
     for (loc, n) in overrides {
@@ -916,7 +916,7 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
     snapshot_round_capability(&mut mech);
 
     if !special_rules_seen.is_empty() {
-        out.push_str("\nNOTE: this unit has equipment with special rules not yet fully modeled by this sim (see FOR LATER in main.py's header docstring):\n");
+        out.push_str("\nNOTE: this unit has equipment with special rules not yet fully modeled by this sim:\n");
         for (name, reference) in &special_rules_seen {
             out.push_str(&format!("  - {} (ref: {})\n", name, reference.as_deref().unwrap_or("None")));
         }

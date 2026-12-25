@@ -1,5 +1,5 @@
 """
-tools/search_events.py - search sets of battles for EVENTS (INTEGRATION__EVENTS.md; Daniel, 2026-11-24).
+tools/search_events.py - search sets of battles for EVENTS (INTEGRATION__EVENTS.md; the owner, 2026-11-24).
 
     python tools/search_events.py [SOURCE ...] --example engine-hits-4
     python tools/search_events.py trial_records/2026-11-25_round_robin_x.jsonl --kind CRIT --where s=Engine --group u,t,p --count '>=4'
@@ -34,7 +34,7 @@ REFERENCE = os.path.join(ROOT, "engine", "reference", "events")
 BTSIM = os.path.join(ROOT, "engine", "target", "release", "btsim")
 RUNNER = os.path.join(ROOT, "tools", "events_search_runner.js")
 
-# Prepared queries (Daniel's own examples first), kept in engine/lab/web/events_examples.json: the one list, which the replay tab
+# Prepared queries (the owner's own examples first), kept in engine/lab/web/events_examples.json: the one list, which the replay tab
 # shows too. name -> (what it finds, query)
 EXAMPLES_FILE = os.path.join(ROOT, "engine", "lab", "web", "events_examples.json")
 EXAMPLES = {e["name"]: (e["what"], e["query"]) for e in json.load(open(EXAMPLES_FILE))}

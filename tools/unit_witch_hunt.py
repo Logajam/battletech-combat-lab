@@ -1,5 +1,5 @@
 """
-tools/unit_witch_hunt.py - hunt for the small things in the unit files that the engine mistakes (Daniel, 2026-11-15: "random
+tools/unit_witch_hunt.py - hunt for the small things in the unit files that the engine mistakes (the owner, 2026-11-15: "random
 spaces, or capitalization"): every complaint the engine makes while reading each of the library's unit files, grouped, and the
 spellings of the same armor / structure type.
 

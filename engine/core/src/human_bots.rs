@@ -57,7 +57,7 @@ pub trait Controller {
     fn fire_order(&mut self, _b: &mut Battle, candidates: &[UnitId], _inner: &mut GladiatorBots) -> UnitId {
         candidates[0]
     }
-    /// Does this controller decide again after each failed stand and after a fall partway through a move (G3, Daniel 2026-11-26)? The
+    /// Does this controller decide again after each failed stand and after a fall partway through a move (G3, the owner 2026-11-26)? The
     /// play page does (`Screen`); a controller that says no leaves the engine's own retries, so a pass-through person plays the plain battle.
     fn decides_each_stand(&self) -> bool {
         false
@@ -597,7 +597,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
         if cands.is_empty() && ground_now.is_empty() && stances.iter().all(|s| s.cands.is_empty() && s.hexes.is_empty()) {
             return None;
         }
-        // TAG is offered only when it could help the team (Daniel, 2026-12-03); otherwise the person's unit simply does not designate
+        // TAG is offered only when it could help the team (the owner, 2026-12-03); otherwise the person's unit simply does not designate
         if !crate::spotting::tag_helps_team(b, attacker) && ground_now.is_empty() && stances.iter().all(|s| s.hexes.is_empty()) {
             return Some(None);
         }

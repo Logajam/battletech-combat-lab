@@ -1,4 +1,4 @@
-"""Scenarios for the TO:AUE ammo tests (airburst / shaped-charge mortars, MML rounds, Copperhead shells; Daniel, 2026-12-13).
+"""Scenarios for the TO:AUE ammo tests (airburst / shaped-charge mortars, MML rounds, Copperhead shells; the owner, 2026-12-13).
 
 Builds three scenario folders through `btsim --setup` and adds them to engine/reference/scenarios.zip (the inputs of
 engine/core/tests/to_ammo.rs). The 'Mechs come from data/meks.zip; a unit file is edited IN MEMORY (a temp copy) to load the round the test needs:

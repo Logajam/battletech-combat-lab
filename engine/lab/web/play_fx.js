@@ -1,5 +1,5 @@
 "use strict";
-// FIELD EFFECTS on the map (Daniel, 2026-12-10, after a long mockup session: "Visual effect + border is our language"):
+// FIELD EFFECTS on the map (the owner, 2026-12-10, after a long mockup session: "Visual effect + border is our language"):
 //   ECM            a blue WALL standing on the field's outer edge (solid at the ground, fading to nothing 3 levels up, shimmering), a ground line
 //                  with a dark edge, and "jamming" dashes inside the field: short horizontal dashes that stay horizontal ON THE SCREEN whatever the
 //                  camera does, jumping through a loop of 8 fixed patterns 5 times a second (no random numbers in play: the patterns are fixed).
@@ -12,7 +12,7 @@
 // (`P`, `at`), so the same code serves the flat map and the 3D tabletop (the wall only stands up in 3D). Names here start with `fx` / `FX`.
 const FX = { rest: 0.22, dash: [], timer: 0, perim: new Map(), board: null, labels: [] };
 const fxNear = (hex) => R * sc(hex) > 110;   // zoomed right in: the animated parts are left still (they are enormous on screen and made the view choppy)
-const FX_ECM = "#5fb6ff", FX_PRB = "#b48cff";   // violet (Daniel, 2026-12-10): the probe's old yellow merged with the run hexes
+const FX_ECM = "#5fb6ff", FX_PRB = "#b48cff";   // violet (the owner, 2026-12-10): the probe's old yellow merged with the run hexes
 (() => {
   const css = document.createElement("style");
   css.textContent = ".fx-shim{animation:fx-shim 3.6s ease-in-out infinite}@keyframes fx-shim{0%,100%{opacity:.62}50%{opacity:1}}.fx-hot{animation:fx-hot .7s ease-in-out infinite}@keyframes fx-hot{0%,100%{opacity:.6}50%{opacity:1}}";
@@ -117,7 +117,7 @@ function fxEcm(layer, u, sel, hot) {
   const xs = [], ys = []; for (const l of set) { const c = at(l, 0); if (!fxOff(c)) { xs.push(c[0]); ys.push(c[1]); } }
   if (xs.length && cells) {
     const pad = R * sc(u.hex) * 1.2, bb = { x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, y0: Math.min(...ys) - pad, y1: Math.max(...ys) + pad }, id = "fxc" + u.id;
-    // zoomed right in, the field is many screens wide: dashes are drawn only where the screen is (Daniel, 2026-12-10: the view turned choppy up close;
+    // zoomed right in, the field is many screens wide: dashes are drawn only where the screen is (the owner, 2026-12-10: the view turned choppy up close;
     // the dashes were built over the whole field, tens of thousands of them, and rebuilt every 200 ms). In 3D a layer unit is a screen pixel.
     if (d3 && svg.clientWidth) { bb.x0 = Math.max(bb.x0, -30); bb.y0 = Math.max(bb.y0, -30); bb.x1 = Math.min(bb.x1, svg.clientWidth + 30); bb.y1 = Math.min(bb.y1, svg.clientHeight + 30); }
     const cp = el("clipPath", { id }, g); el("path", { d: cells }, cp);
@@ -146,7 +146,7 @@ function fxEcm(layer, u, sel, hot) {
 
 // ---- Active probe: rings, centre glow, soft rim, border, wall
 function fxProbe(layer, u, sel) {
-  // the probe's own scale (Daniel, 2026-12-10): its 100% setting looks like the old 75%, so every opacity below is three quarters of what the setting says
+  // the probe's own scale (the owner, 2026-12-10): its 100% setting looks like the old 75%, so every opacity below is three quarters of what the setting says
   const fxO = (x) => Math.min(1, x * fxB() * 0.75);
   const str = sel.has(u.id) ? 1 : FX.rest, isSel = str === 1, r = u.probe_r, { edges } = fxPerim(u.hex, r), d3 = MV.is3d(), k = d3 ? 1 : MV.k(), H = 3 * R * 0.17 * t3get().relief / 100;
   const c = at(u.hex, 0), ex = P(u.hex, 1, 0, 0), ey = P(u.hex, 0, 1, 0); if (fxOff(c) || fxOff(ex) || fxOff(ey)) return;

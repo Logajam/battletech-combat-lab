@@ -1,5 +1,5 @@
 """
-tests/check_web_online.py - ONLINE PLAY (P6; Daniel, 2026-12-01): two browsers, each with its own Combat Lab page, connect with the pasted
+tests/check_web_online.py - ONLINE PLAY (P6; the owner, 2026-12-01): two browsers, each with its own Combat Lab page, connect with the pasted
 codes, fill in their own teams on the shared Units tab, press Ready, and play ONE battle together (both pages run the whole battle and trade
 only the answers, play.js `remoteWait`). The two battles must end the same: the same log, the same final units.
 
@@ -120,12 +120,12 @@ const AUTO = `(() => {
     const mine = x === A ? 0 : 1;
     if (st.inert[mine] || !st.inert[1 - mine]) fail(x.name + ": the locks are wrong " + st.inert);
     if (st.bots.join() !== "human,human") fail(x.name + ": bots are " + st.bots);
-    // an online game is two teams, fixed: no adding or removing, and the page shows the player's own team (Daniel, 2026-12-02)
+    // an online game is two teams, fixed: no adding or removing, and the page shows the player's own team (the owner, 2026-12-02)
     const lk = await x.p.evaluate(() => ({ add: document.getElementById("team-add").disabled, rm: [...document.querySelectorAll('[id^="trm-"]')].every((b) => b.disabled), cur: lab.cur, locked: !!lab.locked }));
     if (!lk.add || !lk.rm || !lk.locked || lk.cur !== mine) fail(x.name + ": the team lock is wrong " + JSON.stringify(lk));
   }
 
-  // ---- the Lobby button shows everyone connected; the player's own team box renames them (Daniel, 2026-12-05)
+  // ---- the Lobby button shows everyone connected; the player's own team box renames them (the owner, 2026-12-05)
   await B.p.click("#online-btn");
   const roster = await B.p.evaluate(() => [...document.querySelectorAll("#online-roster .roster-row")].map((r) => r.textContent));
   if (roster.length !== 2 || !roster[0].includes("Dana") || !roster[1].includes("Sam") || !roster[1].includes("(you)")) fail("the lobby roster is wrong: " + JSON.stringify(roster));
@@ -137,7 +137,7 @@ const AUTO = `(() => {
   await A.p.waitForFunction(() => lab.teams[1].name === "Sam", null, { timeout: 20000 }).catch(() => fail("the name did not go back"));
   console.log("LOBBY ROSTER AND RENAME OK");
 
-  // ---- A WATCHER (Daniel, 2026-12-15: "players without forces watch a game between humans ... more players then there are teams. (still need a
+  // ---- A WATCHER (the owner, 2026-12-15: "players without forces watch a game between humans ... more players then there are teams. (still need a
   // ready check from everyone.)"): a third person types the same room code under "Watch a game"; the host's page lets them in; they see both teams,
   // locked, and the people; the game waits for their Ready too; their page shows the battle the host's page sends and ends with the same result
   const W = await lab("Wren", true);
@@ -162,7 +162,7 @@ const AUTO = `(() => {
   // ---- Ready on both sides (each click opens the play page), then the game
   // (the game is a frame over the lobby page, not a new tab: a phone put the lobby's background tab to sleep and the game stopped receiving)
   const gameFrame = async (x) => { await x.p.waitForSelector("#game-frame", { state: "attached", timeout: 60000 }); return (await (await x.p.$("#game-frame")).contentFrame()); };
-  // Daniel, 2026-12-05: pressing and holding the big PLAY button while connected took a player into their own hotseat game. Online it is the
+  // The owner, 2026-12-05: pressing and holding the big PLAY button while connected took a player into their own hotseat game. Online it is the
   // READY button, and a Ready flag shows in the title bar of the team box (no game starts until both are ready)
   if ((await B.p.textContent("#commit-btn .lab")).trim() !== "Ready") fail("the big button online is not Ready: " + await B.p.textContent("#commit-btn .lab"));
   await A.p.click("#ready-btn");
@@ -191,7 +191,7 @@ const AUTO = `(() => {
   console.log("HIDE AND RETURN OK");
   for (const p of [pa, pb]) await p.evaluate(AUTO);
   // ---- the game page is closed by accident in the middle of the battle: the lobby brings it back, the battle goes on and ends the same
-  // (Daniel, 2026-12-02: "returning to an online match should be more robust; I can escape too easily and can't get back")
+  // (the owner, 2026-12-02: "returning to an online match should be more robust; I can escape too easily and can't get back")
   await pa.waitForFunction(() => window.__bm.seq >= 12 || window.__bm.over, null, { timeout: 120000 });
   const seqAtClose = await pa.evaluate(() => window.__bm.seq);
   await sleep(600);
@@ -207,7 +207,7 @@ const AUTO = `(() => {
   pa = pa2;
   await pa.evaluate(AUTO);
   // ---- the connection is cut in the middle of the battle: both sides come back by themselves through the same relay room, with nothing typed
-  // (P31; Daniel, 2026-12-11), and the battle then goes on and ends the same on both (the checks below)
+  // (P31; the owner, 2026-12-11), and the battle then goes on and ends the same on both (the checks below)
   {
     const s0 = await pa.evaluate(() => window.__bm.seq);
     await pa.waitForFunction((n) => window.__bm.seq >= n + 4 || window.__bm.over, s0, { timeout: 120000 });
@@ -223,7 +223,7 @@ const AUTO = `(() => {
     console.log("AUTO RECONNECT OK in " + Math.round((Date.now() - t0) / 1000) + " s");
     await pa.evaluate(() => { __bm.__afterCut = __bm.seq; });
   }
-  // ---- REJOIN (Daniel, 2026-12-12: "Real trick is to have both players disconnect at the same time and still reconnect 30 minutes later"): BOTH players
+  // ---- REJOIN (the owner, 2026-12-12: "Real trick is to have both players disconnect at the same time and still reconnect 30 minutes later"): BOTH players
   // close the whole page (lobby and game, not just the game) in the middle of the battle. The guest opens BattleROM again first, the host some seconds
   // later: each page goes back into the lobby and the game by itself, reconnects through the SAME room with nothing typed, and the battle goes on and
   // ends the same on both. (A reload stands in for closing and reopening: the browser's storage stays, the page's memory does not. The long wait is
@@ -283,7 +283,7 @@ const AUTO = `(() => {
     console.log("WATCHER OK");
   }
   for (const p of [pa, pb]) { const d = await p.evaluate(() => window.__desync || null); if (d) fail("the pages reported being out of step: " + JSON.stringify(d)); }
-  // ---- STARTING FROM A SAVED GAME (P32; Daniel, 2026-12-11): a one-person game against a bot is played a little way and saved; the host loads the file
+  // ---- STARTING FROM A SAVED GAME (P32; the owner, 2026-12-11): a one-person game against a bot is played a little way and saved; the host loads the file
   // into the lobby, the guest takes the bot's team over from the saved point, and the battle then ends the same on both machines
   {
     const Z = await lab("Zed", false);

@@ -1,5 +1,5 @@
 """
-tests/check_web_spot.py - THE SPOTTING ACTION ON THE PLAY PAGE (Daniel, 2026-12-03: "Spotting is a special action. Its the player's job to
+tests/check_web_spot.py - THE SPOTTING ACTION ON THE PLAY PAGE (the owner, 2026-12-03: "Spotting is a special action. Its the player's job to
 assign spotters before the Indirect fire units are assigned targets"; Core pp.62, 70).
 
     python tests/check_web_spot.py
@@ -70,7 +70,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(!sawSpotQ, 'no spotting question: spotting is an action of the target step');
   ok(!!found, 'a target that the unit firing now could spot for a friend: ' + JSON.stringify(found && { t: found.t, c: found.c.map((c) => c.name + ' for ' + c.users.join('/')) }));
   if (found) {
-        // THE ACTION BAR (Daniel, 2026-12-03): widget, option 1, Commit in the centre and the biggest, option 2, Undo over Clear
+        // THE ACTION BAR (the owner, 2026-12-03): widget, option 1, Commit in the centre and the biggest, option 2, Undo over Clear
     await page.evaluate((t) => setTcur(t), found.t); await page.waitForTimeout(700);
     const bar = await page.evaluate(() => { const r = (q) => { const e = document.querySelector('#afloat ' + q); return e ? e.getBoundingClientRect() : null; };
       const af = document.getElementById('afloat').getBoundingClientRect(), w = r('.mpw'), o1 = r('[data-act="spot"]'), c = r('.commit'), o2 = r('[data-act="more"]'), u = r('[data-act="undo"]'), x = r('[data-act="clear"]');

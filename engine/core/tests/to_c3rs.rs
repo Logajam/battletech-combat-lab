@@ -1,4 +1,4 @@
-//! C3 Remote Sensor Launcher (TO:AUE p.111; Daniel, 2026-12-10). Input: the 2 v 2 mirror from engine/reference/scenarios.zip; a C3 Master / Slave
+//! C3 Remote Sensor Launcher (TO:AUE p.111; the owner, 2026-12-10). Input: the 2 v 2 mirror from engine/reference/scenarios.zip; a C3 Master / Slave
 //! pair is made by naming items on units 0 and 1 (the network code reads the items' names).
 use btsim_core::battle::Battle;
 use btsim_core::c3rs;
@@ -127,6 +127,6 @@ fn a_real_launcher_carries_its_pods_as_ammo_and_is_a_hex_only_weapon() {
     assert_eq!(b.units[1].items[w[0]].needs_ammo, Some(true));
     let bins = btsim_core::ammo::bins_for(&b.units[1], w[0]);
     assert_eq!(bins.len(), 4, "four ISC3Sensors slots, a ton each");
-    assert_eq!(b.units[1].items[bins[0]].shots_left, Some(4), "4 pods a ton (Daniel)");
+    assert_eq!(b.units[1].items[bins[0]].shots_left, Some(4), "4 pods a ton (the owner)");
     assert_eq!(b.units[1].items[bins[0]].explosion_damage, 8, "2 damage per unfired pod");
 }

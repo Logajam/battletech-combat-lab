@@ -15,7 +15,7 @@ use crate::ranged_combat::Pick;
 /// Replays the recorded decisions; with the `check_*` switches on it ALSO computes that decision with the Rust bot and
 /// notes every difference from the recorded answer in `mismatches` (then carries on with the recorded answer, so one
 /// battle reports all its differences).
-/// Daniel (2026-11-10): last-digit float differences are not worth chasing; compare to 1e-12 relative.
+/// The owner (2026-11-10): last-digit float differences are not worth chasing; compare to 1e-12 relative.
 fn close(a: f64, b: f64) -> bool {
     a == b || (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.0)
 }
@@ -63,7 +63,7 @@ impl ReplayBots {
 }
 
 /// The notes of a move decision print numbers to 2-3 places: two notes agree when their text is the same and every
-/// number is within one unit of the last place printed (a 1-ulp float difference can tip a rounding, Daniel 2026-11-10).
+/// number is within one unit of the last place printed (a 1-ulp float difference can tip a rounding, the owner 2026-11-10).
 pub fn notes_agree(a: &str, b: &str) -> bool {
     let split = |s: &str| -> (String, Vec<(f64, usize)>) {
         let mut skel = String::new();

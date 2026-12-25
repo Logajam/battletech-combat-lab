@@ -1,5 +1,5 @@
 //! EVENT RECORDS (INTEGRATION__EVENTS.md): what happened in a battle, as DATA the engine writes where it happens - never parsed
-//! back out of the log text, so a change of log wording cannot break a search (Daniel, 2026-11-24).
+//! back out of the log text, so a change of log wording cannot break a search (the owner, 2026-11-24).
 //!
 //! RECORDING CHANGES NOTHING: an event is written beside the log line it matches, from numbers the code already has. Nothing
 //! here rolls dice, asks a bot or touches a unit. Events are off unless a caller turns them on (`Battle::events_on`), and a

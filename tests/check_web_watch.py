@@ -1,5 +1,5 @@
 """
-tests/check_web_watch.py - WATCHING TWO BOTS FIGHT (Daniel, 2026-12-15: "The base idea is to be able to watch 2 bots fight, which means slowing
+tests/check_web_watch.py - WATCHING TWO BOTS FIGHT (the owner, 2026-12-15: "The base idea is to be able to watch 2 bots fight, which means slowing
 down their actions to something that can be followed").
 
     python tests/check_web_watch.py
@@ -54,7 +54,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       // every attack shown lists its weapons (the phase's later attacks once showed an empty card: their records come with the first)
       if (PB.card && PB.card !== seen.lastCard) { if (PB.card.includes('class="pbh"')) seen.holds++; else { seen.cards++; if (!PB.card.includes('class="pbw"')) seen.bare++; } } seen.lastCard = PB.card;
       for (const u of (S.units || [])) { const h = (seen.hexes[u.label] = seen.hexes[u.label] || []); if (u.hex && h[h.length - 1] !== u.hex) h.push(u.hex); }
-      // what a player's page shows of the battle, here too (Daniel, 2026-12-16, watching bots): the moved unit's path and its TMM on the placard in
+      // what a player's page shows of the battle, here too (the owner, 2026-12-16, watching bots): the moved unit's path and its TMM on the placard in
       // the movement phase, the pilots' skills, and the declared attack lines that stay through the fire phase (long press for their numbers)
       const us = S.units || [];
       if (us.some((u) => u.moved && u.route && u.route.length >= 2)) seen.route = true;
@@ -62,7 +62,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       if (us.length && us.every((u) => u.gunnery != null && u.piloting != null && u.walk > 0)) seen.skills = true;
       if (UI.mine.length && document.querySelector('[data-mine-line]')) { seen.mine = Math.max(seen.mine || 0, UI.mine.length); if (UI.mine.some((m) => m.w.length && m.w[0].parts)) seen.mineParts = true; }
       if (PB.inMove && UI.mine.length) seen.mineInMove = (seen.mineInMove || 0) + 1;
-      // the rest of what a player's questions bring of each unit (Daniel, 2026-12-17: the issues may share one cause; play_session.rs `board_state`):
+      // the rest of what a player's questions bring of each unit (the owner, 2026-12-17: the issues may share one cause; play_session.rs `board_state`):
       // its weapons and slot names (Weapons and Criticals tabs), its heat sinks and its armour kind
       if (us.length && us.every((u) => (S.wlist[u.id] || []).length && Object.keys(S.critNames[u.id] || {}).length && u.sinks > 0 && u.armor_kind)) seen.sheet = true;
     }, 30);

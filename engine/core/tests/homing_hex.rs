@@ -1,4 +1,4 @@
-//! A homing Arrow IV round fired at a HEX (Core p.190; Daniel, 2026-12-06): its payload (`artillery::homing_payload`) is worked out when the round
+//! A homing Arrow IV round fired at a HEX (Core p.190; the owner, 2026-12-06): its payload (`artillery::homing_payload`) is worked out when the round
 //! arrives: the nearest enemy a friendly TAG designated this turn within 8 hexes of the hex, none: it fails and nothing happens; a designated 'Mech: 4+ is
 //! 20 damage to it and 5 to the rest of its hex, 3 or less 5 to everything in its hex; a designated hex: 5 to everything in it.
 //! Input: the Arrow IV unit of the `cov_arrow_tag` scenario (engine/reference/scenarios.zip).
@@ -153,7 +153,7 @@ fn homing_may_go_to_a_hex_nobody_sees_and_a_standard_round_may_not() {
 fn a_bare_hex_a_tag_designated_takes_five_area_damage_and_artillery_makes_a_hex_worth_a_tag() {
     let (mut b, a, w, t) = arrow_battle(37);
     let (from, at) = place(&mut b, a, t);
-    // Daniel, 2026-12-07: artillery on the team makes any hex worth a TAG
+    // The owner, 2026-12-07: artillery on the team makes any hex worth a TAG
     let team = b.units[a].team.clone();
     assert!(btsim_core::tag::hex_use(&mut b, &team).0, "an Arrow IV on the team: any hex");
     // a TAG hit on the hex the target stands in, with no unit "designated": the hex alone is the designation
@@ -187,7 +187,7 @@ fn a_tag_unit_on_an_artillery_team_has_bare_hexes_to_designate() {
 
 #[test]
 fn a_nemesis_pod_lying_next_to_the_target_draws_the_homing_round_on_one_to_three() {
-    // Daniel, 2026-12-12 (a forum ruling): a Nemesis pod fired at a hex still attracts fire; next to the intended target it draws an Arrow IV homing
+    // The owner, 2026-12-12 (a forum ruling): a Nemesis pod fired at a hex still attracts fire; next to the intended target it draws an Arrow IV homing
     // round as a Nemesis-tagged 'Mech would (Core p.194: 1D6, 1-3), and the round bursts in that hex
     let (mut drawn, mut kept) = (0, 0);
     for seed in 40..60 {

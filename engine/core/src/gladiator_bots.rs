@@ -233,7 +233,7 @@ impl BotSet for GladiatorBots {
                 return None; // Duke (MakaMek's bot) spots for no one (duke.rs)
             }
             if !b.units[u].is_princess_family() {
-                return crate::stubs::stub_spot(b, u); // Gladiator: the stub (Daniel: stub markers for what it can't do yet)
+                return crate::stubs::stub_spot(b, u); // Gladiator: the stub (the owner: stub markers for what it can't do yet)
             }
             // Princess / CASPAR price their own firing plan first (MegaMek FireControl.getSpotAction takes the plan): her
             // target and her weapon choice, worked out dry (no stub warning, no log line) as the bridge does

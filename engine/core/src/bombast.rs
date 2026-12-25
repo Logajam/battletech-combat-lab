@@ -1,4 +1,4 @@
-// BOMBAST LASER CHARGING (Core p.185; Daniel, 2026-12-10: "bombast charge and capacitor are mode options too. Give an auto charge option that
+// BOMBAST LASER CHARGING (Core p.185; the owner, 2026-12-10: "bombast charge and capacitor are mode options too. Give an auto charge option that
 // activates whenever you don't fire the weapon as well").
 //
 // THE RULE: instead of firing a bombast laser, a 'Mech may CHARGE it if it is uncharged. On any later turn it may fire the charged laser at any of

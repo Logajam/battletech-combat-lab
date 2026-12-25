@@ -1,4 +1,4 @@
-// C3 Emergency Master (TO:AUE p.110; Daniel, 2026-12-10: "All of those need to be built"). The unit carries it as a C3 Slave. When the Master
+// C3 Emergency Master (TO:AUE p.110; the owner, 2026-12-10: "All of those need to be built"). The unit carries it as a C3 Slave. When the Master
 // it is linked to is destroyed, shut down or jammed (standing in hostile ECM), it takes over as the Master of that Master's other Slaves,
 // for up to 6 turns in which it works and is not itself in hostile ECM (turns spent in hostile ECM do not count). Once on it cannot be
 // switched off; after its 6 turns it shuts down and the network is left without a Master. It cannot act as TAG (tag.rs).

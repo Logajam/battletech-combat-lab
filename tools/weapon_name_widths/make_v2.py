@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weapon name sheet v2: Daniel's entries kept, the rest filled in his conventions, a word-by-word
+"""Weapon name sheet v2: the owner's entries kept, the rest filled in his conventions, a word-by-word
 shortening ladder for every width, an ammo-types sheet, and a list of what was changed."""
 import csv, re, collections
 from openpyxl import Workbook

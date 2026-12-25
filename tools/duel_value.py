@@ -1,4 +1,4 @@
-"""DUEL VALUE (session 30; Daniel, 2026-11-20): a value system for 'Mechs in a 1 v 1, built from each 'Mech's own numbers,
+"""DUEL VALUE (session 30; the owner, 2026-11-20): a value system for 'Mechs in a 1 v 1, built from each 'Mech's own numbers,
 fitted to the fair-duels battles, then tested on pairs that have never fought.
 
     python tools/duel_value.py fit                    weights, fit on every recorded intro battle; how well each model fits
@@ -10,7 +10,7 @@ fitted to the fair-duels battles, then tested on pairs that have never fought.
                                                       one 'Mech against the formula's top 10, predictions committed first
     python tools/duel_value.py score                  each model's predictions against what happened
 
-Daniel: "Care to take a stab and developing a value system for mechs and then use it to make predictions about pairs of
+The owner: "Care to take a stab and developing a value system for mechs and then use it to make predictions about pairs of
 mechs that haven't fought yet to gauge how accurate the system is?"
 
 THE NUMBERS PER 'MECH (`profile`; the weapons from the .mtf, their damage / heat / ranges from mechsim/equipment.json, the
@@ -359,7 +359,7 @@ def stage_score(argv):
 
 
 # ------------------------------------------------------------------------------------------------------------- round 2
-# Daniel, 2026-11-20 ("Lets go with your suggestion"): better ingredients from the engine itself (`btsim profile`), a random
+# the owner, 2026-11-20 ("Lets go with your suggestion"): better ingredients from the engine itself (`btsim profile`), a random
 # battery over a bigger pool, match-up terms, and a test on random held-out pairs.
 BATTERY_PAIRS = 3000
 
@@ -564,7 +564,7 @@ def stage_fit2(argv):
 
 
 # ------------------------------------------------------------------------------------------------------------- challenge
-# Daniel, 2026-11-20: "I personally expect the asymptote to break your model. Go ahead and fire up a batch of asymptote vs
+# the owner, 2026-11-20: "I personally expect the asymptote to break your model. Go ahead and fire up a batch of asymptote vs
 # the top 10. 100 battles each." One 'Mech against the formula's top 10 (engine-numbers ranking of the big pool), every
 # model's prediction written BEFORE the battles (committed), then played and scored.
 CHALLENGE = os.path.join(ROOT, "tools", "duel_value_challenge_{}.json")
@@ -634,7 +634,7 @@ def stage_challenge(argv):
         for e in out["pairs"]:
             print(f"  {os.path.basename(e['b'])[:-4]:32s} " + "  ".join(f"{k} {e[k]:.2f}" for k in models))
     elif what == "addendum":
-        # Daniel, 2026-11-20, while the battles were starting: "hardened armor definitly counts for at least 2 per point of
+        # The owner, 2026-11-20, while the battles were starting: "hardened armor definitly counts for at least 2 per point of
         # armor" (Core p.202: a hardened pip is destroyed only by two points of damage). The same fitted models, with the
         # challenger's armor counted twice in its hit points (ln_hp, ln_ct); written beside the first predictions, dated,
         # before any result was read.
@@ -653,7 +653,7 @@ def stage_challenge(argv):
                 z = sum(x * y for x, y in zip(pair_vector(fa, feats[b], names, cross), w))
                 e["hardened x2: " + name] = round(1 / (1 + math.exp(-z)), 4)
         pred["addendum"] = {"made": fd.subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip(),
-                            "why": "Daniel: hardened armor counts at least 2 per point (Core p.202); challenger's armor doubled",
+                            "why": "the owner: hardened armor counts at least 2 per point (Core p.202); challenger's armor doubled",
                             "fv": round(sum(w * fa[k] for k, w in zip(models["value2"][0], models["value2"][2])), 4)}
         json.dump(pred, open(path, "w"), indent=1)
         for e in pred["pairs"]:

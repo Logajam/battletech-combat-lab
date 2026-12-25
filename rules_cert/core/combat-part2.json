@@ -159,7 +159,7 @@
    ],
    "note": "With the option on (CORE_BUILDINGS, off by default): The damage counts toward the building's Destroy Check.",
    "record": "e98625dec6",
-   "at": "2026-12-24-43425378"
+   "at": "2026-12-25-ae8a4be5"
   },
   {
    "id": "CR-CMB2-ATTACK-DIRECTION",

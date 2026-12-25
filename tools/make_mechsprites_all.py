@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copies MegaMek's top-down 'Mech images, every one its unit list (mekset.txt) points to, into engine/lab/web/sprites/ UNCHANGED, and writes
 engine/lab/web/spritemap.js, the map from a unit's name to its picture, so every stock 'Mech the 3D tabletop shows wears its own sprite
-(Daniel, 2026-11-27: "Every stock unit in use from megamek should use its actual sprite").
+(the owner, 2026-11-27: "Every stock unit in use from megamek should use its actual sprite").
 
     python tools/make_mechsprites_all.py --mmdata /path/to/mm-data     # a checkout of github.com/MegaMek/mm-data (data/images/units/meks + mekset.txt)
 

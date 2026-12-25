@@ -2,7 +2,7 @@
 // BATTLEROM play page, part 5 of 6: unit pages, the press system, keys, confirmations. The parts: see the top of play.js.
 // ---------------------------------------------------------------- what the pages show of a unit (the old dock's tabs, now in the inspector and the
 // wings): its weapons, its armour as pips, its equipment switches
-// the ammunition loaded for a weapon (Daniel, 2026-12-03): "Thunder x3 (24), Semi-guided x1 (8), Standard x2 (16)"; bins = the count of bins of that kind
+// the ammunition loaded for a weapon (the owner, 2026-12-03): "Thunder x3 (24), Semi-guided x1 (8), Standard x2 (16)"; bins = the count of bins of that kind
 const munName = (m) => { const t = String(m || "standard").replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}` : "?");
 const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
@@ -14,7 +14,7 @@ function equipBody(u) {
   const headAmmo = ((S.critNames[u.id] || {}).Head || []).some((n) => /ammo/i.test(n));
   const rows = [];
   if (!u.no_heat) rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
-  // FLUSH (Daniel, 2026-12-09): coolant pods and radical heat sinks are used at will, for this turn's Heat Phase only (Core pp.102-103, 208);
+  // FLUSH (the owner, 2026-12-09): coolant pods and radical heat sinks are used at will, for this turn's Heat Phase only (Core pp.102-103, 208);
   // the Flush flag and the End Phase question come here. Pods: one line, like an ammo choice; radical sinks: the roll they need now.
   if (e.jettison) rows.push(`<div class="sw"><label>Missile launchers</label><button class="sm" data-act="sw-jettison" data-u="${u.id}">Jettison</button></div>`);
   rows.push(`<div id="flushsec"></div>`);
@@ -148,7 +148,7 @@ function act0(t, kind, info = {}) {
     case "standup": if (standing()) standNext(); return;
     case "commit":
       if (kind === "hold") { commitNow(); return; }
-      // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
+      // a tap: the warning pops up just above the Commit button with the choices (the owner, 2026-11-28 / 2026-12-02), Go there or hold the button
       { const c = commitState();
         if (phaseKey() === "fire" && fireHeatRisk()) { heatConfirm(fireHeatRisk()); return; }   // a plan that ends the turn in a heat roll asks, as Fire! held does
         if (c.warn && moving() && (S.dest || S.attackSel) && !standing()) { moveLuck().then((m) => { if (m && (m.luck.length || m.boost)) { confirmMove(m.ans, m.luck, m.boost); layoutPanels(); } else toast(`Hold to commit. ⚠ ${warnText()}`); }); return; }
@@ -164,7 +164,7 @@ function act0(t, kind, info = {}) {
     case "ctx": ctxAct(d); return;
     // ---- wings and the inspector
     // a wing opened on an upright screen closes the report: both lie between the two bars, and one over the other could leave neither closable
-    // (Daniel, 2026-12-09); on a wide screen the wings have their own columns
+    // (the owner, 2026-12-09); on a wide screen the wings have their own columns
     case "edge": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) { UI.wing[side] = 1; UI.insp.open = 0; if (!UI.wide && repOpen()) closeReport(); } break;
     case "wclose": UI.wing[side] = kind === "tap" && UI.wing[side] === 2 ? 1 : 0; if (!UI.wide && kind === "flick" && (side === "L" ? info.dx > 30 : info.dx < -30)) UI.wing[side] = 2; break;
     case "wmore": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) UI.wing[side] = 2; else if (kind === "flick") UI.wing[side] = 0; break;
@@ -181,13 +181,13 @@ function act0(t, kind, info = {}) {
     case "options": UI.menu = false; openInsp("Options", null, null, "the menu"); return;
     // ---- the questions' own buttons (the question box, cards)
     case "stand": send({ stand: d.v === "1" }); return;
-    case "stand-eject": send({ stand: false, eject: true }); return;     // EJECT from a prone 'Mech (Daniel, 2026-12-12)
+    case "stand-eject": send({ stand: false, eject: true }); return;     // EJECT from a prone 'Mech (the owner, 2026-12-12)
     case "boost": send({ use: d.v === "1" }); return;
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
     case "spot-ok": ask(""); return;
     case "shield": ask(""); send(d.arm ? { arm: d.arm } : { arm: null }); return;
-    case "sw-shield": setSwitch({ shield_mode: d.v }, +d.u); return;               // SHIELD MODE (Daniel, 2026-12-12): "choose" (asks each phase) or "auto"
+    case "sw-shield": setSwitch({ shield_mode: d.v }, +d.u); return;               // SHIELD MODE (the owner, 2026-12-12): "choose" (asks each phase) or "auto"
     case "pick": ask(""); send({ pick: +d.k }); return;
     case "ut-type": PT.choose(JSON.parse(d.set)); return;                    // a vehicle's form, landing, passengers (play_types.js)
     case "bin": ask(""); send({ bin: +d.k }); return;
@@ -213,7 +213,7 @@ function act0(t, kind, info = {}) {
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
     case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); else if (!D.sel.size) strikeTwisted(lv); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
     // the equipment switches
-    // the Flush flag opens the active unit's equipment, at the coolant pod / radical heat sink lines (Daniel, 2026-12-09)
+    // the Flush flag opens the active unit's equipment, at the coolant pod / radical heat sink lines (the owner, 2026-12-09)
     case "flush": { const u = activeUnit(); if (!u) return; openInsp("Weapons", null, u.id, "flush"); requestAnimationFrame(() => { const f = document.getElementById("flushsec"); if (f) f.scrollIntoView({ block: "start" }); }); return; }
     case "sw-cool": setSwitch({ coolant: d.v }, d.u != null ? +d.u : undefined); return;
     case "sw-rad": setSwitch({ radical: d.v === "1" }, d.u != null ? +d.u : undefined); return;
@@ -224,9 +224,9 @@ function act0(t, kind, info = {}) {
     case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
     case "entry": stepEntry(); return;                      // how the move goes into a building (CORE_BUILDINGS)
     case "prop": propPick(+d.u, d.v); return;               // THE PROPPING ARM of a prone unit (Core p.67; the owner, 2026-12-22)
-    case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
+    case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (the owner, 2026-12-12): instead of firing this turn
     case "sw-jettison": jettison(+d.u); return;
-    case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
+    case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (the owner, 2026-12-12): a vibroblade on / off
     case "sw-tool": setSwitch({ tool_strike: d.v === "1" }, +d.u); return;           // a vehicle's front work tool used in its charge
     case "sw-sweep": setSwitch({ sweep: d.v === "1" }, +d.u); return;               // minesweeping engineers clear or leave the mines
     case "sw-implants": setSwitch({ implants: d.v === "1" }, +d.u); return;         // a platoon's suicide implants
@@ -291,7 +291,7 @@ function act0(t, kind, info = {}) {
   }
   redraw();
 }
-// WASD PANS THE MAP on a PC (Daniel, 2026-11-29, P18 item 7): the keys held move the camera smoothly, W up the screen, S down, A left, D right
+// WASD PANS THE MAP on a PC (the owner, 2026-11-29, P18 item 7): the keys held move the camera smoothly, W up the screen, S down, A left, D right
 const WASD = new Set(); let wasdRaf = 0;
 function wasdStep() {
   wasdRaf = 0; if (!WASD.size) return;
@@ -334,7 +334,7 @@ function stepStrip(team, dir) {
 // a tap on a chip (either strip), a placard or a unit on the map (H1, L2)
 function chipTap(id) {
   const u = unit(id); if (!u) return;
-  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit chip centres the camera on it too (Daniel, 2026-12-06: in all phases)
+  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit chip centres the camera on it too (the owner, 2026-12-06: in all phases)
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { UI.cyc = null; UI.pickHex = null; setTcur(id); return; }
   if (S.req && S.req.kind === "tag" && S.tag && tagPick(id)) return;
   if (S.req && S.req.kind === "physical" && physSetTarget(id)) { redraw(); return; }
@@ -381,9 +381,9 @@ function warnText() { const t = planWarning(); if (phaseKey() !== "fire") return
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
   if (r.kind === "device") { const d = S.dev; send({ chaff: d.chaff == null ? null : d.chaff, mines: [...d.mines].map(([id, hex]) => ({ id, hex })), detonate: [...d.det] }); return; }
-  // an armed booby trap asks first, with a big red button (the box the MASC question uses; Daniel, 2026-12-10)
+  // an armed booby trap asks first, with a big red button (the box the MASC question uses; the owner, 2026-12-10)
   if (S.booby && boobyReq() && !S.boobyOk && (k === "fire" || k === "phys")) { boobyConfirm(); return; }
-  // fire that ends the turn in a heat roll asks first (Daniel, 2026-12-12); after the booby trap's question, so a yes there is kept for this one
+  // fire that ends the turn in a heat roll asks first (the owner, 2026-12-12); after the booby trap's question, so a yes there is kept for this one
   if (k === "fire" && !S.heatOk) { const hr = fireHeatRisk(); if (hr) { heatConfirm(hr); return; } }
   S.boobyOk = false; S.heatOk = false;
   if (r.kind === "tag") { const c = tagCand(), f = tagFree(), st = tagStanceAnswer(); send(f ? { hex: f.hex, ...st } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim, ...st } : { target: null }); return; }
@@ -412,7 +412,7 @@ async function moveLuck() {
   if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode, ...runQ() }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
   return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };
 }
-// MASC / SUPERCHARGER (Daniel, 2026-12-02): the systems are chosen with the destination. A move that needs one of two working systems lists both
+// MASC / SUPERCHARGER (the owner, 2026-12-02): the systems are chosen with the destination. A move that needs one of two working systems lists both
 // with the number each roll needs and lets the player pick; a move that needs all of them says so; a move that needs none says nothing.
 function boostPlan(o) {
   const need = (o && o.boost) || 0, b = S.mv && S.mv.boost;
@@ -428,7 +428,7 @@ function boostHtml(bp) {
   let first = true;
   return `<div class="bst"><div>This move needs one system. Pick which to risk:</div>${bp.systems.map((s) => { const on = first && s.tn === low; if (on) first = false; return `<label class="bpick"><input type="radio" name="bsel" value="${s.kind}"${on ? " checked" : ""}> ${named(s)}</label>`; }).join("")}</div>`;
 }
-// THE CONFIRMATION before a plan that leans on luck (Daniel, 2026-11-27): the standing roll of a prone 'Mech and every hazard on the route, with the
+// THE CONFIRMATION before a plan that leans on luck (the owner, 2026-11-27): the standing roll of a prone 'Mech and every hazard on the route, with the
 // numbers; Go runs the plan, and a failed roll asks again from where the 'Mech ends up (the engine's own re-ask), Back keeps planning
 function luckLines(rolls) {
   const out = [], o = S.dest ? optNow() : null, standTn = standing() ? (S.standOn ? S.req.tn : null) : S.pstand && S.order ? S.pstand.tn : null;
@@ -472,7 +472,7 @@ function toggleWeapon(w) {
   const D = S.decl, F = S.fire; D.focus = w.id;
   const st = weaponState(w);
   if (st === "on" || (F && F.assign.get(w.id) === F.tcur)) { sndPlay("toggle_off"); unassign(w); afterAssign(); return; }   // a planned weapon greyed by the stance comes off the plan
-  // greyed (no shot, jammed, or set to charge by hand this turn): nothing happens and no reason is given (Daniel, 2026-12-12)
+  // greyed (no shot, jammed, or set to charge by hand this turn): nothing happens and no reason is given (the owner, 2026-12-12)
   if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { redraw(); return; }
   sndPlay("toggle_on"); D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
   UI.aord = UI.aord.filter((x) => x !== w.id); UI.aord.push(w.id);

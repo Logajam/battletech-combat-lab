@@ -1,5 +1,5 @@
 """
-tools/package_lab.py - Combat Lab for Windows as one zip Daniel downloads, unpacks and starts (CombatLab.exe).
+tools/package_lab.py - Combat Lab for Windows as one zip the owner downloads, unpacks and starts (CombatLab.exe).
 
     python tools/package_lab.py OUT_DIR [--version alpha-1] [--split]
 
@@ -45,6 +45,8 @@ Windows may warn the first time ("Windows protected your PC"): the program is no
 Keep the folder together: CombatLab.exe reads the units and boards in data/ and its settings in engine/defaults/.
 Unit files (.mtf) you drop on a team are copied into data/.
 
+Source code: https://github.com/Logajam/battletech-combat-lab
+
 Credits and licences: CREDITS.md (and the About button in Combat Lab). Combat Lab is free software under the GNU GPL
 v3 or later (LICENSE); its units and boards are MegaMek Data, (C) The MegaMek Team, under CC BY-NC-SA 4.0
 (non-commercial). An unofficial fan project, not affiliated with Microsoft, Topps or Catalyst Game Labs. The first start takes a few seconds longer (it builds the
@@ -66,6 +68,8 @@ def main(argv):
     shutil.copy(os.path.join(engine, "defaults", "config.json"), os.path.join(stage, "engine", "defaults", "config.json"))
     data = os.path.join(REPO_ROOT, "data")
     for name in sorted(os.listdir(data)):
+        if name == "Asymptote II iJ Mpulse.mtf":        # not in anything public (the owner, 2026-12-25: "remove the asymptote from the public list")
+            continue
         if name.endswith((".mtf", ".board")) or name == "maps.zip":
             shutil.copy(os.path.join(data, name), os.path.join(stage, "data", name))
     # the unit pack as one xz block (a tenth of meks.zip's size); CombatLab.exe makes meks.zip from it on the first start
@@ -80,6 +84,9 @@ def main(argv):
                     block.write(len(name).to_bytes(4, "little") + name + len(body).to_bytes(4, "little") + body)
         with open(os.path.join(stage, "data", pack + ".pack.xz"), "wb") as f:
             f.write(lzma.compress(block.getvalue(), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=9 | lzma.PRESET_EXTREME))
+    # what the program reads from disk rather than carrying inside itself (engine/lab/src/main.rs): unit pictures, 3D models, sounds
+    for folder in ("sprites", "sprites_units", "unit_models", "sounds"):
+        shutil.copytree(os.path.join(engine, "lab", "web", folder), os.path.join(stage, "engine", "lab", "web", folder))
     # no debugging symbols: a smaller download
     subprocess.run(["x86_64-w64-mingw32-strip", os.path.join(stage, "CombatLab.exe")], check=True)
     # the licences and credits travel with the program (CREDITS.md)

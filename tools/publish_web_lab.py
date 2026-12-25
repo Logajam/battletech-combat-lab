@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publishes BATTLEROM (the game in the browser) as a public website (GitHub Pages) from this private repository (Daniel,
+"""Publishes BATTLEROM (the game in the browser) as a public website (GitHub Pages) from this private repository (the owner,
 2026-11-14: "push the website based version of the simulator onto it, and have it be accessible as a public website").
 
     python tools/publish_web_lab.py [--push] [--skip-build] [--skip-checks]
@@ -22,6 +22,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 WEB = os.path.join(REPO_ROOT, "web_lab")
 SITE_DOMAIN = "battlerom.com"
+DOWNLOAD = "BattleROM-windows.zip"          # the desktop program, offered in the front page menu (engine/lab/web/index.html)
 AUTHOR = ["-c", "user.name=Logajam", "-c", "user.email=56737113+Logajam@users.noreply.github.com"]
 
 
@@ -29,10 +30,10 @@ def run(args, cwd, **kw):
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True, **kw)
 
 
-# (The BTTT hold was lifted 2026-11-25: Daniel, "We have permission to use BTTT live now." BTTT ships in public builds.)
+# (The BTTT hold was lifted 2026-11-25: the owner, "We have permission to use BTTT live now." BTTT ships in public builds.)
 
 def main(argv):
-    # ONLY MAIN, AS IT IS ON GITHUB (2026-12-09, Daniel: "That branch has been problematic"): the site is built from the files of this checkout,
+    # ONLY MAIN, AS IT IS ON GITHUB (2026-12-09, the owner: "That branch has been problematic"): the site is built from the files of this checkout,
     # so a session branch behind main, or uncommitted edits, would go live labelled "from main". Refuse unless HEAD is origin/main and clean.
     if "--push" in argv:
         run(["git", "fetch", "-q", "origin", "main"], REPO_ROOT)
@@ -56,9 +57,15 @@ def main(argv):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     if not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         raise SystemExit("no build: run tools/build_web_lab.py")
+    # THE WINDOWS DOWNLOAD (the owner, 2026-12-25: "Recompile the downloadable version, add a link to it in the front page menu"): built at every publish, so it is never older than the site
+    packed = tempfile.mkdtemp(prefix="package_lab_")
+    stamp = run(["git", "rev-parse", "--short", "HEAD"], REPO_ROOT).stdout.strip()
+    subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "package_lab.py"), packed, "--version", stamp])
+    shutil.copy(os.path.join(packed, f"CombatLab-{stamp}.zip"), os.path.join(WEB, DOWNLOAD))
+    shutil.rmtree(packed)
     # the checks: text files carry no email address; nothing but the expected files
     expected = {"manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "unit_figs.js", "unit_models.js", "unit_models", "warbook.html", "warbook.js", "mech_build.js", "mech_table.js", "mech_blocks.js", "unit_preview.js", "warbook_units.json", "warbook_drawn.json", "mechsprites.js", "spritemap.js", "sprites", "spritemap_units.js", "sprites_units", "units.pack.gz", "units.pack.b64.txt", "catalog_units.json", "sounds", "three.min.js", "playworker.js", "kept_runs.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_types.js", "play_types.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_mass.js", "lab_editor.js", "lab_start.js", "manual.js", "manual_dates.json", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "battlerom.wasm", "catalog.json", "data.pack.gz",
-                "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json", "build.json"}
+                "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json", "build.json", DOWNLOAD}
     names = set(os.listdir(WEB))
     if names - expected:
         raise SystemExit(f"NOT PUBLISHED: unexpected files in web_lab/: {sorted(names - expected)}")

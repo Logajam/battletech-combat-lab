@@ -234,7 +234,7 @@ pub fn psr_auto_fail(m: &Mech) -> Option<&'static str> {
     }
 }
 
-/// `preexisting_modifier` + `special_case_modifier` as named items (Daniel, 2026-12-10: every calculated number shown item by item; tn_parts.rs).
+/// `preexisting_modifier` + `special_case_modifier` as named items (the owner, 2026-12-10: every calculated number shown item by item; tn_parts.rs).
 /// The two lists add up to exactly those two functions (a test pins that).
 pub fn mech_items(m: &Mech) -> crate::tn_parts::Parts {
     let mut p = damage_items(m, &DamageState::now(m));
@@ -542,7 +542,7 @@ pub fn resolve_stand_up(b: &mut Battle, u: UnitId, mp_available: Option<i64>) ->
     stand_up_tries(b, u, mp_available, false).0
 }
 
-/// ONE attempt to stand, for a person's unit (Daniel, 2026-11-26, INTEGRATION__UI_SYNC.md Section 14 G3: a failed roll is reported and the
+/// ONE attempt to stand, for a person's unit (the owner, 2026-11-26, INTEGRATION__UI_SYNC.md Section 14 G3: a failed roll is reported and the
 /// player decides again from where the 'Mech lies; Core p.51 allows repeated attempts while the MP last). Returns (running MP left, stood):
 /// after a failed attempt the MP left are those after the 2 it cost, and the unit is prone.
 pub fn resolve_stand_attempt(b: &mut Battle, u: UnitId, mp_available: Option<i64>) -> (i64, bool) {

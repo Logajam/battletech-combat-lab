@@ -1,20 +1,20 @@
 # MegaMek bridge - spec (task T14)
 
 Written 2026-11-12 (session 25, after Hydra was finished) from a read of MegaMek's source at commit `c743b3f`
-(main, 2026-11-12). Daniel's idea: "Bridge that allows our bots to connect to a live Megamek game". Daniel, same
+(main, 2026-11-12). The owner's idea: "Bridge that allows our bots to connect to a live Megamek game". The owner, same
 day: read the source and write the specs first; the basic build goes to Sonnet once the spec is written.
 
 **What it is for.**
-1. Daniel plays against Hydra (or Gladiator) in MegaMek's own game screen.
+1. The owner plays against Hydra (or Gladiator) in MegaMek's own game screen.
 2. Our bots fight MegaMek's real Princess and CASPAR, not our clone of Princess.
 3. An outside check on our engine: a big gap between results in MegaMek and results in our Monte Carlo means our
    rules or our Princess clone are off somewhere.
 
-**What it is not for.** Big trial sets. MegaMek is far slower than our engine (Daniel: "400 games on megamek would
+**What it is not for.** Big trial sets. MegaMek is far slower than our engine (the owner: "400 games on megamek would
 be... grinding"). A few games to see it works and that the numbers look about right; the Monte Carlo does the
 large sets.
 
-**MegaMek is never forked or edited** (Daniel, 2026-11-12: "It sounds like you want to make a pure Megamek branch
+**MegaMek is never forked or edited** (the owner, 2026-11-12: "It sounds like you want to make a pure Megamek branch
 and then start editing it" - no). The bridge lives in this repo and uses an unchanged MegaMek (a released jar, or
 one built from the unchanged source) as a library. A bot is just another player joining over the network, so
 MegaMek never has to know our bots exist.
@@ -57,8 +57,8 @@ Paths are under `megamek/src/megamek/` in the MegaMek repo.
   `Coords.parseHexNumber`).
 - **License: GPL v3** (`LICENSE.code`). Anyone may use, sell or change it; whoever hands out a program built on
   it must hand out the source too, under GPL. The bridge's Java code is built on MegaMek, so it is GPL. Private
-  use is unaffected. Daniel, 2026-11-12: GPL is likely the license for this project anyway "if/when it goes live".
-- **Running MegaMek here:** works (Section 1b), with Daniel's OK (2026-11-12, "Go ahead"). Java 21 is installed.
+  use is unaffected. The owner, 2026-11-12: GPL is likely the license for this project anyway "if/when it goes live".
+- **Running MegaMek here:** works (Section 1b), with the owner's OK (2026-11-12, "Go ahead"). Java 21 is installed.
 
 ## 1b. B0 results (2026-11-12, MegaMek 0.51.01.7 release, run in this session)
 
@@ -186,7 +186,7 @@ destroyed slots, ammo per bin, pilot state, what it did this turn), and a new Ru
 load the unit from its `.mtf` (as the scenario builder does), then apply the damage and state. B3's check: the compact
 state of each unit in our own battles, rebuilt, gives the same dump (or at least the same answer to every decision).
 
-**Using this to check our Princess against MegaMek's** (Daniel, 2026-11-12: could a Princess v Princess match be
+**Using this to check our Princess against MegaMek's** (the owner, 2026-11-12: could a Princess v Princess match be
 replicated in the Monte Carlo, if the RNG seed matched?). A whole-game replay can't be made to match: MegaMek rolls
 with an unseeded Java generator by default (it can be given a seeded one, `Compute.setRNG`, from our own launcher), but
 even with the same dice the two engines must roll for the same things in the same order, and the first roll one makes
@@ -310,7 +310,7 @@ view fixes: v MegaMek's Princess 2 wins, 2 draws of 4; v CASPAR 1 win, 2 draws, 
 - MegaMek stalls on its own now and then (also seen in its own runner, B0): the runner script plays a game again if it
   stalls before round 2, and the launcher's timeout ends the rest.
 
-## 3e. Hydra v CASPAR in both engines (session 30, 2026-11-19; Daniel: "We're looking to see if they act the same way")
+## 3e. Hydra v CASPAR in both engines (session 30, 2026-11-19; the owner: "We're looking to see if they act the same way")
 
 The Hunchback duel (`hbk_duel_caspar.mms`, Scattered Woods): our Hydra as Red through the bridge v MegaMek's own CASPAR
 (0.51.01.7), and the same start in our engine, Hydra v our CASPAR.
@@ -334,7 +334,7 @@ The Hunchback duel (`hbk_duel_caspar.mms`, Scattered Woods): our Hydra as Red th
 
 **The refused routes, traced (session 30, same day).** Of the 64 refusals, every one came after a rules mismatch our
 side had not carried into bridge games:
-- **A unit our engine had written off.** With FIGHT_TO_THE_DEATH off (Daniel's speed switch) our engine counts a 'Mech
+- **A unit our engine had written off.** With FIGHT_TO_THE_DEATH off (the owner's speed switch) our engine counts a 'Mech
   whose gyro is gone as destroyed; in MegaMek it lies there and shoots. In all three games with refusals CASPAR lost its
   gyro (rounds 9-18); from then on Hydra planned routes through its hex (MegaMek refused: no entering an enemy's hex),
   never fired at it, and lost or drew. FIXED: a bridge session started from MegaMek runs with FIGHT_TO_THE_DEATH on
@@ -345,11 +345,11 @@ side had not carried into bridge games:
 - **No enemy left.** MegaMek runs a few rounds after a side is gone; our movement search crashed when asked ("our engine
   found no move"). FIXED: the bridge answers Stand Still.
 After the fixes: 5 games v CASPAR, no fallback at all (Hydra 4 - 1); 5 v MegaMek's Princess, 2 refusals left:
-- **Standing up** (Daniel: "an I/O issue"). The Core Rulebook lets a 'Mech that stands pick any facing at no cost; our
+- **Standing up** (the owner: "an I/O issue"). The Core Rulebook lets a 'Mech that stands pick any facing at no cost; our
   step list sent no turn for it, so MegaMek walked the route the wrong way. FIXED: `path_steps` sends GET_UP, then the
   turns to the chosen facing (`ranged_combat::path_to_with_start` says which), then the route. MegaMek charges nothing
   for a turn right after GET_UP (TurnStep: hasJustStood) - checked in MegaMek: the route ends where we chose.
-- **MegaMek's game options** (Daniel: "see what game options megamek is using, and then conform to them"). The start line
+- **MegaMek's game options** (the owner: "see what game options megamek is using, and then conform to them"). The start line
   carries every option (value and default, `GameView.start`); `bridge::conform_to_megamek` sets the switches our engine has
   (`floating_crits` -> FLOATING_CRITICALS: MegaMek's default is off, ours on), turns POOL_CLUSTER_DAMAGE off, and notes
   what it cannot follow (a rule set other than Core Rules, any other option changed from MegaMek's default, a board with
@@ -357,7 +357,7 @@ After the fixes: 5 games v CASPAR, no fallback at all (Hydra 4 - 1); 5 v MegaMek
 - One 4-hex Run from 1203 (heat 0, standing) that MegaMek's stand-alone path check accepts: unexplained (seen once; that
   game's MegaMek log was overwritten).
 
-**The last refusals, traced (session 30; Daniel: "I hate unexplained things").** The bridge now logs MegaMek's verdict on
+**The last refusals, traced (session 30; the owner: "I hate unexplained things").** The bridge now logs MegaMek's verdict on
 every step of a refused route (`HydraBridge.explainRefusal`: each step's MP, movement type, legality, the unit's MP and
 posture), and the game runner keeps each game's bridge lines (`logs/bridge_<label>.log`, gathered from MegaMek's rolled
 logs). Each refusal was our side planning with a rule state MegaMek's view did not carry over:
@@ -382,7 +382,7 @@ GET_UP (now sent); and MegaMek lets no 'Mech that began its move prone charge or
 charge") - not in the Core Rulebook (p.78), but MegaMek's game, MegaMek's rule: Hydra plans such a move without movement
 attacks. Still FALLBACK: clubs / physical weapons, arm flips.
 
-**"Weapons MegaMek ruled out of reach" (research, session 30; Daniel: "do research on range mismatch").** Not range: the
+**"Weapons MegaMek ruled out of reach" (research, session 30; the owner: "do research on range mismatch").** Not range: the
 traced cases are LINE OF SIGHT. Shot 0209 -> 0610 (Scattered Woods): MegaMek "LOS blocked by intervening woods". Both
 engines trace 0310, 0409 / 0410, 0510; our line samples one point per hex step (`los::hex_line`, cube interpolation, from
 the Python) and that point falls exactly on the 0409/0410 edge, so we apply the book's border rule (Core p.56: the target
@@ -392,7 +392,7 @@ it passes through both hexes, light + heavy = 3, blocked; the border rule is for
 (the true line through hex centres): 7,223 of 14,641 lines the same hexes; 4,204 where MegaMek counts both hexes of a pair
 we treat as "pick one"; 3,214 where our sampling skips hexes the line clips (e.g. 0101 -> 0205: MegaMek 8 hexes, ours 6).
 The book defines LOS as the straight line between hex centres, so MegaMek's set is the book's. FIXED the same day
-(Daniel: "Tier 1 bug"): `los::hex_line` is now the true line (`mm_line::los_steps`); 8 MegaMek games after, 129 shots,
+(the owner: "Tier 1 bug"): `los::hex_line` is now the true line (`mm_line::los_steps`); 8 MegaMek games after, 129 shots,
 none ruled out of reach.
 
 ## 4. The request (Java -> Rust), one JSON object a line
@@ -445,7 +445,7 @@ B3 sends.)
   default bin unless our engine chose one.
 - **Twist** goes first in the attack vector as a `TorsoTwistAction`.
 
-## 6. Records and fallbacks (Daniel's standing order: records are always kept)
+## 6. Records and fallbacks (the owner's standing order: records are always kept)
 
 - **Every FALLBACK is loud and counted**, like a stub (`INTEGRATION__stubs.py` rule): reason, unit, round,
   phase. A game with many fallbacks is reported as one where our bot did not really play.
@@ -462,30 +462,30 @@ TacOps options off unless our config turns the same rule on, no double-blind, no
 forced withdrawal unless our battle has it, the MegaMek bots' own withdraw / flee-board behaviour off (B0: a
 Princess 'Mech fled the board by default), same turn cap (ours is 100; MegaMek's runner takes `roundsLimit`).
 The list is filled in during B4 by reading MegaMek's game options file (`common/options/`), one line per option
-with our setting beside it. **Any option where the two can't match is a question for Daniel.**
+with our setting beside it. **Any option where the two can't match is a question for the owner.**
 
 ## 8. Build order (each stage has a check a script can run)
 
 | Stage | What | Model | Done when |
 |---|---|---|---|
-| **B0** DONE (Section 1b) | Get an unchanged MegaMek (a released jar, or built from the unchanged source) and run `AIMatchRunner` on a small `.mms` (Princess v CASPAR, 2 games). Needs Daniel's OK to run MegaMek's downloaded code here (or he runs it on his computer). | Sonnet | Two games finish and the CSV is written |
+| **B0** DONE (Section 1b) | Get an unchanged MegaMek (a released jar, or built from the unchanged source) and run `AIMatchRunner` on a small `.mms` (Princess v CASPAR, 2 games). Needs the owner's OK to run MegaMek's downloaded code here (or he runs it on his computer). | Sonnet | Two games finish and the CSV is written |
 | **B1** DONE (Section 3b) | `btsim decide`: snapshot -> `Battle` -> `BotSet` call -> answer. Snapshot writer on the Rust side too (`--snapshot` on an ordinary battle). | Opus (the snapshot -> `Battle` step needs judgement; `INTEGRATION__STATE.md` lists every field) | **Parity check** (`tests/check_bridge_parity.py`): in ordinary battles, snapshot at every decision, feed it to `btsim decide`, the answer must equal what the battle chose. Every bot, the reference scenarios. |
 | **B2** DONE (Section 3c) | `megamek_bridge/`: `HydraBridge extends Princess`, the subprocess, request/answer JSON, FALLBACK on everything (Rust answers `fallback` to all) | Sonnet | A bridge game finishes with every decision a FALLBACK and the same result as plain Princess on the same seed |
 | **B3** DONE (Sections 3c, 3d) | Compact state (Section 3b, "What this means for B3"): the Java side writes each unit's compact state (Section 4); a Rust step rebuilds the full dump from the `.mtf` plus that state | Opus for the Rust step, Sonnet for the Java | In our own battles, every unit's compact state rebuilt gives the same answer to every decision (the parity check run through the compact form); Java's compact state of a game's start equals Rust's of the same scenario |
 | **B4** DONE, first version (Section 3d; not wired: charges, DFA, clubs and other physical attacks, arm flips, `assign_damage`) | Orders: moves, shots, twist, physical (Section 5); fallbacks and records (Section 6); game options (Section 7) | Sonnet; Opus for the path-refusal cases | A 1 v 1 'Mech duel, Hydra v Princess, plays with no FALLBACK and no refused order |
 | **B5** DONE (`BridgeLauncher`, `tools/megamek_bridge_games.py`) | Our own launcher (`megamek_bridge/`): starts a game from an `.mms` file the way `ScenarioGameRunner` does and connects `HydraBridge` as a player, using MegaMek as a library. NOT a patched `AIType` / `BotFactory`: MegaMek is never edited. | Sonnet | The launcher plays Hydra v CASPAR from an `.mms` file and writes the records |
-| **B6** started (Section 3d: the view measurement; line of sight and range compared in the log) | Check against our numbers: a few games each of Hydra v Princess and Hydra v CASPAR on our standard duels; compare with the Monte Carlo's | the top model to read the result | Numbers written up for Daniel; every big gap listed as a rules difference to look at |
-| **B7** | Daniel plays Hydra from his own computer (MegaMek lobby, join a game with the bridge bot) | Sonnet writes the how-to | Daniel has played a game |
+| **B6** started (Section 3d: the view measurement; line of sight and range compared in the log) | Check against our numbers: a few games each of Hydra v Princess and Hydra v CASPAR on our standard duels; compare with the Monte Carlo's | the top model to read the result | Numbers written up for the owner; every big gap listed as a rules difference to look at |
+| **B7** | The owner plays Hydra from his own computer (MegaMek lobby, join a game with the bridge bot) | Sonnet writes the how-to | The owner has played a game |
 
 **First version's limits** (each one a FALLBACK, never a crash): 'Mechs only; no board changes; no units
 without a `.mtf` in our `data/`; no equipment our engine doesn't model.
 
-## 8b. B7 - Daniel plays against our bot (Daniel's design, 2026-11-12) - SHELVED for Combat Lab
+## 8b. B7 - the owner plays against our bot (the owner's design, 2026-11-12) - SHELVED for Combat Lab
 
-**STATUS: SHELVED (Daniel, 2026-11-12):** "Saving the progress on this quest line, and setting up to make CombatLab a
+**STATUS: SHELVED (the owner, 2026-11-12):** "Saving the progress on this quest line, and setting up to make CombatLab a
 functional thing may be the best move right now." B0-B5 are built and merged; this section is where to pick up.
 
-Daniel's picture: "Have the correct version of Megamek on my computer. Have Combatlab on my computer. Open up megamek.
+The owner's picture: "Have the correct version of Megamek on my computer. Have Combatlab on my computer. Open up megamek.
 Open up combat lab. Tell combat lab to connect. Use combat lab to set up it's forces. Use Megamek to set up my own.
 Play." And his corrections and wishes, same day (numbered as he wrote them):
 
@@ -493,7 +493,7 @@ Play." And his corrections and wishes, same day (numbered as he wrote them):
    able to create a faithful model of it ... So long as the bots command interface has no drastic changes between
    versions Combatlab should be able to return the commands needed." CHECKED in MegaMek's source
    (`server/Server.java`, ~line 690): the server REFUSES any client whose version is not exactly its own ("Client/Server
-   Version Mismatch"). The way round it: Combat Lab runs the bridge on the MegaMek install on Daniel's machine (its
+   Version Mismatch"). The way round it: Combat Lab runs the bridge on the MegaMek install on the owner's machine (its
    MegaMek.jar and lib/ on the classpath), so the version always matches; only the bot interface (MovePath, attack
    actions, PhysicalOption, the Princess hooks) must stay compatible between releases - a compile against each new
    release finds any change. Connecting "as a player sending GUI signals" is the same thing underneath: a bot and the
@@ -518,16 +518,16 @@ Play." And his corrections and wishes, same day (numbered as he wrote them):
 
 **What it would take, when picked up** (each testable here by hosting a headless MegaMek game and joining it):
 - B7a JOIN: connect `HydraBridge` to a hosted game (host, port - over the internet as MegaMek does - player name),
-  the board taken from the game itself (MegaMek's board written in our .board format), MegaMek.jar from Daniel's install.
-- B7b UNITS: each unit's file text sent from MegaMek's own data, so ours need not have it; Daniel's #8 fallback model for
+  the board taken from the game itself (MegaMek's board written in our .board format), MegaMek.jar from the owner's install.
+- B7b UNITS: each unit's file text sent from MegaMek's own data, so ours need not have it; the owner's #8 fallback model for
   anything our engine can't build; units our engine does not simulate go to Princess, counted.
 - B7c FORCES: Combat Lab's force picks added in the lobby by the bridge (as a player's client adds units).
-- B7d DEPLOYMENT: Daniel's #7 - the entry move search limited to the deployment zone.
+- B7d DEPLOYMENT: the owner's #7 - the entry move search limited to the deployment zone.
 - Then: Windows packaging inside Combat Lab; the connect screen (#4) as a Combat Lab page.
 
 ## 9. Open questions
 
-- **For Daniel:** where the Java code lives (proposed: `megamek_bridge/` in this repo, GPL); the game options
+- **For the owner:** where the Java code lives (proposed: `megamek_bridge/` in this repo, GPL); the game options
   that can't match (after B4); whether to tell the MegaMek team (their Discord) - they may already have a way for
   an outside bot to connect, which would replace B5.
 - **To check in B2/B5:** which `ScenarioGameRunner` pieces are public enough for our launcher to reuse; where

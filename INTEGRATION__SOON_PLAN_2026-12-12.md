@@ -2,7 +2,7 @@
 
 Checked against the code on main at 95e42dd (PR #461, newer than the audit's 94b40268), plus the rules library (Core Rulebook
 summaries) where a rule decides the answer. Nothing was built or changed. Sources for the list: `battlerom/gripe-list-tiers-2026-12-12.md`
-(the 41 items) and `battlerom/gripe-list-audit-2026-12-12.md` (code notes); Daniel's line-by-line reply of 12:18 PM.
+(the 41 items) and `battlerom/gripe-list-audit-2026-12-12.md` (code notes); the owner's line-by-line reply of 12:18 PM.
 
 ---
 
@@ -316,9 +316,9 @@ G. Secret declarations house rule: per phase for everyone at once, or per initia
 
 ---
 
-## Part 5. Daniel's answers to calls A-G (2026-12-12, in chat) and the go-ahead
+## Part 5. The owner's answers to calls A-G (2026-12-12, in chat) and the go-ahead
 
-Daniel: "Any other questions or can you work through those lists?" (after the seven answers below).
+The owner: "Any other questions or can you work through those lists?" (after the seven answers below).
 
 - **A. Aimed location:** "Aimed location applies to all weapons at a target."
 - **B. TC switch:** "Turning the Targeting computer on, just toggles all weapons that can aim to their aim mode. 1 button instead of
@@ -335,11 +335,11 @@ Daniel: "Any other questions or can you work through those lists?" (after the se
 - **G. Secret declarations:** "Simultaneous attack phases? Per phase. Tag, Shooting, Physical." (Per phase, for the TAG, weapon and
   physical attack phases. 
 
-- **G, second half (Daniel, 2026-12-12, in chat):** "Both. Simultaneous declaration is a house rule in options." (Offered in local and online
+- **G, second half (the owner, 2026-12-12, in chat):** "Both. Simultaneous declaration is a house rule in options." (Offered in local and online
   games, as an option on the Options tab, default off.)
 
 Status: go-ahead given for the batches in Part 3 (Batch 1 first). No calls open.
 
-**Standing order (Daniel, 2026-12-12, in chat): "after each batch merge and publish."** So each batch ends with: `--full` once, a PR merged with a
+**Standing order (the owner, 2026-12-12, in chat): "after each batch merge and publish."** So each batch ends with: `--full` once, a PR merged with a
 MERGE COMMIT, then `tools/publish_public.py --push` and `tools/publish_web_lab.py --push` from a clean `origin/main`. The relay is still
 redeployed only when asked.

@@ -264,7 +264,7 @@ pub fn activated_item(mech: &Mech, id: ItemId) -> Option<(&'static str, bool)> {
     } else if n.contains("PROBE") {
         Some(("p.196", false))
     } else if n.contains("C3") {
-        // C3 Master / Slave / Boosted / C3i / Emergency Master computers (Daniel, 2026-12-13: switched off in the Weapons tab, "when they turn on
+        // C3 Master / Slave / Boosted / C3i / Emergency Master computers (the owner, 2026-12-13: switched off in the Weapons tab, "when they turn on
         // again they return to their network": the setup's links stay, `electronics::dead` and so `c3.rs` just stop counting the unit while it is off)
         Some(("p.198", false))
     } else if n.contains("ARTEMISIV") || n.contains("ARTEMISV") || n.contains("APOLLO") {
@@ -406,8 +406,8 @@ pub fn start_turn(b: &mut Battle, u: UnitId, turn_number: i64) {
     harjel_start_turn(&mut b.units[u]);
 }
 
-/// Daniel's 1-turn-on / 1-turn-off cycle: "on" on the odd turns (1, 3, 5...). Part of the escalating-use stub; the
-/// setting ESCALATING_CYCLE_ON_ODD_TURNS (False = even turns) was built in 2026-12-03 (Daniel: bot set-up, not an option).
+/// The owner's 1-turn-on / 1-turn-off cycle: "on" on the odd turns (1, 3, 5...). Part of the escalating-use stub; the
+/// setting ESCALATING_CYCLE_ON_ODD_TURNS (False = even turns) was built in 2026-12-03 (the owner: bot set-up, not an option).
 pub fn cycle_on(b: &Battle, u: UnitId, turn_number: Option<i64>) -> bool {
     let turn = turn_number.unwrap_or(b.units[u].turn_number);
     crate::pyfmt::py_mod(turn, 2) == 1
@@ -477,10 +477,10 @@ pub fn stealth_heat(mech: &Mech) -> i64 {
     active_stealth(mech).iter().map(|k| stealth_heat_of(k)).sum::<i64>() + nova_heat(mech)
 }
 
-/// A Nova CEWS reaches 3 hexes, for its ECM and its probe alike (Daniel, 2026-12-09: "only have a range of 3").
+/// A Nova CEWS reaches 3 hexes, for its ECM and its probe alike (the owner, 2026-12-09: "only have a range of 3").
 pub const NOVA_RANGE: i64 = 3;
 
-/// Is this item a Nova CEWS (Interstellar Operations; Daniel's paste, 2026-12-09)?
+/// Is this item a Nova CEWS (Interstellar Operations; the owner's paste, 2026-12-09)?
 pub fn is_nova(it: &crate::equipment::Equipment) -> bool {
     if it.category.as_deref() == Some("ammo") {
         return false;
@@ -512,7 +512,7 @@ pub fn nova_in_use(mech: &Mech) -> Option<ItemId> {
     (0..mech.items.len()).find(|id| is_nova(&mech.items[*id]) && !dead.contains(id))
 }
 
-/// A working Nova CEWS generates +2 heat (Daniel's paste).
+/// A working Nova CEWS generates +2 heat (the owner's paste).
 pub fn nova_heat(mech: &Mech) -> i64 {
     if nova_in_use(mech).is_some() { 2 } else { 0 }
 }
@@ -864,9 +864,9 @@ mod boost_tests {
 }
 
 /// Communications equipment on the unit, in tons (the data point the Tactical Operations rules ask for: anti-radiation missiles at 3.5 tons or
-/// more, remote sensors at 1 per ton; Daniel, 2026-12-10). Working items only. A mtf names the size in one of three ways: "Communications
+/// more, remote sensors at 1 per ton; the owner, 2026-12-10). Working items only. A mtf names the size in one of three ways: "Communications
 /// Equipment (3 ton)", "Communications Equipment:size:2.0", or a bare "(ton)" with no number: then it is counted as one ton for each slot the item
-/// fills (Daniel, 2026-12-10: "1 crit per ton is right"; no unit in the library carries half a ton).
+/// fills (the owner, 2026-12-10: "1 crit per ton is right"; no unit in the library carries half a ton).
 pub fn comms_tons(b: &mut Battle, u: UnitId) -> f64 {
     let dead = crate::electronics::dead(&b.units[u]);
     let mut total = 0.0;

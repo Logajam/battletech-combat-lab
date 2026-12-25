@@ -1,4 +1,4 @@
-// ONLINE PLAY (P6; Daniel, 2026-12-01: "going multiplayer online is our next actual goal"). The connection layer, shared by the Lab page
+// ONLINE PLAY (P6; the owner, 2026-12-01: "going multiplayer online is our next actual goal"). The connection layer, shared by the Lab page
 // (lobby: names, shared Units tab, Ready) and the play page (the game itself, reconnecting). Plain script, no page markup needed: the
 // connect window builds its own.
 //
@@ -13,11 +13,11 @@
 "use strict";
 (function () {
   const PROTO = 1;
-  // AUTOMATIC RECONNECT (P31; Daniel, 2026-12-11: "I'd give it only a 5 minute reconnect limit. After that they can reload from a saved game"):
+  // AUTOMATIC RECONNECT (P31; the owner, 2026-12-11: "I'd give it only a 5 minute reconnect limit. After that they can reload from a saved game"):
   // after that the manual Reconnect window and a saved game are what is left
-  // REJOIN (Daniel, 2026-12-12): both players may close everything and come back later: a page that comes back starts its tries afresh, and the relay
+  // REJOIN (the owner, 2026-12-12): both players may close everything and come back later: a page that comes back starts its tries afresh, and the relay
   // keeps the game's room a day from its last use (the lobby touches it, TOUCH_MS).
-  // RETRY SCHEDULE (Daniel, 2026-12-15: "Game in progress. Give up after 15 minutes of retries. Fast retries for the first 2 minutes, slower to the 5
+  // RETRY SCHEDULE (the owner, 2026-12-15: "Game in progress. Give up after 15 minutes of retries. Fast retries for the first 2 minutes, slower to the 5
   // minute mark, occasional to 15"). A lost link during a game is tried for 15 minutes, before a game starts for 5, after a finished game not at all
   // (`afterGame`); then the Reconnect button (the same schedule again) and a saved game are what is left. Each window: how often the guest looks for a
   // new offer, how often the host looks for the guest's reply, and how long one host offer waits before the host leaves a fresh one.
@@ -254,7 +254,7 @@
     // ask the other machine to send again everything after the last event I have (it answers `sync` with its kept events; repeats are ignored by number).
     // A side that is waiting calls this every few seconds, so one event lost in transit cannot stall the game.
     resync() { this.note("resync", { have: this.gotGame }); this._raw({ t: "sync", have: this.gotGame }); }
-    // A GAME PAGE THAT CAME BACK (Daniel, 2026-12-02: "returning to an online match should be more robust"): the first game page was closed, a new one
+    // A GAME PAGE THAT CAME BACK (the owner, 2026-12-02: "returning to an online match should be more robust"): the first game page was closed, a new one
     // resumed the game from its own save and knows how many of the other machine's events it had applied (`n`). Whatever the closed page was
     // waiting for, or had taken but not saved, is forgotten here and asked for again: the other machine keeps every event it sent.
     rewindTo(n) { this.gotGame = n; this.gameQ = []; this.gameWait = []; this.resync(); }

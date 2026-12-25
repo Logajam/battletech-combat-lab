@@ -1,5 +1,5 @@
 """
-tests/check_web_declplay.py - EACH ATTACK PLAYS AS IT IS DECLARED, IN A GAME AGAINST A BOT (Daniel, 2026-12-16: "I declare, it plays the
+tests/check_web_declplay.py - EACH ATTACK PLAYS AS IT IS DECLARED, IN A GAME AGAINST A BOT (the owner, 2026-12-16: "I declare, it plays the
 animation. The enemy declares, it plays the animation for that attack. The purpose of the animation is to keep the player aware of what is
 happening.").
 

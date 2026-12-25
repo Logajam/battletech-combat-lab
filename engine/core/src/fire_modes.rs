@@ -608,7 +608,7 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
     if wp::is_arrow(b, attacker, w) {
         let have = bin_kinds(&b.units[attacker], w);
         let mut plans = Vec::new();
-        // Daniel, 2026-12-03: "Artillery usually can't target units ... normal targeting of units is not permitted." An Arrow IV / Thumper /
+        // The owner, 2026-12-03: "Artillery usually can't target units ... normal targeting of units is not permitted." An Arrow IV / Thumper /
         // Sniper fires at HEXES only (hex_attack.rs; the close shot and the distant one). The one case a unit is the target is a homing round
         // at a unit a TAG has designated (below). TO's special-case rule for artillery against units is not built yet.
         // A PERSON fires homing at a HEX (hex_attack.rs, 2026-12-06; its payload finds the designated target on arrival, p.190) and the page greys the launcher
@@ -1042,7 +1042,7 @@ impl<'a> Planner<'a> {
         }
         // a unit a person controls fires what the person chose (player_choices.rs), else the stub's rule
         let chosen = b.player.unit(&name).and_then(|c| c.munition.get(&w)).and_then(|l| options.iter().find(|(p, _)| &p.label() == l)).map(|(p, _)| p.clone());
-        // an ammunition bin the person picked decides the kind of shot (Daniel, 2026-12-05: "Target numbers ... are not updating when ammo selection is
+        // an ammunition bin the person picked decides the kind of shot (the owner, 2026-12-05: "Target numbers ... are not updating when ammo selection is
         // changed"): the round is drawn from that bin, so the number shown must be that round's. The page clears a bin pick when the mode is changed.
         // A picked bin that has run dry no longer decides (the soon plan, Batch 1 item 1: the pick "holds until empty or changed"); the weapon
         // goes back to the mode or automatic choice, as `ammo::bins_for` already drops an empty bin from the list.

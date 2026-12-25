@@ -1,4 +1,4 @@
-//! Apollo saturation (Core p.197; Daniel, 2026-12-10: "Apollo is a mode choice. It can either fire at a target, or it can have its mode switched
+//! Apollo saturation (Core p.197; the owner, 2026-12-10: "Apollo is a mode choice. It can either fire at a target, or it can have its mode switched
 //! to saturation and fire at a hex"): the linked MRM fired at a HEX is an area-effect attack that takes no immobile -4, and damages EVERY unit in
 //! the hex, friend or foe. Against a unit the saturation mode is not offered.
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip; unit 0's first weapon is turned into an Apollo-linked MRM 30 by hand.

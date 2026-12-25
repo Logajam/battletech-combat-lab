@@ -144,7 +144,7 @@ pub fn hostile_field(mech: &Mech) -> bool {
     !active_stealth(mech).iter().any(|k| *k != "chameleon")
 }
 
-/// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (Daniel, 2026-12-09) or an Electronic Warfare
+/// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (the owner, 2026-12-09) or an Electronic Warfare
 /// Equipment (TO:AUE p.123: 3 hexes for its probe and its ECM).
 pub fn field_radius(mech: &Mech) -> i64 {
     // battle armor's suite screens the squad's own hex only (TW p.228)
@@ -164,7 +164,7 @@ pub fn as_if_jammed(mech: &Mech) -> bool {
 }
 
 /// Is unit `at` standing within the radius of working ECM that is hostile to unit `to` (Core p.200)? Any ECM carrier of the other team counts, so a
-/// unit next to an ECM carrier is covered too (Daniel, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with ECM gets
+/// unit next to an ECM carrier is covered too (the owner, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with ECM gets
 /// protection too"). Before this the engine only asked whether the TARGET itself carried ECM.
 pub fn in_ecm_hostile_to(b: &mut Battle, to: UnitId, at: UnitId) -> bool {
     if ecm_pod_hostile_to(b, to, at) || crate::chaff::unit_in_cloud(b, at) {
@@ -281,15 +281,15 @@ pub fn shed_pods(b: &mut Battle, u: UnitId) {
     }
 }
 
-/// A NEMESIS POD LYING IN A HEX. Daniel, 2026-12-12: "weapons can fire at any target. And in the case of Inarc, Nemesis pods that are fired at a hex
-/// still attract fire." The ruling comes from the BattleTech forums, per Daniel; the rulebooks say "'Mech" for the tagged unit (Core p.194), and
-/// Daniel reads that wording as any unit or target ("the writers were lazy and just substituted in mech as the most common case"). An iNarc Nemesis
+/// A NEMESIS POD LYING IN A HEX. The owner, 2026-12-12: "weapons can fire at any target. And in the case of Inarc, Nemesis pods that are fired at a hex
+/// still attract fire." The ruling comes from the BattleTech forums, per the owner; the rulebooks say "'Mech" for the tagged unit (Core p.194), and
+/// the owner reads that wording as any unit or target ("the writers were lazy and just substituted in mech as the most common case"). An iNarc Nemesis
 /// pod that hits a hex stays there for the battle and, from the next phase, draws the missiles of the pod's ENEMIES as a tagged unit would: Narc,
 /// Artemis IV and semi-guided missiles whose line runs through the hex, and Arrow IV homing rounds aimed next to it (`nemesis_redirect`,
 /// artillery.rs `homing_payload`). Missiles drawn into an empty pod hex strike the ground: no effect (a homing round bursts there, area effect).
-/// Daniel, 2026-12-12: any pod can technically sit in a hex, but Nemesis is the only one likely to do anything; Narc and ECM pods in a hex
+/// The owner, 2026-12-12: any pod can technically sit in a hex, but Nemesis is the only one likely to do anything; Narc and ECM pods in a hex
 /// "would be edge cases for a set of rules we haven't added yet", so only Nemesis pods are kept here. Drawn missiles doing nothing even with a
-/// unit standing in the hex, and pods lasting the whole battle, both stand as built (Daniel, 2026-12-12: "Both stand").
+/// unit standing in the hex, and pods lasting the whole battle, both stand as built (the owner, 2026-12-12: "Both stand").
 #[derive(Clone, Debug, PartialEq)]
 pub struct HexPod {
     pub hex: String,
@@ -407,14 +407,14 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
     } else if munition == "semiguided" {
         // SEMI-GUIDED LRMs (Core p.193; N10): -1 on the Cluster Hits Table, unless the target is designated by TAG; then, fired
         // directly, they ignore partial cover, take 2 off the target hex's terrain modifier and +2 on the Cluster Hits Table.
-        // (Indirect, Daniel 2026-12-12: the spotter's modifiers and the target hex's terrain go, below.)
+        // (Indirect, the owner 2026-12-12: the spotter's modifiers and the target hex's terrain go, below.)
         if b.units[target].tag_designated.is_some() && !indirect {
             let (cover, hex_mod) = semi_guided_relief(b, attacker, target);
             tn = -(cover + hex_mod);
             cluster = if cluster_weapon { 2 } else { 0 };
             note = format!("semi-guided on TAG: -{} to hit, +2 cluster", cover + hex_mod);
         } else if b.units[target].tag_designated.is_some() && indirect {
-            // INDIRECT at a TAG-designated target (Core p.193, p.70; Daniel, 2026-12-12): the spotter's line, movement and attacking modifiers
+            // INDIRECT at a TAG-designated target (Core p.193, p.70; the owner, 2026-12-12): the spotter's line, movement and attacking modifiers
             // and the target hex's terrain are ignored (the +1 for indirect fire stays); no cluster bonus, and the -1 is lost too
             let sp_mods = crate::spotting::best_spotter(b, attacker, target).map_or(0, |sp| sp.los_modifier + sp.extra - crate::spotting::INDIRECT_MODIFIER);
             tn = -sp_mods;
@@ -606,7 +606,7 @@ pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, muniti
             carriers.push(u);
         }
     }
-    // Nemesis pods lying in hexes (Daniel, 2026-12-12, a forum ruling: see `HexPod`)
+    // Nemesis pods lying in hexes (the owner, 2026-12-12, a forum ruling: see `HexPod`)
     let pod_hexes: Vec<String> = hex_pods_hostile_to(b, &team).map(|p| p.hex.clone()).collect();
     if carriers.is_empty() && pod_hexes.is_empty() {
         return None;

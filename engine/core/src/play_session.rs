@@ -23,7 +23,7 @@
 //!                                           (+ "prone": true: drop to the ground when the move is done, 1 MP, p.51) | {"eject": true} (TO:AR p.164)
 //!   `tag` {candidates}                   -> {"target": id|null, "aim": "mech"|"hex"}
 //!   `target` {enemies, spots}            -> {"target": id|"hex:L"|null}; while it waits, the queries `preview`, `set`, and the
-//!                                           spotting action `spotters` {target} and `spot` {spotter, target|null, fires} (Daniel, 2026-12-03)
+//!                                           spotting action `spotters` {target} and `spot` {spotter, target|null, fires} (the owner, 2026-12-03)
 //!   `declaration` {weapons, breakdown}   -> {"weapons": [ids], "modes","shots","bins","charge","aim"}
 //!   `physical` {kinds}                   -> {"kind": "punch"|...|null}
 //!   `end_phase` {equipment, heat}        -> {"switches": {...}} (or {})
@@ -66,7 +66,7 @@ pub enum Incoming {
 }
 
 /// The teams of a play setup that a person plays (bot "human"), each turned into a bot team for the engine to build (the person answers in its
-/// place). A human team with NO units is a person who only watches (the Lab's Watch; spectator mode, Daniel 2026-12-15): it is taken out of
+/// place). A human team with NO units is a person who only watches (the Lab's Watch; spectator mode, the owner 2026-12-15): it is taken out of
 /// the setup, so the battle is the other teams', and still counted, so the game is played (and shown) rather than refused as having nobody in it.
 pub fn take_human_teams(setup: &mut Value) -> Vec<String> {
     let mut human = Vec::new();
@@ -93,13 +93,13 @@ pub trait Link {
     fn live(&self) -> bool {
         true
     }
-    /// A NEW TIMELINE (P4, Daniel 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline"): the order
+    /// A NEW TIMELINE (P4, the owner 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline"): the order
     /// list can hold `{"reseed": n}` just before a question. The battle asks for it first thing in each question; if it is there the dice
     /// start afresh from seed n. Only a list being played back has one.
     fn take_reseed(&self) -> Option<u64> {
         None
     }
-    /// SPECTATOR PLAYBACK (Daniel, 2026-12-15): one replay step as it happens, so the page can show the bots' moves and attacks paced, one
+    /// SPECTATOR PLAYBACK (the owner, 2026-12-15): one replay step as it happens, so the page can show the bots' moves and attacks paced, one
     /// at a time (`History::feed_item`). Sent only while a person is on the other end (`live`); a link that shows nothing drops it.
     fn feed(&self, _item: Value) {}
 }
@@ -500,7 +500,7 @@ fn play(game: &Arc<Game>, sc: &Scenario, seed: u64, human_teams: &[String], colo
 /// Play the whole battle on this stack, asking the person through `link`; returns the end (winner, turns, final units,
 /// the log's last lines, how many decisions the person made, and the battle's replay page).
 ///
-/// REPLAY OF A HUMAN GAME (Daniel, 2026-11-27, step 1 of P15): the battle is recorded with `history::History` as it is played
+/// REPLAY OF A HUMAN GAME (the owner, 2026-11-27, step 1 of P15): the battle is recorded with `history::History` as it is played
 /// (`b.events_on()` and a `mark` at every step, exactly as `Scenario::run_history` does for a bot battle). Recording only reads, so
 /// the dice and every answer are the same with or without it. `colours` ({team: "#rrggbb"}) are the setup's team colours.
 /// The end carries "replay" (the history record) and "replay_html" (the viewer page with it inside).
@@ -551,7 +551,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
                 if rec.live() {
                     let mut it = h.feed_item(b, !head_sent);
                     // a page that only watches gets no questions: each step brings what a question would of the board (`board_state`), except
-                    // an attack's own result, which a player's page also sees only at the phase's end (Daniel, 2026-12-17: the spectator's missing
+                    // an attack's own result, which a player's page also sees only at the phase's end (the owner, 2026-12-17: the spectator's missing
                     // paths, TMM, skills and attack lines were "issues" of one problem: the watching page had none of a question's state). After the
                     // first step only the units a step changed are sent ("units" holds those; the page keeps the rest), so a long battle stays small.
                     if !matches!(it["step"]["k"].as_str(), Some("fire" | "phys")) {
@@ -622,7 +622,7 @@ fn flush_decl(b: &mut Battle, link: &dyn Link, done: usize) {
         it["i"] = json!(i);
         it["d"] = json!(b.decl_at.1);
         // a fire declaration carries its unit's declared attacks as a question's "declared" / "hex_declared" do (`declared_json`), so a page that
-        // only watches keeps the board's attack lines through the phase, long press for the numbers (Daniel, 2026-12-16)
+        // only watches keeps the board's attack lines through the phase, long press for the numbers (the owner, 2026-12-16)
         if live && it["step"]["of"] == "fire" {
             let name = it["step"]["unit"].as_str().unwrap_or("").to_string();
             if let Some(u) = (0..b.units.len()).find(|&u| b.units[u].side_name.as_deref() == Some(name.as_str())) {
@@ -706,7 +706,7 @@ fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str
 }
 
 /// WHAT A PAGE KNOWS OF THE BOARD: every question carries it, and so does each step fed to a page that only watches (a Spectate game, an online
-/// watcher), so both pages show the same units, skills, moves, heat, weapons and attack lines (Daniel, 2026-12-17). "units" (`units_json`, with the
+/// watcher), so both pages show the same units, skills, moves, heat, weapons and attack lines (the owner, 2026-12-17). "units" (`units_json`, with the
 /// critical slot names and weapons the first time), "effects" (fire, mines, smoke) and the fire declared so far this phase.
 fn board_state(b: &Battle, with_names: bool) -> Vec<(&'static str, Value)> {
     let (declared, hexes) = declared_json(b, None);
@@ -714,7 +714,7 @@ fn board_state(b: &Battle, with_names: bool) -> Vec<(&'static str, Value)> {
 }
 
 /// The fire declared so far this phase, for the board's arrows (weapons and target numbers; never rolls or results): ([{a, t, w: [{name, tn, parts}]}],
-/// [{a, hex, w}]); each weapon carries its number in named items (`decl_math`): the information box shows other units' attacks in full (Daniel,
+/// [{a, hex, w}]); each weapon carries its number in named items (`decl_math`): the information box shows other units' attacks in full (the owner,
 /// 2026-12-12). `only`: one unit's (a fed fire declaration).
 fn declared_json(b: &Battle, only: Option<usize>) -> (Value, Value) {
     let keep = |a: usize| only.is_none_or(|u| u == a);
@@ -764,8 +764,8 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["jump"] = json!(ms::compute_jump_mp(m));
                 s["max_heat"] = json!(m.max_heat);
                 // the heat it sheds a turn (the overlay UI's heat display: "current (dissipation): end of the turn")
-                s["sinks"] = json!(ms::compute_heat_dissipation(m));   // the TOTAL heat shed a turn: double sinks and a partial wing counted (Daniel, 2026-12-03)
-                // the heat its movement made this turn (running, jumping): the fire phase starts its heat count from it (Daniel, 2026-11-27)
+                s["sinks"] = json!(ms::compute_heat_dissipation(m));   // the TOTAL heat shed a turn: double sinks and a partial wing counted (the owner, 2026-12-03)
+                // the heat its movement made this turn (running, jumping): the fire phase starts its heat count from it (the owner, 2026-11-27)
                 s["move_heat"] = json!(m.movement_heat);
                 // the rolls the Heat Phase would make at each heat level, with this unit's own numbers (the page's heat hazard warnings)
                 s["heat_risks"] = crate::heat::heat_risks(m);
@@ -782,7 +782,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["gunnery"] = json!(m.gunnery);
                 s["piloting"] = json!(m.piloting);
                 // the armor and structure kinds as the unit file names them ("Ferro-Fibrous(Inner Sphere)" -> "Ferro-Fibrous"; the Armor tab
-                // draws its pips by them; Daniel, 2026-12-09)
+                // draws its pips by them; the owner, 2026-12-09)
                 let kind = |d: &Option<String>| d.as_deref().map(|t| t.split('(').next().unwrap_or(t).trim().trim_start_matches("IS ").trim_start_matches("Clan ").to_string()).filter(|t| !t.is_empty()).unwrap_or_else(|| "Standard".to_string());
                 s["armor_kind"] = json!(kind(&m.armor_desc));
                 s["structure_kind"] = json!(kind(&m.structure_desc));
@@ -798,7 +798,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     // every location it sits in destroyed (P38a; the page used to guess from the slot names)
                     let dead_ids = crate::equipment_systems::destroyed_ids(m);
                     let ws: Vec<Value> = m.items.iter().enumerate().filter(|(_, it)| it.category.as_deref() == Some("weapon") || (it.category.as_deref() != Some("ammo") && crate::chaff::device_kind(&it.name).is_some())).map(|(i, it)| {
-                        // the ammunition loaded for this weapon, by kind: [{munition, bins, shots}] (Daniel, 2026-12-03: "the alternative ammo should be
+                        // the ammunition loaded for this weapon, by kind: [{munition, bins, shots}] (the owner, 2026-12-03: "the alternative ammo should be
                         // shown in game on the mech's weapons list")
                         let mut kinds: Vec<(String, i64, i64)> = Vec::new();
                         for bin in crate::ammo::bins_for(m, i) {
@@ -810,7 +810,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                             }
                         }
                         let ammo: Vec<Value> = kinds.iter().map(|(k, n, sh)| json!({"munition": k, "bins": n, "shots": sh})).collect();
-                        // chaff pods, mine dispensers and booby traps sit on the weapons grid like weapons (Daniel, 2026-12-10); a device is in its slot's location
+                        // chaff pods, mine dispensers and booby traps sit on the weapons grid like weapons (the owner, 2026-12-10); a device is in its slot's location
                         let device = if it.category.as_deref() == Some("weapon") { None } else { crate::chaff::device_kind(&it.name) };
                         let dev_loc: Option<Vec<String>> = device.map(|_| m.crits.iter().filter(|(_, sl)| sl.iter().any(|s| matches!(s, crate::equipment::Slot::Item(x) if *x == i))).map(|(l, _)| l.clone()).collect());
                         let shots_left = if device == Some("mine") { Some(crate::mine_dispenser::SHOTS_PER_DISPENSER - b.chaff.spent.iter().filter(|x| **x == (u, i)).count().min(crate::mine_dispenser::SHOTS_PER_DISPENSER)) } else { None };
@@ -823,7 +823,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     }).collect();
                     s["weapons"] = Value::Array(ws);
                     // artillery (Arrow IV, Thumper, Sniper) has no damage or range in the equipment table: its numbers are the artillery
-                    // profile and the shot bands (Daniel, 2026-12-03: "Arrow IV is not listing damage and range information")
+                    // profile and the shot bands (the owner, 2026-12-03: "Arrow IV is not listing damage and range information")
                     let ids: Vec<(usize, i64)> = s["weapons"].as_array().map(|a| a.iter().enumerate().filter_map(|(k, w)| w["id"].as_i64().map(|i| (k, i))).collect()).unwrap_or_default();
                     for (k, i) in ids {
                         if let Some((dmg, splash)) = crate::weapon_profiles::artillery_numbers(b, u, i as usize) {
@@ -841,11 +841,11 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 }
                 s["equipment"] = equipment_json(b, u);
                 s["c3_to"] = json!(links[u].iter().map(|(o, k, on)| json!([o, k, on])).collect::<Vec<_>>());
-                // Narc / iNarc pods stuck to this unit, for the map's flags and the unit card (Daniel, 2026-12-12: "Might need an icon for something
+                // Narc / iNarc pods stuck to this unit, for the map's flags and the unit card (the owner, 2026-12-12: "Might need an icon for something
                 // with a narc pod attached to it"): [kind ("homing", "ecm", "haywire", "nemesis"), working now, the side that fired it], one per pod in a
                 // location still standing
                 s["pods"] = json!(m.narc_pods.iter().filter(|p| m.locations.get(p.location.as_str()).is_some_and(|l| !l.destroyed)).map(|p| json!([p.kind, p.effective, p.owner])).collect::<Vec<_>>());
-                // the field effects the map draws (Daniel, 2026-12-10): how far this unit's working ECM and Active Probe reach, in hexes (0 = none)
+                // the field effects the map draws (the owner, 2026-12-10): how far this unit's working ECM and Active Probe reach, in hexes (0 = none)
                 s["ecm_r"] = json!(if crate::electronics::hostile_field(m) { crate::electronics::field_radius(m) } else { 0 });
                 s["probe_r"] = json!(crate::smoke::probe(m).map(|p| p.0).unwrap_or(0));
                 // which attacks ECM can spoil (p.200): a launcher with a working Artemis link, a Narc launcher (the map flares the ECM wall when one is declared across a field)
@@ -930,19 +930,19 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                 let key = equip::item_key(i);
                 json!({"kind": key, "name": m.items[i].name, "page": page, "on": !equip::item_off(m, i), "want": ch.and_then(|c| c.activated.get(&key)).copied(), "weapon": weapon, "loc": crate::attack_resolution::weapon_locations(m).get(&i)})
             })).collect::<Vec<_>>(),
-        // Nova CEWS network (Daniel's paste): the unit's network now, the one wished for (from the End Phase / before the first move), and the team's Nova units
+        // Nova CEWS network (the owner's paste): the unit's network now, the one wished for (from the End Phase / before the first move), and the team's Nova units
         "nova": {"has": m.items.iter().any(equip::is_nova), "net": m.c3_net, "want": ch.and_then(|c| c.nova_net.clone()),
                  "mates": (0..b.units.len()).filter(|&o| o != u && b.units[o].team == m.team && b.units[o].items.iter().any(equip::is_nova)).map(|o| {
                      let nm = b.units[o].side_name.clone().unwrap_or_default();
                      let want = b.player.unit(&nm).and_then(|c| c.nova_net.clone()).unwrap_or_else(|| b.units[o].c3_net.clone());
                      json!({"id": o, "name": nm, "net": want})
                  }).collect::<Vec<_>>()},
-        // THE COMMAND CONSOLE (Core p.203; Daniel, 2026-12-12: "Command console gets a spot in the weapon's tab with a dropdown letting you pick which
+        // THE COMMAND CONSOLE (Core p.203; the owner, 2026-12-12: "Command console gets a spot in the weapon's tab with a dropdown letting you pick which
         // pilot. Show each pilot's skill and hits in that list"): warriors A and B with their skills and hits, who pilots now, and the wish (the swap
         // happens in the End Phase; before the first move at once)
         "crew": if ms::has_command_console(m) && !m.console_lost.unwrap_or(false) { crew_json(m, ch.and_then(|c| c.console_pilot.clone())) } else { Value::Null },
         "blue_shield": {"has": equip::has_system(m, "blue_shield"), "on": ch.and_then(|c| c.blue_shield).unwrap_or(false)},
-        // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for gear used in a physical attack (spikes and lances need none: a charge always uses them)
+        // EQUIPMENT MODES (the owner, 2026-12-12): standing choices for gear used in a physical attack (spikes and lances need none: a charge always uses them)
         "modes": {"club": {"can": !matches!(&m.club, Some(Some(_))) && !m.prone && !m.shutdown && crate::clubs::can_wield(m) && !crate::clubs::found_here(b, u).is_empty(), "kind": crate::clubs::found_here(b, u).first().copied(), "on": ch.and_then(|c| c.club_pick).unwrap_or(false)},
                   "vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
                   "shield": {"has": !crate::mech_state::mech_shields(m).is_empty(), "mode": ch.and_then(|c| c.shield_mode.clone()).unwrap_or_else(|| "choose".to_string())},
@@ -981,7 +981,7 @@ fn prop_settled(b: &Battle, u: UnitId) -> bool {
 fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     let n = name(b, u);
     if let Some(v) = sw.get("coolant").and_then(|v| v.as_str()) {
-        // "now" = flush this turn; anything else holds (a person's pods never flush on their own, Daniel 2026-12-09)
+        // "now" = flush this turn; anything else holds (a person's pods never flush on their own, the owner 2026-12-09)
         b.player.unit_mut(&n).coolant = if v == "now" { Some(true) } else { None };
     }
     if sw.get("coolant_pod").is_some() {
@@ -1111,16 +1111,16 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
             Some(json!({"equipment": equipment_json(b, u)}))
         }
         "equipment" => Some(json!({"equipment": equipment_json(b, u)})),
-        // the hexes the unit could see from a hex ("los_from", Daniel 2026-12-06: the map darkens every hex outside the active unit's line of sight, and
+        // the hexes the unit could see from a hex ("los_from", the owner 2026-12-06: the map darkens every hex outside the active unit's line of sight, and
         // while a move is planned it is worked out from the last waypoint). Core p.57: a 'Mech looks from its own height and sees a standing 'Mech's
         // height in each hex; the board decides (terrain, elevation, buildings). A hex with no line of sight is left out of the list.
         // THE HEX AS A TARGET (Core p.58, the same trace as a shot at a hex, `trace_los_to_hex`): the line ends at the hex's own level, so a hex behind a
-        // higher hex is dark even where a standing 'Mech there would show over the rise (Daniel, 2026-12-06: the shade and the "no line of sight to hex"
+        // higher hex is dark even where a standing 'Mech there would show over the rise (the owner, 2026-12-06: the shade and the "no line of sight to hex"
         // refusal disagreed).
         "los_from" => {
             let from = q["hex"].as_str().and_then(hex_of)?;
             let ah = crate::attack_resolution::los_height(&b.units[u]);
-            // ... and a hex holding a unit that can be seen (a 'Mech's height shows over a rise) is lit too (Daniel, 2026-12-06: "if there is a target that can
+            // ... and a hex holding a unit that can be seen (a 'Mech's height shows over a rise) is lit too (the owner, 2026-12-06: "if there is a target that can
             // be seen in a hex, light up that hex")
             let unit_hexes: Vec<((i64, i64), crate::los::Height)> = b.units.iter().enumerate().filter(|(i, m)| *i != u && !m.destroyed).filter_map(|(_, m)| Some((m.hex.as_deref().and_then(hex_of)?, crate::attack_resolution::los_height(m)))).collect();
             let seen: Vec<String> = b
@@ -1138,7 +1138,7 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
                 .collect();
             Some(json!({"los": seen}))
         }
-        // THE PHYSICAL ATTACKS A UNIT COULD MAKE, at any time (P38b, Daniel 2026-12-09: "own-side numbers only"): the engine's own list
+        // THE PHYSICAL ATTACKS A UNIT COULD MAKE, at any time (P38b, the owner 2026-12-09: "own-side numbers only"): the engine's own list
         // (`physical::options_at`) against a made-up standing 'Mech of the same level in the hex in front, so the actuator damage, the
         // unit's own modifiers and the damage are the real ones, with NOTHING that belongs to a real target (its movement, its terrain, its
         // arc). "base" is the unit's own part of the to-hit number; each attack's "tn" is that plus the attack's own modifier. A look: it
@@ -1155,7 +1155,7 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
             let attacks: Vec<Value> = groups.iter().flat_map(|(k, os)| os.iter().map(move |o| json!({"kind": k, "name": o.name, "limb": o.limb, "tn": base + o.mod_, "damage": o.damage.f(), "heat": o.heat}))).collect();
             Some(json!({"phys": {"base": base, "attacks": attacks}}))
         }
-        // WHAT ENTERING A HEX COSTS THIS UNIT, and its risks (Daniel, 2026-12-12; the Hex tab): from the unit's own hex if it is next to it, else from
+        // WHAT ENTERING A HEX COSTS THIS UNIT, and its risks (the owner, 2026-12-12; the Hex tab): from the unit's own hex if it is next to it, else from
         // the neighbour of that hex nearest the unit; the same `step_cost` the move search uses, so the two never disagree. A look: changes nothing.
         "entry_look" => {
             let (Some(ah), Some(mut target)) = (b.units[u].hex.clone(), q["hex"].as_str().map(|s| s.to_string())) else { return Some(json!({"error": "not on the board"})) };
@@ -1394,12 +1394,12 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
     MoveView { req, opts, best, attacks }
 }
 
-/// WAYPOINTS (Daniel, 2026-11-24: "Follow the route as drawn"; before that, 2026-11-22, the unit took its own best route to the last
+/// WAYPOINTS (the owner, 2026-11-24: "Follow the route as drawn"; before that, 2026-11-22, the unit took its own best route to the last
 /// hex): the route through `waypoints` (the cheapest way to each in turn, `drawn_route::chain`), what it costs, and everything the move can
 /// end in from its last hex with the points left, each with the numbers of the route it would walk. Ground moves only. Returns
 /// {"reach": [{hex, facing, mode, mp, hexes, tmm, heat, psrs, hazard}], "legs": [{hex, mp}...]}: the legs are the route drawn, and the
 /// unit walks exactly it (`drawn_route::finish`, `orchestrator::walk_path`).
-/// The piloting rolls a route will ask, each with the number it needs (Daniel, 2026-11-28: the confirmation card "should show the TN's"): what
+/// The piloting rolls a route will ask, each with the number it needs (the owner, 2026-11-28: the confirmation card "should show the TN's"): what
 /// `orchestrator::walk_path` rolls, worked out without rolling. The unit's own modifiers plus the cause's (mud -1, magma +1 / +4).
 pub fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64, i64), i64)], running: bool) -> Vec<Value> {
     let m = &b.units[mover];
@@ -1452,7 +1452,7 @@ pub fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, 
     rolls
 }
 
-/// A charge's stop and its last step (Daniel, 2026-12-13): the facing the unit ends in, and the MP of the step from the stop hex into the target's
+/// A charge's stop and its last step (the owner, 2026-12-13): the facing the unit ends in, and the MP of the step from the stop hex into the target's
 /// hex (not walked, but counted). Err: in words.
 fn charge_tail(b: &Battle, mover: UnitId, attack: &Value) -> Result<(i64, i64), String> {
     let target = attack["target"].as_u64().map(|t| t as usize).filter(|t| *t < b.units.len()).ok_or("which target?")?;
@@ -1467,12 +1467,12 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
         Some(Some(h)) => h,
         _ => return json!({"error": "which waypoints?"}),
     };
-    // Back up (Daniel, 2026-11-27): which legs may back up, and whether the way on from the last waypoint may
+    // Back up (the owner, 2026-11-27): which legs may back up, and whether the way on from the last waypoint may
     let (backs, back_reach) = back_flags(q);
     if hexes.is_empty() && !back_reach {
         return json!({"error": "which waypoints?"});
     }
-    // A CHARGE on a drawn route (Daniel, 2026-12-13): the waypoints end at the stop hex; the answer is the route, its cost with the step into the
+    // A CHARGE on a drawn route (the owner, 2026-12-13): the waypoints end at the stop hex; the answer is the route, its cost with the step into the
     // target's hex, the mode and the piloting rolls of the walk.
     if let Some(at) = q.get("attack").filter(|a| a.is_object()) {
         let (facing, tail) = match charge_tail(b, mover, at) {
@@ -1487,7 +1487,7 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
         let legs: Vec<Value> = path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp})).collect();
         return json!({"legs": legs, "mp": d.pick.mp_spent, "mode": d.pick.mode, "hexes": d.pick.fc, "rolls": route_rolls(b, mover, &path, d.pick.mode == "Run"), "boost": if boost { boost_needs(b, mover, &d.pick.mode, d.pick.mp_spent).unwrap_or(0) } else { 0 }});
     }
-    // A unit still off the map walks on from the cheapest edge hex that makes the route (Daniel, 2026-12-10: walking on is the default,
+    // A unit still off the map walks on from the cheapest edge hex that makes the route (the owner, 2026-12-10: walking on is the default,
     // and it plots a route like any other move); its entering step is the first leg and its cost counts.
     let chains: Vec<(crate::drawn_route::UnitWalk, crate::drawn_route::Chain)> = match entry {
         Some(edge) => match crate::drawn_route::entry_chains(b, mover, edge, &hexes, &backs) {
@@ -1629,12 +1629,12 @@ impl Screen {
             let team = b.units[u].team.clone();
             request["strikes"] = crate::artillery::strikes_json(b, &team);
         }
-        // THE SECRET DECLARATIONS HOUSE RULE (Daniel, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
+        // THE SECRET DECLARATIONS HOUSE RULE (the owner, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
         // their own team's declared attacks until the phase's declarations are complete
         if crate::play_session::declarations_secret(b) {
             request["secret"] = json!(true);
         }
-        // the declarations made since the last step reach the page before the question, so it shows them in turn first (Daniel, 2026-12-16: "So I fire 1.
+        // the declarations made since the last step reach the page before the question, so it shows them in turn first (the owner, 2026-12-16: "So I fire 1.
         // It fires 1."); with secret declarations they wait for the phase's last one (the first resolved attack's step sends them)
         if !(crate::play_session::declarations_secret(b)) {
             let done = self.history.as_ref().map_or(0, |h| h.borrow().len());
@@ -1724,7 +1724,7 @@ fn target_query(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], q: &Value,
             apply_weapon_settings(b, attacker, t.or(enemies.first().copied()), q);
             Some(target_preview(b, attacker, enemies, &hexes, primary))
         }
-        // THE SPOTTING ACTION (Daniel, 2026-12-03): who of the person's units could spot a target, and setting one (spotting.rs)
+        // THE SPOTTING ACTION (the owner, 2026-12-03): who of the person's units could spot a target, and setting one (spotting.rs)
         Some("spotters") => {
             let team = b.units[attacker].team.clone().unwrap_or_default();
             Some(match aim_in(&q["target"]) {
@@ -1755,7 +1755,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
     let breakdown = json!({"gunnery": u.gunnery, "attacker_movement": ctx.amm, "attacker_mode": u.move_mode, "target_movement": ctx.tmm, "line_of_sight": ctx.los_modifier, "cover": ctx.cover,
                            "heat": ctx.heat_mod, "target_prone": ctx.prone_mod, "stealth": ctx.stealth_mod, "other": ctx.sel_pre_tn - listed, "base": ctx.sel_pre_tn,
                            "secondary": ctx.secondary, "indirect": ctx.indirect, "note": ctx.cond_note});
-    // the torso twists (and arm flips) the unit may declare, with the weapons each would leave unable to fire: the page's twist arrows (Daniel,
+    // the torso twists (and arm flips) the unit may declare, with the weapons each would leave unable to fire: the page's twist arrows (the owner,
     // 2026-11-27: "manual torso twist arrows on the active unit's hex"). The first is the unit as it stands.
     let mut twists: Vec<Value> = ctx
         .arc_choices
@@ -1786,7 +1786,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
 }
 
 /// The target question's `preview` query (and the answer to a `set` there): everything the fire screen needs to plan a whole turn's fire
-/// before any question is answered (Daniel, 2026-11-22: pick weapons and targets, then Fire!). For every enemy, the declaration's body as
+/// before any question is answered (the owner, 2026-11-22: pick weapons and targets, then Fire!). For every enemy, the declaration's body as
 /// it would be asked (weapon rows with their real numbers); the arcs once. `primary`: the enemy the first weapons go at, so the others
 /// are worked out as secondary targets (+1, p.64). A quiet dry run: nothing is changed or logged.
 fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &[String], primary: Option<Aim>) -> Value {
@@ -1842,7 +1842,7 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
             Err(why) => targets.push(json!({"id": format!("hex:{}", h), "hex": h, "req": Value::Null, "forward": forward, "why": why})),
         }
     }
-    // THE PERSON'S OWN UNITS (Daniel, 2026-12-12: "the base to hit and range numbers for your own units should be shown"): the same base number a
+    // THE PERSON'S OWN UNITS (the owner, 2026-12-12: "the base to hit and range numbers for your own units should be shown"): the same base number a
     // unit of this team would need to hit each friend, with its items, so the placard can wear the to-hit and range boxes too. Numbers only: no
     // weapon rows, and no friend is ever offered as a target.
     let my_team = b.units[attacker].team.clone();
@@ -1857,11 +1857,11 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
         }
     }
     b.split_fire = saved;
-    // how many of the person's units could spot each target for a friend (the page's Spot button shows only then; Daniel, 2026-12-03)
+    // how many of the person's units could spot each target for a friend (the page's Spot button shows only then; the owner, 2026-12-03)
     let team = b.units[attacker].team.clone().unwrap_or_default();
     for t in targets.iter_mut() {
         if let Some(aim) = aim_in(&t["id"]) {
-            // only the unit firing now can press the Spot button, so only it counts (Daniel, 2026-12-03: the button showed for a target this unit
+            // only the unit firing now can press the Spot button, so only it counts (the owner, 2026-12-03: the button showed for a target this unit
             // cannot see, because another unit of the team could spot it)
             let n = crate::spotting::spotters_json(b, &team, &aim).as_array().map_or(0, |a| a.iter().filter(|x| x["unit"] == json!(attacker)).count());
             t["spotters"] = json!(n);
@@ -1871,7 +1871,7 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
     json!({"targets": targets, "friends": friends, "arcs": arcs, "spots": crate::spotting::spots_json(b, &team)})
 }
 
-/// The shot's number in its named items for the weapon row (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing): the base
+/// The shot's number in its named items for the weapon row (the owner, 2026-12-10, GATOR: every separate item, none that is nothing): the base
 /// items, the range band and a minimum-range penalty, the weapon's own changes, the round's own. A leftover line closes it so it always adds up.
 fn row_parts(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, w: ItemId, bracket: Option<&str>, tn: i64) -> Value {
     use crate::tn_parts as tp;
@@ -1897,7 +1897,7 @@ fn row_parts(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: Uni
 fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId) -> (Vec<Value>, Vec<crate::weapon_selection::Candidate>, Vec<HashSet<usize>>) {
     planner.forget();
     // TAG is not a weapon of the Ranged Attack Phase: its attack is its own step before that phase, and designating is all it
-    // does (Core p.200; bug B11, Daniel 2026-11-22). The person is asked about it in the TAG question, never in the weapon list.
+    // does (Core p.200; bug B11, the owner 2026-11-22). The person is asked about it in the TAG question, never in the weapon list.
     // (The bots never pick it here either: it does no damage.)
     let weapons: Vec<ItemId> = crate::damage_resolution::get_weapons(&b.units[attacker]).into_iter().filter(|w| !crate::tag::is_tag(b, attacker, *w)).collect();
     let cands = crate::weapon_selection::fire_candidates(b, attacker, ctx.distance, ctx.sel_pre_tn, Some(&ctx.adjust), &ctx.unavailable, None, &weapons, Some(&mut *planner));
@@ -1921,26 +1921,26 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         // a PPC with a capacitor or a bombast laser can be charged instead of fired (Core pp.185, 188)
         let cap = cap || crate::bombast::is_bombast_item(b, attacker, w);
         let laser_charged = crate::bombast::charged(b, attacker, w);
-        // an Arrow IV (any round) is fired at a HEX, never at a unit (p.182; homing at a hex, p.190): its box is greyed on a unit target (Daniel, 2026-12-06)
+        // an Arrow IV (any round) is fired at a HEX, never at a unit (p.182; homing at a hex, p.190): its box is greyed on a unit target (the owner, 2026-12-06)
         // a weapon the target is outside the firing arc of, standing as it is and with every torso twist / arm flip the unit may declare, has no number and
-        // cannot be picked (Daniel, 2026-12-09: front torso lasers were offered, with numbers, against a target right behind the unit)
+        // cannot be picked (the owner, 2026-12-09: front torso lasers were offered, with numbers, against a target right behind the unit)
         let no_arc = !per_action.is_empty() && per_action.iter().all(|u| u.contains(&w));
         let cand = if crate::weapon_profiles::is_arrow(b, attacker, w) || no_arc { None } else { cands.iter().find(|c| c.w == w) };
         let bracket = crate::weapon_selection::range_bracket(b, attacker, w, ctx.distance);
         // the number the shot is rolled against: the target's base number, the range band (Core p.64: short +0, medium +2, long +4, and the
         // minimum-range penalty) and the weapon's own modifiers. The band was missing here, so the button showed the base number even at long
-        // range (Daniel, 2026-11-27); the resolution (`attack_resolution`, `weapon_range_mod`) always added it.
+        // range (the owner, 2026-11-27); the resolution (`attack_resolution`, `weapon_range_mod`) always added it.
         let tn = cand.map(|_| {
             let rm = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).and_then(|(_, _, plan)| crate::fire_modes::range_mod(b, attacker, w, &plan, ctx.distance)).or_else(|| crate::weapon_selection::weapon_range_mod(b, attacker, w, ctx.distance)).unwrap_or(0);
             let adj = crate::fire_modes::TnAdjust::adjust(&ctx.adjust, b, w, bracket, None);
             // the chosen round's own modifier (an LB-X cluster round -1, a precision round...): without it the number did not follow a change of ammunition
             let ammo_tn = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).map(|(_, _, plan)| plan.tn()).unwrap_or(0);
             // a homing missile is rolled on a flat number, no target movement or terrain (p.190, `HOMING_TN`; the resolution already does): the row showed the
-            // ordinary number with the target's movement in it (Daniel, 2026-12-06)
+            // ordinary number with the target's movement in it (the owner, 2026-12-06)
             if planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).is_some_and(|(_, _, plan)| plan.kind == "homing") {
                 return crate::weapon_profiles::HOMING_TN;
             }
-            (ctx.sel_pre_tn + rm + adj + ammo_tn).max(crate::weapon_selection::PRE_TN_MIN)   // no top clamp: the page shows the real number, even above 12 (Daniel, 2026-12-06)
+            (ctx.sel_pre_tn + rm + adj + ammo_tn).max(crate::weapon_selection::PRE_TN_MIN)   // no top clamp: the page shows the real number, even above 12 (the owner, 2026-12-06)
         });
         let parts = tn.map(|t| row_parts(b, ctx, planner, attacker, w, bracket, t));
         // modes: the shot options (ammunition kind / guidance) and the rates of fire
@@ -2170,7 +2170,7 @@ impl Screen {
                         return Ok(Chosen::Stay);
                     }
                     if let Some(at) = a.get("attack").filter(|x| x.is_object()) {
-                        // a charge on a drawn route (Daniel, 2026-12-13): the waypoints end at the stop hex, and the route is walked as drawn
+                        // a charge on a drawn route (the owner, 2026-12-13): the waypoints end at the stop hex, and the route is walked as drawn
                         if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty()) {
                             if at["kind"] != "charge" || standup_mp.is_some() || entry_edge.is_some() {
                                 return Err("waypoints are for a charge on the ground".to_string());
@@ -2323,7 +2323,7 @@ impl Screen {
         if b.is_destroyed(attacker) || target.is_some_and(|t| b.is_destroyed(t) || crate::hex_share::too_close(b, attacker, t)) {
             return None;
         }
-        // THE PHYSICAL ATTACK BOXES (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, J): every attack the unit could make on EVERY
+        // THE PHYSICAL ATTACK BOXES (the owner, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, J): every attack the unit could make on EVERY
         // adjacent enemy (a punch may go at a secondary target: Core p.82 lets each arm punch a target in its own side arc), and the usual
         // ones it cannot make with the reason (pp.77, 81-83). The engine asked about `target`; the answer may name others.
         let mut foes: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| !b.is_destroyed(e) && (crate::forces::distance(b, attacker, e) == Some(1) || crate::hex_share::may_kick_here(b, attacker, e))).collect();
@@ -2339,7 +2339,7 @@ impl Screen {
             let base = crate::physical::base_tn_for(b, attacker, e);
             by_target.push((e, base, g));
         }
-        // a unit with a booby trap is asked even with nothing to hit: the trap is among its weapons (Daniel, 2026-12-10)
+        // a unit with a booby trap is asked even with nothing to hit: the trap is among its weapons (the owner, 2026-12-10)
         let anybody = by_target.iter().any(|(_, _, g)| !g.is_empty());
         // CORE_BUILDINGS / HYBRID_BUILDINGS: the buildings beside it are targets too (Core p.135). With no enemy to hit the unit is asked only where it plainly means
         // something: an enemy in or on the building, or its own weapons hit it this turn. (Else every 'Mech in a city would be asked every turn.)
@@ -2462,7 +2462,7 @@ impl Controller for Screen {
                     return Some(json!({"ok": true}));
                 }
                 // A PRONE unit's move is planned as if it stood at the first try (2 MP spent, Core p.51): the same view the stand-up question
-                // gives, with the number the stand needs, so the person plans the whole move now and confirms it once (Daniel, 2026-11-27: "plan
+                // gives, with the number the stand needs, so the person plans the whole move now and confirms it once (the owner, 2026-11-27: "plan
                 // out their movement as if they succeed on their PSRs"). The plan rides on the answer into the stand-up question (`stand_up`).
                 let prone = b.units[u].prone;
                 let stand_mp = if prone { Some((crate::orchestrator::prone_mp_left(&b.units[u]) - 2).max(0)) } else { None };
@@ -2553,11 +2553,11 @@ impl Controller for Screen {
         });
         let m = &b.units[mover];
         // the MP it has left: all its running MP at the start of its move; fewer after a failed attempt or a fall partway through a move,
-        // when the question is asked AGAIN (G3, Daniel 2026-11-26): "spent" is then above 0 and the page reports the failure from the log
+        // when the question is asked AGAIN (G3, the owner 2026-11-26): "spent" is then above 0 and the page reports the failure from the log
         let run = crate::orchestrator::prone_mp_left(m);
         let again = m.mp_spent > 0;
         let req = json!({"kind": "stand_up", "unit": mover, "name": name(b, mover), "tn": tn, "run": run, "spent": m.mp_spent, "again": again, "pilot_hits": m.pilot_hits, "hex": m.hex});
-        // Standing is part of the move (bug A2, Daniel 2026-11-22: "I should be able to undo a plan of stand"): while this question
+        // Standing is part of the move (bug A2, the owner 2026-11-22: "I should be able to undo a plan of stand"): while this question
         // waits the page may ask "reach" / "path" for the moves the unit would have after standing at the first attempt (2 MP spent,
         // p.51; any facing free, the engine's start facings), and answer with the stand and the move together ("plan"). Nothing is
         // rolled until that answer comes, so the plan can be undone freely. If the stand takes more attempts the plan may no longer
@@ -2614,12 +2614,12 @@ impl Controller for Screen {
             |b, q| match q["q"].as_str() {
                 Some("reach") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(json!({"view": views[which(q)].1.req})),
                 Some("path") => Some(with_stand(b, mover, views[which(q)].0, |b| views[which(q)].1.route(b, mover, q, Some(left), None, false)).unwrap_or_else(|| json!({"error": "no route"}))),
-                // waypoints for the move after standing (Daniel, 2026-12-13): the MP left after the first attempt, from any facing it may stand in
+                // waypoints for the move after standing (the owner, 2026-12-13): the MP left after the first attempt, from any facing it may stand in
                 Some("way") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(with_stand(b, mover, views[which(q)].0, |b| way_query(b, mover, q, false, None, Some(left)))),
                 _ => None,
             },
             |b, a| {
-                // EJECT from the ground (Daniel, 2026-12-12; LATER-g): the unit stays prone and the pilot goes
+                // EJECT from the ground (the owner, 2026-12-12; LATER-g): the unit stays prone and the pilot goes
                 let eject = a["eject"].as_bool() == Some(true);
                 let stand = if eject { false } else { a["stand"].as_bool().ok_or_else(|| "stand up, or stay prone?".to_string())? };
                 // staying prone, it may turn (p.51)
@@ -2696,7 +2696,7 @@ impl Controller for Screen {
         std::mem::take(&mut self.boost_failed)
     }
 
-    /// The movement question, with MASC / a supercharger decided together with the destination (Daniel, 2026-12-02): the screen offers every
+    /// The movement question, with MASC / a supercharger decided together with the destination (the owner, 2026-12-02): the screen offers every
     /// hex the working systems could reach, marks the ones that need them, and the answer names the systems for the move it chose; each named
     /// system is rolled NOW (Core p.204: before the 'Mech moves). A failure that leaves the chosen move out of reach asks the move again.
     fn movement(&mut self, b: &mut Battle, mover: UnitId, _other: UnitId, _moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>, _inner: &mut GladiatorBots) -> (Option<Pick>, String, PathGate) {
@@ -2754,7 +2754,7 @@ impl Controller for Screen {
         }))
     }
 
-    /// No spotting question for a person (Daniel, 2026-12-03: "Spotting is a special action"): their spots are set while a unit is
+    /// No spotting question for a person (the owner, 2026-12-03: "Spotting is a special action"): their spots are set while a unit is
     /// asked for its target (the `spotters` / `spot` queries of `target_query`; spotting.rs `set_person_spot`).
     fn spot(&mut self, _b: &mut Battle, _u: UnitId, _inner: &mut GladiatorBots) -> Option<(UnitId, bool)> {
         None
@@ -2763,7 +2763,7 @@ impl Controller for Screen {
         None
     }
 
-    /// The Devices step (chaff.rs): chaff pods and mine dispensers, before any TAG roll (Daniel, 2026-12-10). The page shows them on the weapons grid;
+    /// The Devices step (chaff.rs): chaff pods and mine dispensers, before any TAG roll (the owner, 2026-12-10). The page shows them on the weapons grid;
     /// the answer is {"chaff": id|null, "mines": [{"id", "hex"}]}.
     fn device(&mut self, b: &mut Battle, u: UnitId, offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
         let req = json!({"kind": "device", "unit": u, "name": name(b, u), "chaff": offer.chaff, "mines": offer.mines, "mine_hexes": offer.mine_hexes, "detonate": offer.detonate, "suits": b.units[u].infantry().is_some(),
@@ -2805,7 +2805,7 @@ impl Controller for Screen {
         // bare hexes the team's artillery, Thunder ammunition, cannons or LRM 15/20s (mines) could use (tag.rs `hex_use`)
         let ground = crate::tag::hex_targets(b, attacker);
         let hexes = hex_json(b, &ground);
-        // TWIST OR FLIP BEFORE TAG (Core p.53; P34, Daniel 2026-12-12): each twist / arm flip the unit may declare first, with what it could TAG
+        // TWIST OR FLIP BEFORE TAG (Core p.53; P34, the owner 2026-12-12): each twist / arm flip the unit may declare first, with what it could TAG
         // then. The page draws them as arrows on the unit's hex; the answer's `twist` / `flip` picks one, declared before the roll.
         let stances = crate::tag::twist_stances(b, attacker);
         let stance_json: Vec<Value> = stances.iter().map(|st| json!({"twist": st.action.twist, "flip": st.action.flip, "candidates": cand_json(b, &st.cands), "hexes": hex_json(b, &st.hexes)})).collect();
@@ -2848,7 +2848,7 @@ impl Controller for Screen {
         })
     }
 
-    /// The homing question (Core p.190; Daniel, 2026-12-06): which TAG-designated target one homing round is assigned to. Asked once per round,
+    /// The homing question (Core p.190; the owner, 2026-12-06): which TAG-designated target one homing round is assigned to. Asked once per round,
     /// `number` of `of`, after the unit that fired it has committed its fire plan; the page lists the targets (a designated hex shows as the hex).
     fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {
         let list: Vec<Value> = cands
@@ -2866,7 +2866,7 @@ impl Controller for Screen {
         })
     }
 
-    /// The tied ammo bins (Core p.107; Batch 4, Daniel 2026-12-13: "the rare pick for a person"): when heat sets off an explosion and several bins tie on damage
+    /// The tied ammo bins (Core p.107; Batch 4, the owner 2026-12-13: "the rare pick for a person"): when heat sets off an explosion and several bins tie on damage
     /// value and shots left, the controlling player chooses which one explodes.
     fn pick_bin(&mut self, b: &mut Battle, u: UnitId, tied: &[(String, String)]) -> usize {
         let list: Vec<Value> = tied.iter().map(|(l, n)| json!({"loc": l, "name": n})).collect();
@@ -2878,7 +2878,7 @@ impl Controller for Screen {
         })
     }
 
-    /// The shield question (Core p.195; Daniel, 2026-12-12): raise a shield this attack phase, and which arm's. Asked in "choose" mode.
+    /// The shield question (Core p.195; the owner, 2026-12-12): raise a shield this attack phase, and which arm's. Asked in "choose" mode.
     fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<String> {
         let req = json!({"kind": "shield", "unit": u, "name": name(b, u), "phase": phase, "arms": arms});
         let arms = arms.to_vec();
@@ -2903,12 +2903,12 @@ impl Controller for Screen {
         self.target_aim(b, attacker, inner).and_then(|a| a.unit())
     }
 
-    /// The target question: an enemy, or A HEX (P20, Daniel 2026-12-03: "You target the hex, and fire at it with weapons"; Core p.56).
+    /// The target question: an enemy, or A HEX (P20, the owner 2026-12-03: "You target the hex, and fire at it with weapons"; Core p.56).
     fn target_aim(&mut self, b: &mut Battle, attacker: UnitId, _inner: &mut GladiatorBots) -> Option<Aim> {
         // a target planned while the unit was being chosen (fire_order's answer) answers this question at once, if it is still legal
         let preset = self.fire_plan.take().filter(|(u, _)| *u == attacker).map(|(_, a)| a);
         // A UNIT THAT DECLARED A CHARGE OR A DEATH FROM ABOVE in the Movement Phase has nothing to ask in the Weapon Attack Phase: it can only hold fire
-        // (pp.78-79; Daniel, 2026-12-10), so the question is skipped; a booby trap goes with it, Daniel 2026-12-10.
+        // (pp.78-79; the owner, 2026-12-10), so the question is skipped; a booby trap goes with it, the owner 2026-12-10.
         if b.units[attacker].charging.is_some() || b.units[attacker].dfa.is_some() {
             let what = if b.units[attacker].charging.is_some() { "its charge" } else { "its death from above" };
             let n = name(b, attacker);
@@ -2922,7 +2922,7 @@ impl Controller for Screen {
         let list: Vec<Value> = enemies.iter().map(|&e| json!({"id": e, "name": name(b, e), "distance": crate::forces::distance(b, attacker, e)})).collect();
         let team = b.units[attacker].team.clone().unwrap_or_default();
         let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team), "booby": crate::booby::box_json(b, attacker)});
-        // the page may look at the weapons (their arcs and range bands) and the real to-hit numbers before it picks (Daniel, 2026-11-22)
+        // the page may look at the weapons (their arcs and range bands) and the real to-hit numbers before it picks (the owner, 2026-11-22)
         self.ask_with(b, req, preset, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| {
             crate::booby::arm_if_asked(b, attacker, a);
             match answer_aim(a) {
@@ -3027,7 +3027,7 @@ impl Controller for Screen {
                             return Err(format!("weapon {} cannot fire at this target", id));
                         }
                     }
-                    // an ARM FLIP the person chose by hand (the answer's `flip`; the page's flip arrow, Daniel 2026-12-12): the flip action, whose
+                    // an ARM FLIP the person chose by hand (the answer's `flip`; the page's flip arrow, the owner 2026-12-12): the flip action, whose
                     // arcs the choices list (Core p.62)
                     let flip_pick = if a["flip"].as_bool() == Some(true) {
                         Some(ctx.arc_choices.iter().position(|(_, act)| act.flip).ok_or_else(|| "it cannot flip its arms now".to_string())?)
@@ -3052,7 +3052,7 @@ impl Controller for Screen {
             )
         };
         let (ids, cands, per_action, forced) = result;
-        // the twist / flip happens by itself (Daniel): the first arc action that lets every chosen weapon fire; if none does,
+        // the twist / flip happens by itself (the owner): the first arc action that lets every chosen weapon fire; if none does,
         // the one that lets most fire, and the rest are dropped
         let mut best = (0usize, usize::MAX);
         for (i, un) in per_action.iter().enumerate() {
@@ -3097,7 +3097,7 @@ impl Controller for Screen {
         let pods = eq["coolant"]["pods"].as_i64().unwrap_or(0);
         let radical = eq["radical"]["live"].as_bool().unwrap_or(false);
         let jam = eq["jammed"].as_array().is_some_and(|j| !j.is_empty());
-        // COOLANT PODS / RADICAL HEAT SINKS (Daniel, 2026-12-09; engaged in the Heat Phase, Core pp.102-103, 208): the person
+        // COOLANT PODS / RADICAL HEAT SINKS (the owner, 2026-12-09; engaged in the Heat Phase, Core pp.102-103, 208): the person
         // chooses to flush in the firing phase (the Flush flag). Asked here only when all of these hold: no flush was chosen; heat
         // the person could not foresee arrived during the firing or physical phase (outside heat, or engine hits taken since the
         // Weapon Attack Phase began; heat from the movement phase does not count); and it pushes the expected end heat above the person's tolerance.

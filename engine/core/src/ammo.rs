@@ -261,7 +261,7 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
             missiles_per_shot = 1;
             shot_damage = if m == "explosive" { explosive_pod_damage(f) } else { narc_pod_damage(f) };
         }
-        // C3 Remote Sensor Launcher pods (TO:AUE p.111): the ISC3Sensors "ammo" feeds the launcher; 4 pods a ton, a slot a ton (Daniel) and an explosion of 2 per unfired pod (p.111)
+        // C3 Remote Sensor Launcher pods (TO:AUE p.111): the ISC3Sensors "ammo" feeds the launcher; 4 pods a ton, a slot a ton (the owner) and an explosion of 2 per unfired pod (p.111)
         let sensor_pod = norm_name(&name).contains("C3SENSORS");
         let (feeds, shots_left, shot_damage, missiles_per_shot) = if sensor_pod { (Some("ISC3RemoteSensorLauncher".to_string()), Some(crate::c3rs::PODS_PER_TON), Some(crate::c3rs::POD_EXPLOSION), 1) } else { (feeds, shots_left, shot_damage, missiles_per_shot) };
         let it = &mut b.units[u].items[id];
@@ -378,7 +378,7 @@ pub fn bin_location(mech: &Mech, bin: ItemId) -> Option<String> {
     mech.crits.iter().find(|(_, slots)| slots.iter().any(|s| matches!(s, Slot::Item(id) if *id == bin))).map(|(loc, _)| loc.clone())
 }
 
-/// The automatic bin order for a person's unit (Daniel, 2026-11-21): Center Torso, side torsos, arms, legs, head; inside a
+/// The automatic bin order for a person's unit (the owner, 2026-11-21): Center Torso, side torsos, arms, legs, head; inside a
 /// location the bin with the fewest shots left, the first of equals.
 pub fn auto_bin(mech: &Mech, bins: &[ItemId]) -> ItemId {
     let rank = |i: ItemId| match bin_location(mech, i).as_deref() {
@@ -470,7 +470,7 @@ pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, k
     let pname = b.units[u].side_name.clone().unwrap_or_default();
     let mut best = counted[0];
     if b.player.is_player(&pname) {
-        // a unit a person controls: the bin the person picked, else the automatic order (Daniel, 2026-11-21)
+        // a unit a person controls: the bin the person picked, else the automatic order (the owner, 2026-11-21)
         let forced = b.player.unit(&pname).and_then(|c| c.bin.get(&weapon)).copied().filter(|i| counted.contains(i));
         best = forced.unwrap_or_else(|| auto_bin(&b.units[u], &counted));
     } else {
@@ -522,7 +522,7 @@ pub fn inferno_heat(bin: &crate::equipment::Equipment) -> i64 {
     }
 }
 
-/// NARC HOMING AMMO FOR THE FORCE (Daniel's rule, 2026-11-20; setting NARC_HOMING_FOR_FORCE, Rust engine only): "if a team has Narc or
+/// NARC HOMING AMMO FOR THE FORCE (the owner's rule, 2026-11-20; setting NARC_HOMING_FOR_FORCE, Rust engine only): "if a team has Narc or
 /// iNarc with homing beacon ammo on its side, all standard LRM and SRM ammo in their force is replaced with Narc homing ammo. Ammo
 /// choice can be changed later." Narc-capable missiles get the beacon's bonus (Core pp.188, 193; `electronics::guidance`). Only bins of
 /// standard ammunition for a standard LRM or SRM launcher (Inner Sphere or Clan; not Streak, Extended, Enhanced, Improved, MML, ATM,
@@ -587,7 +587,7 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
         return vec!["standard", "er", "he", "imp", "iiw"];
     }
     // MULTI-MISSILE LAUNCHERS (Core p.190-193, TO:AUE pp.180-184): an MML bin is an LRM bin or an SRM bin (its kind), and takes the rounds of
-    // that launcher (Daniel, 2026-12-13: "MML rounds are the same as SRM and LRM rounds. Just need to connect the right wiring")
+    // that launcher (the owner, 2026-12-13: "MML rounds are the same as SRM and LRM rounds. Just need to connect the right wiring")
     if re!(r"^ISMML\d$").is_match(feeds).unwrap() && matches!(base, "standard" | "narc") {
         return match e.kind.as_deref() {
             Some("lrm") => vec!["standard", "narc", "semiguided", "heat_seeking", "arad", "ftl", "magnetic_pulse", "incendiary", "mine_clearance", "swarm", "swarm_i"],
@@ -643,7 +643,7 @@ fn feed_choices(feeds: &str) -> Vec<&'static str> {
     if re!(r"^(CL)?LRM ?\d+$").is_match(feeds).unwrap() {
         // semi-guided LRMs are Inner Sphere (Core p.193)
         let mut v = if feeds.starts_with("CL") { vec!["standard", "narc"] } else { vec!["standard", "narc", "semiguided"] };
-        // Tactical Operations missile rounds (TO:AUE pp.180-181; Daniel, 2026-12-10): heat-seeking, anti-radiation and, for LRMs, follow-the-leader
+        // Tactical Operations missile rounds (TO:AUE pp.180-181; the owner, 2026-12-10): heat-seeking, anti-radiation and, for LRMs, follow-the-leader
         v.extend(["heat_seeking", "arad", "ftl", "magnetic_pulse", "incendiary", "mine_clearance", "swarm"]);
         if !feeds.starts_with("CL") {
             v.push("swarm_i");

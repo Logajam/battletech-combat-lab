@@ -54,7 +54,7 @@ function drawHexNumbers(layer) {
   }
 }
 // 3D only. DROP-LINES: a thin line from a unit's base down to the table under a raised hex, so its place on the ground stays clear when the tiles
-// in front are glass (Daniel: "light outlines to keep track of surface to ground tethering").
+// in front are glass (the owner: "light outlines to keep track of surface to ground tethering").
 function drawDropLines(layer) {
   for (const u of S.units) {
     if (!PT.onMap(u) || !MV.raised(u.hex)) continue;
@@ -110,7 +110,7 @@ function drawMap() {
   drawPbBlasts(gTop); drawPbFalls(gTop);   // and the explosions of area-effect weapons (play_playback.js)
 }
 function setPhase(t) { S.phaseText = t; $("phase").innerHTML = esc(t); document.querySelectorAll(".phtxt").forEach((e) => (e.innerHTML = esc(t))); }
-// WHOSE TURN (Section 24 item 4, Daniel: "Who won initiative, how many units need to be activated, and where we're at in whose turn to activate
+// WHOSE TURN (Section 24 item 4, the owner: "Who won initiative, how many units need to be activated, and where we're at in whose turn to activate
 // should probably be displayed in the Title bar"): who has the Initiative this turn and, while moving, each side's units still to move
 function turnStatus() {
   const il = S.log.slice().reverse().find((l) => /^\s*Initiative/.test(l)) || "";
@@ -242,7 +242,7 @@ async function remoteLoop(seq) {
 }
 const HANDLERS = {};
 // WHAT A PAGE KNOWS OF THE BOARD (play_session.rs `board_state`): every question brings it, and so does each step fed to a page that only watches
-// (play_playback.js `pbApply`), so a watched battle shows what a player's page does (Daniel, 2026-12-17). `part`: a fed step's "units" holds only the
+// (play_playback.js `pbApply`), so a watched battle shows what a player's page does (the owner, 2026-12-17). `part`: a fed step's "units" holds only the
 // units it changed; the rest stay as they were
 function takeBoard(r, part) {
   if (part) { const by = new Map(r.units.map((u) => [u.id, u])); S.units = S.units.map((u) => by.get(u.id) || u); } else S.units = r.units;
@@ -273,7 +273,7 @@ function take(r) {
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
   S.req = rem ? null : r; S.theirs = rem; takeBoard(r);
-  // A TEAM THAT LOST EVERY UNIT in a game that goes on (Daniel, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
+  // A TEAM THAT LOST EVERY UNIT in a game that goes on (the owner, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
   // and can keep watching or leave (a game with one person and bots ends for them with "Battle over", so this is for games with several people)
   if (!S.over && S.myTeam && !S.outShown) { const mine = S.units.filter((u) => u.team === S.myTeam); if (mine.length && mine.every((u) => u.destroyed)) { S.outShown = true; showCard('<b>Your team is out</b><div class="msg">Every unit of your team has been destroyed. The battle goes on without you: you can keep watching, or leave.</div><div class="row"><button class="sm" data-act="lab">Leave</button></div>'); } }
   if (r.kind !== "fire_order") S.fo = null;
@@ -282,7 +282,7 @@ function take(r) {
   if (r.log && r.log.length) feedLog(r.log);
   releaseLog(r.kind);
   const mine = unit(r.unit ?? (r.candidates || [])[0]);
-  // after a meddle or a change of control the question may be another team's. TWO OR MORE HUMAN TEAMS IN ONE BROWSER (Daniel, 2026-12-17: "Playing both
+  // after a meddle or a change of control the question may be another team's. TWO OR MORE HUMAN TEAMS IN ONE BROWSER (the owner, 2026-12-17: "Playing both
   // teams as a human. The engine is considering one side to be the enemy and won't show me that side's weapon tab in the wings, even though its that
   // team's turn."): "my" team is whichever human team is being asked now, so the wings, the tabs and the controls follow the acting team. Online, the
   // other team really is remote and S.myTeam stays fixed; a game with one human team never changes team, so it is untouched
@@ -297,7 +297,7 @@ function take(r) {
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", device: "TAG: devices", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
   setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind, r)]) || r.kind}${rem ? "" : turnStatus()}`);
   if (Array.isArray(r.declared)) {
-    // SECRET DECLARATIONS (house rule, Daniel 2026-12-12; Batch 5): until every attack of the phase is declared a player sees only their own team's. It hides the
+    // SECRET DECLARATIONS (house rule, the owner 2026-12-12; Batch 5): until every attack of the phase is declared a player sees only their own team's. It hides the
     // data from the page, it does not seal it: a modified page could read the other player's answer (paranoia check F7; true commit-then-reveal needs an engine
     // that can declare both sides before either is applied)
     const mineOnly = (x) => !r.secret || ((unit(x.a) || {}).team === S.myTeam);
@@ -312,7 +312,7 @@ const errLine = (r) => (r.error ? `<div class="err">${esc(r.error)}</div>` : "")
 const eq = (u) => (u && u.equipment) || {};
 
 // ---------------------------------------------------------------- the questions
-// STANDING UP IS PART OF THE MOVE (bug A2, Daniel 2026-11-22; the overlay UI, Daniel 2026-11-26, Section 14 G2). A prone 'Mech's move is shown
+// STANDING UP IS PART OF THE MOVE (bug A2, the owner 2026-11-22; the overlay UI, the owner 2026-11-26, Section 14 G2). A prone 'Mech's move is shown
 // as it would be after standing at the first try (2 MP spent; any facing is free, p.51); tapping a lit hex adds Stand up first (and says so), and
 // the extra button beside the MP display is Stand up. WALK OR RUN is declared with the stand (Core pp.44, 51; the owner, 2026-12-22): the button goes
 // stay prone, stand walking, stand running; a move beyond the walking MP makes it a run by itself; asked again after a failed roll or a fall, the mode
@@ -321,7 +321,7 @@ const eq = (u) => (u && u.equipment) || {};
 HANDLERS.stand_up = (r) => {
   S.mv = null; S.prone = { facing: null }; S.standOn = false; S.standRun = false;
   UI.last = null; standPlan();
-  // ASKED AGAIN (G3, Daniel 2026-11-26): a stand failed, or the 'Mech fell partway through its move; say what happened and what is left
+  // ASKED AGAIN (G3, the owner 2026-11-26): a stand failed, or the 'Mech fell partway through its move; say what happened and what is left
   if (r.again) {
     const tail = S.log.slice(-40), roll = tail.map((l) => /Stand attempt \d+: needs (\d+).*Rolled (\d+)/.exec(l)).filter(Boolean).pop(), fell = tail.map((l) => /fell at (\d{4})/.exec(l)).filter(Boolean).pop();
     const what = roll && tail.some((l) => /Failed to stand/.test(l)) ? `did not stand (rolled ${roll[2]}, needed ${roll[1]}) and fell` : fell ? `fell at ${fell[1]}` : "fell";
@@ -370,7 +370,7 @@ HANDLERS.jump_boost = (r) => {
   const e = eq(unit(r.unit)), j = e.jump_boosters || {};
   ask(`<h3>${esc(r.name)}: mechanical jump boosters</h3>${errLine(r)}<div class="msg">Boosters: <b>${j.mp}</b> jump MP${j.jets ? ` (jets: ${j.jets})` : ""}.</div><div class="row"><button class="${j.on ? "go" : ""}" data-act="jump-boost" data-v="1">Jump on the boosters</button><button class="${j.on ? "" : "go"}" data-act="jump-boost" data-v="0">${j.jets ? "Jets / ground move" : "Not this turn"}</button></div>`);
 };
-// FIRE ORDER (Core p.56, Declaration Order; P21 (b), Daniel 2026-12-03). It works like the Movement Phase: the side whose turn it is picks ANY of its
+// FIRE ORDER (Core p.56, Declaration Order; P21 (b), the owner 2026-12-03). It works like the Movement Phase: the side whose turn it is picks ANY of its
 // units that has not declared (a tap on the unit, its placard or its team-list chip; the unit first in line is selected to begin with), looks at its
 // options (the ordinary fire screen: weapons, targets, numbers), makes a plan and COMMITS it. Only the commit declares; everything before it is just
 // looking, and a tap on another unit drops the plan. The engine's fire_order question carries each candidate's target data (`r.fire[id]`), so the page
@@ -385,21 +385,21 @@ function foSelect(id) {
   S.req = foReq(r, id); S.sel = id; UI.view = id; UI.last = { kind: "unit", id };
   HANDLERS.target(S.req);
 }
-// TAG IN THE ATTACK FORMAT (Daniel, 2026-12-03: "Tag is still running the question format. Fairly sure we asked to use the attack format"): no pop-up.
+// TAG IN THE ATTACK FORMAT (the owner, 2026-12-03: "Tag is still running the question format. Fairly sure we asked to use the attack format"): no pop-up.
 // The map shows the units TAG can reach (gold), the first in line is selected; a tap on another (unit, placard, chip) selects it, a tap on the
 // selected one again clears it. The action bar's context button 1 flips between the 'Mech and its hex when both are possible; Commit (hold)
 // designates ("TAG!", with the target and its number), or skips when nothing is selected.
 S.tag = null;
 const tagCand = () => (S.req && S.req.kind === "tag" && S.tag ? S.req.candidates.find((c) => c.id === S.tag.sel) || null : null);
 const tagTn = (c) => (c ? (S.tag.aim === "hex" ? c.tn_hex : c.tn_mech) : null);
-// a BARE hex (Daniel, 2026-12-07: artillery, Thunder, cannons, or LRM 15/20 and mines on the team make an empty hex worth a TAG): the engine lists the hexes in `hexes`
+// a BARE hex (the owner, 2026-12-07: artillery, Thunder, cannons, or LRM 15/20 and mines on the team make an empty hex worth a TAG): the engine lists the hexes in `hexes`
 const tagFree = () => (S.req && S.req.kind === "tag" && S.tag && S.tag.free ? (S.req.hexes || []).find((h) => h.hex === S.tag.free) || null : null);
 function tagPick(id) {
   const c = S.req.candidates.find((x) => x.id === id); if (!c) return false;
   if (S.tag.sel === id) { S.tag.free = null; S.tag.sel = null; } else { S.tag.free = null; S.tag.sel = id; if (tagTn(c) == null) S.tag.aim = S.tag.aim === "hex" ? "mech" : "hex"; }
   chrome(); redraw(); return true;
 }
-// A TAP ON THE MAP in the TAG step, as in the Weapon Attack Phase (Daniel, 2026-12-06: muscle memory): the first tap on a unit that can be designated
+// A TAP ON THE MAP in the TAG step, as in the Weapon Attack Phase (the owner, 2026-12-06: muscle memory): the first tap on a unit that can be designated
 // picks it ('Mech), the next tap on the same hex aims at the HEX (when the engine gives that a number), the next goes back to the 'Mech. Returns
 // false for a hex with no target in it (the tap is then the ordinary one).
 function tagTap(l) {
@@ -423,7 +423,7 @@ function drawTagLine(layer, r) {
   drawShotLine(layer, r.unit, S.tag.aim === "hex" ? "hex:" + t.hex : c.id, c.distance);
   if (tn != null) { const s = sc(t.hex), [x, y] = at(t.hex), g = el("g", { "pointer-events": "none" }, layer); el("rect", { x: x - 16 * s, y: y - 27 * s, width: 32 * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g); const tx = el("text", { x, y: y - 15 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff" }, g); tx.textContent = tn + "+"; }
 }
-// THE HOMING QUESTION (Core p.190; Daniel, 2026-12-06: "the question format is an appropriate way to give players agency"). After the unit that fired
+// THE HOMING QUESTION (Core p.190; the owner, 2026-12-06: "the question format is an appropriate way to give players agency"). After the unit that fired
 // homing Arrow IV rounds has committed its fire plan, each round that finds more than one TAG-designated target in reach asks which one it is
 // assigned to: one question per round, in the hazard pop-up's place (the question box above Commit). One target, or none, is not asked.
 HANDLERS.homing = (r) => {
@@ -432,13 +432,13 @@ HANDLERS.homing = (r) => {
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
   look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
 };
-// THE TIED AMMO BINS (Core p.107; Batch 4, Daniel 2026-12-13): heat sets off an explosion and several bins tie on damage value and shots left, so the
+// THE TIED AMMO BINS (Core p.107; Batch 4, the owner 2026-12-13): heat sets off an explosion and several bins tie on damage value and shots left, so the
 // controlling player says which one goes. Rare: two bins of the same kind and the same load.
 HANDLERS.bin_tie = (r) => {
   const rows = r.bins.map((b, k) => `<button data-act="bin" data-k="${k}">${esc(b.name)} &middot; ${esc(b.loc)}</button>`).join("");
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: ammunition explosion</h3>${errLine(r)}<div class="msg">Heat sets off an ammunition explosion, and these bins tie on damage and shots left. Which one explodes?</div><div class="col">${rows}</div></div>`);
 };
-// THE SHIELD QUESTION (Core p.195; Daniel, 2026-12-12: "question pop-up for shields"): asked at the start of an attack phase when the unit has a shield
+// THE SHIELD QUESTION (Core p.195; the owner, 2026-12-12: "question pop-up for shields"): asked at the start of an attack phase when the unit has a shield
 // with capacity left and its Weapons-tab shield mode is "Choose" (the default). "Automatic" raises the first arm without asking.
 HANDLERS.shield = (r) => {
   const rows = r.arms.map((a) => `<button data-act="shield" data-arm="${esc(a)}">Raise the ${esc(a)} shield</button>`).join("");
@@ -449,7 +449,7 @@ HANDLERS.choice = (r) => {
   const head = { assault: "at close quarters", sweep: "swarmed", jam: "jammed" }[r.what] || "";
   ask(`<div class="cfm"><h3>${esc(r.name)}: ${head}</h3>${errLine(r)}<div class="msg">${esc(r.text)}</div><div class="col">${r.options.map((o, k) => `<button data-act="pick" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`);
 };
-// THE DEVICES STEP (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
+// THE DEVICES STEP (the owner, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
 // they can be avoided"). They sit on the weapons grid like the TAG does: tap a chaff box to select the pod; tap a mine dispenser's box and then a striped hex
 // (or the hex first and then the boxes) to lay a minefield there; the start and end hexes of the unit's move glow with a hazard stripe. A unit with four
 // dispensers can lay two in one hex and two in the other. Commit fires what is selected; with nothing selected it skips. A dispenser is used once a turn and
@@ -465,7 +465,7 @@ HANDLERS.device = (r) => {
 // the device boxes of the grid: each of the unit's devices (chaff, mine dispenser, booby trap), the rest of the weapons greyed
 function devBoxes() {
   const r = S.req, d = S.dev; if (!r || !d) return [];
-  // only the devices of this step: the booby trap and the ordinary weapons are not shown in the TAG phase (Daniel, 2026-12-10)
+  // only the devices of this step: the booby trap and the ordinary weapons are not shown in the TAG phase (the owner, 2026-12-10)
   const boxes = (S.wlist[r.unit] || []).filter((w) => w.device === "chaff" || w.device === "mine" && (!r.suits || w.id === d.pick)).map((w) => {
     const kind = w.device, live = kind === "chaff" ? r.chaff.includes(w.id) : kind === "mine" ? r.mines.includes(w.id) : false;
     const on = kind === "chaff" ? d.chaff === w.id : kind === "mine" ? d.mines.has(w.id) : false;
@@ -516,7 +516,7 @@ HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex", st: null, base: { candidates: r.candidates, hexes: r.hexes || [] } };
   ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);
 };
-// TWIST OR FLIP BEFORE TAG (Core p.53; P34, Daniel 2026-12-12): the engine lists each twist / arm flip the unit may declare first (`stances`, each with
+// TWIST OR FLIP BEFORE TAG (Core p.53; P34, the owner 2026-12-12): the engine lists each twist / arm flip the unit may declare first (`stances`, each with
 // what it could TAG then). Amber arrows on the unit's hex, as in the fire phase: a twist arrow turns the torso, the curved arrow flips the arms; tap
 // the one picked (or the body's facing) to stand as it is again. The lists the TAG step reads (`candidates`, `hexes`) become that stance's, and
 // Commit sends its `twist` / `flip` with the target. Declared with the TAG, it stands for the rest of the turn (the fire phase offers no other).
@@ -546,7 +546,7 @@ function drawTagStanceArrows(layer, r) {
   const fi = r.stances.findIndex((st) => st.flip);
   if (fi >= 0) flipArrow(layer, u, !!(now && now.flip), () => { const on = !(now && now.flip); tagStance(on ? fi : null); toast(on ? `Arms flipped for the TAG: ${reach(r.stances[fi])} target${reach(r.stances[fi]) === 1 ? "" : "s"} in reach` : "Arms: as they stand"); }, Object.keys(byFacing));
 }
-// THE SPOT TOGGLE (Daniel, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
+// THE SPOT TOGGLE (the owner, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
 // unspot"). The unit firing now spots the target in view (enemy or hex) for its friends' indirect fire; the button is the action bar's context
 // button (option 1) and is there only when a friend could use the spot (the preview's `spotters` count). A spotter that fires takes +1 on its own
 // attacks (Core p.70): the engine puts it in the numbers at once; if weapons were already assigned, a hazard warning lists their new numbers.
@@ -600,7 +600,7 @@ function drawPickTargets(layer) {
 // ---- movement (also the planning done while choosing which unit moves, and placing units before turn 1)
 // S.mv is the movement view being shown: the movement question itself, or, in the move_order question, the view of whichever
 // candidate is selected (fetched with the "reach" query), so the player can look over every unit before moving one.
-// JUMP TOGGLE (Section 24 item 1, Daniel 2026-11-24: "Jump toggle in the movement tracker in the lower left of the screen"; "The chosen option
+// JUMP TOGGLE (Section 24 item 1, the owner 2026-11-24: "Jump toggle in the movement tracker in the lower left of the screen"; "The chosen option
 // is remembered from one turn to the next"): for a unit with jump MP, on = only the jumps are lit, off = only walking and running.
 S.jumpPref = {};
 const jumpOn = () => !!(S.mv && S.mv.jump > 0 && S.jumpPref[S.mv.unit]);
@@ -627,7 +627,7 @@ function drawReach(layer) {
   for (const [h, os] of Object.entries(idx)) {
     if (!on(h)) continue;
     for (const o of os) if (sets[o.mode]) sets[o.mode].add(h);
-    // hexes only MASC / a supercharger reach (every way there is a boosted Run): tinted orange (Daniel, 2026-12-01)
+    // hexes only MASC / a supercharger reach (every way there is a boosted Run): tinted orange (the owner, 2026-12-01)
     if (os.length && os.every((o) => (o.boost || 0) > 0)) boosted.add(h);
   }
   const outline = new Map();   // a hex's outline path, made once for the modes it is lit in (a Walk hex is a Run hex too)
@@ -671,7 +671,7 @@ HANDLERS.move_order = (r) => {
   if (first != null) S.sel = first; else if (!r.candidates.includes(S.sel)) S.sel = r.candidates[0];
   selectMover(S.sel);
 };
-// ACTIVATION ORDER (Daniel, 2026-12-16: "Activation sequence should go in the same order as was declared last turn ... So if I moved the atlas then
+// ACTIVATION ORDER (the owner, 2026-12-16: "Activation sequence should go in the same order as was declared last turn ... So if I moved the atlas then
 // the Griffen this turn, next turn should start with the atlas. If I switch to the griffen then the turn after that it would start with the griffen.
 // The same logic applies to the Firing phase, tracked separately"). The page notes the order the person's units moved, and declared fire, each turn;
 // at the next turn's who-goes-next questions the unit selected to begin with is the first of the candidates in last turn's order (a unit that did
@@ -686,7 +686,7 @@ function actFirst(ph, cands) {
   return cands.slice().sort((x, y) => at(x) - at(y))[0];
 }
 async function selectMover(id) {
-  const mu = unit(id); if (mu && mu.hex) MV.centreOn(mu.hex);      // the selected unit becomes the centre of the view (Daniel, 2026-12-05)
+  const mu = unit(id); if (mu && mu.hex) MV.centreOn(mu.hex);      // the selected unit becomes the centre of the view (the owner, 2026-12-05)
   S.sel = id; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.entryHow = null;
   const seq = S.seq;
   let v = S.views[id];
@@ -703,12 +703,12 @@ async function selectMover(id) {
 // the plan starts empty: the lit hexes and the arrows are the choices, the action buttons say what holding Commit does (Section 14, F)
 function moveIntro(unavailable) { if (unavailable) toast(unavailable); }
 // WAYPOINTS: each tap inside the lit range adds a waypoint and the range re-lights from there with the points left; the last tap is the
-// destination. The unit WALKS THE ROUTE AS DRAWN (Daniel, 2026-11-24, replacing the 2026-11-22 ruling): the cheapest way to each waypoint
+// destination. The unit WALKS THE ROUTE AS DRAWN (the owner, 2026-11-24, replacing the 2026-11-22 ruling): the cheapest way to each waypoint
 // in turn, then the turns to the chosen facing. The cost, mode, hexes moved, TMM, heat, piloting rolls and terrain damage shown are those
 // of that route, and the answer carries the waypoints so the engine walks the same one (`drawn_route.rs`), rolling each piloting skill
 // roll and taking each hazard where the route puts it. A route round a hazard therefore avoids it.
 const enrich = (o) => { const e = ((S.reachIdx || {})[o.hex] || []).find((x) => x.facing === o.facing && x.mode === o.mode) || ((S.reachIdx || {})[o.hex] || [])[0] || {}; return { tmm: 0, hexes: 0, heat: 0, ...e, ...o }; };
-// BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): while it is on, the lit hexes are those the unit can back
+// BACK UP (the owner, 2026-11-27: "a Back up movement action is missing in the inspector"): while it is on, the lit hexes are those the unit can back
 // into (backward steps cost walking points only, Core p.51) and each waypoint drawn is a leg that may back up. The route goes by waypoints either way.
 const usesWay = () => S.way.length > 0 || S.backOn;
 async function refreshBack() {
@@ -745,11 +745,11 @@ async function pickDest(h) {
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
   if (PT.climbs()) MV.centreOn(h);   // its up / down arrows stand by the destination: keep them in view
-  // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
+  // a unit walking on from its edge draws a route like any other move (the owner, 2026-12-10: walking on is the default); the engine finds the edge hex
   const canWay = os.some((o) => o.mode !== "Jump");
   S.entryHow = null;
   if (!usesWay() && os.every((o) => o.careful)) { setCareful(os[0]); redraw(); return; }   // too strong to force: with care or not at all
-  if (!usesWay() && !canWay) {   // a jump: the destination alone, by the shortest path (Daniel, 2026-12-13: for now)
+  if (!usesWay() && !canWay) {   // a jump: the destination alone, by the shortest path (the owner, 2026-12-13: for now)
     const cheapest = os.reduce((a, b) => (a.mp <= b.mp ? a : b));
     S.dest = h; S.mode = cheapest.mode; S.attackSel = null;
     const same = os.filter((o) => o.mode === S.mode), cur = unit(S.mv.unit);
@@ -757,7 +757,7 @@ async function pickDest(h) {
     redraw(); loadPath(); return;
   }
   if (S.way.length && S.way[S.way.length - 1] === h && !S.backOn) return;
-  // a hex the route finder lights because the unit can BACK into it, tapped with Back up off (Daniel, 2026-12-07: "it shows hexes reachable using
+  // a hex the route finder lights because the unit can BACK into it, tapped with Back up off (the owner, 2026-12-07: "it shows hexes reachable using
   // backwards movement, but won't let you actually get to them"): the plan is tried forward first; if that finds no way there, Back up is switched on and it is tried again
   const keep = { way: S.way, backs: S.backs, dest: S.dest, path: S.path, wrIdx: S.wrIdx, mode: S.mode, facing: S.facing }, undo = () => Object.assign(S, { way: keep.way, backs: keep.backs, dest: keep.dest, path: keep.path, wrIdx: keep.wrIdx, mode: keep.mode, facing: keep.facing });
   if (await setWay([...S.way, h])) { said(); return; }
@@ -767,7 +767,7 @@ async function pickDest(h) {
   undo(); S.backOn = false; redraw();
 }
 // the facing a move ends in unless the player turns it: the one the walk itself arrives in (the cheapest, no extra turn), not the facing the
-// unit started with (Daniel, 2026-11-27). A facing the player chose by hand (S.facingHand) is kept while it is still possible there.
+// unit started with (the owner, 2026-11-27). A facing the player chose by hand (S.facingHand) is kept while it is still possible there.
 function naturalFacing(same, cur) {
   if (S.facingHand && same.some((o) => o.facing === S.facing)) return S.facing;
   return same.reduce((a, o) => (o.mp < a.mp ? o : a), same.find((o) => cur && o.facing === cur.facing) || same[0]).facing;
@@ -793,7 +793,7 @@ async function stepEntry() {
 const optNow = () => (isCareful() ? carefulNow() : null) || destOpts().find((o) => o.mode === S.mode && o.facing === S.facing);
 async function loadPath() {
   if (usesWay() && !S.attackSel && S.way.length) {             // the route through the waypoints is already drawn,
-    // unless the facing picked at the last waypoint arrives by a route of its own (bug B2, Daniel 2026-12-07: back, turn, back instead of
+    // unless the facing picked at the last waypoint arrives by a route of its own (bug B2, the owner 2026-12-07: back, turn, back instead of
     // a back-lateral shift): the way query gives each facing there its legs
     const o = S.dest === S.way[S.way.length - 1] && optNow();
     if (o && o.legs) { S.path = o.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" })); redraw(); }
@@ -825,7 +825,7 @@ function drawPath(layer) {
 function drawWayMarks(layer) {
   S.way.forEach((h, i) => { const s = sc(h), [x, y] = P(h, -0.5, -0.5); el("circle", { cx: x, cy: y, r: 9 * s, fill: "#fff", stroke: "#000", "stroke-width": 1.5 * s, "pointer-events": "none" }, layer); const t = el("text", { x, y: y + 3.5 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#000", "pointer-events": "none" }, layer); t.textContent = i + 1; });
 }
-// THE GHOST (Daniel, 2026-12-01: "When placing waypoints a ghost version of the unit should preview at that location in the currently selected facing"):
+// THE GHOST (the owner, 2026-12-01: "When placing waypoints a ghost version of the unit should preview at that location in the currently selected facing"):
 // a see-through copy of the moving unit on the chosen destination (else the last waypoint), turned the way the unit would end. The flat map draws it
 // here; the tabletop view gets it as one more entry of its unit list (syncTabletop, `ghost: true`).
 function ghostSpot() {
@@ -851,12 +851,12 @@ function drawDestHex(layer) {
 // the hex a turn points at can never take the tap.
 function arrowRing(layer, hex, facings, current, colourOf, onPick, grow, onNow) {
   const s = sc(hex);
-  // never smaller than a thumb (P18, Daniel 2026-12-01): with the camera far back the hex is a dozen pixels across, so the arrows grow with m (1 when the hex is big)
+  // never smaller than a thumb (P18, the owner 2026-12-01): with the camera far back the hex is a dozen pixels across, so the arrows grow with m (1 when the hex is big)
   const p0 = P(hex, 0, 0), p1 = P(hex, 1, 0), rpx = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, m = grow ? Math.max(1, Math.min(6, 38 / rpx)) : 1;   // `grow`: the torso-twist arrows only (the turn arrows keep their size; a test taps them with a real mouse)
   const shape = (d) => { const n = [-d[1], d[0]]; return { tip: P(hex, d[0] * (0.78 + 0.32 * m), d[1] * (0.78 + 0.32 * m)), c1: P(hex, d[0] * 0.78 + n[0] * 0.26 * m, d[1] * 0.78 + n[1] * 0.26 * m), c2: P(hex, d[0] * 0.78 - n[0] * 0.26 * m, d[1] * 0.78 - n[1] * 0.26 * m), tap: P(hex, d[0] * 0.95, d[1] * 0.95) }; };
-  // the CURRENT facing is drawn as a black arrow among the others (Daniel, 2026-11-29, P18 item 11). Where it is given `onNow` (the torso-twist rings) it
+  // the CURRENT facing is drawn as a black arrow among the others (the owner, 2026-11-29, P18 item 11). Where it is given `onNow` (the torso-twist rings) it
   // TAKES ITS OWN TAPS: grown on a far-back camera it reaches over the hexes in front of the unit, and a tap on it went through to the hex beneath, so two
-  // taps made that empty hex the target (Daniel's PC game, 2026-12-12: turns 1 to 3 each opened fire at an empty hex just ahead, with no twist sent)
+  // taps made that empty hex the target (the owner's PC game, 2026-12-12: turns 1 to 3 each opened fire at an empty hex just ahead, with no twist sent)
   const cd = DIR[current];
   if (cd) {
     const a = shape(cd), g = el("g", onNow ? { "data-arrow-now": current, style: "cursor:pointer" } : { "data-arrow-now": current, "pointer-events": "none" }, layer);
@@ -872,7 +872,7 @@ function arrowRing(layer, hex, facings, current, colourOf, onPick, grow, onNow) 
     el("circle", { cx: a.tap[0], cy: a.tap[1], r: R * 0.5 * s, fill: "transparent" }, g);   // the tap circle keeps its size (a bigger one covered its neighbours); the grown arrow itself takes taps too
     el("polygon", { points: `${a.tip} ${a.c1} ${a.c2}`, fill: col, stroke: "#000", "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
     g.addEventListener("click", (e) => { e.stopPropagation(); onPick(f); });
-    // NO MP COUNT ON THE ARROWS (Daniel, 2026-12-15: "The MP counts next to the turn arrows during the movement phase are to be removed"; they were
+    // NO MP COUNT ON THE ARROWS (the owner, 2026-12-15: "The MP counts next to the turn arrows during the movement phase are to be removed"; they were
     // added 2026-12-12, DR 18): the arrow's colour already says the movement mode the facing needs
   }
 }
@@ -907,8 +907,8 @@ function drawAttackStops(layer) {
     p.addEventListener("click", (e) => { e.stopPropagation(); chooseAttack(a); });
   }
 }
-// Leaving the 'Mech where it stands needs no button of its own: Commit with no destination chosen is the stay (Daniel, 2026-11-22).
-// Hazard confirmation (Daniel, 2026-11-22): a move that calls for piloting rolls or crosses dangerous terrain lists each risk and asks first
+// Leaving the 'Mech where it stands needs no button of its own: Commit with no destination chosen is the stay (the owner, 2026-11-22).
+// Hazard confirmation (the owner, 2026-11-22): a move that calls for piloting rolls or crosses dangerous terrain lists each risk and asks first
 function routeHazards(o, noPsr) {
   const out = [];
   if (o.psrs && !noPsr) out.push(`${o.psrs} piloting skill roll${o.psrs > 1 ? "s" : ""} on this path`);
@@ -918,7 +918,7 @@ function routeHazards(o, noPsr) {
   return out;
 }
 
-// ---- HEAT HAZARDS (Daniel, 2026-12-09): when the heat reaches a level that calls for a roll, say the number needed to avoid it, as for every
+// ---- HEAT HAZARDS (the owner, 2026-12-09): when the heat reaches a level that calls for a roll, say the number needed to avoid it, as for every
 // other risk the player takes. Core p.103 (the heat scale) and p.192 (inferno ammunition has its own table); a damaged life support costs the
 // MechWarrior hits at 10+ heat (p.105). The page warns in the Movement and Weapon Attack phases, from the heat the plan ends the turn at (not
 // when the unit holds its fire); coolant pods and the radical heat sink are chosen in the End Phase, where the heat scale's own numbers apply.
@@ -934,7 +934,7 @@ function tabHazards(u, h) {
   const ls = tabAt(R.life_support, h); if (ls) out.push(`life support damaged: the MechWarrior takes ${ls} hit${ls > 1 ? "s" : ""}`);
   return out;
 }
-// THE HEAT ROLL POP-UP (Daniel, 2026-12-12: "If your overheat level after firing weapons is high enough that a Dice roll is needed to determine what
+// THE HEAT ROLL POP-UP (the owner, 2026-12-12: "If your overheat level after firing weapons is high enough that a Dice roll is needed to determine what
 // happens, it needs a hazard warning pop up"): when the weapons picked would end the turn at a heat that calls for a roll, Fire! asks first, with the
 // heat and each roll's number. Null when nothing is picked or no roll is called for. People only: the bots never come through the page's Commit.
 function fireHeatRisk() {
@@ -982,7 +982,7 @@ function onUnitTap(id) {
 async function chooseAttack(a) {
   if (!a) return;
   S.attackTarget = a.target; S.attackSel = a; S.attackConfirm = true; S.dest = null;
-  // waypoints already drawn stay: the charge walks through them to its stop hex (Daniel, 2026-12-13); without any it takes the shortest path
+  // waypoints already drawn stay: the charge walks through them to its stop hex (the owner, 2026-12-13); without any it takes the shortest path
   if (!S.way.length) { S.wrIdx = null; S.backOn = false; S.backs = []; }
   redraw(); loadPath();
 }
@@ -1013,7 +1013,7 @@ function drawDeployMarker(layer, top) {
 }
 
 // ---- target, weapons
-// THE FIRE SCREEN (the target question). Daniel, 2026-11-22: "Select weapon. Click on a target. Push the fire button. Click on another target,
+// THE FIRE SCREEN (the target question). The owner, 2026-11-22: "Select weapon. Click on a target. Push the fire button. Click on another target,
 // fire on a secondary target. That's how it works in the demo." The engine asks for a target, then the weapons; the page asks the engine for a
 // `preview` (every enemy's declaration as it would be asked, numbers included), lets the person assign weapons to any number of targets, and on
 // Fire! plays the engine's questions itself in order: the primary target and its weapons, then each secondary target (split fire, p.64) and
@@ -1079,11 +1079,11 @@ function fireTotals() {
   let n = 0, ev = 0, heat = 0; for (const p of per.values()) { n += p.n; ev += p.ev; heat += p.heat; }
   return { per, n, ev, heat };
 }
-// A selected enemy or hex becomes the centre of the view, at the camera's own angle and distance (Daniel, 2026-12-05: "The camera will pan to focus on
+// A selected enemy or hex becomes the centre of the view, at the camera's own angle and distance (the owner, 2026-12-05: "The camera will pan to focus on
 // that location maintaining its current angle and distance. This includes during the firing phase. There is no requirement to keep the attacking
 // unit on screen."): no framing of the shooter and the target together any more
 function lookAtTarget() { const t = tgtOf(S.fire && S.fire.tcur); if (t && t.hex) MV.centreOn(t.hex); }
-// NEXT TARGET (Daniel, 2026-12-05; the action bar's third context button in the firing phase): the enemies by base to-hit number, lowest first, and
+// NEXT TARGET (the owner, 2026-12-05; the action bar's third context button in the firing phase): the enemies by base to-hit number, lowest first, and
 // among equal numbers in a CLOCKWISE sweep round the shooter starting from straight ahead (then nearest first); the button steps to the next one
 function sweepOrder() {
   const F = S.fire, me = unit(F.unit), f = me && DIR[me.facing] ? Math.atan2(DIR[me.facing][0], -DIR[me.facing][1]) : 0, c0 = me && me.hex ? MV.centre(me.hex) : null;
@@ -1124,7 +1124,7 @@ function fireGo() {
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
   send({ target: entries[0].t, ...boobyJ() });
 }
-// THE PLAN'S TWIST (Daniel, 2026-12-12: the torso twist "is supposed to automate to support what the player is trying to do, not fight against it"). The
+// THE PLAN'S TWIST (the owner, 2026-12-12: the torso twist "is supposed to automate to support what the player is trying to do, not fight against it"). The
 // twist or arm flip goes with the FIRST declaration and stands for the other targets (p.64), and with none picked by hand the engine chose it for the
 // first target alone, so the other targets' weapons could be left out of arc. With weapons on more than one target and no twist or flip picked by hand,
 // it is chosen for the WHOLE plan: the stance that leaves the fewest planned weapons unable to bear, from each target's own numbers as a first target.
@@ -1139,7 +1139,7 @@ function planStance(entries) {
   for (const c of lists[0]) { const n = lost(c); if (n != null && (best == null || n < best.n)) best = { c, n }; }
   return best && asIs != null && best.n < asIs ? { twist: best.c.flip ? 0 : best.c.twist, flip: !!best.c.flip } : null;
 }
-// THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (Daniel, 2026-12-16: with front and rear weapons planned at one target, "when one was declared and the
+// THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (the owner, 2026-12-16: with front and rear weapons planned at one target, "when one was declared and the
 // automatic torso twist activated: The Sprite should show the torso twist, weapons that are no longer valid to be shot would change their state in
 // the weapon's grid"). With no twist or flip picked by hand, the stance the shot will take is worked out from the plan as it stands: the plan's
 // stance (planStance) for weapons on more than one target, else the engine's own pick for the first target (the first stance that leaves the
@@ -1168,7 +1168,7 @@ function stanceOut(t, st) {
 // The plan answers ONLY the questions that follow straight on from its own answers (`at` = the last question it answered; the engine numbers
 // every question it asks). The engine asks "another target?" only while the unit has weapons left to split, so a plan that used every weapon
 // gets no such question: without this check the plan stayed behind and answered that unit's NEXT target question, a turn later, with "hold
-// fire" on its own (Daniel's bugs B10 and B15, 2026-11-22: "skip TAG ended my firing phase"; fixed 2026-11-24).
+// fire" on its own (the owner's bugs B10 and B15, 2026-11-22: "skip TAG ended my firing phase"; fixed 2026-11-24).
 function scriptLive(r) {
   const sc = S.script;
   if (sc && sc.unit === r.unit && !r.error && S.seq === sc.at + 1) return true;
@@ -1181,12 +1181,12 @@ function scriptDecl(r) {
   if (!e || e.t !== r.target) { S.script = null; return false; }
   sc.i++; sc.at = S.seq; send({ weapons: e.ids, charge: e.charge, aim: e.aim, ...(e.aimed ? { aimed: e.aimed } : {}), ...(e.flip ? { flip: true } : e.twist != null ? { twist: e.twist } : {}) }); return true;
 }
-// THE FIRING ARCS (Daniel, 2026-11-27: "the active unit's firing arc dividing lines should be clearly marked on the map"): four lines from the
+// THE FIRING ARCS (the owner, 2026-11-27: "the active unit's firing arc dividing lines should be clearly marked on the map"): four lines from the
 // active unit's hex along the grid rays at 60 and 120 degrees either side of where its torso faces (Core p.102: front 120 degrees, each side 60,
 // rear 120), solid white between front and sides, amber between sides and rear; with a torso twist picked, the lines turn with it
 const COMPASS = ["N", "NE", "SE", "S", "SW", "NW"], NB_OF = { N: 4, NE: 5, SE: 0, S: 1, SW: 2, NW: 3 };   // neighbours(l)[NB_OF[facing]] is the hex that way
 function torsoIdx(u) { const pl = plannedStance(u); return (COMPASS.indexOf(u.facing) + (pl ? (pl.flip ? 0 : pl.twist) : u.twist || 0) + 12) % 6; }
-// The four arc borders now run ALONG THE HEX EDGES, a zig-zag between the hexes of two sectors (Daniel, 2026-12-06: "zig-zag that follows the hex
+// The four arc borders now run ALONG THE HEX EDGES, a zig-zag between the hexes of two sectors (the owner, 2026-12-06: "zig-zag that follows the hex
 // borders"). A hex's sector comes from the angle of its centre against where the torso faces; a hex exactly on a ray belongs to the sector
 // nearer the front, so the line runs on the outer side of the ray's hexes.
 const ARC_SQ3 = Math.sqrt(3);
@@ -1200,7 +1200,7 @@ function sectorOf(from, l, f) {
   return k === "F" ? "F" : k + (d > 0 ? "r" : "l");
 }
 // the hex-edge segment (a path piece) of hex `l` towards neighbour index `i`: corners i and i+1 of its outline (neighbours() is in that order).
-// ON THE GROUND LAYER (Daniel, 2026-12-16: "The firing arc zig zags should stay on the ground layer of the map rather then be displayed on top of
+// ON THE GROUND LAYER (the owner, 2026-12-16: "The firing arc zig zags should stay on the ground layer of the map rather then be displayed on top of
 // terrain... They should still be visible under terrain"): in 3D every edge is drawn at the board's ground level (level 0), not on its tile's top, so
 // the zig-zag stays one connected line across level changes; the overlay draws over the tabletop, so the line shows through hills and buildings.
 function edgePath(l, i) {
@@ -1216,7 +1216,7 @@ function boundaryPath(labels, inA) {
 function drawArcLines(layer) {
   const u = activeUnit(); if (!u || !u.hex || !S.board) return;
   const f = torsoIdx(u), sw = lsc(u.hex), near = Object.keys(S.board.hexes).filter((l) => l !== u.hex && dist(u.hex, l) <= 30), sec = new Map(near.map((l) => [l, sectorOf(u.hex, l, f)]));
-  // THE LINES END WHERE THE WEAPONS DO (Daniel, 2026-12-06): an edge is drawn only while a weapon that can bear on a hex either side of it (any twist or
+  // THE LINES END WHERE THE WEAPONS DO (the owner, 2026-12-06): an edge is drawn only while a weapon that can bear on a hex either side of it (any twist or
   // arm flip it may declare) reaches it with its LONG range; with no weapon list (no declaration yet) the line runs on as before
   const ws = ((S.decl && S.decl.rows) || []).filter((w) => w.ranges).map((w) => ({ r: w.ranges.long, a: new Set(w.arc_twist || []) }));
   const reach = (a, b) => !ws.length || ws.some((w) => (w.a.has(a) || w.a.has(b)) && Math.min(dist(u.hex, a), dist(u.hex, b)) <= w.r);
@@ -1227,9 +1227,9 @@ function drawArcLines(layer) {
     if (d) el("path", { d, fill: "none", stroke: col, "stroke-width": 2.2 * sw, "stroke-opacity": ".8", "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
 }
-// THE MANUAL TORSO TWIST (Daniel, 2026-11-27): an amber arrow on the active unit's hex for each hexside it may twist to; tap one to twist that way
+// THE MANUAL TORSO TWIST (the owner, 2026-11-27): an amber arrow on the active unit's hex for each hexside it may twist to; tap one to twist that way
 // for this turn's fire (the answer carries `twist`), tap it again for the automatic choice. The weapons that could not fire then are greyed.
-// THE TWIST IS THE UNIT'S, NOT THE SHOT'S (Daniel, 2026-12-12: "It is a state that exists regardless of weapons fire"):
+// THE TWIST IS THE UNIT'S, NOT THE SHOT'S (the owner, 2026-12-12: "It is a state that exists regardless of weapons fire"):
 // - the arrows are there FROM THE START of the unit's fire: they come from any target the screen has numbers for, not only the one in view (a first
 //   target in view with no shot left the screen with no arrows until a shot was set up);
 // - a secondary target keeps the twist or flip the first declaration made (the engine offers no other, p.64 / p.62): the arrows show that stance, black,
@@ -1246,7 +1246,7 @@ const twistLocked = (q) => !!(S.req && S.req.secondary) || !q.twists.some((t) =>
 function stanceText(st) { if (PT.stands(activeUnit())) { const d = PT.turretDir(activeUnit()); return d ? `Turret to ${d}` : "Turret ahead"; } return st.flip ? "Arms flipped" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
 function drawTwistArrows(layer) {
   const u = activeUnit(), q = twistReq(); if (!u || !u.hex || !q) return;
-  // THE SAME ARROWS AS THE TURN ARROWS (Daniel, 2026-12-01: "They should be using the same style of arrow used for facing changes"): one for each way the
+  // THE SAME ARROWS AS THE TURN ARROWS (the owner, 2026-12-01: "They should be using the same style of arrow used for facing changes"): one for each way the
   // torso may point, amber; the black one is where the torso points now. Tap another to twist that way for this turn's fire (the answer carries `twist`);
   // tap the body's facing, when the torso is twisted, for the automatic choice again.
   const f0 = COMPASS.indexOf(u.facing), byFacing = {}, outOf = {}, st = stanceNow(u), locked = twistLocked(q);
@@ -1258,12 +1258,12 @@ function drawTwistArrows(layer) {
     const t = byFacing[f], auto = UI.twist == null && !UI.flip; UI.twist = t === 0 && !(auto && (st.twist || st.flip)) ? null : t; UI.flip = false;   // one or the other a turn (Core p.61)
     toast(PT.stands(u) ? `${UI.twist == null ? "Turret: automatic" : UI.twist === 0 ? "Turret ahead" : `Turret to ${f}`}${UI.twist != null && outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}` : UI.twist == null ? "Torso: automatic" : UI.twist === 0 ? "Torso facing ahead" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
   }, true, says);
-  // THE ARM-FLIP ARROW, pointing to the unit's REAR (Daniel, 2026-12-12), when the unit may flip; once declared it is shown, and stands
+  // THE ARM-FLIP ARROW, pointing to the unit's REAR (the owner, 2026-12-12), when the unit may flip; once declared it is shown, and stands
   const fl = q.twists.find((x) => x.flip);
   if (locked) { if (st.flip) flipArrow(layer, u, true, says, Object.keys(byFacing)); return; }
   if (fl) flipArrow(layer, u, UI.flip || !!st.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); }, Object.keys(byFacing));
 }
-// THE ARM-FLIP ARROW (Core p.62): a STRAIGHT arrow in the ring of twist arrows, pointing at the unit's REAR, the way flipped arms point (Daniel,
+// THE ARM-FLIP ARROW (Core p.62): a STRAIGHT arrow in the ring of twist arrows, pointing at the unit's REAR, the way flipped arms point (the owner,
 // 2026-12-12: the curved arrow that swept round from the front read as "some sort of weird arrow indicating turningness ... should be removed"; what he
 // asked for is "the arrow pointed to the rear", with the FLIP flag showing when it is pushed). No twist points to the rear, so it cannot be taken for
 // one. Amber like the twist arrows (a choice to make); black with a white edge once chosen, like the arrow of the way the unit faces now. Tap it to
@@ -1290,7 +1290,7 @@ function plannedStance(u) {
   return UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : null;
 }
 const plannedFlip = (u) => !!(plannedStance(u) || {}).flip;
-// THE WAY THE TORSO FACES (Daniel, 2026-12-16: "When a mech torso twists the sprite on top should change its facing to match"): the twist picked
+// THE WAY THE TORSO FACES (the owner, 2026-12-16: "When a mech torso twists the sprite on top should change its facing to match"): the twist picked
 // for the shot being planned, else the one the engine has, turned from the legs' facing. The sprite on the base turns with it; the base and its
 // front stripes stay with the legs.
 function torsoFacing(u) {
@@ -1298,20 +1298,20 @@ function torsoFacing(u) {
   const pl = plannedStance(u), tw = pl && !pl.flip ? pl.twist : u.twist || 0;
   return COMPASS[(f + tw + 12) % 6];
 }
-// THE TO-HIT BOX AND THE RANGE BOX (Daniel, 2026-11-27): the white to-hit number of an enemy sits on the RIGHT side of its placard, with the
+// THE TO-HIT BOX AND THE RANGE BOX (the owner, 2026-11-27): the white to-hit number of an enemy sits on the RIGHT side of its placard, with the
 // current range from the active unit in a box beside it. The to-hit box goes dim and dashed when the weapon in focus (or, with none in focus, every
 // weapon) cannot reach that enemy, so a long shot no longer looks like a live one. Tap it for the line items, as before.
 function drawTnPill(layer, u, x, y, k, cardH) {
   const F = S.fire, D = S.decl, w = D && D.rows.find((q) => q.id === D.focus), e = F.pvt.get(u.id), req = e && e.req, cur = u.id === F.tcur, me = activeUnit();
   let tn = null, live = false;
-  // one of the person's own units (Daniel, 2026-12-12): the same two boxes, the base number a shot at it would need and the range from the active unit;
+  // one of the person's own units (the owner, 2026-12-12): the same two boxes, the base number a shot at it would need and the range from the active unit;
   // never dim, and a tap only opens the math (a friend is not a target)
   const fr = !req && F.friends && F.friends.get(u.id);
   if (fr) { tn = fr.base_tn; live = true; }
-  // the BASE number, before any weapon's range band or own modifier (Daniel, 2026-11-28: with a short-range weapon in focus the box looked as if
+  // the BASE number, before any weapon's range band or own modifier (the owner, 2026-11-28: with a short-range weapon in focus the box looked as if
   // no shot was possible); it dims only when no weapon at all can reach that enemy
   if (req) { tn = req.base_tn; live = req.weapons.some((q) => q.in_range && q.tn != null); }
-  // two light boxes stacked on the placard's right edge, to-hit on top and range below (Daniel, 2026-11-28: "Anchor them to the right side of the
+  // two light boxes stacked on the placard's right edge, to-hit on top and range below (the owner, 2026-11-28: "Anchor them to the right side of the
   // placard in a top/bottom configuration. They should be as bright as the units name, or use a light background to make them pop")
   const bw = 30 * k, gap = 2 * k, bh = Math.max(11 * k, (cardH - gap) / 2), dim = live ? "1" : ".6";
   const g = el("g", { style: "cursor:pointer", "data-tn-pill": u.id, opacity: dim }, layer);
@@ -1341,7 +1341,7 @@ function drawTargets(layer) {
 }
 // the number to hit, line by line (the pill beside a weapon, a target or in the info bar opens it)
 const RANGE_MOD = { short: 0, medium: 2, long: 4 };
-// RANGE RINGS (Daniel, 2026-12-06): the weapon in focus no longer darkens or tints the map. Each range bracket is OUTLINED along the outer edge of its
+// RANGE RINGS (the owner, 2026-12-06): the weapon in focus no longer darkens or tints the map. Each range bracket is OUTLINED along the outer edge of its
 // outermost hexes (a zig-zag on the hex borders), in MegaMek's colours (GUIPreferences: minimum range red 255,100,100; short 100,255,100; medium
 // 80,200,80; long 60,150,60; the colour-blind palette keeps its own). The outline is drawn only where the weapon can bear (its arc, with the twist
 // it may declare); the weapon's own arc border is a white zig-zag (dashed where it needs a twist or an arm flip). The darkening is now the
@@ -1360,12 +1360,12 @@ function drawRings(layer) {
   const inNow = new Set(art && !hasArc ? Object.keys(S.board.hexes) : w.arc || []), inTwist = new Set(art && !hasArc ? Object.keys(S.board.hexes) : w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
   const brackets = art ? [["short", rg.short]] : [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
   // the minimum-range ring: every hex at a distance of the minimum or less carries the penalty (the book's rule: minimum - distance + 1, so the hex AT the
-  // minimum is still penalised), so the ring goes round the hex at distance `min` (Daniel, 2026-12-06: it had left that hex out)
+  // minimum is still penalised), so the ring goes round the hex at distance `min` (the owner, 2026-12-06: it had left that hex out)
   if (rg.min) brackets.push(["min", rg.min]);
   for (const [band, n] of brackets) {
     if (!(n >= 1)) continue;
     const d = boundaryPath(all, (l) => dist(me.hex, l) <= n && inTwist.has(l));
-    // a dark underlay so the darker greens (long range above all) still show on green ground (Daniel, 2026-12-06: no line was seen at long range's edge)
+    // a dark underlay so the darker greens (long range above all) still show on green ground (the owner, 2026-12-06: no line was seen at long range's edge)
     if (d) el("path", { d, fill: "none", stroke: "#000", "stroke-opacity": ".55", "stroke-width": 4.6 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
     if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": 2.4 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
@@ -1376,7 +1376,7 @@ function drawRings(layer) {
   if (arcNow && arcNow !== arcAny) el("path", { d: arcNow, fill: "none", stroke: "#fff", "stroke-width": 1.4 * sw, "stroke-dasharray": `${4 * sw} ${3 * sw}`, "pointer-events": "none" }, layer);   // the arc as it stands: the edge of what needs a twist
   if (O.cvd) for (const [band, n] of brackets) { if (band === "min") continue; const h = Object.keys(S.board.hexes).find((l) => dist(me.hex, l) === n && inTwist.has(l)); if (!h) continue; const [x, y] = at(h); const t = el("text", { x, y: y + 3 * sw, "text-anchor": "middle", "font-size": 9 * sw, "font-weight": 700, fill: col[band], "pointer-events": "none" }, layer); t.textContent = band[0].toUpperCase(); }
 }
-// LINE-OF-SIGHT SHADE (Daniel, 2026-12-06): every hex the active unit cannot see is darkened. The engine answers `los_from` for a hex; while a
+// LINE-OF-SIGHT SHADE (the owner, 2026-12-06): every hex the active unit cannot see is darkened. The engine answers `los_from` for a hex; while a
 // move is planned the origin is the LAST WAYPOINT placed (else the unit's own hex), so the shade follows the route being drawn.
 function losOrigin() {
   const u = activeUnit(); if (!u || !u.hex || !S.req || !O.los) return null;
@@ -1400,13 +1400,13 @@ function drawLosShade(layer) {
   }
   const seen = S.losFor && S.losFor.unit === o.unit ? S.losFor.set : null;      // the last answer for this unit stays up until the new one arrives (no flash)
   if (!seen) return;
-  // ONE PATH for all the shaded hexes, those on screen only (Daniel's third report, 2026-12-16: about 1000 shade polygons made again with every 3D
+  // ONE PATH for all the shaded hexes, those on screen only (the owner's third report, 2026-12-16: about 1000 shade polygons made again with every 3D
   // frame cost up to 173 ms a frame on his laptop). One fill for the whole path, so where two shaded hexes overlap in 3D the shade is not doubled.
   const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height; let d = "";
   for (const label of Object.keys(S.board.hexes)) { if (seen.has(label)) continue; const [x, y] = P(label, 0, 0); if (x < -80 || y < -80 || x > W + 80 || y > H + 80) continue; d += "M" + HP(label, 0.98).trim().split(/\s+/).join("L") + "Z"; }
   if (d) el("path", { d, fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer);
 }
-// the dashes of the shot line, in screen pixels (Daniel, 2026-12-06: 5 4 was too small to see; 8 to 10 to start with; the one place to tune it)
+// the dashes of the shot line, in screen pixels (the owner, 2026-12-06: 5 4 was too small to see; 8 to 10 to start with; the one place to tune it)
 const SHOT_DASH = "10 6";
 // the line from the attacker to the target with the range on it
 function drawShotLine(layer, from, to, range) {
@@ -1414,7 +1414,7 @@ function drawShotLine(layer, from, to, range) {
   const on = S.fire ? [...S.fire.assign.values()].includes(to) : S.decl && S.decl.sel.size > 0;
   // a hex target is outlined on the map (it has no placard)
   if (t.isHex) el("polygon", { points: HP(t.hex, 0.95), fill: "#e07468", "fill-opacity": on ? ".30" : ".15", stroke: "#e07468", "stroke-width": 3 * lsc(t.hex), "pointer-events": "none" }, layer);
-  // THE LINE LIES ON THE GROUND AND KEEPS ITS LOOK (Daniel, 2026-12-06: the dashes changed size, and the line seemed to rise off the ground, with the
+  // THE LINE LIES ON THE GROUND AND KEEPS ITS LOOK (the owner, 2026-12-06: the dashes changed size, and the line seemed to rise off the ground, with the
   // camera's angle and distance): both ends are at table level (height 0, not the unit's base height), and the width and dashes are fixed screen
   // pixels, not scaled by the perspective of the two hexes (the label still scales)
   const s = (sc(a.hex) + sc(t.hex)) / 2, [x1, y1] = at(a.hex, 0), [x2, y2] = at(t.hex, 0);
@@ -1423,16 +1423,16 @@ function drawShotLine(layer, from, to, range) {
   el("rect", { x: mx - (4 + txt.length * 3.5) * s, y: my - 8 * s, width: (8 + txt.length * 7) * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g);
   const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = txt;
 }
-// FIRE AS IT IS DECLARED (Daniel, 2026-12-03: "attack arrows should start filling the board as units fire"): every question carries the fire declared
+// FIRE AS IT IS DECLARED (the owner, 2026-12-03: "attack arrows should start filling the board as units fire"): every question carries the fire declared
 // so far this phase, both sides', with the weapons and their target numbers, never rolls or results (those wait until every unit has declared).
 // The list is the engine's; the plan this page is playing for a unit that has not finished declaring keeps its arrow until the engine lists it.
 function syncDeclared(list, hexList) {
   const keep = UI.mine.filter((m) => S.script && m.aid === S.script.unit && !list.some((x) => x.a === m.aid));
-  // fire at hexes comes as its own list (Daniel, 2026-12-12: arrows, numbers and the full math for attacks at hexes too); each weapon carries its parts
+  // fire at hexes comes as its own list (the owner, 2026-12-12: arrows, numbers and the full math for attacks at hexes too); each weapon carries its parts
   const hexes = (hexList || []).map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: "hex " + x.hex, tid: "hex:" + x.hex, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) }));
   UI.mine = list.map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: (tgtOf(x.t) || {}).name || "", tid: x.t, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) })).concat(hexes, keep);
 }
-// FAINT MOVED-PATH LINES (Daniel, 2026-12-12): every unit that moved this turn keeps the line of its move, brighter when it is the one selected
+// FAINT MOVED-PATH LINES (the owner, 2026-12-12): every unit that moved this turn keeps the line of its move, brighter when it is the one selected
 function drawMoved(layer) {
   const focus = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]);
   for (const u of S.units) {
@@ -1449,7 +1449,7 @@ function drawMyAttacks(layer) {
   UI.mine.forEach((m, i) => {
     const A = unit(m.aid), T = tgtOf(m.tid); if (!A || !T || !A.hex || !T.hex) return;
     const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, [x1, y1] = at(A.hex, 0), [x2, y2] = at(T.hex, 0), col = hi ? "#ffd400" : A.team !== S.myTeam ? "#e07468" : "#ffffff";
-    // a declared attack's arrow is wider than the plan's, with a dark edge, and its box holds the number of weapons alone (Daniel, 2026-12-16: the box
+    // a declared attack's arrow is wider than the plan's, with a dark edge, and its box holds the number of weapons alone (the owner, 2026-12-16: the box
     // with the to-hit number covered the Atlas's torso twist arrow; "Simplify the attack arrow's box to just the number of weapons in the attack. Make the
     // attack arrows of previously declared attacks a bit wider."). The weapons and their numbers are a tap (or a long press) on it.
     const g = el("g", { "data-mine": i, style: "cursor:pointer" }, layer);
@@ -1470,7 +1470,7 @@ HANDLERS.declaration = (r) => {
   if (scriptDecl(r)) return;
   S.decl = { req: r, rows: r.weapons, sel: new Set(), aim: {}, charge: new Set(r.weapons.filter((w) => w.charge).map((w) => w.name)), focus: (r.weapons.find((w) => w.in_range) || r.weapons[0] || {}).id, aimFor: null, bin: null, strike: 0, groups: [] };
   UI.last = isHexKey(r.target) ? { kind: "hex", l: hexOfKey(r.target) } : { kind: "unit", id: r.target };
-  if (r.target_hex) MV.centreOn(r.target_hex);      // the selected target is the centre, at the camera's own angle and distance (Daniel, 2026-12-05)
+  if (r.target_hex) MV.centreOn(r.target_hex);      // the selected target is the centre, at the camera's own angle and distance (the owner, 2026-12-05)
 };
 // ---- the numbers of the fire phase
 const oddsOf = (tn) => { if (tn == null) return null; let n = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b >= tn) n++; return n / 36; };
@@ -1479,14 +1479,14 @@ function heatIfFired() { const D = S.decl, r = D.req, h = S.fire ? fireTotals().
 function declSheet() { if (S.fire) syncAssign(); redraw(); }
 // the Strike button: the weapons worth their heat first (best damage per heat, up to a comfortable end-of-turn heat); pressed again, everything in range
 // ALPHA STRIKE! (the third press): everything in range, and the torso twist that leaves the fewest weapons unable to bear
-// WHAT CAN BEAR ON THE TARGET (Daniel, 2026-12-01: Strike picked a rear-mounted laser with no arc on the Hunchback, Alpha Strike! took every weapon): a weapon counts
+// WHAT CAN BEAR ON THE TARGET (the owner, 2026-12-01: Strike picked a rear-mounted laser with no arc on the Hunchback, Alpha Strike! took every weapon): a weapon counts
 // only when the target's hex is inside its firing arc as the unit stands (`now`) or with some torso twist / arm flip (`twisted`); a row with no arc list counts
 function targetHexNow() { const D = S.decl, t = S.fire ? unit(S.fire.tcur) : null; return (t && t.hex) || (D && D.req.target_hex) || null; }
 function bears(w, twisted) {
   const th = targetHexNow(), list = twisted ? (w.arc_twist || w.arc) : w.arc;
   return !th || !Array.isArray(list) || list.includes(th);
 }
-// THE THIRD TIER'S SECONDARY TARGETS (Daniel, 2026-12-01: "Third tier should look for the best secondary targets for all weapons that can't engage the primary target.
+// THE THIRD TIER'S SECONDARY TARGETS (the owner, 2026-12-01: "Third tier should look for the best secondary targets for all weapons that can't engage the primary target.
 // If they don't have a firing solution they don't fire."): after the twist, every weapon the primary target did not take goes to the enemy where it is worth
 // the most (expected damage, in the preview that already counts the secondary-target penalty), among those it can bear on, reach and see; a weapon with no
 // such target stays off. The weapons put on a secondary target by this press are remembered, so the next press (back to Strike) takes them off again.
@@ -1519,7 +1519,7 @@ function bestTwist() {
   return D.req.twists.filter((t) => !t.flip).reduce((a, t) => (a == null || lost(t) < lost(a) ? t : a), null);
 }
 // Strike tiers 1 and 2 pick the weapons that bear on the target WITHOUT a twist. When none does (the target is off the front of the arms and torso)
-// they did nothing and only the third tier fired (Daniel, 2026-12-05: "Strike Tier 1 and 2 did nothing"): now they use the best twist, as tier 3 does
+// they did nothing and only the third tier fired (the owner, 2026-12-05: "Strike Tier 1 and 2 did nothing"): now they use the best twist, as tier 3 does
 function strikeTwisted(level) {
   const D = S.decl, best = bestTwist(); if (!D || !best) return false;
   UI.twist = best.twist !== 0 ? best.twist : null; UI.flip = false;
@@ -1538,7 +1538,7 @@ function strikePick(level, twistOut) {
   const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, !!twistOut) && !(twistOut && twistOut.has(w.id)) && !D.charge.has(w.name) && !assignedElsewhere(w));
   D.sel.clear();
   if (level === 1) { usable.forEach((w) => D.sel.add(w.id)); return; }
-  // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (Daniel, 2026-12-01 P18 item 14:
+  // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (the owner, 2026-12-01 P18 item 14:
   // the old clamp threw spare dissipation away, so an Asymptote with room to spare picked 2 of its 4 medium lasers)
   let net = r.heat + r.move_heat + (r.other_heat || 0) - r.dissipation;
   for (const w of usable.slice().sort((a, b) => (b.ev || 0) / ((b.heat || 0) + 0.5) - (a.ev || 0) / ((a.heat || 0) + 0.5))) { if ((w.heat || 0) === 0 || Math.max(0, net + w.heat) <= 8) { D.sel.add(w.id); net += w.heat || 0; } }
@@ -1574,7 +1574,7 @@ HANDLERS.end_phase = (r) => {
   const e = r.equipment, h = r.heat;
   const jam = (e.jammed || []).map((j) => `<label class="sw"><input type="checkbox" data-act="sw-unjam" data-name="${esc(j.name)}" ${j.unjam ? "checked" : ""}> Try to clear the jam on ${esc(j.name)} next turn</label>`).join("");
   // asked about cooling only when heat nobody could plan for (outside heat, a new engine hit) arrived after the firing phase began and
-  // pushes the unit above its heat tolerance (Daniel, 2026-12-09); otherwise the Flush flag in the firing phase is the place to choose
+  // pushes the unit above its heat tolerance (the owner, 2026-12-09); otherwise the Flush flag in the firing phase is the place to choose
   const surprise = h.unforeseen > 0 && h.projected > h.tolerance && !h.flushed;
   sheet(`<h3>${esc(r.name)}: before the Heat Phase</h3>${errLine(r)}${surprise ? `<div class="msg"><b class="warnt">Unexpected heat: +${h.unforeseen}</b> this turn. Expected heat at the end of the turn: <b class="${h.projected >= 14 ? "err" : "warnt"}">${h.projected}</b>, above your tolerance of ${h.tolerance}.</div>
     ${e.coolant.pods ? coolantRow(e) : ""}${e.radical.has ? radicalRow(e) : ""}` : ""}

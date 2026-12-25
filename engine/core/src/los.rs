@@ -128,7 +128,7 @@ fn cube_round_candidates(q: f64, r: f64, s: f64) -> Vec<(i64, i64, i64)> {
 
 /// LINE OF SIGHT's line (Core p.56): the straight line from hex centre to hex centre, one entry per hex it passes through,
 /// both hexes where it runs exactly along the edge between them (the target's controller picks one). MegaMek's trace
-/// (`mm_line::los_steps`). Session 30 (Daniel, 2026-11-19: "a Tier 1 bug"): it was `hex_line_sampled`, which skipped hexes
+/// (`mm_line::los_steps`). Session 30 (the owner, 2026-11-19: "a Tier 1 bug"): it was `hex_line_sampled`, which skipped hexes
 /// the line clips and took a line crossing an edge at a sample point for one running along it - e.g. 0209 -> 0610 on
 /// Scattered Woods crosses heavy 0409 AND light 0410 (blocked), where the sampled line let the target pick one.
 pub fn hex_line(a: Hex, b: Hex) -> Vec<Vec<Hex>> {

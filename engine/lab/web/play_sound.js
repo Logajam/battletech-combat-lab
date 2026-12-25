@@ -1,5 +1,5 @@
 "use strict";
-// BATTLEROM play page: SOUNDS (Daniel, 2026-12-16). "sounds needs to be a background element. Its best if its not noticed, it just provides audio
+// BATTLEROM play page: SOUNDS (the owner, 2026-12-16). "sounds needs to be a background element. Its best if its not noticed, it just provides audio
 // feedback that something is happening." The events he named:
 //   select   - selecting an object ("Basic feedback that you have clicked an object"; 2026-12-17: "in some respects its a sound that should play
 //              whenever "Last" changes"): every tap on the map (a unit, a hex, a lit hex, a target's box, an attack line), in every phase, and any

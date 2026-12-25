@@ -1,4 +1,4 @@
-"""Per-battle records of every trial (session 25; Daniel, 2026-11-12: "we need to keep records of results per individual
+"""Per-battle records of every trial (session 25; the owner, 2026-11-12: "we need to keep records of results per individual
 game seed").
 
 Every batch a trial tool plays (tools/hydra_trial.py, tools/round_robin.py) is appended as ONE JSON LINE to a records file
@@ -18,7 +18,7 @@ turn cap.
 The file name: trial_records/<date>_<tool>_<label>.jsonl, label from --label (default "run"). --records FILE overrides it;
 --no-records turns recording off.
 
-AS IT GOES (Daniel, 2026-11-12: "the results of each run is recorded when its done. This lets you quickly find crashes,
+AS IT GOES (the owner, 2026-11-12: "the results of each run is recorded when its done. This lets you quickly find crashes,
 and easily restart a set should the server ... shut down"): every batch also gets a PROGRESS file,
 trial_records/progress/<records file name>/<batch key>.jsonl, which btsim (--stream) appends each battle to the moment
 it ends, a crash included ({"sim", "seed", "crashed": message}; the set goes on). Run the same command again after a

@@ -1,12 +1,12 @@
 # BattleROM play screen: design record (2026-11-21, session 33)
 
-"BattleROM: Record, Observe, Meddle" is Daniel's working name for the program (Daniel, 2026-11-21; it will need a new
+"BattleROM: Record, Observe, Meddle" is the owner's working name for the program (the owner, 2026-11-21; it will need a new
 GitHub repo so the website address comes out right: not decided). This file keeps what was designed in the long
 soundboarding session of 2026-11-21 so it is not lost with the chat. The interactive mockup is
 `reference_art/battlerom_ui/battlerom_play_mockup.html` (version 16; README there). It is a design reference, not
 engine code: all numbers in it are sample data, and rules come from the library (CLAUDE.md), never from the mockup.
 
-Daniel owns the scope and rules calls; "(D)" marks his words or calls, "(C)" Claude's proposals he accepted by building on
+The owner owns the scope and rules calls; "(D)" marks his words or calls, "(C)" Claude's proposals he accepted by building on
 them. Items under 7 are IDEAS FOR LATER, not scheduled.
 
 ## 1. What it is
@@ -89,7 +89,7 @@ them. Items under 7 are IDEAS FOR LATER, not scheduled.
 - Enemy weapons and stats are visible but read-only (D).
 - **Combat report**: after Fire! a popup lists each shot (weapon, target, TN, roll, hit or miss, location, damage, any
   critical). MegaMek uses a popup; Claude kept it and made it re-openable (menu, Combat report). Fire resolves only after all
-  fire is declared. (A line of Daniel's message about this was cut off: "Weapons fire is not actually figured out until
+  fire is declared. (A line of the owner's message about this was cut off: "Weapons fire is not actually figured out until
   after the turn. It would be a small document". Read as: resolution comes after declaration, and the report is short.
   Confirm.)
 
@@ -133,9 +133,9 @@ target, minimum range, indirect); firing arcs and weapon locations from the unit
 modes; heat projection; critical slot tables from the `.mtf`; per-location armor and structure; the combat report as data;
 the state needed to save and resume (INTEGRATION__PROJECT_MAP.md Section 0, backlog item "player-controlled forces").
 MegaMek sprites (D, "bite the bullet") would sit on translucent hex bases; their licence carries over (CC BY-NC-SA, no
-commercial use; Daniel agrees), so check each image set before committing any (the repo goes public in part).
+commercial use; the owner agrees), so check each image set before committing any (the repo goes public in part).
 
-## 7. Ideas for later (Daniel: "ideas for later pile", do not nag)
+## 7. Ideas for later (the owner: "ideas for later pile", do not nag)
 
 - Attack animation; replaying a whole turn with movement and fire together; a "what if" take-over of a bot's choice during
   replay; branching a battle from an earlier phase with a fresh seed (both players agree in a remote game) and a timeline
@@ -147,14 +147,14 @@ commercial use; Daniel agrees), so check each image set before committing any (t
 - The setup-style list screens in the Win95 look; a night-map option; SL-HIS status wording; hex bases under MegaMek sprites.
 - A short "archive entry" wording for the ComStar look (off by default).
 
-## 8. Open questions for Daniel
+## 8. Open questions for the owner
 
 1. The cut-off line about fire resolving after the turn (section 4).
 2. Which looks stay in the menu long term (the menu keeps all six for now).
 3. Does BattleROM rename the repo and the public site, or only add a new public repo?
 4. Whether the two weapon-icon states that share a colour family (assigned, assigned elsewhere) need a stronger cue.
 
-## 9. Name, slogan and the straight face (Daniel, 2026-12-02, brainstorm; not all decided)
+## 9. Name, slogan and the straight face (the owner, 2026-12-02, brainstorm; not all decided)
 
 - The program is **BattleROM**. The slogan is **Research, Observe, Meddle**: Research = the headless Monte Carlo run; Observe = a live
   battle the bots fight and the player watches; Meddle = the player takes command of a force (against the computer, or a person online).
@@ -168,7 +168,7 @@ commercial use; Daniel agrees), so check each image set before committing any (t
   automatically"); no Resume tile. Leaving on purpose is menu, Leave game (keep / save to file / discard).
 - Setup layout, home screen and the phone / desktop mockup: artifact "BattleROM setup layout" (the file is kept at
   `reference_art/battlerom_ui/battlerom_setup_layout.html`). Phone: one scrolling page, no nested scroll areas except a full-screen picker.
-- (2026-12-02, later) Daniel: "Meddle" is never mentioned again outside the slogan; the what-if feature gets a plain name (Modify is the
+- (2026-12-02, later) the owner: "Meddle" is never mentioned again outside the slogan; the what-if feature gets a plain name (Modify is the
   working one; other M words offered: Manipulate, Model, Manage, Maneuver, Monitor). The interface must not be boring-serious: a start menu
   of stacked buttons (like a game's start menu), then one question per screen. Three functions: game setup, game review, "what if" (during
   or after a game). Setup asks: local or network, how many teams, who controls each, units, map, and (bot against bot only) how many games.
@@ -193,10 +193,10 @@ commercial use; Daniel agrees), so check each image set before committing any (t
 - WISHLIST (D, 2026-12-02): a playback speed option for the Viewer; a way for a lone human to pause a game between bots; observer seats
   (above); a lobby that lists who is in it and lets each person set their own forces; a short demo (video or scripted) in the menu that
   explains the long-press theory; most things should have a long press, even if it only pops a joke comment because there is nothing to see.
-- The feature checklist that guards the real wiring during the front-page build: INTEGRATION__BATTLEROM_UI_CHECKLIST.md (Daniel, 2026-12-02: the mockup is only a guide).
+- The feature checklist that guards the real wiring during the front-page build: INTEGRATION__BATTLEROM_UI_CHECKLIST.md (the owner, 2026-12-02: the mockup is only a guide).
 - (D, 2026-12-02) The Menu button is at the far LEFT of the title bar, before the logo and the name.
 
-## 10. Nits for the next published build (Daniel, 2026-12-02, after the front page went live)
+## 10. Nits for the next published build (the owner, 2026-12-02, after the front page went live)
 
 1. Title bar, right corner: the logo as one block four lines tall beside "BattleROM / Research. / Observe. / Meddle." locked together (the ALPHA tag will not stay there). The three slogan words keep the small font; "Meddle." in a more whimsical, italic face.
 2. Map tab: "Preview map" goes in the spare slot, left of the commit button (the spare slot is contextual: Ready in a lobby, Preview map on the Map tab; a host in a lobby on the Map tab needs both: open question).
@@ -206,11 +206,11 @@ commercial use; Daniel agrees), so check each image set before committing any (t
 6. An abandoned game that returns by itself shows a one-time card: keep playing, or go to the main menu.
 7. A three-way game where one team loses every unit: the engine plays on until fewer than two teams stand (orchestrator.rs `teams_standing`); the eliminated person's page has no special screen yet (add: "your team is out: keep watching or leave").
 8. LATER: remove every reference to "Combat Lab" and to "Meddle" (except the slogan) from the pages and the code.
-9. Accounts dialog: the MekBay id has no field of its own (Daniel, 2026-12-02: "there is nothing for Mekbay"). Today ONE box serves both: choose "MekBay: my custom units" or "MekBay: my saved forces" in the Units choice and its label changes from "Key" to "MekBay id". Fix: two labelled sections, Mordel.Net (key) and MekBay (id), each with its own Connected / Not connected state and Forget (part of nit 4).
-10. Accounts, Daniel's rules (2026-12-02): two sections (Mordel.Net, MekBay), BOTH can be active at once, and both feed the Add units picker. MekBay checks its saved units and forces by itself at start-up (its API is fast). Mordel checks only the player's OWN units at start-up (rate limit), from the cache first; the "All Mordel.Net mechs" search is switched off for now (input and token overload) until a safe way is found; instead "add one unit by its Mordel id", where pasting the unit's web address also works. To check when building: the form of a Mordel unit's web address (the documentation gives the API ids, `/units/{type}/{id}`), and that a MekBay start-up check does not disturb a MekBay tab the player has open (still untested).
-11. Accounts, answers (Daniel, 2026-12-02): a Mordel unit's web address looks like `https://mordel.net/tro.php?a=vt&ut=bm&id=100355` (`ut` = unit type, `bm` for a 'Mech; `id` = the unit id; the API file is `/units/{ut}/{id}/files/megamek`), so the add-by-id box reads `ut` and `id` from a pasted address, or takes a bare number as a 'Mech. A start-up check on MekBay does not disturb MekBay elsewhere (it is built for several devices at once). Both accounts refresh at most once a day by themselves, and each has its own "Refresh now" button.
+9. Accounts dialog: the MekBay id has no field of its own (the owner, 2026-12-02: "there is nothing for Mekbay"). Today ONE box serves both: choose "MekBay: my custom units" or "MekBay: my saved forces" in the Units choice and its label changes from "Key" to "MekBay id". Fix: two labelled sections, Mordel.Net (key) and MekBay (id), each with its own Connected / Not connected state and Forget (part of nit 4).
+10. Accounts, the owner's rules (2026-12-02): two sections (Mordel.Net, MekBay), BOTH can be active at once, and both feed the Add units picker. MekBay checks its saved units and forces by itself at start-up (its API is fast). Mordel checks only the player's OWN units at start-up (rate limit), from the cache first; the "All Mordel.Net mechs" search is switched off for now (input and token overload) until a safe way is found; instead "add one unit by its Mordel id", where pasting the unit's web address also works. To check when building: the form of a Mordel unit's web address (the documentation gives the API ids, `/units/{type}/{id}`), and that a MekBay start-up check does not disturb a MekBay tab the player has open (still untested).
+11. Accounts, answers (the owner, 2026-12-02): a Mordel unit's web address looks like `https://mordel.net/tro.php?a=vt&ut=bm&id=100355` (`ut` = unit type, `bm` for a 'Mech; `id` = the unit id; the API file is `/units/{ut}/{id}/files/megamek`), so the add-by-id box reads `ut` and `id` from a pasted address, or takes a bare number as a 'Mech. A start-up check on MekBay does not disturb MekBay elsewhere (it is built for several devices at once). Both accounts refresh at most once a day by themselves, and each has its own "Refresh now" button.
 
-## 11. TODO (Daniel, 2026-12-02): a "Trust but verify" button in the Accounts box
+## 11. TODO (the owner, 2026-12-02): a "Trust but verify" button in the Accounts box
 A button in the Accounts and custom units box that opens a pop-up: (1) an acknowledgement that the player is trusting third parties with a key
 (this site's code, the browser, Mordel.Net, MekBay); (2) a way to check it themselves, using sources that are not ours. Draft content, to be
 checked when built: what is stored and where (browser local storage `combatlab.mordel.key`, `combatlab.mekbay.id`; IndexedDB `combatlab-custom`),
@@ -220,7 +220,7 @@ filter by the two hosts and read the requests' headers and addresses); the publi
 use an account whose saved units you would not mind losing, or ask MekBay); and the honest limit: this page cannot prove that the code the website
 serves is the code in the public repository.
 
-## 12. TODO (Daniel, 2026-12-02): the paranoia check
+## 12. TODO (the owner, 2026-12-02): the paranoia check
 "Harden everything we can against malicious intent. We're probably good, but... it's called paranoia for a reason." A review pass, with a list of
 findings and fixes, before or soon after the next publish. Scope to walk through, from the code as it is:
 1. Text from outside shown on a page: unit and force names from Mordel.Net, MekBay and picked files, an online opponent's team and player names,
@@ -236,11 +236,11 @@ findings and fixes, before or soon after the next publish. Scope to walk through
 6. The pages' own surface: `window.open` / `opener` (the online game needs the opener on purpose; nothing else does), the service worker
    (`coi-sw.js`) scope, links with `rel="noopener"`, no third-party scripts (three.js is vendored), no `eval`.
 7. Supply chain and accounts: Rust crates (`tools/third_party_licenses.py`, a vulnerability scan), the publish tools (no secrets or personal data in
-   `web_lab/`), and the housekeeping owed by Daniel: replace the Mordel key that was pasted in the chat on 2026-12-01 and delete the earlier
+   `web_lab/`), and the housekeeping owed by the owner: replace the Mordel key that was pasted in the chat on 2026-12-01 and delete the earlier
    Cloudflare API token.
 
-## 13. LATER PILE (Daniel, 2026-12-02, after the second build went live: "Account sections worked.")
+## 13. LATER PILE (the owner, 2026-12-02, after the second build went live: "Account sections worked.")
 1. The picker's Source choice starts with an **"All"** option (the Library and every linked account together).
 2. MekBay saved forces: a button that appears only when a MekBay account is linked, opening a separate window, "Add saved force" (today a force is a Source in the picker).
 3. Saving our own forces (and loading them back): to be worked out.
-Daniel's call: the UI work sits as good enough for now; engine bugs next.
+The owner's call: the UI work sits as good enough for now; engine bugs next.

@@ -1,7 +1,7 @@
 # INTEGRATION__EVENTS.md - event records and search
 
 **Event list version 2** (`btsim --events-list` prints it; the code is `engine/core/src/events.rs`).
-Daniel, 2026-11-24: "I want a way to search sets of battles for events" - for example a turn where a 'Mech took four engine
+The owner, 2026-11-24: "I want a way to search sets of battles for events" - for example a turn where a 'Mech took four engine
 hits in one phase, or a 1v1 where both 'Mechs destroyed each other's gyro on the same turn.
 
 ## The rules of the records
@@ -82,7 +82,7 @@ A battle's file also carries `teams` ({unit: team}) so a search can say "a Blue 
 
 ### What is and is not recorded (known limits)
 
-- **Skids are not recorded: the engine has no skid rule.** (Daniel's first list named them; there is nothing to hook.)
+- **Skids are not recorded: the engine has no skid rule.** (The owner's first list named them; there is nothing to hook.)
 - **WATER_ENTER / BUILDING_ENTER / BUILDING_LEAVE** compare the hex a unit's move began in with the one it ended in. A hex only
   passed through is not seen, nor is a displacement by a push, charge or domino.
 - **CRIT** is a critical hit rolled on the table. An engine or gyro slot lost because its whole location was destroyed counts

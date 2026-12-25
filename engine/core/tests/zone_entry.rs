@@ -1,4 +1,4 @@
-//! Walk-on starting zones (Combat Lab; Daniel, 2026-11-17): a side box (N, E, S, W) enters from that WHOLE edge; a corner box
+//! Walk-on starting zones (Combat Lab; the owner, 2026-11-17): a side box (N, E, S, W) enters from that WHOLE edge; a corner box
 //! from the two edges that meet there, each up to its half-way point; the centre from nowhere. The Lab's map preview draws
 //! the same hexes (engine/lab/web/lab.js `entryHexes`).
 use btsim_core::deployment::zone_entry_band;

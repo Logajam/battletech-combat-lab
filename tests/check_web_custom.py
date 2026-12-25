@@ -1,5 +1,5 @@
 """
-tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; Daniel, 2026-12-01: "Phones need custom mechs"), in a real browser
+tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; the owner, 2026-12-01: "Phones need custom mechs"), in a real browser
 (headless Chromium through Playwright), with Mordel.Net's API stood in for by a scripted answer (no real key, no network):
 
     python tests/check_web_custom.py [--rebuild]
@@ -7,13 +7,13 @@ tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; Danie
   0. (MekBay saved forces, section 6) a force's units come from `getForce`: stock units by UUID through mekbay_units.json and the Lab's own unit list, custom designs from the
      record itself, pilots from crew[0]; a list over two pages with Alpha Strike forces left out;
   0. (MekBay, section 5 below) the same for MekBay's custom units, over its WebSocket, with a scripted stand-in whose replies follow what the real
-     server answered when Daniel's account was asked (2026-12-02): `register` -> a `userState` push, `listCustomUnits` -> `customUnitsList`
+     server answered when the owner's account was asked (2026-12-02): `register` -> a `userState` push, `listCustomUnits` -> `customUnitsList`
      {units, nextCursor}, `getCustomUnits` -> `customUnitBatch` {designs, missing, remaining}; a design's `data` is base64 of zlib-deflated text
      and its `hash` the SHA-1 (base64url) of that text;
   1. the Accounts box (Menu): Mordel.Net and MekBay are two sections, both active at once; the Mordel key is sent in the X-API-Key header (never in
      the address), the list asks for all four of Mordel's types (type=bm,im,cv,pm; vehicles and ProtoMechs are shown with Combined Arms on, and counted with it off) and "owner=me" (the player's own units; searching all of Mordel.Net is off), the linked
      account is a Source in the Add units picker, the saved key and list survive a reload and are used at start-up, a 429 answer is waited out;
-     one Mordel unit is added by its number or its pasted address (Daniel, 2026-12-02); both accounts refresh at most once a day, "Refresh now" per account;
+     one Mordel unit is added by its number or its pasted address (the owner, 2026-12-02); both accounts refresh at most once a day, "Refresh now" per account;
   2. selected units are added to the team as custom units: the file's text travels in the entry, the engine gives it a Battle Value, it keeps its own
      name ("modified" is not added), and it comes back after a reload;
   3. the setup carries it (mtf_text + the custom mark), a second page that applies that setup (what the online lobby does) holds the same unit, and
@@ -177,12 +177,12 @@ let FORCES = null;      // set once the page has told which table units its own 
   await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
   await p.fill('#ub-name', 'fake');
   check(await p.locator('#cu-list tbody tr').count() === 2, 'the picker\'s name search narrows the account\'s list');
-  // the ADVANCED SEARCH applies to the account list too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list")
+  // the ADVANCED SEARCH applies to the account list too (the owner, 2026-12-07: "the custom units just sit on top of the filtered list")
   await p.evaluate(() => { adv.weapons = [{ name: 'Arrow IV', min: 1 }]; drawBrowser(); });
   check(await p.locator('#cu-list tbody tr').count() === 0, 'a weapon search turns away linked units that have no such weapon on record');
   await p.evaluate(() => { adv.weapons = []; drawBrowser(); });
   check(await p.locator('#cu-list tbody tr').count() === 2, 'with the search cleared the account list is back to what the name search shows');
-  // the account list has the library list's eye and its double click (Daniel, 2026-12-07: "No eye preview symbols there")
+  // the account list has the library list's eye and its double click (the owner, 2026-12-07: "No eye preview symbols there")
   check(await p.locator('#cu-list tbody tr [data-eye]').count() === await p.locator('#cu-list tbody tr').count(), 'every row of the account list has a preview eye');
   const n0 = await p.evaluate(() => lab.teams[lab.addTo].units.length);
   await p.locator('#cu-list tbody tr').nth(0).dblclick();
@@ -200,7 +200,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(units.length === 2 && units.every((u) => u.hasText && typeof u.bv === 'number' && u.bv > 0), 'two custom units on the team, text carried, Battle Value from the engine: ' + JSON.stringify(units));
   check(units.every((u) => !/modified/i.test(u.name)) && units[0].id === 'custom:Mordel bm 11', 'a custom unit keeps its own name and source id');
   check(await p.evaluate(() => document.getElementById('cu-status').textContent.includes('2 units added')), 'the picker says what was added');
-  // Daniel, 2026-12-03: the ticked rows stay lit after an add (the same mech again), and "All" is the first Source
+  // The owner, 2026-12-03: the ticked rows stay lit after an add (the same mech again), and "All" is the first Source
   check(await p.locator('#cu-list tbody tr.picked').count() === 2, 'the rows stay ticked after Add selected');
   check(await p.evaluate(() => { const r = document.querySelector('#cu-list tbody tr.picked'); return !!r && getComputedStyle(r).backgroundColor !== getComputedStyle(document.querySelector('#cu-list tbody tr:not(.picked)') || r).backgroundColor || document.querySelectorAll('#cu-list tbody tr').length === document.querySelectorAll('#cu-list tbody tr.picked').length; }), 'a ticked row looks different from the others');
   check(await p.isVisible('#cu-more') && await p.evaluate(() => document.getElementById('cu-more').getBoundingClientRect().top < document.getElementById('cu-wrap').getBoundingClientRect().top), 'the picker says over its list what Combined Arms leaves out: ' + await p.textContent('#cu-more'));
@@ -242,7 +242,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   const bad = await p.evaluate(() => customFromText('this is not a unit', 'file x'));
   check(bad.error && typeof bad.error === 'string', 'a broken file answers in words: ' + bad.error);
 
-  // ---- 4b. ONE Mordel unit by its address or its number (Daniel, 2026-12-02), and only mechs
+  // ---- 4b. ONE Mordel unit by its address or its number (the owner, 2026-12-02), and only mechs
   await dlg(p);
   await p.fill('#mo-one', 'https://mordel.net/tro.php?a=vt&ut=im&id=13'); await p.click('#mo-add');
   await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src === 'Mordel im 13'), null, { timeout: 20000 });

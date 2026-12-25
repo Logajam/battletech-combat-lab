@@ -1,6 +1,6 @@
 """
 tools/make_event_scenarios.py - the short, purpose-built reference scenarios (ev_*) that cover event types no battle of the
-old reference list reached often enough (INTEGRATION__EVENTS.md; Daniel, 2026-11-24, "for any event type nothing covers, write a
+old reference list reached often enough (INTEGRATION__EVENTS.md; the owner, 2026-11-24, "for any event type nothing covers, write a
 short purpose-built scenario, as the cov_* ones were").
 
     python tools/make_event_scenarios.py --out DIR            # writes ev_*/ (config.json, units.json, board.json) into DIR

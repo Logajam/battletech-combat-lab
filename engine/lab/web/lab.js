@@ -8,7 +8,7 @@
 
 const DEMO = window.LAB_DEMO || null;
 const $ = (id) => document.getElementById(id);
-// SEARCH IGNORES ACCENTS (Daniel, 2026-12-16: "Gùn is the name of one of the mechs. Problem is, I don't have that kind of U on my keyboard. Can we
+// SEARCH IGNORES ACCENTS (the owner, 2026-12-16: "Gùn is the name of one of the mechs. Problem is, I don't have that kind of U on my keyboard. Can we
 // normalize letters so that searching for gun returns Gùn?"): lower case with the accents taken off (NFD, the combining marks dropped) and the few
 // letters that do not come apart spelled out, used on both the words typed and the names searched
 const FOLD_LETTERS = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l", "þ": "th", "ð": "d", "ı": "i" };
@@ -82,7 +82,7 @@ function c3Members(t, ui) {
 }
 // +10% for two, +5% for each more, at most +40%; +5% for a Boosted member (p.220); the engine works it out the same way
 function c3Increase(t, ui) {
-  // a Nova unit earns +5% for each Nova unit on its team, at most +35%, two or more needed, linked or not (Daniel, 2026-12-09; c3.rs nova_bv_increase)
+  // a Nova unit earns +5% for each Nova unit on its team, at most +35%, two or more needed, linked or not (the owner, 2026-12-09; c3.rs nova_bv_increase)
   const u = t.units[ui], novas = t.units.filter((x) => x.c3info && x.c3info.nova).length;
   const nova = u.c3info && u.c3info.nova && novas >= 2 ? Math.min(0.35, 0.05 * novas) : 0;
   const n = c3Members(t, ui).length;
@@ -129,7 +129,7 @@ function boardOfSetup() {
   return { grid, ...(kept ? { name: kept.name } : {}) };
 }
 
-// a team with no units: a bot's is left out of the game (Daniel, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
+// a team with no units: a bot's is left out of the game (the owner, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
 const liveTeams = () => lab.teams.map((t, ti) => ({ t, ti })).filter(({ t }) => t.units.length || t.bot === "human");
 function setup() {
   const live = liveTeams();
@@ -142,7 +142,7 @@ function setup() {
         ...(u.crew2 ? { crew2: u.crew2 } : {}), ...UT.aboardOut(t, u), ...UT.suitsOut(u),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
       zone: zoneOf(t, ti) })),
-    // the Core Rulebook mode walks every team on from its own chosen side too (Daniel, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
+    // the Core Rulebook mode walks every team on from its own chosen side too (the owner, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
     zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && live.length === 2,
     board: boardOfSetup(),
     battles: +$("battles").value || 20,
@@ -190,7 +190,7 @@ function restore() {
     lab.options = saved.options || {};
     lab.deploy = { ...lab.deploy, ...(saved.deploy || {}) };
     lab.spectate = !!saved.spectate;
-    $("battles").value = saved.battles || 20; $("seed").value = "";   // blank on every visit = a new seed each run (Daniel, 2026-12-03: "Blank should be the default"); a fixed seed is typed in, or comes with a loaded setup, for that visit only
+    $("battles").value = saved.battles || 20; $("seed").value = "";   // blank on every visit = a new seed each run (the owner, 2026-12-03: "Blank should be the default"); a fixed seed is typed in, or comes with a loaded setup, for that visit only
     $("threads").value = saved.threads || 0; $("max-turns").value = saved.maxTurns || 100;
     $("full-power").checked = !!saved.fullPower; $("threads").disabled = $("full-power").checked;
   } else {

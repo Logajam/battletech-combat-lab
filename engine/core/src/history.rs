@@ -299,7 +299,7 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
         "pilot_hits": m.pilot_hits,
         "locs": locs,
     });
-    // ARMS FLIPPED (Core p.62; Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"): only when
+    // ARMS FLIPPED (Core p.62; the owner, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"): only when
     // they are, so the records of every other step stay as they were
     if crate::arcs::current_action(m).flip {
         out["flip"] = json!(true);

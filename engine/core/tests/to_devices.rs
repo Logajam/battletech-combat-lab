@@ -1,4 +1,4 @@
-//! Chaff pod, mine dispenser and booby trap (TO:AUE pp.109, 111, 136-137; Daniel, 2026-12-10): the Devices step of the TAG phase, and the booby trap that
+//! Chaff pod, mine dispenser and booby trap (TO:AUE pp.109, 111, 136-137; the owner, 2026-12-10): the Devices step of the TAG phase, and the booby trap that
 //! goes off after a phase's attacks. Input: the 2 v 2 mirror from engine/reference/scenarios.zip; an item of the unit is renamed into the device.
 use btsim_core::battle::Battle;
 use btsim_core::chaff::{self, DeviceAnswer};

@@ -1,6 +1,6 @@
 """
 tools/build_equipment_bv.py - reads Battle Value data out of a MegaMek source
-checkout and writes mechsim/equipment_bv.json (Daniel, 2026-10-28: "6 requires us
+checkout and writes mechsim/equipment_bv.json (the owner, 2026-10-28: "6 requires us
 to calculate BV ... As usual use Megamek as source material where needed").
 
     python tools/build_equipment_bv.py <megamek>/megamek/src/megamek/common

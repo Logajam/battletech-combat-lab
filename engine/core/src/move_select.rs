@@ -457,7 +457,7 @@ pub const SEARCH_STARTS: usize = 1;
 
 /// How a side scores its own spots. "Lifetime" (Multi against several foes) is the score; Ratio is only the starting
 /// value of a Side and the fallback for a unit with no foe. The MOVEMENT_OBJECTIVE switch ("ratio" as the score) was
-/// retired 2026-12-03 (Daniel; INTEGRATION__RETIRED_SWITCHES.md).
+/// retired 2026-12-03 (the owner; INTEGRATION__RETIRED_SWITCHES.md).
 #[derive(Clone, Debug)]
 pub enum Objective {
     Ratio { eps: f64 },
@@ -687,7 +687,7 @@ fn nearest_to<'a>(b: &mut Battle, options: &'a [Opt], target_xy: (i64, i64), rng
 // =============================================================================================================
 // closing fallback
 // =============================================================================================================
-/// The ranges of the weapons that can fire now: an empty launcher or a jammed gun has no range (2026-11-21, Daniel: "If
+/// The ranges of the weapons that can fire now: an empty launcher or a jammed gun has no range (2026-11-21, the owner: "If
 /// gladiator is pricing weapons that cant actually fire, please fix that too"; before, an Archer with its LRMs spent
 /// thought itself in range at 15 hexes and never closed to its lasers' 9).
 fn weapon_ranges(b: &mut Battle, u: UnitId) -> Vec<(usize, crate::equipment::WeaponRange)> {
@@ -849,7 +849,7 @@ fn places(b: &Battle, h: (i64, i64), d: (i64, i64)) -> Vec<(i64, i64)> {
     if b.board.interiors && b.board.info_xy(n.0, n.1).is_some_and(|i| i.bld.is_some()) { vec![n, hex_geometry::inside(n)] } else { vec![n] }
 }
 
-/// Daniel's "guess and follow": the rows of a search over the reachable HEXES instead of every state.
+/// The owner's "guess and follow": the rows of a search over the reachable HEXES instead of every state.
 #[allow(clippy::too_many_arguments)]
 pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMut(&mut Battle, &[Opt]) -> Vec<(f64, R)>, start_xy: (i64, i64), starts: usize, target_xy: Option<(i64, i64)>) -> Vec<(f64, R)> {
     let mut by_hex: IndexMap<(i64, i64), Vec<Opt>> = IndexMap::default();

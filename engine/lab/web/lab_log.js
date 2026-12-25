@@ -1,4 +1,4 @@
-// BATTLEROM DIAGNOSTIC LOG (Daniel, 2026-12-05: "How can we get a log of what exactly is happening ... I can give to you?").
+// BATTLEROM DIAGNOSTIC LOG (the owner, 2026-12-05: "How can we get a log of what exactly is happening ... I can give to you?").
 // Always on, kept in memory only (the last 6000 lines), sent nowhere: Menu > "Diagnostic log: download" saves it as a text file to hand over.
 // It answers the questions a bug like "the list springs back to the top" raises: WHAT moved (every scroll position, with the time), WHO redrew
 // (every redraw of the team lists, the picker and the drop-downs, with the function that called it), WHEN a timer or a message from the other

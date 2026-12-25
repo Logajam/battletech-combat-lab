@@ -1,4 +1,4 @@
-// Chaff pods (TO:AUE p.111; Daniel, 2026-12-10: "All of those need to be built"). A one-shot pod, declared at the end of the Movement Phase:
+// Chaff pods (TO:AUE p.111; the owner, 2026-12-10: "All of those need to be built"). A one-shot pod, declared at the end of the Movement Phase:
 // it fills the unit's hex with a cloud that lasts that turn's Ranged Attack and Physical Attack Phases, then disperses. The cloud
 //   - blocks sight like light smoke (smoke.rs);
 //   - is a one-hex ECM field no ECCM can take down: a unit in it counts as standing in ECM hostile to everyone (electronics.rs);
@@ -88,7 +88,7 @@ pub fn fire(b: &mut Battle, u: UnitId, id: ItemId) {
     b.ev("CHAFF").unit(u).emit(b);
 }
 
-/// What the Devices step of the TAG phase offers one unit (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods
+/// What the Devices step of the TAG phase offers one unit (the owner, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods
 /// before any TAG roll): its unfired pods, its mine dispensers with a shot left, and the two hexes a mine may go in (where it started its move,
 /// where it ended it).
 #[derive(Clone, Debug, Default)]

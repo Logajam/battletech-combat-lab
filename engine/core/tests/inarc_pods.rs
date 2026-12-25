@@ -1,6 +1,6 @@
-//! iNarc specialty pods (Core pp.193-194; Daniel, 2026-12-10: "We should have what's needed to get the other iNarc ammo working"): an ECM pod puts
+//! iNarc specialty pods (Core pp.193-194; the owner, 2026-12-10: "We should have what's needed to get the other iNarc ammo working"): an ECM pod puts
 //! its carrier in a hostile ECM field, a haywire pod adds +1 to the carrier's ranged attacks and stops it spotting, a Nemesis pod draws Artemis IV /
-//! Narc / semi-guided missiles onto the tagged friend standing on the line. A Nemesis pod lying in a HEX does the same (Daniel, 2026-12-12: "Nemesis pods
+//! Narc / semi-guided missiles onto the tagged friend standing on the line. A Nemesis pod lying in a HEX does the same (the owner, 2026-12-12: "Nemesis pods
 //! that are fired at a hex still attract fire", a forum ruling).
 //! Input: the 2 v 2 mirror (Red 1, Red 2 against Blue 1, Blue 2) from engine/reference/scenarios.zip.
 use btsim_core::attack_resolution;

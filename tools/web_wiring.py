@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-tools/web_wiring.py - CROSSED-WIRES CHECK AND WIRING INDEX for the Combat Lab / play page scripts (Claude, 2026-12-06; Daniel: "Hopefully it proves useful
+tools/web_wiring.py - CROSSED-WIRES CHECK AND WIRING INDEX for the Combat Lab / play page scripts (Claude, 2026-12-06; the owner: "Hopefully it proves useful
 at preventing crossed wires").
 
     python tools/web_wiring.py --check     fast (a second): fails on a duplicate top-level name, or when INTEGRATION__WIRING.md is out of date

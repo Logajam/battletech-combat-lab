@@ -1,5 +1,5 @@
 //! FORCED WITHDRAWAL (Core p.230) with the Core list of crippling damage (Core p.228). An optional rule, switched off by default
-//! (FORCED_WITHDRAWAL; Daniel, 2026-12-11: "Core list, switch off"). With the switch off nothing here runs and nothing changes.
+//! (FORCED_WITHDRAWAL; the owner, 2026-12-11: "Core list, switch off"). With the switch off nothing here runs and nothing changes.
 //!
 //! Crippled (Core p.228), a 'Mech:
 //! - two engine critical hits;

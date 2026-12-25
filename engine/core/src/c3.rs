@@ -1,4 +1,4 @@
-//! C3 NETWORKS (backlog N6; Daniel, 2026-11-20: "C3 Networks. I think we can wire this in. ... setting up the network will
+//! C3 NETWORKS (backlog N6; the owner, 2026-11-20: "C3 Networks. I think we can wire this in. ... setting up the network will
 //! have to be part of that configuration window. Note that connecting to a network increases a units BV."). Rust only.
 //!
 //! THE RULES (Core Rulebook):
@@ -109,7 +109,7 @@ pub fn master_computers(b: &Battle, u: UnitId) -> u32 {
 /// the unit that controls it. Returns each link the rules refuse (unit, reason) and clears it from `parent`, in unit order.
 ///   * a Master controls one to three Slaves OR one to three Masters, never both - unless it carries two Master computers, one
 ///     for each job (the company Master that also runs its own lance: Core diagrams "MM"). Each spare computer is one more lance of
-///     its own (Daniel, 2026-12-09: a ghost lance leader for each spare Master): a unit with k computers holds up to 3(k-1) Slaves and
+///     its own (the owner, 2026-12-09: a ghost lance leader for each spare Master): a unit with k computers holds up to 3(k-1) Slaves and
 ///     2k+1 Masters (3-(k-1) lance Masters of the company plus 3 leaf Masters in each of its own lances);
 ///   * a company has two levels, except that a lance's Slaves may ALL be replaced by Masters ("All-C3 Master Network"): such a
 ///     Master is a leaf, one level below its lance Master, and has no units of its own;
@@ -269,9 +269,9 @@ pub fn bv_increase(b: &Battle, u: UnitId) -> f64 {
     nova_bv_increase(b, u).max(network_bv_increase(b, u))
 }
 
-/// NOVA CEWS BATTLE VALUE (Daniel, 2026-12-09): a unit carrying a Nova gets +5% for each Nova unit on its team, at most +35%, and
+/// NOVA CEWS BATTLE VALUE (the owner, 2026-12-09): a unit carrying a Nova gets +5% for each Nova unit on its team, at most +35%, and
 /// needs no network for it (unlike every other C3). Counts the unit itself; two or more are needed. Where it also sits in a C3 network, the larger bonus
-/// applies (an assumption: Daniel has not said whether they add).
+/// applies (an assumption: the owner has not said whether they add).
 pub fn nova_bv_increase(b: &Battle, u: UnitId) -> f64 {
     let has = |o: UnitId| b.units[o].items.iter().any(crate::equipment_systems::is_nova);
     if !has(u) {
@@ -281,7 +281,7 @@ pub fn nova_bv_increase(b: &Battle, u: UnitId) -> f64 {
     nova_bv_pct(novas)
 }
 
-/// +5% for each Nova unit on the team, at most +35%; a lone Nova earns nothing (Daniel, 2026-12-09: "Need 2+").
+/// +5% for each Nova unit on the team, at most +35%; a lone Nova earns nothing (the owner, 2026-12-09: "Need 2+").
 pub fn nova_bv_pct(novas: usize) -> f64 {
     if novas < 2 {
         return 0.0;
@@ -560,7 +560,7 @@ pub fn best(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, bo
     found.map(|(d, deg)| (d, deg || attacker_degraded))
 }
 
-/// The network lines the play map draws (Daniel, 2026-12-09: lines between the units of a network, as MegaMek draws them): for each unit, the
+/// The network lines the play map draws (the owner, 2026-12-09: lines between the units of a network, as MegaMek draws them): for each unit, the
 /// units it is linked to that have a higher index (each pair once), as `[[other, kind, working]]` with kind "c3" (a Master / Slave link),
 /// "c3i" or "nova". A link WORKS while both ends are on the board, powered, not destroyed (`gone[u]`) and not cut off by stealth (`live`);
 /// ECM is not drawn (it degrades a shot, not the link). Units in no network have an empty list.

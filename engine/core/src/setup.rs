@@ -9,7 +9,7 @@ use crate::orchestrator::reset_movement_state;
 use crate::{advanced_equipment, ammo, capacitor, electronics, fire_modes, heat};
 
 /// Triple-strength myomer works at 9 heat or more (Core), so a bot with TSM keeps its heat at least this high: a TSM
-/// 'Mech's min_heat is raised to this, and its max_heat to at least its min_heat. Bot setup, not a rule choice (Daniel,
+/// 'Mech's min_heat is raised to this, and its max_heat to at least its min_heat. Bot setup, not a rule choice (the owner,
 /// 2026-12-03); until then the setting TSM_MIN_HEAT.
 pub const TSM_MIN_HEAT: i64 = 9;
 
@@ -33,7 +33,7 @@ pub struct UnitSetup {
     /// C3 (FORCES "c3": {"parent": "<side name of its Master>"} or {"net": "<C3i network>"}; N6, c3.rs)
     pub c3_parent: Option<String>,
     pub c3_net: Option<String>,
-    /// starting states (FORCES "start": {"<key>": true | false}; Batch 4, Daniel 2026-12-13): a key of `equipment_systems::ACTIVATED` or
+    /// starting states (FORCES "start": {"<key>": true | false}; Batch 4, the owner 2026-12-13): a key of `equipment_systems::ACTIVATED` or
     /// "item:<id>" says whether that gear begins the game switched on (Core p.180); "bombast:<id>" whether that bombast laser begins
     /// charged (p.185). Nothing named keeps the default (gear on, bombast per STUB_BOMBAST_START).
     pub start: Vec<(String, bool)>,

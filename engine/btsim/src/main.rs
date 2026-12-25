@@ -293,7 +293,7 @@ fn main() {
     // --sims I,J,... (session 25): play only these battle numbers of the 1..=N set (each on its own seed, as in the full
     // set), e.g. the undecided ones of an earlier run, replayed with a higher --max-turns.
     let only: Option<Vec<u64>> = arg(&args, "--sims").map(|v| v.split(',').map(|x| x.parse().expect("--sims")).collect());
-    // --stream FILE (session 25; Daniel, 2026-11-12: "the results of each run is recorded when its done. This lets you
+    // --stream FILE (session 25; the owner, 2026-11-12: "the results of each run is recorded when its done. This lets you
     // quickly find crashes, and easily restart a set"): every battle is appended to FILE as one JSON line the moment it
     // ends - its result, or {"sim", "seed", "crashed": message} if the engine panicked (the set goes on). Battles
     // already in FILE are not played again: re-running the same command after a stop finishes only what is missing,

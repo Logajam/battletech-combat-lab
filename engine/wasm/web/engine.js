@@ -14,10 +14,10 @@
   const dec = new TextDecoder();
   const cores = Math.max(1, Math.min(navigator.hardwareConcurrency || 2, 16));
   // How many workers play at once. 0 (the default) = automatic: every core but a quarter of them, at least one left free
-  // (Daniel, 2026-11-17: another program crashed when a run took every cycle; a web page cannot lower its own priority,
+  // (the owner, 2026-11-17: another program crashed when a run took every cycle; a web page cannot lower its own priority,
   // so it leaves cores free instead). A number typed in is used as it is, up to the core count. Same rule as the desktop
   // Lab's `runs::threads_for`.
-  // "Full power" (Daniel, 2026-11-17) = every core, whatever was typed.
+  // "Full power" (the owner, 2026-11-17) = every core, whatever was typed.
   const autoThreads = (asked, full) => (full ? cores : asked > 0 ? Math.min(asked, cores) : Math.max(1, cores - Math.max(1, Math.floor(cores / 4))));
   let loading = null;                  // promise of {module, catalog, defaults, pack, coord}
   let S = null;                        // what it resolved to
@@ -116,7 +116,7 @@
       return new Promise((resolve) => { const id = ++this.n; this.waiting.set(id, resolve); this.worker.postMessage({ id, cmd, ...body }, transfer || []); });
     }
     static async start() { const p = new Player(); await p.ask("init", { module: S.module }); return p; }
-    // Cancel (Daniel, 2026-11-17: "a way to stop a run in the middle"): a battle inside the engine cannot be interrupted, so
+    // Cancel (the owner, 2026-11-17: "a way to stop a run in the middle"): a battle inside the engine cannot be interrupted, so
     // the worker is ended on the spot and every question still waiting on it answers {stopped: true}; a new one is started
     // for the next run.
     stop() { this.worker.terminate(); for (const w of this.waiting.values()) w({ stopped: true }); this.waiting.clear(); }

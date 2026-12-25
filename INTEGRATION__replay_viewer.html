@@ -944,7 +944,7 @@ table.locs tr.gone td { color: var(--muted); text-decoration: line-through; }
     s = s.replace(labelRegex, function (m) { return '<span class="u" style="color:' + sideVar(m) + '">' + m + "</span>"; });
     return s;
   }
-  // The ranged attack phase as people read it (CL17, Daniel 2026-11-14; MegaMek's way): the first unit to fire, each of its
+  // The ranged attack phase as people read it (CL17, the owner 2026-11-14; MegaMek's way): the first unit to fire, each of its
   // weapons in the order it fires, and on a hit that hit's result right under it, before the next weapon and then the next
   // unit; at the end of the phase, the piloting rolls one unit after another with what each failed roll did. The engine
   // writes the same lines in its own order (every unit's to-hit rolls first, then every hit's damage, then the rolls), and

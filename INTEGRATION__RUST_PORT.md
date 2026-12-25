@@ -1,11 +1,11 @@
 # The Rust translation - plan for the model that does it
 
-Written 2026-11-10 (session 21) by the top-level review, for Daniel's decision the same day: "have Sonnet
+Written 2026-11-10 (session 21) by the top-level review, for the owner's decision the same day: "have Sonnet
 translate the monte carlo into rust. Just bite the bullet and remove translation as a source of slowdown."
 This file is the plan and the rules of the road. It is written so a smaller model can follow it one stage at a
 time, a fresh session per stage. Read `CLAUDE.md` first, then all of this, then only the stage you are on.
 
-> **2026-11-24: THE ANSWER KEY IS NO LONGER THE STANDARD.** The translation is finished and the Rust has moved on deliberately (Daniel: "The answer key is there to
+> **2026-11-24: THE ANSWER KEY IS NO LONGER THE STANDARD.** The translation is finished and the Rust has moved on deliberately (the owner: "The answer key is there to
 > prevent unintended changes. Its not there to hold us back."). `stage6_battles.rs` (the exact-match replay of the 63 fixture battles) was removed; the frozen
 > answer key (`engine/answer_key.tar.xz`) is kept only because `cl1_setup`, `stage6_attach` and `cl2_history` read its units, boards and settings. The guard is the
 > Rust's own reference list (`engine/reference/battles.txt`, `tests/check_rust_reference.py`), and every deliberate change to a saved battle is named in the Change
@@ -42,7 +42,7 @@ About 34,500 lines of Python (tests and tools not counted):
 | Combat Lab art: tokens, shell, token_mesh, `tools/token_*` | ~5,000 | No. Never touched by the port |
 | Tests | ~14,000 | Not translated. The comparison tools replace them for the Rust; the Python tests keep guarding the answer key |
 
-Before stage 1, shrink the job: get Daniel's word on `INTEGRATION__TASK_SPECS.md` T8 (archive the experiments
+Before stage 1, shrink the job: get the owner's word on `INTEGRATION__TASK_SPECS.md` T8 (archive the experiments
 that lost: Peril in the move score, stack, herding, cohesion, team value, exchange). Anything archived is not
 translated. `config.FIGHT_TO_THE_DEATH` and the other OPTIONAL RULES switches ARE translated, both settings.
 
@@ -238,7 +238,7 @@ The 23 LAMs and anything `prepare_board` refuses are refused the same way in Rus
    the Python had (trap 9), flat arrays for board and unit data, no cloning in the scoring loops. The scoring
    of spots (`MoveEvaluator.evaluate`, the reply look-ahead, Legate's estimate) is where the time is.
 4. Retire `fastcore/` (its code is now inside `engine/`). The Python engine stays in the repo as the reference
-   until Daniel says otherwise; new rules and bot work then happen in Rust, with the Python frozen.
+   until the owner says otherwise; new rules and bot work then happen in Rust, with the Python frozen.
 
 ## How to work (for the translating model)
 
@@ -254,7 +254,7 @@ The 23 LAMs and anything `prepare_board` refuses are refused the same way in Rus
 - Never mark a stage done with a comparison skipped, shortened or made approximate. A stage that is 95%
   matching is not done; say exactly which fixtures fail and where.
 - Rules questions do not arise in a translation: the Python is the rule. If something looks like a rules error,
-  write it down for Daniel; do not fix it on either side.
+  write it down for the owner; do not fix it on either side.
 - The Python's 55 checks must still pass at the end of every session (nothing but stage 0 touches the Python).
 
 ## What to expect (estimates, not measurements)
@@ -317,14 +317,14 @@ taps pass (`armor state damage piloting ammo heat electronics arcs attack`).
 
 CHECKED bot side (session 22, end): Gladiator's declaration (`gladiator.rs`, `weapon_selection.rs` knapsack,
 `structure_weight.rs`) and physical choice (`physical::choose_attack`, `Worth`, plans) equal decisions.json in ALL fixtures;
-foe / target equal when there is a single enemy. Floats are compared to 1e-12 relative (Daniel, 2026-11-10: last-digit
+foe / target equal when there is a single enemy. Floats are compared to 1e-12 relative (the owner, 2026-11-10: last-digit
 differences are float noise, not worth chasing; the old 1-ulp ISLRM5 mystery is closed that way). Check with
 `CHECK=declaration,physical,simple cargo test --release --test stage6_battles -- --nocapture` (computes the Rust decision, compares it with
 the recorded one, carries on with the recorded one).
 
-DONE (session 23): Gladiator movement (`move_options.rs`, `move_eval.rs`, `move_select.rs`, `move_attacks.rs`) matches every recorded move decision in all 63 fixtures (`CHECK=move`). `gladiator_bots.rs` is a Rust-only Gladiator (no decisions.json): `BOTS=rust cargo test --release --test stage6_battles` plays every Gladiator-v-Gladiator duel from the dice tape alone and matches state, dice, log and stub warnings (movement-note numbers compared to their printed precision: a 1-ulp float difference in a 3.375 tie, per Daniel). Use `pyfmt::Fx` for every Python `{:.Nf}` (Rust rounds exact ties the other way). Notes: `reduced_options` reads each state's PSR count at the moment it is yielded (entering the board reaches states twice).
+DONE (session 23): Gladiator movement (`move_options.rs`, `move_eval.rs`, `move_select.rs`, `move_attacks.rs`) matches every recorded move decision in all 63 fixtures (`CHECK=move`). `gladiator_bots.rs` is a Rust-only Gladiator (no decisions.json): `BOTS=rust cargo test --release --test stage6_battles` plays every Gladiator-v-Gladiator duel from the dice tape alone and matches state, dice, log and stub warnings (movement-note numbers compared to their printed precision: a 1-ulp float difference in a 3.375 tie, per the owner). Use `pyfmt::Fx` for every Python `{:.Nf}` (Rust rounds exact ties the other way). Notes: `reduced_options` reads each state's PSR count at the moment it is yielded (entering the board reaches states twice).
 DONE (session 23, later): Legate (`legate.rs`: plan, foe, extras, triage tiers, peril peak), Gladiator firing order and several-enemy targeting (`bot_targets.rs`), Princess modern (`princess_fire.rs` fire control + physical, `princess_modern.rs` ranker and group, `princess_memory.rs`, `princess.rs`, `princess_geometry.rs`) and Battle Value (`battle_value.rs`, checked on 45 units, `tests/bv_check.rs`). `BOTS=rust cargo test --release --test stage6_battles` plays ALL 63 fixture battles with no recorded decisions and matches the Python (214 s). Checks against decisions.json: `CHECK=legate,move,declaration,physical,princess`. Path tables are cached per ranking (`ranged_combat::path_to_cached`): without it a 12v12 Princess battle never finished.
-NOT STARTED: the v0.50.07 Princess (PRINCESS_VERSION '0.50.07'), MOVE_ORDER 'tiered', the research switches left off by default (peril blending, stack, herding, cohesion, team value/exchange, kill_curve targeting), `if_then` movement search; Stage 9: PcgDice, rayon batches, ENGINE switch, results/summary printing, statistical check, speed work. RETIRED 2026-12-03 (Daniel): those switches are gone, never to be translated as they were (`INTEGRATION__RETIRED_SWITCHES.md`).
+NOT STARTED: the v0.50.07 Princess (PRINCESS_VERSION '0.50.07'), MOVE_ORDER 'tiered', the research switches left off by default (peril blending, stack, herding, cohesion, team value/exchange, kill_curve targeting), `if_then` movement search; Stage 9: PcgDice, rayon batches, ENGINE switch, results/summary printing, statistical check, speed work. RETIRED 2026-12-03 (the owner): those switches are gone, never to be translated as they were (`INTEGRATION__RETIRED_SWITCHES.md`).
 Princess: princess_fire; move: movement_selection + ranged_combat scoring (Gladiator), princess_modern / princess (Princess)),
 battle_value, peril, stack, herding, cohesion, tiers, future_damage; Stage 9 (PcgDice, rayon batches, ENGINE switch, results
 printing, statistical check, speed work, retiring `fastcore/`). Each bot decision is checked the same way: add a `check_*`
@@ -334,7 +334,7 @@ switch to `replay_bots.rs`, compute with the Rust bot, compare with the recorded
 
 | Stage | State | Session / date | Notes |
 |---|---|---|---|
-| T8 archive decision | DECIDED by Daniel 2026-11-10: NOTHING is archived - Peril, stack, herding, cohesion, team value, exchange, kill curve, tiers stay ("active research into bot logic") and are translated like everything else | session 22 | |
+| T8 archive decision | DECIDED by the owner 2026-11-10: NOTHING is archived - Peril, stack, herding, cohesion, team value, exchange, kill curve, tiers stay ("active research into bot logic") and are translated like everything else | session 22 | |
 | 0 Comparison tools | DONE (session 22, 2026-11-10): 63 fixtures (15 reference, 6 team, 42 coverage) record and replay in Python exactly (trace, dice position, stdout, stub warnings); 182 of 1,327 engine functions are not reached - listed and sorted in `engine/COVERAGE_GAPS.md`. 56 of 56 checks, benchmark 501 / 495 unchanged | session 22, 2026-11-10 | `python tools/port_fixtures.py` rebuilds `engine/fixtures/` (git-ignored, about 0.5 GB, several minutes on 4 cores) |
 | 1 Geometry and board | not started | | |
 | 2 Sight and movement | not started | | parts exist in `fastcore/` (PathBoard, LosBoard, hex_distance) - reuse after checking against the fixtures |

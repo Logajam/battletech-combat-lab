@@ -1,5 +1,5 @@
 """
-tests/check_web_view.py - THE PLAY PAGE'S VIEW ROUND (Daniel, 2026-12-06).
+tests/check_web_view.py - THE PLAY PAGE'S VIEW ROUND (the owner, 2026-12-06).
 
     python tests/check_web_view.py [--rebuild]
 
@@ -66,7 +66,7 @@ async function until(page, kind, answers) {
   const shut = await page.evaluate(() => ({ l: UI.ins.l, r: UI.ins.r, h: $("pnE").offsetHeight, g: $("pnF").offsetHeight }));
   ok(openIns.l > 100 && shut.l === 0 && shut.r === 0 && shut.h < openIns.h && shut.g < 600, 'a closed wing gives its column back: ' + JSON.stringify([openIns, shut]));
   // ---- the debug box and the labels
-  // the Debug info is OFF by default (Daniel, 2026-12-15); switched on, it shows the window size
+  // the Debug info is OFF by default (the owner, 2026-12-15); switched on, it shows the window size
   ok(await page.evaluate(() => !O.dbg && $("dbg").hidden), 'the debug box is off by default');
   await page.evaluate(() => { O.dbg = true; chrome(); });
   ok(await page.evaluate(() => !$("dbg").hidden && /window 1000x600/.test($("dbg").textContent)), 'switched on, the debug box shows the window size');
@@ -107,7 +107,7 @@ async function until(page, kind, answers) {
   ok(lw[0] && lw[0] === lw[1], 'the fire line keeps its width and dashes when the camera moves: ' + JSON.stringify(lw));
   const card = await page.evaluate(() => { const u = S.units.find((x) => x.team !== S.myTeam && x.hex); setTcur(u.id); UI.selOpen = true; chrome(); const c = $("selcard"); return { bars: c.querySelectorAll('.bar2').length, boxes: [...c.querySelectorAll('.bx')].map((x) => x.textContent), car: !!c.querySelector('.car') }; });
   ok(card.bars === 2 && card.boxes.length === 2 && /h$/.test(card.boxes[1]) && card.car, 'the target card has left/right bars, the to-hit and range boxes and a caret: ' + JSON.stringify(card));
-  // PLACARDS (Daniel, 2026-12-16): outside every unit's base (its own included) and off every other unit's hex, not on each other, leader lines that do
+  // PLACARDS (the owner, 2026-12-16): outside every unit's base (its own included) and off every other unit's hex, not on each other, leader lines that do
   // not cross, and the armour, structure and heat bars on every placard, what is lost of armour and structure filled in red
   const pl = await page.evaluate(() => {
     drawMap(); const d3 = MV.is3d(), uh = MV.unitHeight(), circ = S.units.filter((u) => u.hex && !u.destroyed).flatMap((u) => unitCircles(u, d3, uh));

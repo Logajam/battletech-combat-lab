@@ -1,23 +1,23 @@
 "use strict";
-// BATTLEROM play page: SPECTATOR PLAYBACK (Daniel, 2026-12-15: "slowing down their actions to something that can be followed").
+// BATTLEROM play page: SPECTATOR PLAYBACK (the owner, 2026-12-15: "slowing down their actions to something that can be followed").
 // The engine sends every replay step as it happens (play_session.rs `Link::feed`; play_poll's "feed_from"). Every move and attack (the person's own
-// too, Daniel 2026-12-16: "play out your own actions") is shown one at a time before the next question: a move hops its piece hex by hex along its
+// too, the owner 2026-12-16: "play out your own actions") is shown one at a time before the next question: a move hops its piece hex by hex along its
 // route, turning where it turns; a jump is one arc; an attack, AS DECLARED, draws its line out of the attacker towards the target while the unit card
 // (the selcard) lists its weapons with their to-hit numbers (what hit shows at the phase's end, as before). For the OTHER side's actions the camera
-// follows (the unit, the line's tip) and goes back to where it was after each one (Daniel: "Camera tilt happens every time the opponent declares an
+// follows (the unit, the line's tip) and goes back to where it was after each one (the owner: "Camera tilt happens every time the opponent declares an
 // action, then returns to you as you plan your own action"); a person who only watches keeps following. It follows by TURNING where it stands, not
-// by moving (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck."): mapview.js
+// by moving (the owner, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck."): mapview.js
 // `followStart`, tabletop.js `aimStart`. A bar pauses, steps, changes the speed, skips the rest, and lets the camera alone.
 //
-// IN DECLARATION ORDER (Daniel, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1. It fires 1. I
+// IN DECLARATION ORDER (the owner, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1. It fires 1. I
 // don't fire 1. It fires 1.)"): an attack is shown from the engine's DECLARATION item (k "decl", history.rs `decl_item`), sent as each unit declares,
 // before the person's next question; a unit that holds fire has one too and is shown briefly. The resolved attack steps that follow the declarations
 // (k "fire", "phys") change nothing on the map and are not shown again.
 //
-// PACING (Daniel left it to us): a hex or a turn takes 0.3 s, and one unit's whole move at most 5 s (a fast unit's hops get shorter); a jump is one
-// 0.8 s hop. An attack line travels 0.05 s a hex (0.2 s at least, 0.6 s at most; Daniel, 2026-12-16: "Attack draw can be faster. (Though linger
+// PACING (the owner left it to us): a hex or a turn takes 0.3 s, and one unit's whole move at most 5 s (a fast unit's hops get shorter); a jump is one
+// 0.8 s hop. An attack line travels 0.05 s a hex (0.2 s at least, 0.6 s at most; the owner, 2026-12-16: "Attack draw can be faster. (Though linger
 // time seems good so far.)"), then stays on screen as long as before: the linger is what the first pacing left after the line landed, 0.3 to
-// 1.1 s, longer for a longer weapon list (Daniel, 2026-12-16: "longer arrows should take a bit longer ... a minimum time on screen so the attacks
+// 1.1 s, longer for a longer weapon list (the owner, 2026-12-16: "longer arrows should take a bit longer ... a minimum time on screen so the attacks
 // list can be recognized ... max time is 2 seconds"). The speed button multiplies all of these.
 const PB = {
   got: 0,            // how many fed steps this page has taken (play_poll's "feed_from")
@@ -33,9 +33,9 @@ const PB = {
   // the page checks (Playwright: navigator.webdriver) play their battles at full speed unless they ask for playback (localStorage bm_playback = 1)
   on: !navigator.webdriver || pref("playback", "") === "1",
   behind: null,      // a function: true while an online watcher's page is far behind the game (it joined late, or the link stalled): steps are not animated
-  footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
-  turnstep: null,    // FACING SOUND HOOK (Daniel, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
-  jumpstart: null,   // JUMP SOUND HOOK (Daniel, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
+  footstep: null,    // FOOTSTEP SOUND HOOK (the owner: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
+  turnstep: null,    // FACING SOUND HOOK (the owner, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
+  jumpstart: null,   // JUMP SOUND HOOK (the owner, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
   blastSeen: new Set(), // the event numbers ("x") of the explosions already taken: a declaration's item and the step after it carry the same records, each plays once
   pend: [],          // the explosions waiting for the attack phase's end, in declaration order: {hex, style, n}
   blasts: [],        // the explosions being shown: {hex, style, n, t, seed} (t 0..1 through the blast; drawPbBlasts)
@@ -43,7 +43,7 @@ const PB = {
   wiped: null,       // the hexes the last barrage struck (pbBarrage)
   falls: [],         // the buildings shown coming down: {hex, n, t} (t 0..1; drawPbFalls)
   collapse: null,    // COLLAPSE SOUND HOOK: a function({hex, n, ms}) as a building starts to come down
-  attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
+  attackSound: null, // WEAPON SOUND HOOK (the owner, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
 };
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
 // before an action starts, the camera turns to it: at most this long (ms at 1x), so a swing round to something behind reads as a turn, not a jump
@@ -118,8 +118,8 @@ async function pbDrain() {
       if (st.phase != null) { const key = `${st.turn || 0}/${st.phase}`; if (PB.skip && PB.skipKey && PB.skipKey !== key) { PB.skip = false; PB.skipKey = null; } PB.curKey = key; }
       if (PB.watch && it.head && !S.board) pbBoot(it);
       const actor = st.unit ? pbUnit(st.unit) : null;
-      // EVERY ACTION PLAYS, the person's own too (Daniel, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
-      // give the game weight.)"). The camera goes to the OTHER side's actions only, and back after each one (Daniel: "Camera tilt happens every
+      // EVERY ACTION PLAYS, the person's own too (the owner, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
+      // give the game weight.)"). The camera goes to the OTHER side's actions only, and back after each one (the owner: "Camera tilt happens every
       // time the opponent declares an action, then returns to you as you plan your own action."); a watched battle has no view of its own to go back to.
       const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "decl") && !behind;
       if (show) {
@@ -185,7 +185,7 @@ async function pbDrain() {
     if (S.board) redraw();
   }
 }
-// a step's units as the step left them (the next question, or the end, brings the full state). An attack is a DECLARATION (Daniel, 2026-12-16):
+// a step's units as the step left them (the next question, or the end, brings the full state). An attack is a DECLARATION (the owner, 2026-12-16):
 // what it did is not shown until the phase's end (fire_end, phys_end), so a fire or physical step changes nothing on the map. A page that only
 // watches has no questions: each step that changes the board brings what a question would (play_session.rs `board_state`; `takeBoard`), its
 // units only those the step changed
@@ -200,7 +200,7 @@ function pbApply(it) {
   if (PB.watch) pbWatchDecl(it);
   if (PB.watch && st.log && st.log.length) { feedLog(st.log); while (S.queue.length) S.shown.push(S.queue.shift().l); renderReport(); }
 }
-// A WATCHED BATTLE'S DECLARED FIRE (Daniel, 2026-12-16: "the persistent attack lines that can be long clicked to see details of the attack are not"
+// A WATCHED BATTLE'S DECLARED FIRE (the owner, 2026-12-16: "the persistent attack lines that can be long clicked to see details of the attack are not"
 // drawn): each fire declaration brings its unit's attacks as a question's "declared" would (play_session.rs `declared_json`); they stay on the board
 // through the phase's results, as a player's do, and go when the next phase begins. PB.inMove: the movement phase, for the placards' TMM.
 function pbWatchDecl(it) {
@@ -245,7 +245,7 @@ async function pbMove(it) {
       hops.push({ hex, facing: f >= 0 ? PB_FACES[f] : end.facing, turn: code === "L" || code === "R" });
     }
   } else if (end.hex && end.hex !== me.hex) hops = [{ hex: end.hex, facing: end.facing, turn: false, jump: true }];
-  // A PRONE UNIT THAT STANDS (Daniel, 2026-12-16: "I saw a unit move while the prone tag stayed on for the movement"): the stand comes first, so the
+  // A PRONE UNIT THAT STANDS (the owner, 2026-12-16: "I saw a unit move while the prone tag stayed on for the movement"): the stand comes first, so the
   // PRONE flag goes before the first hop, not when the step's end state lands. A failed stand leaves it; a drop at the end comes with the end state.
   if (me.prone && es.some((e) => e.k === "STAND_ATTEMPT" && e.ok)) { pbSet(st.unit, { prone: false }); redraw(); }
   if (!hops.length) return;
@@ -260,7 +260,7 @@ async function pbMove(it) {
   for (const h of hops) {
     if (PB.skip) return;
     MV.figPace(per / PB.speed);   // a figure walks a hex in the time the hex is shown (unit_figs.js)
-    // A JUMP (Daniel, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
+    // A JUMP (the owner, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
     const jumped = !!h.jump && /jump/i.test(mode);   // an arc with no route that is not a jump (a charge's end) lands as a step
     if (h.jump && me.hex) {
       if (jumped && !quiet) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
@@ -401,7 +401,7 @@ function drawPbFalls(layer) {
     for (let k = 0; k < 9 && d > 0; k++) { const an = k * 2.4, out = hr * (0.2 + 0.8 * d * (0.5 + (k % 3) / 4)); el("circle", { cx: cx + Math.cos(an) * out, cy: cy + Math.sin(an) * out, r: hr * (0.2 + 0.3 * d), fill: k % 3 ? "#b3a996" : "#8f877a", "fill-opacity": 0.9 * (1 - d * d), "pointer-events": "none" }, layer); }
   }
 }
-// AN ATTACK, AS DECLARED (Daniel, 2026-12-16: "Declarations."): the line grows out of the attacker towards the target, the camera on its tip; the
+// AN ATTACK, AS DECLARED (the owner, 2026-12-16: "Declarations."): the line grows out of the attacker towards the target, the camera on its tip; the
 // card lists the weapons with their to-hit numbers. What hit is shown at the phase's end, as before.
 async function pbAttack(a, t, shots, fire) {
   const A = pbUnit(a), T = pbUnit(t);

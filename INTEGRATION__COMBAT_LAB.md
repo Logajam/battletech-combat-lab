@@ -1,9 +1,9 @@
 # Combat Lab - GUI wish list and functional spec
 
-Source: Daniel's notes as summarized by GPT, added 2026-10-30 (session 15).
+Source: the owner's notes as summarized by GPT, added 2026-10-30 (session 15).
 Two parts: PART A is the idea pile (keep the architecture ready, build nothing
 yet); PART B is the spec to build. "Claude's notes" under each part are the
-engineering read of the repo as it stands - they are not Daniel's decisions
+engineering read of the repo as it stands - they are not the owner's decisions
 and do not override Section 5 of the PROJECT_MAP. Nothing here is started.
 
 ---
@@ -45,7 +45,7 @@ bots.
 **AI plugin architecture.** Bots behind one adapter interface, so a new bot
 needs no GUI change.
 
-**Daniel's notes after trying the first Lab pages (2026-11-13).** Built the
+**The owner's notes after trying the first Lab pages (2026-11-13).** Built the
 same day: no cap on teams (he wants grand melees: "64 as a minimum cap"),
 any team colour, a Unit Browser window with filters where units are dragged
 onto teams, boards stitched together, a battle list nested in ranges for
@@ -58,12 +58,12 @@ big batches, and a "Find battles" filter. For later:
   are in effect (the engine's OPTIONAL RULES switches), when the engine is
   ready for that.
 - **Deep result filters:** "find games where the Atlas died to a DFA from a
-  Griffin" needs the engine to record who killed whom and how. Daniel's idea:
+  Griffin" needs the engine to record who killed whom and how. The owner's idea:
   say what to look for BEFORE the batch, and record only the battles that
   match (keeps memory small).
 - **Replay:** an art pass someday; show a bot's "thinking" (its heat map)
   over the board (Combat Lab CL7).
-- **Start positions (Daniel, 2026-11-13, next version):** "Eventually need more
+- **Start positions (the owner, 2026-11-13, next version):** "Eventually need more
   control of where each team starts, and how they're placed on the board"
   ("walking onto the field" does not fit units placed anywhere), per-team
   start areas, and a toggle to swap sides ("Sometimes a run wants to check
@@ -73,7 +73,7 @@ big batches, and a "Find battles" filter. For later:
   changes with its gunnery and piloting).
 - **Grand-melee deployment:** with more than four teams, teams share the
   four home edges (the engine cycles them); a deployment that spreads many
-  teams around the board is a rules / scope call for Daniel.
+  teams around the board is a rules / scope call for the owner.
 
 ## Claude's notes on Part A
 
@@ -110,13 +110,13 @@ big batches, and a "Find battles" filter. For later:
   worth something on its own.
 - **3D standees:** keep it as a Stage 2 that reuses the same state feed as
   the 2D board; no engine impact.
-- **One question for Daniel (open):** the notes say BLK files. The
+- **One question for the owner (open):** the notes say BLK files. The
   simulator reads `.mtf` 'Mechs; in MegaMek, `.blk` is the format for
   vehicles, infantry and aerospace, which the sim does not model. Did you
   mean `.mtf` (almost surely), or is a non-'Mech unit type coming? Until
   answered the spec below says `.mtf`.
 
-- **Procedural tokens - Daniel's design (2026-10-31):**
+- **Procedural tokens - the owner's design (2026-10-31):**
   - **Look.** The unit's name is hashed to pick features and cosmetic detail
     (silhouette family from the chassis name so variants look related;
     cosmetics from the full model name). Weapon and equipment hardpoints come
@@ -124,9 +124,9 @@ big batches, and a "Find battles" filter. For later:
     set size and bulk.
   - **Overrides.** A named-unit override list beats the hash, e.g. "Timber Wolf:
     digitigrade legs, flexible arms, over-the-shoulder missile racks, ovoid
-    body". Keep it a plain data file Daniel can read and edit.
+    body". Keep it a plain data file the owner can read and edit.
   - **Outputs.** Top-down token, front standee, rear standee; 3D standees later.
-  - **Art language.** Daniel wants the look to stay close to the MWO models
+  - **Art language.** The owner wants the look to stay close to the MWO models
     and the Unit Recognition Guide posters; he will find reference material.
   - **Claude's notes.**
     - Build one parametric part model per unit (JSON: body, legs, arms,
@@ -141,7 +141,7 @@ big batches, and a "Find battles" filter. For later:
     - Stage 1: plain shapes, correct footprint, readable facing. Detail comes
       after the pipeline works.
 
-  - **Hardpoint placement (Daniel, 2026-10-31).** A unit file's critical
+  - **Hardpoint placement (the owner, 2026-10-31).** A unit file's critical
     location says only the coarse zone; slot order is not geometry (small
     weapons listed after a big rifle may be drawn on a shoulder turret). So:
     data gives the zone and rear-facing; weapon class, size and count pick a
@@ -151,7 +151,7 @@ big batches, and a "Find battles" filter. For later:
   - **Option list first.** Draft a short parameter vocabulary (chassis, legs,
     torso, head, arms, shoulders, back, bulk), survey `data/meks.zip` with a
     contact sheet, add values only where a unit looks wrong; overrides are
-    filled in later, by exception. Daniel is willing to spend cycles on this
+    filled in later, by exception. The owner is willing to spend cycles on this
     ground work (2026-10-31).
 
 - **Unit library survey (2026-10-31, `tools/survey_mtf.py`; rough counts).**
@@ -168,18 +168,18 @@ big batches, and a "Find battles" filter. For later:
   list are LAM / QuadVee transform modes and tripod (three legs); a handful of
   units carry no cockpit in the head (48), so head position can be read from data.
 
-- **Token scale (Daniel, 2026-10-31).** The MWO scale-reference chart (labelled
+- **Token scale (the owner, 2026-10-31).** The MWO scale-reference chart (labelled
   silhouettes, front + side, by weight class) is the art-language reference
   for proportions only; its own scale is unreliable. Rescale every reference
   silhouette to the curve below before using its proportions.
-  **Drawn height matches the rules height (Daniel: in the art, so a 3D camera
+  **Drawn height matches the rules height (the owner: in the art, so a 3D camera
   behind a mech sees what line of sight sees).** Rules (`pathfinder/los.py`,
   Core p.57, p.240): normal 'Mech 2 levels standing, 1 prone; superheavy
   (over 100t) 3 standing, 2 prone. Cube-square law inside each band, never
   above the rules height: normal = 2 x (tons/100)^(1/3) (20t 1.17, 35t 1.41,
   50t 1.59, 75t 1.82, 100t 2.00); superheavy = 3 x (tons/200)^(1/3) (105t 2.38,
   200t 3.00). Width and depth scale likewise; armor and loadout add bulk.
-  **Decided (Daniel, 2026-10-31):** the STANDEE (card + base) is always the
+  **Decided (the owner, 2026-10-31):** the STANDEE (card + base) is always the
   rules height - 2 levels, 3 for a superheavy - and the 'Mech drawn on it is
   scaled by the curve above (a light 'Mech is 1.15-ish levels tall on a 2-level
   card, empty above). Selection, hill clipping and LOS checks use the card;
@@ -187,7 +187,7 @@ big batches, and a "Find battles" filter. For later:
   sliver of a light 'Mech where the rules say visible; mark it with an LOS line
   or highlight.
 
-- **Token sheet v1 review (Daniel, 2026-10-31; sheet = first pass, 26 units).**
+- **Token sheet v1 review (the owner, 2026-10-31; sheet = first pass, 26 units).**
   Verdict: "wooden block golems more than mechs"; Thunderbolt and Stalker came
   out surprisingly accurate, Jenner a nice design. Needed: more distinctive
   features and shapes.
@@ -223,7 +223,7 @@ big batches, and a "Find battles" filter. For later:
   arms need not be symmetrical.
   *Weapons:* pods need not sit above the shoulder (also on hips, e.g. a narrow
   body with arms spread); missile pods read by salvo size (how many missiles
-  at once); Atlas shows weapons need not go over the shoulder. Daniel's guess
+  at once); Atlas shows weapons need not go over the shoulder. The owner's guess
   that hand units seldom carry over-the-shoulder weapons is ART, not data:
   survey of 4,043 non-quad units (2026-10-31): torso missiles on 35% of
   two-hand, 38% of one-hand and 33% of no-hand units; torso ballistics 15% / 7% /
@@ -237,13 +237,13 @@ big batches, and a "Find battles" filter. For later:
   (archetype, torso, head mount and shape, shoulders, note, confidence). Coarse:
   the chart's silhouettes are about 100 px tall, so most are "low" or "med"
   confidence. NOT applied as overrides yet; they are a vocabulary check (which
-  values are missing) and a candidate override list for Daniel to correct.
+  values are missing) and a candidate override list for the owner to correct.
   Features the vocabulary lacks: shoulder hump (Hunchback), gun pod on the shoulder
   (Rifleman), shoulder boxes (Catapult), squat wide body (Stalker, King Crab),
   forward wedge head (Jenner), claw arms (Crab), raised shoulders (Centurion),
   flared hips (Spider), thick legs (Atlas), deep slim torso (Raven).
 
-- **Token sheet v2 review (Daniel, 2026-10-31; reference-tag and hash-only rows).**
+- **Token sheet v2 review (the owner, 2026-10-31; reference-tag and hash-only rows).**
   Wins: Spider (hashed) close to the ideal; the Jenner D v K pair shows hash-by-name
   works (same silhouette, different loadouts); the Archer reference version could
   be an Archer; Urbanmech partly right. *Structural findings:*
@@ -287,7 +287,7 @@ big batches, and a "Find battles" filter. For later:
   the body joined to the hips from the side, digitigrade, claw or hoof feet,
   cockpit upper front, torso tilted back (fighter or attack-helicopter feel),
   angular, arms like turrets / gun barrels on the torso.
-  *Sprite study:* Daniel recommends studying MegaMek's sprites (top-down
+  *Sprite study:* the owner recommends studying MegaMek's sprites (top-down
   especially) to build a dictionary of shapes. Their art is copyrighted: describe
   shapes in words and tags, never trace or copy the images.
 
@@ -307,13 +307,13 @@ big batches, and a "Find battles" filter. For later:
   CS8cdEG8rBR2jU5o3t1Y8a (private). Next: wider part shapes (limbs are still uniform
   tubes), Flea-style hips / tilt / claw feet, Catapult ears, Warhammer searchlight,
   Jenner boom head, a visual-size threshold for head displacement, shading, the
-  tripod look, and a check that the Spider's arms show in the top view. Then Daniel
+  tripod look, and a check that the Spider's arms show in the top view. Then the owner
   reviews whether the four views read as one object.
 
-- **Goal restated and "blocks" source (Daniel, 2026-11-01).** Ultimate goal:
+- **Goal restated and "blocks" source (the owner, 2026-11-01).** Ultimate goal:
   simplified models in the MWO design language, so a viewer thinks "that looks like
   BattleTech", with detail from the name hash and the real `.mtf` stats; a location
-  bulks out when it carries more armor. Daniel's ideal: find a source of the "blocks"
+  bulks out when it carries more armor. The owner's ideal: find a source of the "blocks"
   the 3D models are built from.
   - **Claude's findings.** `gamemodels3d.com/games/mechwarrior` is a viewer for
     game-extracted MWO models (about 130 'Mechs by nation and class). Its pages expose
@@ -332,22 +332,22 @@ big batches, and a "Find battles" filter. For later:
     its own armor points relative to the location's structure maximum (so a 2x-armored
     side torso swells and a bare rear/leg stays slim), with a clamp so the standee cap
     and the rules height still hold.
-  - **Open (Daniel):** may Claude view model renders (screenshots of the viewer,
+  - **Open (the owner):** may Claude view model renders (screenshots of the viewer,
     never extracted files) to write block tags? Otherwise tags come from the chart and
     posters at lower confidence.
 
 - **Token pass v4 (2026-11-01, session 16) - top and side now differ. REVIEW PENDING (higher-level model).**
   - **Poster references:** none of the Recognition Guide posters or MWO renders are in the repo or
-    this session (Daniel's connection is too slow to send renders), so the new tags are Claude's
+    this session (the owner's connection is too slow to send renders), so the new tags are Claude's
     reading from general knowledge of the silhouettes, in words, `confidence` low: each is a
-    candidate for Daniel to correct. Nothing was traced or copied.
+    candidate for the owner to correct. Nothing was traced or copied.
   - **New features** (`INTEGRATION__tokens.py`, `FEATURE_KEYS`, hashed by default, overridable in
     `data/token_reference_tags.json`): `plan` = the torso from ABOVE (`block`, `wedge` narrows to the
     front, `flare` widens to it; a plan warp in `B3.box`); `profile` = the torso from the SIDE
     (`upright`, `sloped` front face leans back with the rear upright, `lean` pitches forward,
     `hunch` adds a hump behind the head and moves the head forward); `hips` (`plain`, `flare`).
     Tagged now: 32 chart units (plan / profile for all; hips flare for Spider, Flea, Catapult).
-  - **Armor thinness (Daniel's rule: thinner when under-armored, never thicker).** Per location,
+  - **Armor thinness (the owner's rule: thinner when under-armored, never thicker).** Per location,
     armor against its maximum (twice the structure from `mechsim.mech_state`, head 9) maps to
     0.78-1.00 of the plain size; applied to the three torso pieces, arms, legs and head. The global
     `bulk` is now fixed at 1.0. **Bug fixed:** `read_unit` never read any armor (it tested
@@ -358,8 +358,8 @@ big batches, and a "Find battles" filter. For later:
     plan), tripod look, Flea hips / claw feet, head displacement threshold, shading, Catapult ears
     as true boxes. `python tests/run_checks.py`: 43 of 43 pass (tokens are output only).
 
-- **Reference study: MWO Timber Wolf parts kit (Daniel, 2026-11-03). REVIEW PENDING (higher-level model).**
-  Daniel uploaded a fan-made printable Timber Wolf (54 STL parts, scale about 130 mm tall, by a
+- **Reference study: MWO Timber Wolf parts kit (the owner, 2026-11-03). REVIEW PENDING (higher-level model).**
+  The owner uploaded a fan-made printable Timber Wolf (54 STL parts, scale about 130 mm tall, by a
   Thingiverse-style author; the files and the author's PDF stay OUTSIDE the repo, in session
   scratch only). Claude rendered each part from four angles with three.js in headless
   Chromium (a throwaway viewer, not committed) and read the shapes. What follows is words and
@@ -368,7 +368,7 @@ big batches, and a "Find battles" filter. For later:
   parts carry no assembly transform, so whole-mech proportions are not given.
   - **Torso (10 options, same body).** A teardrop / bullet shape: from above a round-nosed
     ovoid tapering forward; from the front a smooth dome like a cockpit canopy; from the side a
-    low nose sloping down and forward over a flat underside. Daniel's "ovoid body" is right.
+    low nose sloping down and forward over a flat underside. The owner's "ovoid body" is right.
     Rear third: a squared-off deck carrying two rectangular bays, one per side, WIDER than the
     body (about 1.7x the body's width overall) and taller at the rear (about 1.4x the body's
     height), each with a face grid of missile cells or a plain panel (the options vary the cell
@@ -409,7 +409,7 @@ big batches, and a "Find battles" filter. For later:
   - **Next:** more kits in the same style (Catapult, Hunchback, Atlas...) would let the block
     library be checked on other chassis; a whole assembled model would give proportions.
 
-- **Reference study: MWO Atlas parts kit (Daniel, 2026-11-03). REVIEW PENDING (higher-level model).**
+- **Reference study: MWO Atlas parts kit (the owner, 2026-11-03). REVIEW PENDING (higher-level model).**
   Second kit from the same fan author (28 STL parts, about 140 mm tall, files kept out of the repo).
   Same caveats as the Timber Wolf kit: a print-in-place articulated toy (ball pins, slots and gaps
   are print features), parts have no assembly positions. Read from renders; words and rough ratios only.
@@ -442,7 +442,7 @@ big batches, and a "Find battles" filter. For later:
     `ac_receiver` (box with rail and holes, long barrel, muzzle options), `srm_box` (box with a tube
     grid), `louvre` and `bolt` surface details, and a `surface` option (smooth / plated).
 
-- **Reference study round 3: whole-model and part kits (Daniel, 2026-11-03). REVIEW PENDING (higher-level model).**
+- **Reference study round 3: whole-model and part kits (the owner, 2026-11-03). REVIEW PENDING (higher-level model).**
   Eight more uploads, files kept out of the repo (session scratch only): MWO-style part kits for the
   Marauder and Hunchback (same print-articulated style as the Timber Wolf and Atlas kits), and six
   single-file WHOLE miniatures by another author (Jenner JR7-F, Orion ON1-V, Locust LCT-1V, Flea
@@ -480,7 +480,7 @@ big batches, and a "Find battles" filter. For later:
     and the shading step. Chicken legs and forward-slung wedge torsos recur on the light chassis, so
     they are the next most useful shapes.
 
-- **3D model pipeline (Daniel chose it over more flat-shape work, 2026-11-03). REVIEW PENDING (higher-level model).**
+- **3D model pipeline (the owner chose it over more flat-shape work, 2026-11-03). REVIEW PENDING (higher-level model).**
   The art is now its own project (to be merged with the simulator later). New files:
   `INTEGRATION__token_mesh.py` (each part of a unit's part model becomes a convex 3D solid; world
   units are levels, glTF axes: X left, Y up, Z forward; `unit_mesh()` for JSON, `write_glb()` for a
@@ -494,7 +494,7 @@ big batches, and a "Find battles" filter. For later:
     "capsule doll" look. The 2D drawings are unchanged.
   - **Result:** 33 units (32 chart chassis plus the Timber Wolf), about 2.4 MB of page, a few
     thousand triangles per unit. Views are renders of one object, so top, side and front agree.
-  - **Mad Cat review (Daniel, 2026-11-03) and the fixes:** (1) side torsos and hips were rectangular
+  - **Mad Cat review (the owner, 2026-11-03) and the fixes:** (1) side torsos and hips were rectangular
     blocks: the canopy body is now ONE convex teardrop (`B3.blob`, a hull of ellipsoids) and the
     pelvis a hexagonal plate with cut corners and a front apron (all non-quad units); the missile
     bays are tapered, canted and chamfered. (2) Arms did not line up with the side torsos: the
@@ -505,7 +505,7 @@ big batches, and a "Find battles" filter. For later:
     part they mount on (`embed`), flank weapons use the lobe's real front surface, chest weapons
     poke from the nose, the visor sits on the dome. Other torsos (box, slab...) keep their old
     mounts; the same embedding for them is not done.
-  - **Torso side profiles (Daniel, 2026-11-03: "you keep using a parallelogram for torsos").** The
+  - **Torso side profiles (the owner, 2026-11-03: "you keep using a parallelogram for torsos").** The
     cause was a sheared box (`tilt`) on every non-canopy torso. Replaced by real side profiles
     (`PROFILES` in `INTEGRATION__tokens.py`): upright, sloped, lean, wedge_up, bell, shoulder, prow,
     dome, stepped (two solids), hunch (hump); each is a convex polygon extruded across the width
@@ -513,13 +513,13 @@ big batches, and a "Find battles" filter. For later:
     tags name them per chassis (several reassigned; low confidence, Claude's reading). Weapons and
     heads now mount on the profile's real front face (`front_y`). The `profile` tag in the reference
     file may now hold any of those names.
-  - **Arm clipping (Daniel, 2026-11-03, JagerMech).** The shoulder was anchored at the torso's
+  - **Arm clipping (the owner, 2026-11-03, JagerMech).** The shoulder was anchored at the torso's
     nominal edge, ignoring the arm's own thickness and the torso's taper / flare at the height the arm
     hangs, so the arm's inner edge sat inside the torso. The shoulder x is now the torso's real
     half-width (max over the shoulder and the lowest point of the arm beside the torso, taper, flare
     and plan included) plus the arm's half-width and a gap; canopy sockets moved out the same way.
     Checked by eye on JagerMech, Mad Cat and Orion; not measured on all 33 units.
-  - **JagerMech arms still clipping, "pointing at a point in front" (Daniel, 2026-11-03).** Real
+  - **JagerMech arms still clipping, "pointing at a point in front" (the owner, 2026-11-03).** Real
     cause: the pod arm's plan taper (narrower toward the muzzle) was applied about the FIGURE'S centre
     line (`B3.box plan`), so each pod's front corners were pulled inward toward the torso: the arms
     converged and clipped. `plan` now takes an optional centre x (the pod tapers about its own centre).
@@ -527,7 +527,7 @@ big batches, and a "Find battles" filter. For later:
     sections' centres): the plan factor now scales the whole torso about the centre line. The shoulder
     connector is shortened to torso edge to joint. Checked by eye (top and front) on JagerMech,
     Locust, Commando, Orion, Flea, Hunchback.
-  - **Scale chart re-read with the kit vocabulary (Daniel, 2026-11-03). REVIEW PENDING (higher-level model).**
+  - **Scale chart re-read with the kit vocabulary (the owner, 2026-11-03). REVIEW PENDING (higher-level model).**
     The MWO scale chart came back (2000 x 746; the copy that reached the session is 165 KB, not the 2.7 MB
     original). Read at 3x, row by row, against everything the kits taught: all 47 chart chassis now have
     tags (32 existed; 15 new: Vindicator, Enforcer, Kintaro, Quickdraw, Dragon, Cataphract, Grasshopper,
@@ -540,7 +540,7 @@ big batches, and a "Find battles" filter. For later:
     chassis, from segmenting the silhouettes). CORRECTION (2026-11-03): the chart cell first read as "Linesman" is the MAULER; the earlier
     "no unit file" remark was my misreading, and the library has Maulers.
   - **Measured findings:** chart heights grow with tonnage as about tons^0.49, not the cube root (0.33) the
-    generator uses (the chart's own scale is unreliable per Daniel; his rule keeps the cube-square curve);
+    generator uses (the chart's own scale is unreliable per the owner; his rule keeps the cube-square curve);
     heavier 'Mechs are proportionally WIDER: front W/H averages 0.63 light, 0.68 medium, 0.70 heavy, 0.81
     assault, and side D/H falls from 0.53 to 0.42. The generator's width factor (`wf`) should follow this.
   - **Missing blocks, ranked by how many chassis show them** (all `idea` in the dictionary): arms forward
@@ -575,18 +575,18 @@ big batches, and a "Find battles" filter. For later:
     the hips. Dark panel lines run down the front of thigh, shin and forearm. Parts of class `tm` (chest
     stripe, shoulder plates, canopy bay tops) take a team color in the viewer (none / red / blue / green /
     gold; the armor tints 9 percent); the `.glb` files keep the neutral plate color. **Cockpit scale
-    (Daniel: a cockpit is a fixed ~3 t, so it is a bigger share of a light 'Mech):** head and glass scale
+    (the owner: a cockpit is a fixed ~3 t, so it is a bigger share of a light 'Mech):** head and glass scale
     with the cube root of cockpit tons over total tons (x1.36 at 20 t, 1.0 at 50 t, 0.79 at 100 t, 0.64 at
     200 t); the weights by cockpit type come from the construction rules, which are not in the indexed
     Core, so small 2 / torso-mounted 4 / primitive 5 are Claude's recall (flagged in code) and affect art only.
   - **Skull head, dome pauldrons, stacked-slab legs (2026-11-03, session 16, continued).** The skull head
     (faceted dome, brow ridge, glowing eye slits, nose bridge, jaw mask plate, seated in a front notch of the
     torso: `head_mount: notch`, `head_shape: skull`) is the ATLAS ONLY, by named tag, never from the hash
-    (Daniel: unique to the Atlas). Kit `pauldrons` (a faceted dome over each shoulder with a rim flange):
+    (the owner: unique to the Atlas). Kit `pauldrons` (a faceted dome over each shoulder with a rim flange):
     Atlas, Orion. Legs `slab` (two stacked chamfered slabs on the thigh, three tapering on the shin, a
     clamshell knee, wide block foot): Atlas, Banshee, Battlemaster, Victor. Checked by eye on the Atlas,
     Orion, Banshee and Flea (unchanged).
-  - **Weapon models and mech-like parts (Daniel, 2026-11-03: "enhanced weapon models that fit", "replace
+  - **Weapon models and mech-like parts (the owner, 2026-11-03: "enhanced weapon models that fit", "replace
     blocks for something that looks like it would be on an actual mech").** `weapon_fam` reads each weapon's
     family and size from its name; `weapon_barrel` builds laser (housing, fin plate, lens, pulse = two lenses),
     PPC (coil rings, forked muzzle), AC / Ultra / LB-X (receiver, side feed, barrel, brake, rail), Gauss
@@ -597,14 +597,14 @@ big batches, and a "Find battles" filter. For later:
     (The chart chassis I misread as "Linesman" is the Mauler; see the correction above.)
     Page size 5.9 MB (blob samples cut to 64). Checked by eye on 12 units. Not built: AMS dome, TAG /
     probe / ECM housings, artillery tubes, swiveling turrets.
-  - **Mauler model (Daniel, 2026-11-03).** A whole Syllogy MAL-1R miniature settled the misreading above.
+  - **Mauler model (the owner, 2026-11-03).** A whole Syllogy MAL-1R miniature settled the misreading above.
     Read from renders: small head sunk between two huge slanted-top missile boxes at the shoulders (cell
     grids forward, tall rear wings), a hexagonal chest plate, one long arm cannon and one slab arm with a
     flat armor panel, thick plated pillar legs with clamshell knees, stacked-plate shins, block feet with
     toes. Tagged `mauler` (kit launchers, legs slab, long-barrel arms, asym left); the generator's ears are
     smaller than the Mauler's launchers, so the Mauler uses the new `launchers` kit (huge slanted-top
     missile boxes with a forward cell grid and a tall rear wing).
-  - **Ten more whole models (Daniel, 2026-11-03; files outside the repo):** Awesome (8Q and Pretty Baby),
+  - **Ten more whole models (the owner, 2026-11-03; files outside the repo):** Awesome (8Q and Pretty Baby),
     Archer, King Crab, Raven, Wolverine, JagerMech, Rifleman, Highlander, Cyclops (Syllogy miniatures).
     **Corrections to my chart-only guesses:** the Archer's big feature is two huge UPRIGHT launcher boxes
     at the back of the shoulders (not barrel shins; its legs are plated slabs); the Wolverine has a BOXY
@@ -621,7 +621,7 @@ big batches, and a "Find battles" filter. For later:
     and seven dark slats: Awesome, named together with the fins: `fins,grille`); a new `hands` key
     (`pincer`: two jaws with angled tips on a palm, King Crab and Crab; `ball` moved here from `arm_style`,
     which still works). The King Crab's pincers are partly hidden behind its arm barrels from the front.
-  - **Three hard-SF critique passes (Daniel, 2026-11-03: "pretend you are a gamer into hard SF models; could
+  - **Three hard-SF critique passes (the owner, 2026-11-03: "pretend you are a gamer into hard SF models; could
     you see this as real military hardware?").** Pass 1 (baseline: looked like an unpainted toy): weapon
     barrels were bright red / yellow / blue pills; one flat blue-grey; knees were blocks on tubes; no waist
     joint; no heat rejection. Fixed: gunmetal weapons with the class color only as a marking; paint schemes
@@ -635,7 +635,7 @@ big batches, and a "Find battles" filter. For later:
     arm. Viewer: a Paint selector (with the Team selector). Still open (the dictionary's `hard_sf_pass`):
     cockpit hatch and frame, sensor clusters, handrails and access hatches, unit markings and decals, plating
     breakup on the limbs.
-  - **Second hard-SF review (Daniel, 2026-11-03): "fancy toy blocks" to "the Pentagon would fund this".** His
+  - **Second hard-SF review (the owner, 2026-11-03): "fancy toy blocks" to "the Pentagon would fund this".** His
     list: knees are cubes with the corners cut off; missile boxes stuck out of the chest; the back plate is a
     copy-pasted striped board that does not fit all torsos; the Banshee's legs are stacked blocks. Claude's audit
     found the root: every joint was a chamfered cube cap on a tube, the launchers were free cubes, the back plate
@@ -648,7 +648,7 @@ big batches, and a "Find battles" filter. For later:
     a hatch that looked like a gun port. Honest state: much closer to hardware, still not research-grade: torsos
     are boxy, arms are blocks, heads have no canopy frame, no decals, flat lighting. See `hard_sf_pass_2` in the
     dictionary for the open list.
-  - **Daniel's unit-by-unit review (2026-11-03) and a design philosophy. REVIEW PENDING (higher-level model).**
+  - **The owner's unit-by-unit review (2026-11-03) and a design philosophy. REVIEW PENDING (higher-level model).**
     Principles (also in `data/token_dictionary.json` `design_principles`): a 'Mech is a SKELETON driven by MYOMER
     muscle with weapons and a SHELL of armor on top, some sections expanded for equipment; so not "blocky"; an arm
     can be an elephant's trunk (pure muscle in an exoskeleton); fusion powered, so exhaust stacks are a choice;
@@ -679,9 +679,9 @@ big batches, and a "Find battles" filter. For later:
     turret option (Cyclops); the Battlemaster's shoulder-to-arm imbalance; Trebuchet and Raven clipping;
     the Archer's exposed launchers; the Firestarter arm-to-weapon scale; the Warhammer, Urbanmech and Cataphract
     were praised and left alone; the Cicada's rabbit face and the Black Knight's `.__.` face are kept on purpose
-    (Daniel: funnier intentional) but the Black Knight's was not specifically drawn; the Mad Cat trunk reads as
+    (the owner: funnier intentional) but the Black Knight's was not specifically drawn; the Mad Cat trunk reads as
     chunky armor, not a trunk. The contact sheets I used squashed some images, which cost me one wrong turn.
-  - **Scaling law: equal mass, equal volume (Daniel, 2026-11-03).** His Awesome-v-Victor note was about this, and
+  - **Scaling law: equal mass, equal volume (the owner, 2026-11-03).** His Awesome-v-Victor note was about this, and
     Claude first misread it as a request for bulk (added `girth` tags, which made it worse). Measured on the 47
     chart units (union volume of the body parts, weapons excluded): volume per ton varied 0.15 to 0.69 (4x), and
     fell from light to assault. A second violation: the base cap shrank heavy 'Mechs (the Atlas was drawn 1.36
@@ -693,9 +693,9 @@ big batches, and a "Find battles" filter. For later:
     applied (width and depth scale together, so volume wins); shaping it at constant volume would need separate
     width and depth factors. Side effects: heavy 'Mechs now look taller and slimmer; the Locust and the Flea
     (both 20 t, same volume) still look alike. The 2D sheets keep the older estimate.
-  - **Real scale for missile tubes (Daniel, 2026-11-03: "the Atlas is 12 m tall; LRM tubes are at most 0.2 m, SRMs 0.25").**
+  - **Real scale for missile tubes (the owner, 2026-11-03: "the Atlas is 12 m tall; LRM tubes are at most 0.2 m, SRMs 0.25").**
     1 level = 6 m, so 10 px = 1 m. `tube_px(fam)` gives the mouth radius and pitch from meters: LRM 0.18 m / 0.21 m, SRM
-    0.23 / 0.27, MRM 0.143 / 0.167 (an MRM missile is half an LRM's mass: diameter x 0.794; Daniel's second note). Used by
+    0.23 / 0.27, MRM 0.143 / 0.167 (an MRM missile is half an LRM's mass: diameter x 0.794; the owner's second note). Used by
     `_pod`, and by the new `rack_cells`, which fills a face with as many real tubes as fit: the Archer's tall boxes, the
     Mauler's shoulder launchers and the Mad Cat's wing bays used to size tubes to the box (the Archer's were 0.44 m across).
     `_pod` also corrects its spacing for the width fit. Centre-torso weapons are real models now (the Dragon's MRM-10 was a
@@ -721,7 +721,7 @@ big batches, and a "Find battles" filter. For later:
     showing the frame); (2) bevelled panels with smooth-shaded normals instead of flat-shaded hulls; (3) panel breakup
     and decals (unit number, hazard stripes) on the larger plates. An audit for ugly overlaps (blocks passing through
     each other at odd angles) is the natural extension of `token_audit.py`.
-  - **Skeleton-and-shell rebuild: build spec in `INTEGRATION__COMBAT_LAB_SKELETON.md`** (Daniel's decisions,
+  - **Skeleton-and-shell rebuild: build spec in `INTEGRATION__COMBAT_LAB_SKELETON.md`** (the owner's decisions,
     2026-11-04). It supersedes the "what is left" list above and the next-steps list below where they differ.
   - **Next art steps (not built):** chicken legs (done above); stacked-slab shins with a high hock; the forward-slung wedge torso;
     the Catapult's "ears" torso; stacked-slab shins; three-toe claw feet; skull head and dome
@@ -815,7 +815,7 @@ are acceptable and may become the default.
    current replay viewer is an HTML page I publish as a link. The
    alternative is the same Lab as a local web page (engine behind a small
    local server), which I can publish screenshots / artifacts of while
-   building and which makes Stage 2's 3D (WebGL) natural. **Decided (Daniel, 2026-10-31): HTML front end**, like MekBay: click
+   building and which makes Stage 2's 3D (WebGL) natural. **Decided (the owner, 2026-10-31): HTML front end**, like MekBay: click
    `CombatLab.exe`, it starts a local server and opens the browser; works
    offline. The engine may become a compiled core later (PROJECT_MAP item 13), so
    keep the GUI-to-engine API coarse and language-neutral (JSON).

@@ -157,7 +157,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
     StartHexes { hexes: ok, depth, stuck }
 }
 
-// ---- zone deployment (Combat Lab starting zones, session 26; Daniel 2026-11-14) -----------------------------------------
+// ---- zone deployment (Combat Lab starting zones, session 26; the owner 2026-11-14) -----------------------------------------
 // The board is cut into a 3 x 3 grid of boxes, 0 = north-west ... 8 = south-east (row by row), 4 = the centre. A team's
 // zone is any set of boxes; its units either WALK ON (enter from the board's border hexes inside the zone, as the home
 // edge deployment does) or are PLACED on hexes of the zone before turn 1. Used only when the setup has a DEPLOY_ZONES
@@ -175,7 +175,7 @@ pub fn zone_hexes(b: &Battle, boxes: &[bool; 9]) -> Vec<String> {
     b.board.map_hexes().map(|(l, _)| l).filter(|l| boxes[zone_box(b, l)]).cloned().collect()
 }
 
-/// The stretches of the border a walk-on zone enters from (Daniel, 2026-11-17: "NEWS should allow entry from that entire side
+/// The stretches of the border a walk-on zone enters from (the owner, 2026-11-17: "NEWS should allow entry from that entire side
 /// of the map. Corner locations would allow entry up to the half way point of the edge"): a side box (N, E, S, W) = that
 /// whole edge; a corner box = the two edges that meet there, each from the corner to its half-way point (on an odd length
 /// the middle hex belongs to both halves); the centre box = none. (edge, part): part 0 = the whole edge, 1 = the half with

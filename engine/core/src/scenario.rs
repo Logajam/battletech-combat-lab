@@ -55,7 +55,7 @@ fn read(p: &Path) -> Value {
     serde_json::from_str(&fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {}", p.display(), e))).unwrap()
 }
 
-/// The standard game's turn cap (Daniel, 2026-11-12: "Set the standard game cap to 100 rounds"; it was 50). A battle that
+/// The standard game's turn cap (the owner, 2026-11-12: "Set the standard game cap to 100 rounds"; it was 50). A battle that
 /// reaches it ends with no winner. The Python answer key and its recorded fixtures keep their own cap (50).
 pub const STANDARD_MAX_TURNS: i64 = 100;
 

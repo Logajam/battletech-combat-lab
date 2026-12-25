@@ -17,7 +17,7 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         (Value::Object(x), Value::Object(y)) => {
             // fields are read by name, so their order inside an object does not matter (the roster's order does, and is
             // checked on its own below)
-            // 2026-12-10 (Daniel: "Fix the minimum ranges"): the Rust tables now give the Silver Bullet and Improved Heavy Gauss
+            // 2026-12-10 (the owner: "Fix the minimum ranges"): the Rust tables now give the Silver Bullet and Improved Heavy Gauss
             // rifles their minimum range; the frozen Python answer key has none. That one field may be missing on the old side.
             let known_new = |k: &String| path.ends_with("/weapon_range") && k == "min";
             if let Some(k) = x.keys().find(|k| !y.contains_key(*k) && !known_new(k)).or_else(|| y.keys().find(|k| !x.contains_key(*k))) {
@@ -27,7 +27,7 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         }
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x.iter().zip(y).enumerate().find_map(|(i, (v, w))| first_diff(v, w, &format!("{}[{}]", path, i))),
         _ if a == b => None,
-        // 2026-12-16 (Daniel: "The weapons have basic functionality, they should be included"): the 'Mech mortars, HVACs, iATMs, nail /
+        // 2026-12-16 (the owner: "The weapons have basic functionality, they should be included"): the 'Mech mortars, HVACs, iATMs, nail /
         // rivet gun, TSEMPs, reactive armor and the 'Mech Taser lost the "special rules not yet fully modeled" mark that the frozen
         // Python answer key still carries. A mark taken off (rust false, python true) is that change, not a difference.
         (Value::Bool(false), Value::Bool(true)) if path.ends_with("/special_rules") => None,

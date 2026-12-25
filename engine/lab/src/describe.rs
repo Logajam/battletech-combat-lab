@@ -34,7 +34,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             for w in lines.by_ref().take_while(|w| !w.trim().is_empty()) {
                 let n = w.split(',').next().unwrap_or("").trim();
                 let n = n.trim_start_matches(|c: char| c.is_ascii_digit()).trim().trim_start_matches('x').trim();
-                // one name for one item (Daniel, 2026-12-09: two "C3 master" suggestions): the files spell an item several ways
+                // one name for one item (the owner, 2026-12-09: two "C3 master" suggestions): the files spell an item several ways
                 // ("ISC3MasterComputer", "C3 Computer [Master]"), so each is written as the engine's own name for it; one the engine
                 // does not know keeps its spelling
                 let n = db.lookup_equipment(n).or_else(|| db.lookup_equipment(&c3_master_name(n))).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| n.to_string());
@@ -56,7 +56,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         // the list's BV is the 4 / 5 pilot's (skill factor 1.00); the page scales it by the skill table for other pilots
         m.gunnery = 4;
         m.piloting = 5;
-        // EVERYTHING the unit carries, for the advanced search (Daniel, 2026-12-09: a search for C3i found about 30 units, not the 180 there are): the
+        // EVERYTHING the unit carries, for the advanced search (the owner, 2026-12-09: a search for C3i found about 30 units, not the 180 there are): the
         // file's Weapons: list holds only the weapons and a few items, but most equipment (a C3 computer, ECM, CASE, jump jets...) is written only
         // in the critical slots. Each item is counted once however many slots it fills; heat sinks have their own filter, ammunition is not carried
         // equipment; each is written as the engine's own name for it.
@@ -381,7 +381,7 @@ pub fn unit_structure(db: &btsim_core::equipment::EquipmentDb, text: &str) -> Va
     match r { Ok(Ok(m)) => Value::Object(m), _ => json!({}) }
 }
 
-/// Daniel, 2026-12-09: "C3 masters of any variety include the same functionality of a TAG ... There are only 2 types of C3 master, C3 Master
+/// The owner, 2026-12-09: "C3 masters of any variety include the same functionality of a TAG ... There are only 2 types of C3 master, C3 Master
 /// and Boosted C3 Master." The files write a master many ways ("C3 Computer (Master)", "C3 Master with TAG", "C3 Boosted System (Master)"):
 /// for the search list each is one of the two. Anything that is not a master comes back unchanged.
 fn c3_master_name(raw: &str) -> String {

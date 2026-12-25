@@ -1,4 +1,4 @@
-//! Starting states per unit (Batch 4, Daniel 2026-12-13; Core pp.180, 185): gear can begin the game switched off, a bombast laser can begin
+//! Starting states per unit (Batch 4, the owner 2026-12-13; Core pp.180, 185): gear can begin the game switched off, a bombast laser can begin
 //! charged, a key the unit does not carry is ignored, and a unit with no choice starts as before.
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip; unit 0's weapons are turned into a Gauss rifle and a bombast laser by hand.
 use btsim_core::battle::Battle;

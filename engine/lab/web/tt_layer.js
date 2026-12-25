@@ -366,24 +366,24 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (!on || !original) { c.classList.remove("on"); return; }
     const r = original.getBoundingClientRect();
     // only when something lies over the real button (the report and the inspector now keep clear of the side panels and bands, so usually nothing
-    // does and the real button is all there is: no copy sitting on the text under it, Daniel 2026-11-27)
+    // does and the real button is all there is: no copy sitting on the text under it, the owner 2026-11-27)
     c.classList.remove("on"); const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!over || over === original || original.contains(over)) return; c.style.left = r.left + "px"; c.style.top = r.top + "px"; c.style.width = r.width + "px"; c.style.height = r.height + "px";
     c.classList.add("on");
   }
-  // THE REPORT covers the BOTTOM HALF of the map area (Daniel, 2026-12-05): the whole width between the side panels and everything down to the bottom
+  // THE REPORT covers the BOTTOM HALF of the map area (the owner, 2026-12-05): the whole width between the side panels and everything down to the bottom
   // panel, so it covers the action bar too (upright: the bottom panel with the Report / Close button stays visible under it; landscape: down to the
   // screen's bottom). Its Close is the Report button in its usual place. (The layout numbers are the page's own, UI.ins.)
   function fitReport() {
     const rep = $("report"); if (!rep || rep.style.display !== "block") return;
     const app = $("app"), ar = app.getBoundingClientRect(), I = UI.ins || { l: 0, r: 0, t: 0, b: 0 };
-    // it grows UP FROM THE ACTIVE BAR (Daniel, 2026-12-09): upright the bottom panel (whose first line is the Active bar) stays uncovered; on a wide
+    // it grows UP FROM THE ACTIVE BAR (the owner, 2026-12-09): upright the bottom panel (whose first line is the Active bar) stays uncovered; on a wide
     // screen the Active bar (#actbar), between the side columns, which bound the report on both sides whether the wings are open or not
     const wide = app.classList.contains("wide"), side = wide ? parseInt(app.style.getPropertyValue("--side")) || 0 : 0;
     const below = wide ? $("actbar").offsetHeight : $("pnF").offsetHeight;
     const mapTop = ar.top + (I.t || 0), mapBottom = ar.bottom - below;
     rep.style.left = ar.left + Math.max(I.l || 0, side) + "px"; rep.style.right = (window.innerWidth - ar.right) + Math.max(I.r || 0, side) + "px";
-    rep.style.bottom = (window.innerHeight - mapBottom) + "px"; rep.style.top = (mapTop + (mapBottom - mapTop) * (rep.dataset.full === "1" ? 0 : 0.5)) + "px";   // the same half as the inspector (Daniel, 2026-12-09)
+    rep.style.bottom = (window.innerHeight - mapBottom) + "px"; rep.style.top = (mapTop + (mapBottom - mapTop) * (rep.dataset.full === "1" ? 0 : 0.5)) + "px";   // the same half as the inspector (the owner, 2026-12-09)
   }
   function punch() {
     fitReport();

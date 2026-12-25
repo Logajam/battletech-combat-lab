@@ -1,5 +1,5 @@
-// Tactical Operations missile rounds (TO:AUE pp.180-184; Daniel, 2026-12-10: "All of those need to be built"). One round to a bin, chosen in
-// the unit's setup (ammo.rs `bin_choices`). Core's thunder and smoke rounds supersede TO's (Daniel: "Not different. Superseded"), so TO's
+// Tactical Operations missile rounds (TO:AUE pp.180-184; the owner, 2026-12-10: "All of those need to be built"). One round to a bin, chosen in
+// the unit's setup (ammo.rs `bin_choices`). Core's thunder and smoke rounds supersede TO's (the owner: "Not different. Superseded"), so TO's
 // smoke LRM / SRM are NOT built. What is here:
 //   tandem       SRM (IS, p.184): each warhead that strikes ARMOR also rolls a critical check at -2 (armor-type changes count); a warhead that
 //                reaches structure makes the ordinary check only. A bin explodes for 3 a missile. Not built: the infantry / battle-armor rules

@@ -1,11 +1,11 @@
-"""FAIR DUELS (session 30; Daniel, 2026-11-19): find very different 'Mechs that are equal in a 1 v 1.
+"""FAIR DUELS (session 30; the owner, 2026-11-19): find very different 'Mechs that are equal in a 1 v 1.
 
     python tools/fair_duels.py pilot      [--workers 4] [--label NAME]
     python tools/fair_duels.py rate       [--round 1|2] [--opponents 10] [--bots hydra] [--workers 4] [--label NAME]
     python tools/fair_duels.py confirm    [--pairs FILE] [--top 60] [--reps 3] [--workers 4] [--label NAME]
     python tools/fair_duels.py report     [--label NAME]
 
-Daniel: "1 on 1 matches of 2 different units. Using the same bot for both sides. Sweep through maps, bots. Balance starting
+The owner: "1 on 1 matches of 2 different units. Using the same bot for both sides. Sweep through maps, bots. Balance starting
 positions so that they get equal time from all starting edges. The goal is to find very different units that are somehow
 equivalent ... the results could be used to make an improved battle value system." Pool (his pick): the Introductory-rules
 'Mechs of the Combat Lab catalog (`web_lab/catalog.json`, rules level 1: 314 'Mechs, 20 - 100 tons, all Inner Sphere).
@@ -22,11 +22,11 @@ Stages (314 'Mechs make 49,000 pairs; a full set is 144 battles, so not every pa
            ones nearest it in rating. Per pair: the 4 edges x the 4 bots, maps rotated (16 battles). Ratings: Bradley-Terry
            (a draw is half a win), so every 'Mech gets one strength number on one scale.
   confirm  pairs of near-equal rating that differ most (tonnage, speed, armor): full sets head to head, three times over
-           with fresh dice (Daniel: the pilot and rating are for pruning; a finalist needs 480 battles, 120 a bot, about
+           with fresh dice (the owner: the pilot and rating are for pruning; a finalist needs 480 battles, 120 a bot, about
            +- 4.5% per bot instead of +- 8%). `--pairs FILE` (tab-separated ids) confirms a given list, e.g. the pilot's best.
   report   per pair: A's score (win = 1, draw = 1/2) with its margin of error, per bot and per map; the ratings beside BV.
 
-Bots: all four in every stage (Daniel, 2026-11-19, reversing a Hydra-only idea the same hour: "Forgot that we were
+Bots: all four in every stage (the owner, 2026-11-19, reversing a Hydra-only idea the same hour: "Forgot that we were
 looking for fairness across bots too. I expect this will give absolutely dirty data that doesn't agree with itself.").
 A FAIR pair is even under each bot, not only on the total; `report` gives each bot's own ratings and how far the bots
 agree. `--bots a,b` remains for a side study.
@@ -72,7 +72,7 @@ def catalog_units():
 
 
 def intro_pool():
-    """Daniel's pool: the Introductory-rules 'Mechs (catalog rules level 1)."""
+    """The owner's pool: the Introductory-rules 'Mechs (catalog rules level 1)."""
     return sorted((u for u in catalog_units() if u.get("rules") == 1), key=lambda u: u["id"])
 
 

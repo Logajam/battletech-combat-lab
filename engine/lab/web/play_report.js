@@ -25,7 +25,7 @@ function endCard(end) {
   if (S.watchOnline) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button data-act="report">Show the report</button><button data-act="lab">Return to the lobby</button></div>`); return; }
   ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }
-// WATCH REPLAY (Daniel, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
+// WATCH REPLAY (the owner, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
 // played (play_session.rs, "replay_html"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
 function watchReplay() {
   const end = S.end; if (!end || !end.replay) return;
@@ -59,11 +59,11 @@ function getResults() {
   try { localStorage.setItem("bm_play_result", JSON.stringify(file)); } catch (e0) { try { localStorage.setItem("bm_play_result", JSON.stringify({ ...file, replay: null, played_orders: null, played_setup: null })); } catch (e) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is off).</div>'); return; } }
   toLab("index.html", "tab");
 }
-// ---------------------------------------------------------------- the report (Daniel, 2026-11-22)
+// ---------------------------------------------------------------- the report (the owner, 2026-11-22)
 // It must not give anything away early: bot reasoning is never shown; a movement line appears once that unit has moved; everything about the
 // firing, physical and heat phases waits until that phase is over (the first question of a later phase). The report is a pop-up over every
 // screen and button until it is closed; after the firing phase a combat report opens by itself.
-// "tag" (bug B16, Daniel 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
+// "tag" (bug B16, the owner 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
 // begins"): a TAG attack is resolved before any weapon is declared (Core p.200), so its lines are shown as soon as they come.
 const SEC = { move: 0, ranged: 1, phys: 2, heat: 3, tag: -1 };
 const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, shield: 0, choice: 0, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
@@ -81,20 +81,20 @@ function secOf(l) {
 // NO RULE PAGES IN THE LOG (the owner, 2026-12-20: "The log information for the Arrow IV attack also still includes help text including page numbers"; the standing
 // rule: players know the rules, page references are for the code): the engine's lines keep their citations, the page drops them as the lines arrive. A reference is
 // a parenthesis holding nothing else ("(p.182)", "(pp.182-183)", "(TO:AUE p.136)", "(IO p.91)") or the last clause of one ("; p.70", ", p.182"); a ruling's
-// date and its giver ("; Daniel 2026-12-12, forum ruling") go the same way
+// date and its giver ("; the owner 2026-12-12, forum ruling") go the same way
 const REF = "(?:[A-Z][A-Za-z:]*\\s+)?pp?\\.\\s?\\d[\\d\\u2013,\\- ]*";
-const NO_REFS = [new RegExp("\\s*\\(" + REF + "\\)", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=[;)])", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=\\))", "g"), /;\s*Daniel \d{4}-\d\d-\d\d[^)]*(?=\))/g, /\s*\(\s*\)/g];
-const noRefs = (l) => (typeof l === "string" && /\bpp?\.\s?\d|Daniel \d{4}/.test(l) ? NO_REFS.reduce((t, re) => t.replace(re, ""), l) : l);
+const NO_REFS = [new RegExp("\\s*\\(" + REF + "\\)", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=[;)])", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=\\))", "g"), /;\s*the owner \d{4}-\d\d-\d\d[^)]*(?=\))/g, /\s*\(\s*\)/g];
+const noRefs = (l) => (typeof l === "string" && /\bpp?\.\s?\d|the owner \d{4}/.test(l) ? NO_REFS.reduce((t, re) => t.replace(re, ""), l) : l);
 function feedLog(lines) { for (let l of lines) { l = noRefs(l); S.log.push(l); const s = secOf(l); if (s !== "hide") { S.lastSec = s; S.queue.push({ l, s }); } } }
 function releaseLog(kind) {
   const g = GROUP[kind] ?? 0; let fired = false, any = false;
   while (S.queue.length) {
     const q = S.queue[0], o = SEC[q.s];
     if (o !== 0 && g === o) break;                        // that phase is still going on: hold it (and everything after it)
-    if (q.s === "tag" && (kind === "tag" || kind === "device")) break;          // the TAG step is still going (the next unit's TAG question): its report opens when the step is over (Daniel, 2026-12-07)
+    if (q.s === "tag" && (kind === "tag" || kind === "device")) break;          // the TAG step is still going (the next unit's TAG question): its report opens when the step is over (the owner, 2026-12-07)
     S.queue.shift(); S.shown.push(q.l); any = true;
     if (q.s === "ranged" || q.s === "phys" || q.s === "tag") { S.fresh.push(q.l); fired = true; }
-    // MOVEMENT-PHASE EVENTS (Daniel, 2026-11-29, P18 item 15: "Daniel is falling and cannot see why"): a fall or damage in the movement phase is
+    // MOVEMENT-PHASE EVENTS (the owner, 2026-11-29, P18 item 15: "The owner is falling and cannot see why"): a fall or damage in the movement phase is
     // when the player can still rethink the rest of their MP, so it raises the pop-up with the lines that led up to it (the piloting roll, the cause)
     if (q.s === "move") {
       if (/^\s*=== TURN|^\s*Initiative/.test(q.l)) S.mvBuf = [];
@@ -104,7 +104,7 @@ function releaseLog(kind) {
     }
   }
   if (any) renderReport();
-  // NOT OVER THE PERSON'S OWN FIRE-PHASE QUESTION (bug PP1, Daniel 2026-12-03: "Not sure why the combat report popped up"; 2026-12-07: "the report
+  // NOT OVER THE PERSON'S OWN FIRE-PHASE QUESTION (bug PP1, the owner 2026-12-03: "Not sure why the combat report popped up"; 2026-12-07: "the report
   // popped up before he could assign the round"): while a question of the fire phase is open for this person (TAG, spot, homing, declaration, ...)
   // the report does not cover it; the new lines wait (S.fresh keeps them) and the Report button is marked, so they are one tap away. At the end of
   // the fire phase (the first question of a later phase) the report opens by itself as before, with these lines in it.
@@ -112,7 +112,7 @@ function releaseLog(kind) {
 }
 const esc2 = (s) => esc(s).replace(/AMM/g, "attacker movement").replace(/TMM/g, "target movement").replace(/LOS/g, "line of sight");
 const RAN = { Run: "ran", Walk: "walked", Jump: "jumped", "Stand Still": "stood still" };
-// a weapon as the report names it: the weapon name width sheet's full name ("ISERLargeLaser" -> "ER Large Laser"; Daniel, 2026-12-15, the abbreviation pass);
+// a weapon as the report names it: the weapon name width sheet's full name ("ISERLargeLaser" -> "ER Large Laser"; the owner, 2026-12-15, the abbreviation pass);
 // a name the sheet has not got, or a line that is not a bare weapon name, stays as the engine wrote it
 const repWeapon = (n) => { const t = String(n).trim(), r = /\s*\((?:R|Rear)\)$/i.exec(t), f = wnFit(t, 35); return f ? f + (r ? " (rear)" : "") : t; };
 // the place inside a building ("0810i", CORE_BUILDINGS) as a person reads it
@@ -138,14 +138,14 @@ function fmtLineAs(l) {
   if (/^\s{4}/.test(l)) return `<div class="rs">${esc(l.trim())}</div>`;
   return `<div class="rd">${esc(l.trim().replace(/^\[[^\]]+\]\s*/, ""))}</div>`;
 }
-// THE REPORT, ATTACK BY ATTACK (bugs B17-B20, Daniel 2026-11-22). The engine rolls every attack as it is declared and applies the damage
+// THE REPORT, ATTACK BY ATTACK (bugs B17-B20, the owner 2026-11-22). The engine rolls every attack as it is declared and applies the damage
 // later (declaration and resolution are separate in the game); each resolved attack's lines start with "[Resolve] A -> T: weapon". The
 // report puts those lines straight under that attack's roll, so a hit shows where it landed and what it did before the next attack (B17);
 // the damage lines are boiled down to "-> Blue 3 Right Torso: armour 11 -> 6" (B18); a critical hit shows only the slot hit, highlighted,
 // without the pool or the slot lists (B19); each phase gets a heading and the report opens at the start of the latest one (B20).
 const PHASE_NAME = { move: "Movement", tag: "TAG", ranged: "Weapon attacks", phys: "Physical attacks", heat: "Heat and End Phase" };
 const RESOLVE_END = /^\s*\[(Ranged|Heat|Physical|Movement|End|TAG|Spot|Resolve)\]|^\s*-- end of turn|=== TURN|^PSR trigger|^Attack Phase PSR|^\s*Initiative/;
-// UNITS BY THEIR NAMES, IN THEIR TEAM'S COLOUR (Daniel, 2026-11-27: "Logs should refer to units by their name, not Red 1. Names should be colour coded by
+// UNITS BY THEIR NAMES, IN THEIR TEAM'S COLOUR (the owner, 2026-11-27: "Logs should refer to units by their name, not Red 1. Names should be colour coded by
 // the colours picked during game set up, including on the force list bars"). The engine's log says "Red 1"; the page shows the 'Mech's name, in the
 // colour chosen for its team. Two units of the same name keep a tell-apart in brackets.
 let NAMES = null, NAMES_KEY = "";
@@ -158,7 +158,7 @@ function nameTable() {
   NAMES_KEY = key; return (NAMES = { map, re: names.length ? new RegExp("\\b(" + names.join("|") + ")\\b", "g") : null });
 }
 // html in, html out: only the text between tags is touched
-// a name keeps its team colour and gets an outline of the opposite brightness, so a dark blue name does not sink into the dark report (Daniel, 2026-12-03)
+// a name keeps its team colour and gets an outline of the opposite brightness, so a dark blue name does not sink into the dark report (the owner, 2026-12-03)
 function outlineFor(col) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(col).trim()); if (!m) return "#0b1016";
   const n = parseInt(m[1], 16), lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
@@ -207,8 +207,8 @@ function reportHtmlRaw(lines) {
 function fmtDamage(l, target, st) {
   const t = l.trim(); let m;
   if ((m = /^Critical hit pool at (.+):$/.exec(t))) { if (st) st.loc = m[1]; return ""; }
-  // the critical check's roll is always shown (Daniel, 2026-11-24: "The dice rolls for critical hits should be shown"); the slot roll, like the
-  // other detail dice (hit location, cluster), only with "Dice details" on (Daniel: "Showing dice rolls may need to be an optional setting")
+  // the critical check's roll is always shown (the owner, 2026-11-24: "The dice rolls for critical hits should be shown"); the slot roll, like the
+  // other detail dice (hit location, cluster), only with "Dice details" on (the owner: "Showing dice rolls may need to be an optional setting")
   if ((m = /^Check for possible critical\. Roll a (\d+)\.$/.exec(t))) { if (st) st.check = m[1]; return ""; }
   if ((m = /^(\d+) critical hit\(s\)\.$/.exec(t))) return `<div class="rl ck">critical check: rolled ${st && st.check || "?"} &rarr; <b>${m[1]} critical hit${m[1] === "1" ? "" : "s"}</b></div>`;
   if (/^No critical hit\.$/.test(t)) return `<div class="rl dm">critical check: rolled ${st && st.check || "?"} &rarr; none</div>`;
@@ -392,7 +392,7 @@ function renderReport() {
 const repName = () => (typeof TT !== "undefined" && TT.isOpen() ? "REC" : S.repTitle || "Report");   // the panel's name on the Active bar
 // the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
 function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; b.classList.toggle("fresh", !open && !!S.repNew); }
-  // the report's title rides on the Active bar while it is open (its own title bar is gone, Daniel 2026-12-09)
+  // the report's title rides on the Active bar while it is open (its own title bar is gone, the owner 2026-12-09)
   const t = document.querySelector("#app .line.act .t"); if (t) { let rt = t.querySelector(".rt"); if (open && !rt) { t.insertAdjacentHTML("beforeend", ' &middot; <b class="rt"></b>'); rt = t.querySelector(".rt"); }
     if (rt) { if (open) rt.textContent = repName(); else { rt.previousSibling && rt.previousSibling.nodeType === 3 && (rt.previousSibling.textContent = rt.previousSibling.textContent.replace(/ \u00b7 $/, "")); rt.remove(); } } } }
 function openReport(fire) {
@@ -430,10 +430,10 @@ $("ztilt").onclick = () => { MV.free(false); MV.cycleTilt(); camButtons(); };
 function camButtons() { $("zfree").setAttribute("aria-pressed", !!MV.free()); $("zorbit").setAttribute("aria-pressed", !!MV.orbit()); }
 $("zfree").onclick = () => { MV.free(!MV.free()); camButtons(); };
 $("zorbit").onclick = () => { MV.onOrbit(camButtons); MV.orbit(!MV.orbit()); camButtons(); };
-// the map controls behind ONE toggle (Daniel, 2026-11-29, P18 item 6); open to begin with, the choice is remembered on this device
+// the map controls behind ONE toggle (the owner, 2026-11-29, P18 item 6); open to begin with, the choice is remembered on this device
 { const zm = document.querySelector("#topline .zm"), zb = $("zmore"), show = () => { const on = pref("zc", "1") !== "0"; zm.style.display = on ? "" : "none"; zb.classList.toggle("off", !on); };
   zb.onclick = () => { setPref("zc", pref("zc", "1") === "0" ? "1" : "0"); show(); }; show(); }
-// 3D is the default (Daniel, 2026-11-25: "3D is the way to go. 2D is the fallback"); a device without WebGL keeps the flat map and says so only when 3D was asked for
+// 3D is the default (the owner, 2026-11-25: "3D is the way to go. 2D is the fallback"); a device without WebGL keeps the flat map and says so only when 3D was asked for
 { const asked = qs.get("view") || pref("view", ""), want = asked || "3d"; if (want === "3d") MV.setMode("3d", t3get()).then((got) => { if (got !== "3d" && asked) { setPref("view", "top"); showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); } chrome(); refocus(); }); }
 // The browser build has no server to start the game: the Lab page left the setup for this page (localStorage), which
 // starts the battle in its own worker. The desktop Lab starts it itself and passes ?game=N.
@@ -532,7 +532,7 @@ function onlineBoot() {
     if (m.t === "ahead") { setPhase("OUT OF STEP: this browser lost its last move"); ask(`<h3>This browser lost its last move</h3><div class="msg">${esc(ONL.peerName || "The other player")} already has ${m.have} of your moves, but this browser kept only ${m.mine}, so the game cannot go on from here. Use Menu, Download the online log, and send it with a note of what happened just before (a closed tab, a crash).</div>`); return; }
     if (m.t === "room-gone") { setPhase(S.phaseText + " · the game's room has closed"); return; }
     if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
-  // `saved` (P32, Daniel 2026-12-11: "Starting up a multiplayer game from a save"): the saved game FILE this online game starts from. Both machines play its order
+  // `saved` (P32, the owner 2026-12-11: "Starting up a multiplayer game from a save"): the saved game FILE this online game starts from. Both machines play its order
   // list back to where it stopped (the engine does, silently), then the teams its list names (a `branch` with `at_resume`) are handed to the two players
   window.startOnline = async (setup, seed, myTeam, slot, resume, saved) => {
     S.setup = setup; S.myTeam = myTeam; setPhase(resume ? "Returning to the battle..." : "Starting the battle...");

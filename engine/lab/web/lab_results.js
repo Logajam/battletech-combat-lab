@@ -6,7 +6,7 @@
 // a game kept in this browser: an ONLINE game's save is not resumed here (it needs the other player and the lobby's connection: play.js, lab_online.js)
 function savedGame() { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && !g.online ? g : null; } catch (e) { return null; } }
 function refreshResume() { $("resume-btn").hidden = !savedGame(); }
-// A GAME OFF THE NETWORK OPENS IN THIS TAB, not a new one (Daniel, 2026-12-15: "Non networked games need to stop making pop ups"; a tab a run,
+// A GAME OFF THE NETWORK OPENS IN THIS TAB, not a new one (the owner, 2026-12-15: "Non networked games need to stop making pop ups"; a tab a run,
 // and every return to the setup came back as a page of its own). The play page's Return to setup comes back to this page, on the tab that
 // was open (lab-page, sessionStorage). An installed app (home screen / desktop) needs it too: a new tab would leave the app's own window.
 // Online games still run in the lobby's frame (lab_online.js).
@@ -81,7 +81,7 @@ function watchRun(id, ofSetup) {
   async function pollTick() {
     const p = await api("progress", { run: lab.run });
     $("bar").style.width = pct(p.done / p.battles);
-    // ETA countdown (Daniel, 2026-11-20): the time so far per finished battle, times the battles still to play
+    // ETA countdown (the owner, 2026-11-20): the time so far per finished battle, times the battles still to play
     const eta = !p.finished && !p.cancelled && p.done > 0 && p.seconds > 0 ? ` &middot; ETA ${fmtSecs(p.seconds / p.done * (p.battles - p.done))}` : "";
     $("progress-text").innerHTML = `${p.done} / ${p.battles} battles, ${fmtSecs(p.seconds)}${eta}, seed ${esc(String(lab.runSetup.seed))}${p.cancelled ? " (cancelled)" : ""}`
       + (p.finished ? "" : p.keep_error ? `<br><span class="err">This run is not being saved (${esc(p.keep_error)}): keep this tab open until it ends.</span>`
@@ -208,7 +208,7 @@ async function drawResults() {
   fillRange(tree, 1, total, res);
 }
 
-// A new starting seed: random bits mixed with the clock (Daniel, 2026-11-14: "starter seed + time ... is a more random plan"),
+// A new starting seed: random bits mixed with the clock (the owner, 2026-11-14: "starter seed + time ... is a more random plan"),
 // kept under 2^52 so it stays an exact whole number in JSON. The battles' own seeds follow from it (runs.rs, PcgDice::battle_seed).
 function freshSeed() {
   const r = new Uint32Array(2);
@@ -218,7 +218,7 @@ function freshSeed() {
 }
 
 // ---------------------------------------------------------------- REPORT A PROBLEM
-// The button on the info line (its place before the 2026-12-02 front page; Daniel, 2026-12-11: "It needs to come back"), the Menu item and the
+// The button on the info line (its place before the 2026-12-02 front page; the owner, 2026-12-11: "It needs to come back"), the Menu item and the
 // Viewer's bar all open this dialog. Its two links are new GitHub issues filled in by bug_report.js (build, browser, screen, recent errors)
 // with what this page adds: the tab, the game mode, the open run's seeds and crashed battles, the battle in the Viewer. The report button and
 // the Menu button flash while the open run has crashed battles.
@@ -331,7 +331,7 @@ async function loadUnitStats() {
   $("unit-stats").querySelectorAll(".cause-row").forEach((tr) => tr.addEventListener("click", (e) => { e.preventDefault(); filterByCause(tr.dataset.unit, tr.dataset.cause); }));
 }
 
-// The critical slot diagram of one unit (Daniel, 2026-11-20: "an eye button and a critical diagram pop up for each unit"): the unit
+// The critical slot diagram of one unit (the owner, 2026-11-20: "an eye button and a critical diagram pop up for each unit"): the unit
 // sheet's grid, but every slot shows the share of the battles in which it was still working at the end. A location lost takes its
 // slots with it, so a torso that is often destroyed shows red all down its column.
 function showCritMap(label) {
@@ -349,7 +349,7 @@ function showCritMap(label) {
   $("critmap").hidden = false;
 }
 
-// A click on a "How it ended" row (Daniel, 2026-11-17): the battle list and statistics show only the battles where that unit
+// A click on a "How it ended" row (the owner, 2026-11-17): the battle list and statistics show only the battles where that unit
 // ended that way (the "Survived" row: where it survived). It is an ordinary unit condition in the Find battles form, so it
 // can be read, changed, added to, or cleared with Show all.
 function filterByCause(unit, cause) {

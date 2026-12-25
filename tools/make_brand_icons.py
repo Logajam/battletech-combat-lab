@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Makes BattleROM's hex logo and its app icons (Daniel, 2026-12-15).
+"""Makes BattleROM's hex logo and its app icons (the owner, 2026-12-15).
 
     python tools/make_brand_icons.py            # writes the SVGs and, with resvg-py installed, the PNGs
     python tools/make_brand_icons.py --preview DIR   # also writes large preview PNGs into DIR
 
-Daniel's spec: the BattleROM logo (the orange BRM-5 box, reference_art/battlerom_ui/brm5_viewer/brm5_logo.svg) placed over a
+The owner's spec: the BattleROM logo (the orange BRM-5 box, reference_art/battlerom_ui/brm5_viewer/brm5_logo.svg) placed over a
 chamfered hexagon shaped like the top of a level hex on the map (tabletop.js: flat-top hexes, the top face set in by 0.17 of
 the hex's radius where a bevel drops toward a lower neighbour), flat edges up and down, the box standing on the hex's bottom edge with the hex 7.5% taller,
 in a light metallic gray. The LOGO has no background. The APP ICON (home screen / desktop button) puts the same over black
@@ -36,7 +36,7 @@ BW, BH = [float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', src).g
 PATHS = re.findall(r"<path [^>]*/>", src)
 SILHOUETTE = re.search(r'd="([^"]+)"', PATHS[0]).group(1)       # the first (orange) layer is the box's whole outline
 
-# ---- the hex: flat-top. Daniel first asked for it about 15% taller than the box, centred; then for the box to stand on the hex's bottom edge
+# ---- the hex: flat-top. The owner first asked for it about 15% taller than the box, centred; then for the box to stand on the hex's bottom edge
 # "as if both are sitting on the same surface", keeping the margin above the box as it was (7.5% of the box's height): so the hex is 7.5%
 # taller than the box, flat edge to flat edge (2026-12-15)
 TOP_MARGIN = 0.075 * BH
@@ -76,7 +76,7 @@ def hex_group():
         quad = [outer[k], outer[(k + 1) % 6], inner[(k + 1) % 6], inner[k]]
         facets.append(f'<polygon points="{pts(quad)}" fill="{mix((lit + 1) / 2 * 0.95 + 0.02)}"/>')
     seams = "".join(f'<line x1="{outer[k][0]:.1f}" y1="{outer[k][1]:.1f}" x2="{inner[k][0]:.1f}" y2="{inner[k][1]:.1f}"/>' for k in range(6))
-    # the box stands on the same surface as the hex: its bottom on the hex's bottom edge (Daniel, 2026-12-15: "Align the bottom of the hex
+    # the box stands on the same surface as the hex: its bottom on the hex's bottom edge (the owner, 2026-12-15: "Align the bottom of the hex
     # with the bottom of the box, as if both are sitting on the same surface")
     bx, by = CX - BW / 2, CY + APO - BH
     box = "".join(PATHS)
@@ -136,7 +136,7 @@ def main(argv):
     open(os.path.join(WEB, "logo.svg"), "w", encoding="utf-8").write(logo + "\n")
     print("wrote logo.svg")
     # the title bar's copy: the same logo as a data URI in lab.css (a vector that is sharp at every size and needs no request of its
-    # own, as the box alone was; Daniel, 2026-12-04)
+    # own, as the box alone was; the owner, 2026-12-04)
     flat = logo.replace("\n", "").replace('"', "'")
     uri = "data:image/svg+xml," + flat.replace("%", "%25").replace("<", "%3C").replace(">", "%3E").replace("#", "%23")
     css_path = os.path.join(WEB, "lab.css")
@@ -157,9 +157,9 @@ def main(argv):
         open(os.path.join(folder, name), "wb").write(bytes(data))
         print("wrote", os.path.relpath(os.path.join(folder, name), ROOT))
 
-    # the hex fills the button (Daniel, 2026-12-15: "The hex should fill the button, but its the box that gives the visual highlights for
+    # the hex fills the button (the owner, 2026-12-15: "The hex should fill the button, but its the box that gives the visual highlights for
     # identification"): corners at 0.49 of the size from the centre. The maskable copy, which a phone may cut to a circle or another shape,
-    # keeps the whole HEX inside the safe circle (radius 0.4 of the size; Daniel: "keep the hex inside the non cropped area too"): corners at
+    # keeps the whole HEX inside the safe circle (radius 0.4 of the size; the owner: "keep the hex inside the non cropped area too"): corners at
     # 0.39, leaving room for the outline
     for n in (192, 512):
         png(icon_svg(n, 0.49), f"icon-{n}.png")

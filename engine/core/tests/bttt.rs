@@ -97,7 +97,7 @@ fn a_unit_whose_jets_outrun_its_legs_jumps_where_the_walk_ends_and_lands_within_
 
 #[test]
 fn a_step_refused_by_terrain_or_a_unit_can_be_jumped_over_even_when_the_jets_are_no_stronger_than_the_legs() {
-    // Daniel, 2026-11-25: "If it walks the path, jump should happen if terrain gets in the way" (not in BTTT: it walks round). On the 8 v 8 valley a
+    // The owner, 2026-11-25: "If it walks the path, jump should happen if terrain gets in the way" (not in BTTT: it walks round). On the 8 v 8 valley a
     // BTTT unit whose jump MP does NOT exceed its run MP still jumps now and then: it can only be an obstruction.
     let mut sc = scenario("over", "hy_8v8_valley");
     sc.bttt_teams = vec!["Red".to_string()];

@@ -6,7 +6,7 @@
 // (the tested, approved look), taking the engine's board JSON ({width, height, hexes: {label: {l, f, b}}}) and moved into a module.
 // This step draws the board only: no units, routes or placards yet (step 3), so the page shows it as a PREVIEW. mapview.js loads this lazily, so
 // the page that never asks for the 3D view never downloads three.js.
-// Heights: one level is `relief` percent of 0.17 of a hex radius (280% = 0.34 inch for a 1.25 inch hex; Daniel's table terrain: 0.5 to 0.75 inch).
+// Heights: one level is `relief` percent of 0.17 of a hex radius (280% = 0.34 inch for a 1.25 inch hex; the owner's table terrain: 0.5 to 0.75 inch).
 (function () {
   const R = 34, SQ3 = Math.sqrt(3), D2R = Math.PI / 180;
   const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
@@ -67,12 +67,12 @@
       V.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: aa, alpha: true, stencil: true, powerPreference: "high-performance" }); V.renderer.setClearColor(0x000000, 0);
       if (old) { old.dispose(); try { old.forceContextLoss(); } catch (e) { /* already lost */ } oc.remove(); }
     };
-    // AUTOMATIC 3D QUALITY (Daniel, 2026-12-16, after his performance report showed 76% of the time in the 3D draw on an Intel HD Graphics 400:
+    // AUTOMATIC 3D QUALITY (the owner, 2026-12-16, after his performance report showed 76% of the time in the 3D draw on an Intel HD Graphics 400:
     // "Some of those go into the why would this even be a setting? ... In this case, I think automation is the way to go."). No setting: the view
     // measures its own frames and, when they stay slow, steps down one level: first fewer pixels (pixel ratio 1 on a scaled screen), then no
     // smoothing, then fewer pixels again. It steps back up when frames are quick: at once to a level it never left, after a longer run (about 30 s of
     // quick drawing) to a level it left once, and not this visit to one it left twice. The frames that draw a rebuilt board or units are not judged
-    // (V.rebuilt): their cost is the rebuild, not the screen size, and judging them sent a slow chip to the lowest level (Daniel's second report).
+    // (V.rebuilt): their cost is the rebuild, not the screen size, and judging them sent a slow chip to the lowest level (the owner's second report).
     // The level reached is remembered on this device (localStorage bm_q3d) so the next visit starts there. Debug info and the recorder show it.
     const QTOP = Math.min(window.devicePixelRatio || 1, 2);
     V.levels = [[QTOP, true], [Math.min(QTOP, 1), true], [Math.min(QTOP, 1), false], [Math.min(QTOP, 0.75), false], [Math.min(QTOP, 0.5), false]]
@@ -113,7 +113,7 @@
       if (Q.skip > 0) { Q.skip--; return; }                     // the first frames after a change load shaders and pictures again
       // A SINGLE REDRAW (a click, a question set up) says little about the chip, but when 36 of them each draw in under 10 ms the view tries the
       // level above, once a visit: while a question waits the view draws only now and then, and a low level would otherwise never be left
-      // (Daniel's third report, 2026-12-16: 44 fps waiting for him, still at the lowest level remembered from the slow session).
+      // (the owner's third report, 2026-12-16: 44 fps waiting for him, still at the lowest level remembered from the slow session).
       if (!cont) { Q.lone.push(t1 - t0); if (Q.lone.length >= 12) { const c = med(Q.lone); Q.lone = []; if (c < Q_QUICK / 2 && Q.level > 0 && !Q.left.get(Q.level - 1)) V.qJudge(c); } return; }
       if (!Q.t0) Q.t0 = t0;
       Q.iv.push(iv); Q.ms.push(t1 - t0);
@@ -141,7 +141,7 @@
       cam.position.set(c.tx + Math.sin(th) * Math.sin(ps) * c.dist, c.ty + Math.cos(th) * c.dist, c.tz + Math.sin(th) * Math.cos(ps) * c.dist);
       if (c.tilt >= 0 && c.tilt <= 70) cam.up.set(-Math.sin(ps), 0, -Math.cos(ps)); else cam.up.set(-Math.cos(th) * Math.sin(ps), Math.sin(th), -Math.cos(th) * Math.cos(ps));   // past level (the free camera) the plain "up" would turn the picture over
       cam.lookAt(c.tx, c.ty, c.tz); cam.near = V.free ? Math.max(0.05, c.dist * 0.02) : Math.max(1, c.dist * 0.04); cam.far = c.dist * 10 + c.ty * 3 + (V.M ? Math.max(V.M.BW, V.M.BH) * 2 : 0); cam.aspect = V.w / V.h;
-      // OVERLAY LAYOUT (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the panels cover the screen's sides (or top and bottom); the image
+      // OVERLAY LAYOUT (the owner, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the panels cover the screen's sides (or top and bottom); the image
       // centre is moved to the middle of the clear area between them, so the camera's target sits there and taps still line up
       { const I = V.ins, dx = (I.l - I.r) / 2, dy = (I.t - I.b) / 2; if (dx || dy) cam.setViewOffset(V.w, V.h, -dx, -dy, V.w, V.h); else cam.clearViewOffset(); }
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
@@ -161,10 +161,21 @@
         if (V.stat) V.stat.traverse(clear);
         for (const f of V.figs ? V.figs.values() : []) { for (const j of Object.values(f.J)) for (const o of j.children) body.add(o); f.root.traverse(clear); } }
       V.renderer.render(V.scene, V.camera); };
+    // THE FREE CAMERA GOES ROUND WHAT IS SELECTED (the owner, 2026-12-25: "Free cam needs to pivot around the currently selected object. Its controls are harder to use then the
+    // normal camera controls somehow"): turning, tilting, the orbit and (with a unit selected) the zoom move the camera about that unit, which stays where it is on the
+    // screen; with nothing selected, about the ground in the middle of the view. Before, they turned about wherever the camera's own target had drifted to, often mid-air.
+    V.selPoint = () => { const u = (V.unitList || []).find((x) => x.sel), h = u && V.hexOf(u.hex); if (!h) return null; const d = V.figShift && V.figShift(u.id);
+      return { x: h.x + (d ? d.x : 0), y: h.top + (d ? d.y : 0) + V.baseH / 2, z: h.z + (d ? d.z : 0) }; };
+    V.pivot = () => { V.applyCam(); const I = V.ins; return V.selPoint() || V.groundAt(I.l + (V.w - I.l - I.r) / 2, I.t + (V.h - I.t - I.b) / 2) || { x: V.cam.tx, y: V.cam.ty, z: V.cam.tz }; };
+    // `change` turns or tilts the camera; the target is carried round the pivot with it (kept at the same place in the camera's own right, up and back)
+    V.turnAbout = (P, change) => { V.applyCam(); const c = V.cam, m = V.camera.matrixWorld.elements, d = [c.tx - P.x, c.ty - P.y, c.tz - P.z], at = [0, 4, 8].map((i) => d[0] * m[i] + d[1] * m[i + 1] + d[2] * m[i + 2]);
+      change(); V.applyCam(); const n = V.camera.matrixWorld.elements, back = (j) => at[0] * n[j] + at[1] * n[4 + j] + at[2] * n[8 + j]; c.tx = P.x + back(0); c.ty = P.y + back(1); c.tz = P.z + back(2); };
+    // the free camera's turn and tilt: from straight down to (almost) straight up from below; past either end the picture would flip over
+    V.freeTurn = (yaw, tilt) => V.turnAbout(V.pivot(), () => { V.cam.yaw = yaw; V.cam.tilt = Math.max(0, Math.min(178, tilt)); });
     // THE ORBIT (the owner, 2026-12-24: "Free orbit option for the camera"): the camera goes round what it looks at by itself, ORBIT degrees a second. Turning or moving it by hand stops it; the zoom does not
     const ORBIT = 12;
     V.setOrbit = (on) => { on = !!on; if (on === !!V.orbit) return; V.orbit = on; if (V.onOrbit) V.onOrbit(on); if (!on) return; const me = (V.orbitRun = {}); let last = performance.now();
-      const step = (now) => { if (V.orbitRun !== me || !V.orbit || V.disposed) return; V.cam.yaw = (V.cam.yaw + ORBIT * Math.min(0.1, Math.max(0, now - last) / 1000)) % 360; last = now; V.request(); requestAnimationFrame(step); }; requestAnimationFrame(step); };
+      const step = (now) => { if (V.orbitRun !== me || !V.orbit || V.disposed) return; const yaw = (V.cam.yaw + ORBIT * Math.min(0.1, Math.max(0, now - last) / 1000)) % 360; if (V.free) V.freeTurn(yaw, V.cam.tilt); else V.cam.yaw = yaw; last = now; V.request(); requestAnimationFrame(step); }; requestAnimationFrame(step); };
     // the picture follows a hand that moved (dx, dy) pixels, whatever the camera looks at (the free camera may have no ground under the finger)
     const slide = (dx, dy) => { V.applyCam(); const c = V.cam, m = V.camera.matrixWorld.elements, k = 2 * c.dist * Math.tan(V.camera.fov * D2R / 2) / V.h, go = (i) => (-dx * m[i] + dy * m[4 + i]) * k; c.tx += go(0); c.ty += go(1); c.tz += go(2); };
     const clampT = () => { const c = V.cam; if (!V.M) return; if (V.free) { c.dist = Math.max(0.5, Math.min(20000, c.dist)); return; } c.tx = Math.max(-R, Math.min(V.M.BW + R, c.tx)); c.tz = Math.max(-R, Math.min(V.M.BH + R, c.tz)); c.tilt = Math.max(0, Math.min(70, c.tilt)); c.dist = Math.max(R * 5, Math.min(Math.max(V.M.BW, V.M.BH, V.flyTop()) * 4, c.dist)); c.ty = Math.max(0, Math.min(V.tyMax(), c.ty)); };
@@ -202,7 +213,7 @@
     [V.dist0, c.ty] = best; c.dist = best[0]; V.applyCam(); };
 
     V.fitAll = () => V.fitRegion(-R, -R, V.M.BW + R, V.M.BH + R);
-    // THE CAMERA PANS, IT NEVER SNAPS (Daniel, 2026-11-29, P18 camera item): a move to a new centre or framing glides there in a quarter of a second;
+    // THE CAMERA PANS, IT NEVER SNAPS (the owner, 2026-11-29, P18 camera item): a move to a new centre or framing glides there in a quarter of a second;
     // any touch of the camera by hand (pan, zoom, turn) stops the glide at once
     V.stopAnim = () => { if (V.camAnim) { cancelAnimationFrame(V.camAnim); V.camAnim = null; } };
     V.glide = (apply) => {
@@ -218,7 +229,7 @@
     V.reframe = () => { const F = V.framed; if (!F || !V.M || V.free || V.aim || V.camAnim || V.gesture) return; if (F.sig !== aimSig()) V.framed = null; else if (V.flyTop() > F.top + 1) F.again(); };
 
     // ---- the board and everything that stays still while the camera moves
-  // RETIRE, DON'T DISPOSE AT ONCE (Daniel's second report, 2026-12-16: a ~1 s draw after every rebuild, at any resolution): three.js deletes a
+  // RETIRE, DON'T DISPOSE AT ONCE (the owner's second report, 2026-12-16: a ~1 s draw after every rebuild, at any resolution): three.js deletes a
   // shader program as soon as no material uses it, so disposing the old board before the new one is drawn threw away every program the board
   // used and the next frame compiled them all again (slow on Windows graphics, ANGLE over Direct3D). A retired group leaves the scene now and is
   // disposed after the next draw, when the new materials hold the same programs. V.rebuilt() also tells the automatic quality not to judge by it.
@@ -328,7 +339,7 @@
     V.ghostKey = "#"; V.applyGhost(new Set()); V.fxTick(1.3); if (ST.fx) V.startAnim();
   };
   // the standing props (trees, jungle, rocks, rubble, dunes, buildings): where a hex holds a unit they stand in a ring around its edge (V.occupied),
-  // so they are rebuilt when units move, but nothing else of the board is (Daniel's report 2026-12-16: a whole-board rebuild on every move cost ~1 s a frame)
+  // so they are rebuilt when units move, but nothing else of the board is (the owner's report 2026-12-16: a whole-board rebuild on every move cost ~1 s a frame)
   V.buildProps = () => {
     if (V.props) V.retire(V.props); const g = (V.props = new THREE.Group()); V.stat.add(g); const { list, HZh, gl } = V.propCtx; V.rebuilt();
     // standing props, instanced; each knows its hex so a tile that fades to glass takes them with it
@@ -445,7 +456,7 @@
     // the white ring round the selected unit's base (a figure draws its own: unit_figs.js `rim`)
     const selRing = (g, h, r, bh, round) => { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, round ? 32 : 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); };
     V.buildUnits = () => {
-      V.baseH = 2 * R * 0.17 * ST.relief / 100;   // a 'Mech stands two levels tall (Daniel, 2026-11-27: "Mech bases ... need to be 2 levels tall"): the base is as tall as two levels of terrain
+      V.baseH = 2 * R * 0.17 * ST.relief / 100;   // a 'Mech stands two levels tall (the owner, 2026-11-27: "Mech bases ... need to be 2 levels tall"): the base is as tall as two levels of terrain
       if (V.units) { V.retire(V.units); V.units = null; V.rebuilt(); }
       if (V.keepFigs) V.keepFigs(new Set((V.unitList || []).map((u) => u.id)));
       if (!V.M || !V.unitList || !V.unitList.length) return;
@@ -455,7 +466,7 @@
         if (u.up) { const st = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.05, R * 0.05, h.top - h0.top, 6), new THREE.MeshLambertMaterial({ color: 0xcfe3f6, transparent: true, opacity: u.ghost ? 0.3 : 0.75 })); st.position.set(h.x, (h.top + h0.top) / 2, h.z); g.add(st); }   // in the air: a stem down to its hex
         const fig = V.figured && V.figured(u); if (fig) { V.addFig(g, u, h, baseR(u), fig); continue; }   // a 'Mech with a model stands as a figure on a thin base (unit_figs.js)
         // `lv`: levels tall, `up`: levels its foot is above the ground, `r` / `dx` / `dy`: a base that shares its hex (play_types.js `piece`); a plain 'Mech sends none
-        const bh = u.lv ? V.baseH * u.lv / 2 * (u.prone ? 0.5 : 1) : u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
+        const bh = u.lv ? V.baseH * u.lv / 2 * (u.prone ? 0.5 : 1) : u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (the owner, 2026-12-03)
           r = baseR(u), col = new THREE.Color(u.colour || "#888");
         const geo = new THREE.CylinderGeometry(r, r, bh, u.round ? 32 : 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
         const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost && u.faces !== false) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
@@ -465,7 +476,7 @@
         if (u.turret) { const an = (FACE[u.turret] || 0) * D2R, d = [Math.sin(an), -Math.cos(an)], n = [-d[1], d[0]], yy = h.top + bh + 0.9, a = r * 0.7, c = r * 0.3, hw = r * 0.2, ar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffb000, side: THREE.DoubleSide }));   // where its turret points
           ar.geometry.setAttribute("position", new THREE.Float32BufferAttribute([h.x + d[0] * a, yy, h.z + d[1] * a, h.x + d[0] * c + n[0] * hw, yy, h.z + d[1] * c + n[1] * hw, h.x + d[0] * c - n[0] * hw, yy, h.z + d[1] * c - n[1] * hw], 3)); ar.renderOrder = 7; g.add(ar); }
         if (u.sel) selRing(g, h, r, bh, u.round); } };
-    // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
+    // THE BASE'S FRONT (the owner, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
     // white downward pointing chevron pattern. At the ground the pattern makes a right turn and continues a bit in front of the unit"): a black and
     // white chevron band down the base's front face; at the foot it folds out flat onto the tile and runs on in front of the unit, the same band,
     // so the V's point at the ground and then away from the 'Mech. One repeating texture, its coordinate running down the wall and on along the ground.
@@ -487,7 +498,7 @@
       tri.geometry.setAttribute("position", new THREE.Float32BufferAttribute([tip[0], y, tip[1], b0[0] + n[0] * w, y, b0[1] + n[1] * w, b0[0] - n[0] * w, y, b0[1] - n[1] * w], 3)); tri.renderOrder = 6; group.add(tri);
     });
     if (window.UnitFigs) window.UnitFigs.attach(V, R, ST);
-    // THE GRID FADES as the map zooms out, so the lines do not take over (Daniel, 2026-11-26; Section 14, L4)
+    // THE GRID FADES as the map zooms out, so the lines do not take over (the owner, 2026-11-26; Section 14, L4)
     const gridFade = () => { if (!V.gridMat) return; const o1 = {}, o2 = {}; V.P(V.cam.tx, 0, V.cam.tz, o1); V.P(V.cam.tx + R, 0, V.cam.tz, o2); const rpx = Math.hypot(o2.x - o1.x, o2.y - o1.y);
       V.gridMat.opacity = V.gridOp0 * Math.max(0.12, Math.min(1, (rpx - 6) / 26)); };
     V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); if (V.figTick && V.figTick(performance.now())) V.request(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.draw(); V.flushRetired(); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
@@ -539,7 +550,7 @@
       raze(labels) { V.raze(labels); },
       camGet() { const c = V.cam; return { tx: c.tx, ty: c.ty, tz: c.tz, dist: c.dist }; },
       camSet(c) { if (V.free) return; V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.ty = c.ty || 0; V.cam.dist = c.dist; clampT(); }); V.request(); },
-      // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently
+      // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (the owner, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently
       // happening is Dolly and Truck. The location of the camera stays constant (Unless moved by the player.), It's angle is the variable that
       // changes to track motion."). `aimStart` notes where the camera's eye is; each `aimStep` turns (yaw) and tilts it, from that same eye, toward
       // a point of the table, and `aimBack` turns it back to the angles it started at. No zoom: the lens stays as it is, so far action looks smaller.
@@ -592,16 +603,20 @@
       cycleTilt() { const a = [0, 34, 56], n = a.find((x) => x > V.cam.tilt + 3); V.cam.tilt = n === undefined ? a[0] : n; V.request(); },
       // zoom by f (below 1 zooms in) about a client point, keeping the ground under it
       zoom(f, cx, cy) { V.stopAnim(); V.applyCam();
-        if (V.free) { const q = cx == null ? null : local(cx, cy), d = V.cam.dist; V.cam.dist *= f; clampT(); const g = V.cam.dist / d; if (q) slide((q.x - V.ins.l - (V.w - V.ins.l - V.ins.r) / 2) * (g - 1) / g, (q.y - V.ins.t - (V.h - V.ins.t - V.ins.b) / 2) * (g - 1) / g); return V.request(); }
+        if (V.free) { const P = V.selPoint(), q = P || cx == null ? null : local(cx, cy), d = V.cam.dist; V.cam.dist *= f; clampT(); const g = V.cam.dist / d;
+          if (P) { const c = V.cam; c.tx = P.x + (c.tx - P.x) * g; c.ty = P.y + (c.ty - P.y) * g; c.tz = P.z + (c.tz - P.z) * g; } if (q) slide((q.x - V.ins.l - (V.w - V.ins.l - V.ins.r) / 2) * (g - 1) / g, (q.y - V.ins.t - (V.h - V.ins.t - V.ins.b) / 2) * (g - 1) / g); return V.request(); }
         const p = cx == null ? { x: V.ins.l + (V.w - V.ins.l - V.ins.r) / 2, y: V.ins.t + (V.h - V.ins.t - V.ins.b) / 2 } : local(cx, cy), g0 = V.groundAt(p.x, p.y); V.cam.dist *= f; clampT(); V.applyCam(); const g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; } clampT(); V.request(); },
       // a finger (or the mouse) at client (x, y) has moved by (dx, dy): the ground follows it
-      panBy(dx, dy, x, y) { V.setOrbit(false); V.stopAnim(); V.applyCam(); if (V.free) { slide(dx, dy); return V.request(); } const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
+      panBy(dx, dy, x, y) { V.setOrbit(false); V.stopAnim(); V.applyCam();
+        // the free camera: a drag moves over the ground as the normal camera's does (up the screen is forward, the height stays); looking level or from below there is no ground to drag, so it moves in the picture's own plane
+        if (V.free) { const c = V.cam; if (c.tilt < 75) { const k = 2 * c.dist * Math.tan(V.camera.fov * D2R / 2) / V.h, a = c.yaw * D2R, up = dy / Math.max(0.4, Math.cos(c.tilt * D2R)); c.tx += k * (-dx * Math.cos(a) - up * Math.sin(a)); c.tz += k * (dx * Math.sin(a) - up * Math.cos(a)); } else slide(dx, dy); return V.request(); }
+        const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
       // right-drag: turn and tilt
       // the free camera on or off; off = back inside the limits, at a tilt the board is played from. `under()`: is it below the ground (a tap there is no order)?
       free(on) { if (on === undefined) return !!V.free; if (!!on === !!V.free) return !!on; V.stopAnim(); V.aim = null; V.free = !!on; V.camNum = null; if (!on) { V.cam.tilt = Math.min(56, Math.max(0, V.cam.tilt)); clampT(); V.handTy = V.cam.ty; } V.request(); return V.free; },
       under() { return !!V.under; },
       orbit(on) { if (on !== undefined) V.setOrbit(on); return !!V.orbit; }, onOrbit(f) { V.onOrbit = f; },
-      orbitBy(dx, dy) { V.setOrbit(false); V.stopAnim(); V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; clampT(); V.request(); },
+      orbitBy(dx, dy) { V.setOrbit(false); V.stopAnim(); if (V.free) V.freeTurn(V.cam.yaw - dx * 0.4, V.cam.tilt - dy * 0.3); else { V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; } clampT(); V.request(); },
       // both buttons held: the camera goes straight up as the mouse goes up, and down with it, at twice the hand's pace on the screen (a sweep of the mouse reaches the highest flyer)
       riseBy(dy) { V.stopAnim(); const c = V.cam; c.ty -= dy * 4 * c.dist * Math.tan(fovOf(c.persp) * D2R / 2) / V.h / Math.max(0.4, Math.sin(c.tilt * D2R)); clampT(); V.handTy = c.ty; V.request(); },
       // two fingers at client points a and b (called on every move): pinch, twist and pan together with the ground held under the fingers; two
@@ -611,14 +626,14 @@
         if (!two) { V.setOrbit(false); V.stopAnim(); V.applyCam(); two = { lock: null, A0: A, B0: B, gA: V.groundAt(A.x, A.y), gB: V.groundAt(B.x, B.y), tilt0: V.cam.tilt }; V.gesture = true; return; }
         // the free camera: the picture goes with the middle of the fingers, their distance zooms, their turn turns, and both going up or down together tilt as ever
         if (V.free && two.lock === "free") { const w = two.was, l0 = Math.hypot(w.A.x - w.B.x, w.A.y - w.B.y), l1 = Math.hypot(A.x - B.x, A.y - B.y); let tw = Math.atan2(B.y - A.y, B.x - A.x) - Math.atan2(w.B.y - w.A.y, w.B.x - w.A.x); tw = Math.atan2(Math.sin(tw), Math.cos(tw));
-          two.was = { A, B }; slide((A.x + B.x - w.A.x - w.B.x) / 2, (A.y + B.y - w.A.y - w.B.y) / 2); V.cam.yaw += tw / D2R; if (l1 > 10 && l0 > 10) V.cam.dist *= l0 / l1; clampT(); return V.request(); }
+          two.was = { A, B }; slide((A.x + B.x - w.A.x - w.B.x) / 2, (A.y + B.y - w.A.y - w.B.y) / 2); V.freeTurn(V.cam.yaw + tw / D2R, V.cam.tilt); if (l1 > 10 && l0 > 10) V.cam.dist *= l0 / l1; clampT(); return V.request(); }
         two.was = { A, B };
         const g = two, d = Math.hypot(A.x - B.x, A.y - B.y), d0 = Math.hypot(g.A0.x - g.B0.x, g.A0.y - g.B0.y);
         if (!g.lock) { const v1 = { x: A.x - g.A0.x, y: A.y - g.A0.y }, v2 = { x: B.x - g.B0.x, y: B.y - g.B0.y }, m1 = Math.hypot(v1.x, v1.y), m2 = Math.hypot(v2.x, v2.y);
           let tw = Math.atan2(B.y - A.y, B.x - A.x) - Math.atan2(g.B0.y - g.A0.y, g.B0.x - g.A0.x); tw = Math.atan2(Math.sin(tw), Math.cos(tw)); const pinchAmt = Math.abs(d - d0);
           if (m1 > 8 && m2 > 8) g.lock = (v1.x * v2.x + v1.y * v2.y) / (m1 * m2) > 0.85 && Math.abs(v1.y + v2.y) > 1.4 * Math.abs(v1.x + v2.x) && pinchAmt < 14 && Math.abs(tw) < 0.2 ? "tilt" : "free";
           else if (pinchAmt > 16 || Math.abs(tw) > 0.25 || Math.max(m1, m2) > 40) g.lock = "free"; }
-        if (g.lock === "tilt") { V.cam.tilt = g.tilt0 - ((A.y + B.y) / 2 - (g.A0.y + g.B0.y) / 2) * 0.3; clampT(); }
+        if (g.lock === "tilt") { const t = g.tilt0 - ((A.y + B.y) / 2 - (g.A0.y + g.B0.y) / 2) * 0.3; if (V.free) V.freeTurn(V.cam.yaw, t); else V.cam.tilt = t; clampT(); }
         else if (g.lock === "free" && g.gA && g.gB) { V.applyCam();
           for (let it = 0; it < 4; it++) { const A1 = V.groundAt(A.x, A.y), B1 = V.groundAt(B.x, B.y); if (!A1 || !B1) break;
             const v0 = { x: g.gB.x - g.gA.x, z: g.gB.z - g.gA.z }, v1 = { x: B1.x - A1.x, z: B1.z - A1.z }, da = Math.atan2(v0.x * v1.z - v0.z * v1.x, v0.x * v1.x + v0.z * v1.z), l0 = Math.hypot(v0.x, v0.z), l1 = Math.hypot(v1.x, v1.z);

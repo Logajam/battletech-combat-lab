@@ -1,5 +1,5 @@
 """
-tests/check_web_c3.py - THE TEAM NETWORK EDITOR in the Configure team window (Daniel, 2026-12-09: the mockup "That works"; Core p.198-199).
+tests/check_web_c3.py - THE TEAM NETWORK EDITOR in the Configure team window (the owner, 2026-12-09: the mockup "That works"; Core p.198-199).
 
     python tests/check_web_c3.py
 
@@ -38,7 +38,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const nets = () => page.evaluate(() => JSON.stringify(lab.teams[0].c3nets));
   const links = () => page.evaluate(() => lab.teams[0].units.map((u) => u.c3 || null));
   const msg = () => page.evaluate(() => document.querySelector('.c3msg').textContent);
-  // a slot the held unit cannot fill is greyed (class "no") and a drop there does nothing, with no refusal sentence (Daniel, 2026-12-12)
+  // a slot the held unit cannot fill is greyed (class "no") and a drop there does nothing, with no refusal sentence (the owner, 2026-12-12)
   const greyed = (slot) => page.evaluate((s) => document.querySelector(`[data-cs="${s}"]`).classList.contains('no') && document.querySelector('.c3msg').textContent === '', slot);
   const tapPlace = async (u, slot) => { if (await page.evaluate((u) => document.querySelector('.teamcfg-c3')._c3held === u, u)) { await page.click(`[data-cs="${slot}"]`); return; } await page.click(`.c3e-chip[data-cu="${u}"], .c3e-slot [data-cu="${u}"]`); await page.click(`[data-cs="${slot}"]`); };
   const bv = (u) => page.evaluate((u) => unitBv(lab.teams[0].units[u]), u);

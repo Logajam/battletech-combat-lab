@@ -1,6 +1,6 @@
 # BattleROM public release plan: Friday 2026-12-25
 
-Daniel, 2026-12-14: "go ahead and get an actual plan set up that we can follow." Goal: BattleROM public on 12/25.
+The owner, 2026-12-14: "go ahead and get an actual plan set up that we can follow." Goal: BattleROM public on 12/25.
 Built from his todo list (2026-12-14, in chat), his answers to the suggested additions, and what is open in `INTEGRATION__BACKLOG.md`.
 This file is the plan; finished items still go to the Change Record and leave the backlog as usual.
 
@@ -8,7 +8,7 @@ This file is the plan; finished items still go to the Change Record and leave th
 
 - BattleROM PRs merge without asking once every check passes. Publishing the site and redeploying the relay are still asked first.
 - Assume players know the BattleTech rules: no rules help text, only how-to for the program's controls. Grey out illegal actions.
-- Cost rule (Daniel): "if a task starts to eat the normal weekly compute pause it and let me know." Every session checks usage between steps.
+- Cost rule (the owner): "if a task starts to eat the normal weekly compute pause it and let me know." Every session checks usage between steps.
 - Bot BEHAVIOUR is its own category and is not in this release. Items below that show the bots' thinking only read what the bots
   already decide; they do not change how bots decide.
 
@@ -26,7 +26,7 @@ Weights: Light = an hour or two of one session. Medium = most of a day. Heavy = 
 ## Answers behind the plan
 
 **Keys (from `INTEGRATION__PARANOIA_FINDINGS_2026-12-13.md`, item 7).** Neither secret is in the code, the repo or the site. The Mordel key is
-Daniel's own Mordel.Net API key, pasted into a chat on 2026-12-01; that chat is the only copy outside his browser, and whoever could read it
+the owner's own Mordel.Net API key, pasted into a chat on 2026-12-01; that chat is the only copy outside his browser, and whoever could read it
 could act on his Mordel.Net account through its API. The Cloudflare item is the short-lived "Edit Cloudflare Workers" token he gave through the
 secure form for the first relay deploy (Change Record, line about `battlerom-relay`), to be deleted afterwards; if it still exists and has not
 expired, whoever held it could replace the relay. Both are a minute of housekeeping on his accounts (regenerate the key on Mordel.Net; delete the
@@ -34,7 +34,7 @@ old token in Cloudflare), low risk, not release blockers. The release item that 
 
 **Web address.** From the repo (this thread could not reach DNS): the game is published at `https://logajam.github.io/battletech-combat-lab/`
 (gh-pages of the public repo, no custom domain). `play.battlerom.com` is the relay Worker only (`online_relay/wrangler.toml`), not the game.
-`battlerom.com` is registered on Daniel's Cloudflare account and, as far as the repo shows, points nowhere yet. To do (Batch A):
+`battlerom.com` is registered on the owner's Cloudflare account and, as far as the repo shows, points nowhere yet. To do (Batch A):
 serve the game at `battlerom.com` (GitHub Pages custom domain: a `CNAME` file in gh-pages from `publish_web_lab.py`, Cloudflare DNS records for
 the apex and `www`, HTTPS on), update README and the in-app links, and note for beta players that saved games and linked accounts live per
 address, so they do not follow from the github.io address. The relay already allows any origin, so the move needs no relay change.
@@ -53,11 +53,11 @@ Sources: https://developers.cloudflare.com/workers/platform/limits/ and https://
 ### Batch 0. This plan (Mon 12/14, Duet, Light). Done.
 
 ### Batch A. Release safety and the address (Tue 12/15 to Wed 12/16, Sub 1, Medium)
-STATUS 12/15: A1 done (CR-RELGUARD; relay redeploy waits on the site publish and Daniel's session). A2 partly done (no preflights, slower
+STATUS 12/15: A1 done (CR-RELGUARD; relay redeploy waits on the site publish and the owner's session). A2 partly done (no preflights, slower
 host poll); hidden-tab pause, per-room cap and the request-count test still open. A4: names done (CR-NAMES), DNS steps in
-INTEGRATION__BATTLEROM_DOMAIN.md for Daniel's session.
+INTEGRATION__BATTLEROM_DOMAIN.md for the owner's session.
 
-PENDING FOR THE NEXT PUBLISH AND RELAY UPDATE (12/15, Daniel: "I'd drop it back down to 5 characters ... Just a minor change to impliment the next
+PENDING FOR THE NEXT PUBLISH AND RELAY UPDATE (12/15, the owner: "I'd drop it back down to 5 characters ... Just a minor change to impliment the next
 time we update everything"): room codes back to 5 characters (CR-ROOM5, on main). The relay makes the codes, so the length changes with whichever
 relay deploy comes next; the page takes a code of any length, and the Trust panel's "five characters" goes live with the next site publish.
 The lockout stays as built; counting a guess on arrival (guesses sent at once slip a few past the 5-a-minute limit) was declined.
@@ -68,18 +68,18 @@ The lockout stays as built; counting a guess on arrival (guesses sent at once sl
 3. Decide the route's fail mode (fail closed shows an error page; our pages should catch it and say "online play is busy, try later").
 4. The web address (see above): custom domain on GitHub Pages, links updated.
 5. Paranoia F5 (keep each secret in local storage only) if time allows; F1 (Content Security Policy) after release unless trivial.
-- Needs Daniel: OK to redeploy the relay; the Cloudflare DNS step (his Claude Code session holds the Cloudflare key; a DNS-scoped token or
+- Needs the owner: OK to redeploy the relay; the Cloudflare DNS step (his Claude Code session holds the Cloudflare key; a DNS-scoped token or
   his own two clicks); the key housekeeping above.
 
 ### Batch B. Automated checks (Tue 12/15 to Thu 12/17, Sub 2, Medium)
 STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub billing setting this session cannot reach.
 1. A GitHub Actions workflow that runs `tests/run_checks.py --full` (Rust, WASM, the existing Playwright website checks) on every PR. This
-   fixes the gap that Duet threads cannot run browsers, and runs on free CI minutes instead of a paid plan. Needs Daniel: OK to use Actions
+   fixes the gap that Duet threads cannot run browsers, and runs on free CI minutes instead of a paid plan. Needs the owner: OK to use Actions
    minutes and a spending limit of $0 so it stops rather than bills.
 2. A seeded release smoke set: start a game from the front page, move, fire, physical, heat roll pop-up, end turn, save and load, replay,
    report button, online host and join (two browser contexts against a local relay), at desktop and phone sizes (touch emulation).
 3. Headless bot-vs-bot runner on fixed seeds as a regression guard (reuses the reference battles).
-- Real-device items that automation cannot cover (Daniel, on the freeze days): Messenger in-app browser on a phone, a tap test of the
+- Real-device items that automation cannot cover (the owner, on the freeze days): Messenger in-app browser on a phone, a tap test of the
   heat pop-up, a real two-device online game.
 
 ### Batch C. Front page and polish (Wed 12/16 to Sat 12/19, Sub 1 after Batch A, Medium-Heavy)
@@ -101,18 +101,18 @@ STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub bi
 
 ### Batch E. Review and rules accuracy (Thu 12/17 to Mon 12/21, Spare, Medium-Heavy)
 1. The higher-level-model review of everything marked "REVIEW PENDING" in the Change Record since 12/11 (soon-plan batches 1 to 5, rejoin,
-   twist, help text, Nemesis pods, ammo windows). Report first, Daniel decides on fixes, fixes go in before the freeze.
+   twist, help text, Nemesis pods, ammo windows). Report first, the owner decides on fixes, fixes go in before the freeze.
 2. Rules accuracy pass on edge cases in movement, combat resolution and the current-turn evaluation, against the rules library.
-3. Open bugs that need Daniel's saved game (homing turn returns to the same unit; Arrow IV ammo list): fix if he can send a save, else
+3. Open bugs that need the owner's saved game (homing turn returns to the same unit; Arrow IV ammo list): fix if he can send a save, else
    list as known issues.
 
 ### Freeze. Tue 12/22: no new features after this
 - 12/22: full check run (CI), fix only what breaks. Release candidate published to the real address (asked first). Relay redeployed if
   Batch A changed it (asked first).
-- 12/22 to 12/23: Daniel's real-device pass (above). Known issues filed as GitHub issues, linked from the report button and README.
-- 12/23: record the demo video. A scripted Playwright run can capture a clean bot-vs-bot match and the key features as video; Daniel can
+- 12/22 to 12/23: the owner's real-device pass (above). Known issues filed as GitHub issues, linked from the report button and README.
+- 12/23: record the demo video. A scripted Playwright run can capture a clean bot-vs-bot match and the key features as video; the owner can
   also record by hand. Sub 1, Light.
-- 12/24: YouTube upload: title, description, timestamps, repo and site links drafted for Daniel; he publishes (a public post).
+- 12/24: YouTube upload: title, description, timestamps, repo and site links drafted for the owner; he publishes (a public post).
 - 12/25: final publish, release.
 
 **Video is skipped** (the owner, 2026-12-24: "we're skipping video related items"): the demo video, the YouTube draft and the upload are out.
@@ -122,18 +122,18 @@ Later the same day he is considering a release trailer again ("Willing to post l
 - Done: A1 guess limit, A2/A3 metering, A4 names and battlerom.com (CR-DOMAIN, every publish writes the CNAME); B1 CI on GitHub Actions (green,
   about 25 min a run; slow-runner timing still fails a website check now and then); C2 hex logo and installable app (CR-HEXLOGO); C3 abbreviations
   (CR-ABBREV); D1 watching a bots' battle (CR-WATCH); D2 paced playback (Pause, Step, 0.5x to 4x); D3 in part (placards, arcs, CR-PLACARD2).
-  Site published 12/16 13:34Z from main 65f28198. Relay redeployed 12/16 (version fc71352f, per Daniel's session); it must hold main's
+  Site published 12/16 13:34Z from main 65f28198. Relay redeployed 12/16 (version fc71352f, per the owner's session); it must hold main's
   online_relay as of 823fa432 for the 5-character codes (CR-ROOM5) and the watch seats (CR-WATCH).
-- Release focus (Daniel, 12/16): "human interaction, program stability, and accurate implementation of the rules. And most of that is the
+- Release focus (the owner, 12/16): "human interaction, program stability, and accurate implementation of the rules. And most of that is the
   human interaction side of things."
-- C1 changed (Daniel, 12/15, project file battlerom/batch-c-fiddly-bits-2026-12-15.md): no one-tap Quick game. Setup is required, it is
+- C1 changed (the owner, 12/15, project file battlerom/batch-c-fiddly-bits-2026-12-15.md): no one-tap Quick game. Setup is required, it is
   prefilled, and holding Run replays the last game against a bot. What is left of C1: a more balanced default prefill.
-- D3 bots' "why" (and heat maps) is OUT for release (Daniel, 12/16: "wasn't planning on worrying about that yet"). Batch D is then done
+- D3 bots' "why" (and heat maps) is OUT for release (the owner, 12/16: "wasn't planning on worrying about that yet"). Batch D is then done
   apart from polish: D1 watching and D2 paced playback are in, and the D3 cues that stay (arcs, placards) are in. Bot behaviour (Hydra and
   the rest) is not in any batch; it stays in the backlog for after release.
 - Open before the freeze: C1 balanced default prefill; C4 sounds (only the hooks, `PB.footstep`, `PB.attackSound`); C5 polish (the play
   page, phone and desktop); B2 smoke set; E1 review of 45 REVIEW PENDING entries since 12/11 (11 of them 12/15-16); E2 rules pass.
-- Not in the batches yet: the move to a BattleROM repo for the public release (Daniel, 12/15: point battlerom.com at it once a release is
+- Not in the batches yet: the move to a BattleROM repo for the public release (the owner, 12/15: point battlerom.com at it once a release is
   stable, keep this repo's site as the experimental build), with the About page cleaned up for it. About a day's work; best done 12/21-12/22
   so the release candidate is published from the new repo.
 - Cut first if short: C4 sounds, then B2 down to start/move/fire/online on CI. Keep C5 polish, E1 review, E2 rules and the repo move:
@@ -149,10 +149,10 @@ Later the same day he is considering a release trailer again ("Willing to post l
 | Thu 12/17 | C1, C2; B3; D1; E1 review starts | Sub 1, Sub 2, Spare |
 | Fri 12/18 | C3 abbreviations, C4 sounds; D2 playback; E1 | Sub 1, Spare |
 | Sat 12/19 | C5 polish; D3 awareness; E2 rules pass | Sub 1, Sub 2, Spare |
-| Sun 12/20 | D3; E fixes Daniel approved | Spare, Sub 2 |
+| Sun 12/20 | D3; E fixes the owner approved | Spare, Sub 2 |
 | Mon 12/21 | Catch-up; E fixes; last features merged | Sub 1, Sub 2 |
 | Tue 12/22 | FREEZE. Full checks, release candidate | Sub 1 or Duet (new week) |
-| Wed 12/23 | Real-device pass (Daniel); demo video | Sub 1 |
+| Wed 12/23 | Real-device pass (the owner); demo video | Sub 1 |
 | Thu 12/24 | YouTube draft; known issues filed | Duet |
 | Fri 12/25 | Release | Duet |
 

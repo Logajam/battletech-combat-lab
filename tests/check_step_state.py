@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests/check_step_state.py - no unit flag sticks on the map because a step left it out (Daniel, 2026-12-16: the FLIP tag stayed on
+"""tests/check_step_state.py - no unit flag sticks on the map because a step left it out (the owner, 2026-12-16: the FLIP tag stayed on
 units; "Are there any other things that will bug out similarly?").
 
 A step's unit record (engine/core/src/history.rs `unit_state`) names most fields every time, but a few only while they are on

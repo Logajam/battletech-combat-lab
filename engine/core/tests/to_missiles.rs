@@ -1,4 +1,4 @@
-//! Tactical Operations missile rounds (TO:AUE pp.180-181; Daniel, 2026-12-10): heat-seeking, follow-the-leader and anti-radiation.
+//! Tactical Operations missile rounds (TO:AUE pp.180-181; the owner, 2026-12-10): heat-seeking, follow-the-leader and anti-radiation.
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip. The weapon is the first missile launcher found, its bin switched in the test.
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;

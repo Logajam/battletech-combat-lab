@@ -6,7 +6,7 @@ tests/check_rust_reference.py - the Rust engine's own reference battles (session
     python tests/check_rust_reference.py --only hy_  # just the battles whose name starts with this
 
 Why: until now the Rust was checked only against the Python (tools/port_record.py records a battle in Python,
-the Rust replays it and must match). Daniel, 2026-11-11, on the Python: "Its effectively dead code now". This
+the Rust replays it and must match). The owner, 2026-11-11, on the Python: "Its effectively dead code now". This
 set lets the Rust check itself, the way tests/check_reference_logs.py checks the Python: same scenario + same
 seed + same code = a byte-identical log, so any difference means a change altered results.
 
@@ -20,7 +20,7 @@ played again with Hydra on one side (VARIANTS), since Hydra has no Python answer
 
 Saved logs: engine/reference/logs/<name>.txt - a short result block (winner, turns, each team's armor +
 structure left, units destroyed), then the battle log. The turn cap is the engine's standard, 100 (2026-11-12; it was 50). A battle that reaches it prints a NOTE
-(Daniel: "a possible flaw"); it still passes if its log matches.
+(the owner: "a possible flaw"); it still passes if its log matches.
 """
 
 import difflib
@@ -50,7 +50,7 @@ SEED = 1
 
 # Extra plays of a scenario with Hydra driving some teams: saved-log name -> (scenario folder, Hydra teams[, settings]).
 # Settings are btsim --set KEY=VALUE pairs (engine/core/src/hydra.rs lists Hydra's switches and their OFF values).
-# Hydra as first built (session 24-25): every later switch off. (The map-edge risk, 2026-11-17, has no switch: Daniel
+# Hydra as first built (session 24-25): every later switch off. (The map-edge risk, 2026-11-17, has no switch: the owner
 # made it mandatory, so these play the first version WITH the edge risk.)
 FIRST_VERSION = ["HYDRA_PLAYOUT=reply", "HYDRA_MOVEMENT_ATTACKS=false", "HYDRA_MOVE_ORDER=index", "HYDRA_WAITING=false", "HYDRA_ATTENTION=range",
                  "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false", "HYDRA_CAPACITOR=false", "HYDRA_SHIELD=false", "HYDRA_STEALTH=false", "HYDRA_AIM=false",
@@ -244,7 +244,7 @@ def main(argv):
     if everything and not out_dir:
         raise SystemExit("--all needs --out DIR (it never rewrites the reference list's saved logs)")
     # --parity: each battle is played once under the bridge's parity check as well (and the wire test is run), standing in
-    # for tests/check_bridge_parity.py in run_checks.py (2026-11-17, Daniel: prune the checks)
+    # for tests/check_bridge_parity.py in run_checks.py (2026-11-17, the owner: prune the checks)
     with_parity = "--parity" in argv
     build()
     seconds = {}
@@ -336,7 +336,7 @@ def main(argv):
 
 
 def coverage_report(events):
-    """EVENT COVERAGE of the list (Daniel, 2026-11-24): how many of the battles, and how many events, each event type has. A type
+    """EVENT COVERAGE of the list (the owner, 2026-11-24): how many of the battles, and how many events, each event type has. A type
     with no event at all FAILS the check (a rule or a scenario stopped reaching it); fewer than EVENT_MIN_BATTLES is a NOTE.
     Returns the number of failures (0 or 1)."""
     texts = [t for t in events]

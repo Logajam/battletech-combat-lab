@@ -1,6 +1,6 @@
 # The order list: one record of what a person decided (P11 first slice, P15 step 2)
 
-Daniel, 2026-11-24: "saving, sharing and branching for free is the winning combo". 2026-11-27: replaying a human game, saving a
+The owner, 2026-11-24: "saving, sharing and branching for free is the winning combo". 2026-11-27: replaying a human game, saving a
 game and branching timelines are ONE problem: keep track of what happened exactly.
 
 ## The idea
@@ -54,7 +54,7 @@ into an order list; weapons by address (stable across a unit rebuilt from a dump
   the uninterrupted game; the first live request has the board), `tests/check_web_play.py` check 6 (real pages: save, new page,
   same question and unit places, play on to the end, save dropped).
 - Coming back: opening play.html again with nothing to start (a dropped tab, a phone switched off) resumes the unfinished game by itself, straight to its question (`boot`; checked in check_web_play check 6).
-- ENGINE UPDATES BREAK OLD SAVES, ON PURPOSE (Daniel, 2026-11-27: "They break when the game engine is updated. Its updated because we want it to be more accurate, which means old games are inaccurate."): no version pinning. Do not build it unless Daniel changes his mind. A save the new engine cannot follow stops with an "out of step" message; a save whose steps still match but whose results changed plays on with the new rules, which is what he wants.
+- ENGINE UPDATES BREAK OLD SAVES, ON PURPOSE (the owner, 2026-11-27: "They break when the game engine is updated. Its updated because we want it to be more accurate, which means old games are inaccurate."): no version pinning. Do not build it unless the owner changes his mind. A save the new engine cannot follow stops with an "out of step" message; a save whose steps still match but whose results changed plays on with the new rules, which is what he wants.
 - Size: a scripted 13-turn 2v2 game is 232 events, about 8 KB of JSON (test `a_recorded_game_replays_to_the_same_battle` prints it). Real players' moves with drawn routes and plans are larger; tens of KB for a big battle, far inside localStorage's few MB.
 - Resume point: the last ENGINE question answered (one unit's move, one unit's target and declaration, one unit's physical attack...). A plan not yet committed (weapons ticked, a route drawn) is not kept.
 - Limits: Storage is per site and may be cleared (iPhone Safari after about a week unused):
@@ -62,7 +62,7 @@ into an order list; weapons by address (stable across a unit rebuilt from a dump
 
 ## Time travel: a new timeline (built 2026-11-27, P4)
 
-Daniel, 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline." 2026-11-27: "Time to start on the ability to meddle."
+The owner, 2026-11-19: "A timeline branch activates a new rng seed, which is recorded for that timeline." 2026-11-27: "Time to start on the ability to meddle."
 
 - The list gets a fourth event, `{"reseed": "<n>"}`, always just before a question's `post`. The battle asks its link for a reseed first thing in
   every question (`Link::take_reseed`, `Screen::ask_with`): if one is there the dice start afresh from seed n (`PcgDice::new`), and the
@@ -92,13 +92,13 @@ cut addressed by STEP. So the list may also hold a DECLARATIVE event, read befor
 ```
 
 - A STEP is one `history::History` mark: Deployment, the turn's INITIATIVE throw (`k: "init"`, so a cut at the turn's first move comes after it and a new seed does not throw it again), each unit's move (`k: "move"`), EACH ATTACKER'S RESOLVED FIRE in declaration order (`k: "fire"`,
-  unit, target), each physical attack (`k: "phys"`), then the old phase-end marks (`fire_end`, `phys_end`, `heat`), `over`. (Daniel, 2026-11-27:
+  unit, target), each physical attack (`k: "phys"`), then the old phase-end marks (`fire_end`, `phys_end`, `heat`), `over`. (the owner, 2026-11-27:
   "Ranged and physical attacks will have to be split by declaration order to achieve the subphase accuracy I want.") Every step carries `k`, `unit`,
   `target`, `turn`, `phase`, `orders` (flow events recorded so far) and `ev` (its slice of the event records). After a cut BEFORE step j:
   `after_step = j` and the flow events kept are `steps[j-1].orders` (0 for j = 0).
 - `reseed`: when `after_step` steps are done the dice start afresh from that seed. `control`: from then on the team is that bot, or asks the person,
   until the end. `meddle`: the team's NEXT decision in that phase is the person's whoever owns the team, spent when a step of that phase by that
-  team's unit is marked (Daniel: "That phase's choices are overwritten regardless of the original controller. Once the Meddle is committed the game
+  team's unit is marked (the owner: "That phase's choices are overwritten regardless of the original controller. Once the Meddle is committed the game
   proceeds normally from that point with whoever the currently assigned controller at the wheel.").
 - `meddle.unit` (a unit's label): only that unit's decisions are the person's. Fire and physical attacks are all DECLARED before any is resolved, so the cut for a fire / physical step is at the start of that phase (before its first fire / phys step) and the meddle names which unit the person takes over. A move is one decision: the cut is just before it and no unit is named (the person picks any unit of the team still to move).
 - Several branches may stand in a list (a branch of a branch); they apply in `after_step` order. Step numbers refer to the timeline as it replays.
@@ -122,8 +122,8 @@ the original impossible to overwrite by mistake; the cost is a visible reload.
 
 ## Not done yet (next)
 
-1. (dropped by Daniel: no version pinning.)
+1. (dropped by the owner: no version pinning.)
 2. Snapshots (battle state + `BotMemory`) so resuming a long game does not replay all of it; the list stays the truth.
-3. Branching (P4): cut the list at an event, new seed from there on (Daniel, 2026-11-19), play on.
+3. Branching (P4): cut the list at an event, new seed from there on (the owner, 2026-11-19), play on.
 4. Typed answers: the answers are still free JSON checked by the engine when it reads them; a schema file per kind.
 5. Desktop Lab saving.

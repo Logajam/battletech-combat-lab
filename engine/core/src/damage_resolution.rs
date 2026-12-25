@@ -147,7 +147,7 @@ pub const NON_TORSO_LOCATIONS: [&str; 10] = [
     "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg", "Center Leg", "Front Left Leg", "Front Right Leg", "Rear Left Leg", "Rear Right Leg",
 ];
 
-/// The Cluster Hits Table's columns: shots fired (Core p.74). Built into the engine 2026-12-03 (Daniel: a rules table,
+/// The Cluster Hits Table's columns: shots fired (Core p.74). Built into the engine 2026-12-03 (the owner: a rules table,
 /// not an option); until then the setting CLUSTER_HITS_TABLE.
 pub const CLUSTER_SHOTS: [i64; 31] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40];
 /// CLUSTER_HITS[roll - 2][column]: how many of the shots connect, for a 2D6 roll of 2 to 12.
@@ -869,7 +869,7 @@ pub fn get_case_tier(mech: &Mech, location: &str) -> Option<&'static str> {
     if found {
         return Some("CASE");
     }
-    // A Clan-tech 'Mech has CASE in every location with no slot needed (Daniel, 2026-11-28; MegaMek Mek.addClanCase; the
+    // A Clan-tech 'Mech has CASE in every location with no slot needed (the owner, 2026-11-28; MegaMek Mek.addClanCase; the
     // same rule `battle_value.rs` `location_case` already used). The head and legs are not places an explosion crosses anyway.
     let tb = mech.tech_base.as_deref().unwrap_or("").to_uppercase();
     if tb.starts_with("CLAN") || tb.contains("MIXED (CLAN") {

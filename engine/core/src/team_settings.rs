@@ -1,4 +1,4 @@
-//! PER-TEAM BOT SETTINGS (backlog N5; Daniel, 2026-11-20: a "Configure team" window holding "the Princess/CASPAR control
+//! PER-TEAM BOT SETTINGS (backlog N5; the owner, 2026-11-20: a "Configure team" window holding "the Princess/CASPAR control
 //! sliders ... plus any other options or switches a bot may have", so they can leave the Options tab). Rust only.
 //!
 //! The settings file may carry TEAM_SETTINGS = {"<team>": {"<setting>": value, ...}, ...}: for each team, settings that

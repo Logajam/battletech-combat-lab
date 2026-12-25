@@ -13,7 +13,7 @@ use crate::weapon_rules;
 
 /// A bot's AMS engages the incoming missile hits it can unless that would leave its projected end-of-turn heat above
 /// max(its max_heat, this). 13 = the last heat level with no shutdown roll (Core p.104); matters mostly for laser AMS. Bot
-/// setup, not a rule choice (Daniel, 2026-12-03); until then the setting AMS_HEAT_LIMIT.
+/// setup, not a rule choice (the owner, 2026-12-03); until then the setting AMS_HEAT_LIMIT.
 pub const AMS_HEAT_LIMIT: i64 = 13;
 use crate::{arcs, hex_geometry};
 

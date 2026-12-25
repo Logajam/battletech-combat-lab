@@ -1,7 +1,7 @@
 # Paranoia check: findings (2026-12-13)
 
-Daniel, 2026-12-02: "Harden everything we can against malicious intent. We're probably good, but... it's called paranoia for a reason."
-Scope: `INTEGRATION__BATTLEROM_UI.md` Section 12. This is a READ of the code as it stands (Soon plan Batch 5, item 2), written for Daniel to read
+The owner, 2026-12-02: "Harden everything we can against malicious intent. We're probably good, but... it's called paranoia for a reason."
+Scope: `INTEGRATION__BATTLEROM_UI.md` Section 12. This is a READ of the code as it stands (Soon plan Batch 5, item 2), written for the owner to read
 before more is built. Nothing here is a proof of safety: it lists what was looked at, what was found, and what was changed. "Fixed" means a change
 in this branch; "Open" means found and not changed (a decision, a relay redeploy, or a larger piece of work).
 
@@ -44,7 +44,7 @@ in this branch; "Open" means found and not changed (a decision, a relay redeploy
 6. **The pages' own surface.** `window.open` is used only for the Lab's own play page and the Report link (with `rel="noopener"`). The online game
    needs the opener on purpose. No `eval`, `new Function` or `document.write` anywhere. Three.js is vendored (no third-party script). The service
    worker (`coi-sw.js`) exists to make the page cross-origin isolated on a plain static host.
-7. **Supply chain and housekeeping.** Crates were not scanned (F8). `tools/third_party_licenses.py` covers licences only. Owed by Daniel, not code:
+7. **Supply chain and housekeeping.** Crates were not scanned (F8). `tools/third_party_licenses.py` covers licences only. Owed by the owner, not code:
    replace the Mordel key that was pasted in the chat on 2026-12-01, and delete the earlier Cloudflare API token.
 
 ## Changed in this branch
@@ -52,7 +52,7 @@ in this branch; "Open" means found and not changed (a decision, a relay redeploy
 - `online.js`: `inflateCapped` (play codes over 256 KB inflated are refused), message cap `MAX_MSG` (8 MB).
 - `custom_units.js`: `inflateB64` refuses a design over 16 MB inflated.
 
-## Suggested next steps (Daniel's call)
+## Suggested next steps (the owner's call)
 
 1. F2 first: a per-address guess limit and a short lock after repeated misses at the relay, and a longer code (7 characters is about 34 billion).
    The relay is only redeployed when asked.

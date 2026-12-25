@@ -1,6 +1,6 @@
 # How the two bots work (2026-10-30, end of session 15)
 
-Written for Daniel and the next session: what Gladiator (this project's bot)
+Written for the owner and the next session: what Gladiator (this project's bot)
 does now, and what Princess (the MegaMek clone) does differently. The details
 and every setting are in PROJECT_MAP Section 6; the history is in the Change
 Record (`INTEGRATION__CHANGE_RECORD.md`). Where the numbers below come from: the 20-battle 12 v 12
@@ -50,7 +50,7 @@ the unit's bot (`INTEGRATION__bots`):
 ## Gladiator
 
 **Movement: one score for every spot it could end in.** The "lifetime"
-objective (Daniel, 2026-10-20):
+objective (the owner, 2026-10-20):
 
     score = damage dealt now
           + (my HP left after this turn / the damage the enemy deals me a turn)
@@ -109,7 +109,7 @@ counts. Overkill earns nothing. Expected damage uses the real to-hit numbers.
 'Mech that can still move or spot is still in the fight; spotting has no worth
 yet).
 
-**Firing order: big guns first** (`GLADIATOR_FIRE_ORDER`, Daniel's rule): in
+**Firing order: big guns first** (`GLADIATOR_FIRE_ORDER`, the owner's rule): in
 each of its side's turns to declare, the Gladiator with the most expected
 damage goes first, and smaller guns fill in around it.
 
@@ -170,18 +170,18 @@ MegaMek's `Caspar extends Princess`: our Princess clone with two terms of the mo
 ## BTTT (a re-implementation of another game's opponent, Rust only, session 36)
 
 BTTT: BattleTech TableTop (Raptor007, github.com/Raptor007/BTTT) has a simple computer opponent. It has no licence, so this project does not copy it: `engine/core/src/bttt.rs` is written from the algorithm and the rules it plays by
-(PROJECT_MAP P8 has what was learned, P16 what was built). Daniel (2026-11-25): "The goal is still as faithful as possible. Give the bot every advantage its creator intended." It is a BASELINE: one turn of greedy, no team play, no look-ahead. `btsim --bttt TEAM`, or the bot "bttt" in `units.json` / the Lab's team window.
+(PROJECT_MAP P8 has what was learned, P16 what was built). The owner (2026-11-25): "The goal is still as faithful as possible. Give the bot every advantage its creator intended." It is a BASELINE: one turn of greedy, no team play, no look-ahead. `btsim --bttt TEAM`, or the bot "bttt" in `units.json` / the Lab's team window.
 - **Movement:** for each enemy, walk toward it one step at a time (`step_walk.rs`): an enemy in a side or rear arc turns the unit toward it, otherwise it steps forward; a refused step tries to walk round (turn the way it last turned, up to two sixths, then back the other way, trying a step from each facing not yet tried);
   a turn the opposite way to the step before CANCELS that step and gives its MP back (BTTT's own rule). Every position on the way, the start included, is valued; the best path over all enemies is the move and is walked exactly as picked (so every piloting roll and hazard is taken where the path puts it). Never backward.
 - **Speeds, BTTT's own order:** a path costing no more than the walking MP is a Walk; up to the running MP a Run; up to twice the walking MP with a working MASC (or a supercharger) a Run on it, up to two and a half times with both; and only when the path costs more than all of those, and the HEX DISTANCE from where the move began is within the jump MP, a JUMP.
-  So heavy terrain, turns and obstructions push a unit into a jump (Daniel's "jump should happen if terrain gets in the way" is BTTT's own rule). A jump costs its distance, carries no route, and its landing takes the best of its six facings. A path no speed covers ends the walk. MASC / supercharger are asked for (`bttt::wants_boost`, where the engine rolls them) only when the best path needs them; the engine rolls them by its own rules.
+  So heavy terrain, turns and obstructions push a unit into a jump (the owner's "jump should happen if terrain gets in the way" is BTTT's own rule). A jump costs its distance, carries no route, and its landing takes the best of its six facings. A path no speed covers ends the walk. MASC / supercharger are asked for (`bttt::wants_boost`, where the engine rolls them) only when the best path needs them; the engine rolls them by its own rules.
 - **Value of a position against one enemy:** the expected damage of the weapons it would fire (to-hit as a straight line, `(11 - max(0, TN - 2)) / 11`, a number above 12 cannot hit; damage x 0.6 of a missile rack's size, 0.8 with Artemis, a Streak counting every missile in the dropping ratio; an Ultra / Rotary at its top rate; a Narc launcher worth 20 at an enemy with no pod and 0 at one with a pod; TAG weapons never),
   after dropping the weapon worth least per point of heat until the shot's heat plus net heat is under 5 (never the last weapon), with the best torso action of centre / left / right (arms flipped for a rear-arc enemy with no twist); divided by `1 + 0.25 x` the enemy's movement while it has yet to move; times 1.5 behind an enemy that cannot move; plus twice a bonus (0.1 a hex closer than the start, 0.01 a level, woods +1 / +2,
   partial cover +0.5 or +1.25 once the enemy has moved, 0.0001 a degree of facing it, the unit's own movement modifier; less, for each damaged gyro or hip when running and each damaged leg actuator too when jumping, BTTT's own PSR modifiers (gyro +3 / +6, hip +2, actuator +1, half the legs gone +5) plus the pilot's skill; less 10 for each turn in a row a MASC or supercharger the path needs has been used).
 - **Firing:** the enemy with the best value now, the best torso action, the same weapon dropping. **TAG:** its own phase, TAG weapons only, the best enemy by the same value (never the ground). **Spotting:** a unit with nothing to shoot spots for the nearest enemy it can see; one with a shot spots for no one. **Standing up:** its whole move, walking instead of running when a damaged gyro or hip would risk a roll.
   **Which unit moves:** BTTT picks at random; here a hash of the turn and the candidates. **Physical attacks, deployment, heat equipment:** what a Gladiator gets.
 - **Not the same as BTTT:** every to-hit number is the engine's; a hex another unit stands in is never entered; BTTT's Value counts a weapon it has dropped (an apparent bug in its code) and this does not; an Ultra / Rotary is dropped whole (the engine's declaration carries no shot counts); a working Artemis is any linked one; a unit entering the map from its edge uses Gladiator's move; physical attacks are Gladiator's.
-- **Results (a first look):** BTTT against each bot, both seatings of two mirror scenarios (`hy_duel_griffin`, `hy_4v4_lance_woods`), 20 battles a seating, seed 1, `tools/round_robin.py --bots bttt,gladiator,princess,hydra,caspar` (records `bttt_faithful_2026-11-25`, after its own speed, jump, MASC, Narc, TAG, spotting and piloting rules went in): BTTT wins 24% of the decided battles against Gladiator (19 - 60, 1 undecided), 30% against Princess (24 - 56), 9% against Hydra (7 - 71, 2 undecided), 51% against CASPAR (41 - 39), and 22 - 18 against itself (Red - Blue); its strength-left margin is -0.11, -0.12, -0.14 and -0.04. Before those rules (`bttt_baseline_2026-11-25`): 18%, 31%, 11% and 39%. Two scenarios and 80 battles a pair: a first look, not a ranking, and the changes are inside the noise (Daniel: 40 a seating for a decision, 400 a match-up for a fluke).
+- **Results (a first look):** BTTT against each bot, both seatings of two mirror scenarios (`hy_duel_griffin`, `hy_4v4_lance_woods`), 20 battles a seating, seed 1, `tools/round_robin.py --bots bttt,gladiator,princess,hydra,caspar` (records `bttt_faithful_2026-11-25`, after its own speed, jump, MASC, Narc, TAG, spotting and piloting rules went in): BTTT wins 24% of the decided battles against Gladiator (19 - 60, 1 undecided), 30% against Princess (24 - 56), 9% against Hydra (7 - 71, 2 undecided), 51% against CASPAR (41 - 39), and 22 - 18 against itself (Red - Blue); its strength-left margin is -0.11, -0.12, -0.14 and -0.04. Before those rules (`bttt_baseline_2026-11-25`): 18%, 31%, 11% and 39%. Two scenarios and 80 battles a pair: a first look, not a ranking, and the changes are inside the noise (the owner: 40 a seating for a decision, 400 a match-up for a fluke).
 
 ## Duke (MakaMek's bot, translated, Rust only, 2026-12-19)
 
@@ -236,12 +236,12 @@ them). Target choice is not what is losing the battles:
 
 ## Team awareness (built later on 2026-10-29, all options, off by default)
 
-RETIRED 2026-12-03 (Daniel: "Save a record of the experiment and results, but otherwise kill the code"): herding,
+RETIRED 2026-12-03 (the owner: "Save a record of the experiment and results, but otherwise kill the code"): herding,
 cohesion, team value, exchange, peril in the move score, stacked coverage, the tiered move order and the kill-curve
 fire director were removed; `INTEGRATION__RETIRED_SWITCHES.md` has how each worked and its results. The tables below
 stay as the record. The fire split and triage are live defaults.
 
-Daniel's designs, in Legate, each a switch in `INTEGRATION__config.py`:
+The owner's designs, in Legate, each a switch in `INTEGRATION__config.py`:
 
 - **Fire split** (`LEGATE_FIRE_SPLIT`): a unit's life-left estimate shares each
   enemy's future fire over the team it can reach, instead of "every enemy
@@ -253,7 +253,7 @@ Daniel's designs, in Legate, each a switch in `INTEGRATION__config.py`:
   distributed over the whole team (each enemy at the unit it hurts most, not
   already doomed) with the mover at the spot being scored, and the move is worth
   the team's future damage (each unit's life-left term times its kill-curve
-  chance of surviving the turn; or Daniel's product form).
+  chance of surviving the turn; or the owner's product form).
 - **Exchange** (`LEGATE_TEAM_EXCHANGE`, with a team value): our fire is
   distributed over the enemy the same way, and the enemy's future damage it
   removes counts too ("some of us may die, but that's a sacrifice I'm willing to
@@ -277,7 +277,7 @@ over-commits: each unit plans as if its teammates stand where Legate estimated
 and draw the fire (or finish its kills), and all of them do that at once. That
 coordination problem is the next thing to look at.
 
-## Diagnosis (session 15, 2026-10-30): Daniel's five suspects, measured
+## Diagnosis (session 15, 2026-10-30): the owner's five suspects, measured
 
 `tests/legate_probe.py` (report: `tests/legate_probe_report.py`) runs the battery with probes. It
 re-scores every Gladiator move with the enemies where they REALLY ended, so an estimate error is
@@ -300,7 +300,7 @@ priced in damage and in score points, not just hexes. On the baseline:
 
 ## Cohesion reward (session 15 cont., off by default)
 
-`LEGATE_COHESION` (Daniel's design): each ally whose short / medium / long bracket covers a spot makes
+`LEGATE_COHESION` (the owner's design): each ally whose short / medium / long bracket covers a spot makes
 it worth 2 / 1 / 0.25 damage points, mutual support 1 more. Options: count only the best 3 allies;
 no support needed where no enemy reaches; "either" pairing (whichever of the two covers the other, so a
 fire-support unit behind a brawler is in position too). Same 20 seeds:

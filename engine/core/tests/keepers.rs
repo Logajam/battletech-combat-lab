@@ -1,9 +1,9 @@
-//! KEEPERS: features Daniel asked for that must not quietly disappear (INTEGRATION__KEEPERS.md; Daniel, 2026-12-08: features kept
+//! KEEPERS: features the owner asked for that must not quietly disappear (INTEGRATION__KEEPERS.md; the owner, 2026-12-08: features kept
 //! vanishing, e.g. TAG at the ground was lost when the artillery code changed and had to be built twice).
 //!
-//! Each test here pins ONE promise, played the way a person meets it, and is listed in INTEGRATION__KEEPERS.md with Daniel's words and a
+//! Each test here pins ONE promise, played the way a person meets it, and is listed in INTEGRATION__KEEPERS.md with the owner's words and a
 //! fingerprint of its body. `tests/check_keepers.py` fails when a keeper's body changes or the test goes missing: a keeper that fails is
-//! a question for Daniel (was the feature lost by mistake, or has he changed his mind?), never a test to loosen. A keeper never skips
+//! a question for the owner (was the feature lost by mistake, or has he changed his mind?), never a test to loosen. A keeper never skips
 //! itself: when its setup is missing it FAILS, so a broken scenario cannot pass as a kept promise.
 //!
 //! Input: the `cov_arrow_tag` scenario (engine/reference/scenarios.zip): Blue, a Patriot PKM-2C with a TAG and an Arrow IV (standard
@@ -71,7 +71,7 @@ impl Controller for TagsTheGround {
     }
 }
 
-/// K1 (Daniel, 2026-12-07; built twice): a person's TAG can designate an EMPTY hex when the team has artillery, even with no enemy to TAG.
+/// K1 (the owner, 2026-12-07; built twice): a person's TAG can designate an EMPTY hex when the team has artillery, even with no enemy to TAG.
 /// The TAG step must not be skipped for want of an enemy (the second bug of 2026-12-07), the roll is made, and a hit leaves the hex spotted
 /// and designated, so a homing round finds it.
 #[test]
@@ -106,7 +106,7 @@ fn keeper_k1_a_person_tags_an_empty_hex() {
     assert!(hits > 0, "30 TAG rolls at an empty hex and not one hit");
 }
 
-/// K2 (Daniel, 2026-12-03 "Artillery usually can't target units"; 2026-12-06): an Arrow IV never plans a shot at a UNIT; the one exception is
+/// K2 (the owner, 2026-12-03 "Artillery usually can't target units"; 2026-12-06): an Arrow IV never plans a shot at a UNIT; the one exception is
 /// a homing round at a unit a friendly TAG designated (the bots' shortcut, fire_modes.rs `kind_options`).
 #[test]
 fn keeper_k2_artillery_does_not_target_units() {
@@ -122,7 +122,7 @@ fn keeper_k2_artillery_does_not_target_units() {
     assert!(!plans.is_empty() && plans.iter().all(|p| p.munition() == "homing"), "at a designated unit only the homing round: {:?}", plans.iter().map(|p| p.munition().to_string()).collect::<Vec<_>>());
 }
 
-/// K3 (Daniel, 2026-12-03; confirmed working 2026-12-07): an Arrow IV at a hex 18 or more hexes away is a DISTANT shot: announced now,
+/// K3 (the owner, 2026-12-03; confirmed working 2026-12-07): an Arrow IV at a hex 18 or more hexes away is a DISTANT shot: announced now,
 /// it lands on the next turn (Core p.182), whatever round it carries.
 #[test]
 fn keeper_k3_an_arrow_iv_at_18_hexes_lands_next_turn() {
@@ -228,7 +228,7 @@ fn enemy_beside_the_tag(seed: u64) -> (Battle, UnitId, UnitId) {
     panic!("no hex beside the Patriot needs a twist for its TAG: the scenario changed");
 }
 
-/// K11 (Daniel, 2026-12-12: "P34 is just a build", Core p.53): a person may torso-twist (or flip the arms) just before firing TAG, so an enemy
+/// K11 (the owner, 2026-12-12: "P34 is just a build", Core p.53): a person may torso-twist (or flip the arms) just before firing TAG, so an enemy
 /// outside the forward arc can be TAG'd, and that twist then stands for the rest of the turn (no other twist or flip). The bots TAG as they stand.
 #[test]
 fn keeper_k11_a_person_twists_before_tag() {

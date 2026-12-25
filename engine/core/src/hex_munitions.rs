@@ -418,7 +418,7 @@ pub fn land(b: &mut Battle, attacker: UnitId, weapon: usize, munition: &str, imp
 }
 
 
-/// CLEARING MINEFIELDS by a blast (Core p.156; Daniel, 2026-12-12): a hex struck by artillery (or a missile volley of 15+ damage declared at the
+/// CLEARING MINEFIELDS by a blast (Core p.156; the owner, 2026-12-12): a hex struck by artillery (or a missile volley of 15+ damage declared at the
 /// hex to clear it) - each minefield controller in the hex rolls 2D6 separately, and any 5+ removes every minefield there, friend's and foe's
 /// alike. Only the struck hex counts, whatever the radius; the minefields removed this way do not explode.
 /// AIRBURST MORTARS (TO:AUE p.185): the whole volley goes off over the hex, no Cluster Hits roll: one point a shell to EVERY unit in the hex

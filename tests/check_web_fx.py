@@ -1,5 +1,5 @@
 """
-tests/check_web_fx.py - THE FIELD EFFECTS ON THE MAP (Daniel, 2026-12-10: ECM wall and jamming dashes, Active Probe pings, still network waves).
+tests/check_web_fx.py - THE FIELD EFFECTS ON THE MAP (the owner, 2026-12-10: ECM wall and jamming dashes, Active Probe pings, still network waves).
 
     python tests/check_web_fx.py [--rebuild]
 

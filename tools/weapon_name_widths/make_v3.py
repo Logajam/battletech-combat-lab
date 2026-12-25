@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weapon name sheet v3: Daniel's word table (Sheet1 of his updated workbook) drives the shortening ladder;
+"""Weapon name sheet v3: the owner's word table (Sheet1 of his updated workbook) drives the shortening ladder;
 the rule for which word shortens first is written down; his ammo edits are carried over."""
 import re, collections, openpyxl
 from openpyxl import Workbook

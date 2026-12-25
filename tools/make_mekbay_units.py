@@ -1,5 +1,5 @@
 """
-tools/make_mekbay_units.py - the table that turns a MekBay saved force into units (Daniel, 2026-12-02: "start studying the force list problem").
+tools/make_mekbay_units.py - the table that turns a MekBay saved force into units (the owner, 2026-12-02: "start studying the force list problem").
 
 A MekBay saved force names a stock 'Mech only by its catalog UUID (no name, no MUL id). MekBay's catalog is public
 (https://next.mekbay.com/online-assets/generated/units.zip, MegaMek's unit data, every unit file named <uuid>.mtf / .blk, plus a

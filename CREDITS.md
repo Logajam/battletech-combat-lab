@@ -2,10 +2,10 @@
 
 ## This project
 
-**BattleTech Monte Carlo simulator and Combat Lab.** Copyright (C) 2026 Daniel (Logajam).
+**BattleTech Monte Carlo simulator and Combat Lab.** Copyright (C) 2026 Thunder.
 
-- **Daniel**: the project, its design and direction, the BattleTech rules calls, testing.
-- **Claude** (an AI model made by Anthropic): the implementation, written with Daniel (the co-author lines in the
+- **The owner**: the project, its design and direction, the BattleTech rules calls, testing.
+- **Claude** (an AI model made by Anthropic): the implementation, written with the owner (the co-author lines in the
   project's history name each change).
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
@@ -14,7 +14,7 @@ version. This program is distributed in the hope that it will be useful, but WIT
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
 details: [`LICENSE`](LICENSE), or <https://www.gnu.org/licenses/>.
 
-In plain words (Daniel, 2026-11-13): anyone may use, study, change, rebuild or reverse-engineer it. What they share
+In plain words (the owner, 2026-11-13): anyone may use, study, change, rebuild or reverse-engineer it. What they share
 that is built on it must stay under the same licence, with its source, so no one can claim it and block others from
 using it. The licence covers everything this project wrote: the engine, the bots, the tools, the pages, the art data
 and the documents. The material below keeps its own owners and terms.
@@ -40,10 +40,10 @@ the BattleTech community. This project would not exist without their work.
   (CC BY-NC-SA 4.0, non-commercial); the file carries MegaMek's notice in its `_license` field.
 - **Unit images (sprites)** (2026-11-25): MegaMek's top-down unit images (35 of them, from `reference_art/megamek_sprites/`) are packed
   unchanged into `engine/lab/web/mechsprites.js` (`tools/make_mechsprites.py`) and shown as the picture on each unit's base in the 3D
-  tabletop view; they ship with the Combat Lab pages. They are (C) the MegaMek Team and the unit image artists, CC BY-NC-SA 4.0 (Daniel,
+  tabletop view; they ship with the Combat Lab pages. They are (C) the MegaMek Team and the unit image artists, CC BY-NC-SA 4.0 (the owner,
   2026-11-25: "licensed as allowed to be used for non commercial purposes, which is us"): non-commercial only, ShareAlike. The file keeps
   that notice in its header. Never relicense them; any download or copy carrying the file carries this credit. Own generic pictures for
-  units without one are planned (Daniel, 2026-11-25) and will replace the plain fallback figure.
+  units without one are planned (the owner, 2026-11-25) and will replace the plain fallback figure.
 - **Every stock 'Mech's own sprite** (2026-11-27): `engine/lab/web/sprites/` holds the 3,448 top-down images MegaMek's `mekset.txt` names (from https://github.com/MegaMek/mm-data, `data/images/units/meks`), unchanged, with `sprites/CREDITS.txt` (the artists named in `mekset.txt`); `spritemap.js` maps a unit's name to its file; `tools/make_mechsprites_all.py` makes both. Same licence and rules as the line below.
 - **Every other unit's own image** (2026-12-23): `engine/lab/web/sprites_units/` holds the 1,429 top-down images MegaMek's `mekset.txt` gives the vehicles, infantry, battle armor and ProtoMechs of `data/units.zip` (from https://github.com/MegaMek/mm-data, `data/images/units`), and its stand-in for each way of moving. The images are unchanged; their file names are made plain. `sprites_units/CREDITS.txt` names the artists; `spritemap_units.js` maps a unit's name to its file; `tools/make_unit_sprites.py` makes both. Same licence and rules as the line below.
 - **CHANGED unit files** (2026-12-23): of MegaMek's infantry and battle armor files in `data/units.zip`, those that are effectively the same unit are packed once, some under a plainer name, battle armor with its usual squad size (`tools/unit_twins.py`; `data/unit_twins.tsv` lists every file left out and the one that stands for it; the kept file's `<also>` line names them). Still CC BY-NC-SA 4.0.

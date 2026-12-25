@@ -1,4 +1,4 @@
-//! TO:AUE ammunition built on 2026-12-13 (Daniel): 'Mech mortar rounds (shaped charge = the default, airburst), the missile rounds on MMLs, and Copperhead shells.
+//! TO:AUE ammunition built on 2026-12-13 (the owner): 'Mech mortar rounds (shaped charge = the default, airburst), the missile rounds on MMLs, and Copperhead shells.
 //! Input: the `to_mortar`, `to_mml` and `to_copperhead` scenarios of engine/reference/scenarios.zip (`tools/make_to_ammo_scenarios.py`).
 use btsim_core::ammo;
 use btsim_core::battle::Battle;
@@ -248,7 +248,7 @@ fn an_airburst_shot_at_a_hex_is_four_higher_than_shaped_charge_and_a_hit_burns_t
     assert!(hit_once, "a hit in 20 seeds");
 }
 
-// ---- what the play page shows (Daniel, 2026-12-13: "the name of the ammo bin did not update in the weapons tab or the critical tab") --------
+// ---- what the play page shows (the owner, 2026-12-13: "the name of the ammo bin did not update in the weapons tab or the critical tab") --------
 
 #[test]
 fn a_bin_loaded_with_a_special_round_is_named_for_it_on_the_play_page_and_a_plain_bin_keeps_its_name() {

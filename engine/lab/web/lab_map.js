@@ -36,7 +36,7 @@ function drawBoards() {
   const savedRows = saved.map(({ g, i }) => `<tr data-map="${i}" class="saved" title="A saved grid: + or double-click to ${m.mode === "playlist" ? "add it to the map list" : "use it"}"><td class="name">${esc(g.name)} <button class="btn small" data-mapdel="${i}" title="Delete this saved map">&times;</button></td>${plus("this saved map")}<td class="num">${g.cols}&times;${g.rows} boards</td><td>Saved map</td></tr>`).join("");
   body.innerHTML = savedRows + list.slice(0, 400).map((b) => `<tr data-id="${esc(b.id)}" class="${b.id === current ? "on" : b.id === lab.peek ? "peek" : ""}"><td class="name">${esc(mapLabel(b))}</td>${plus("this board")}<td class="num">${b.width}&times;${b.height}</td><td>${esc(b.source)}</td></tr>`).join("")
     || `<tr><td colspan="4" class="note">No board matches</td></tr>`;
-  // one click previews a board; + or a double-click chooses it (Daniel, 2026-11-17: "sometimes I want to see the preview of a map
+  // one click previews a board; + or a double-click chooses it (the owner, 2026-11-17: "sometimes I want to see the preview of a map
   // before adding it"). A board added to the map list goes on TOP, so the preview (the list's first map) shows it.
   // the + button's own clicks stay its own: neither a preview of the row nor, on two quick presses, a third board
   body.querySelectorAll("[data-add]").forEach((btn) => {
@@ -125,7 +125,7 @@ function paintMap(canvas, parts, zones) {
   const path = (x, y, k) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; g.lineTo(x + k * R * Math.cos(a), y + k * R * Math.sin(a)); } g.closePath(); };
   BoardArt.paintHexes(g, parts.cells, R);
   // starting zones. PLACED: a shade over the hexes of the team's boxes. WALK ON: the hexes the engine really lets a unit
-  // enter from (Daniel, 2026-11-17: "The highlighted entry boxes should match the actual deployment area based on the
+  // enter from (the owner, 2026-11-17: "The highlighted entry boxes should match the actual deployment area based on the
   // deployment depth options, including the anti-stuck options"): the entry band DEPLOYMENT_DEPTH deep, solid; the extra rows
   // out to DEPLOYMENT_STUCK_DEPTH, faint with a dashed edge, are used only by a unit that could not get out of the first band.
   // Then the team's name in the middle of each box.
@@ -214,7 +214,7 @@ function drawPlaylist() {
 
 // ---------------------------------------------------------------- starting zones (CL14)
 // A zone is a set of the nine boxes of a 3 x 3 cut of the board (NW N NE / W C E / SW S SE). Edge = the eight outer boxes,
-// Anywhere = all nine. Every unit WALKS ON (Core p.37) from the stretch of the border its boxes name (Daniel, 2026-12-10: "the zones
+// Anywhere = all nine. Every unit WALKS ON (Core p.37) from the stretch of the border its boxes name (the owner, 2026-12-10: "the zones
 // define the limits of the edge that a unit can enter from"; a corner box = half of each of its two edges). The Centre button is
 // manual placement: the team's units start wherever they like before the first movement phase, and the engine does not limit them.
 // Every team has its own; the one dropdown (Switch sides / Fixed / Rotating / Random) is for a bot-on-bot run.

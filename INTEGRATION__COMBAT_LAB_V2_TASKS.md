@@ -1,8 +1,8 @@
-# Combat Lab round 2 - Daniel's improvement list as tasks (2026-11-14, session 26)
+# Combat Lab round 2 - the owner's improvement list as tasks (2026-11-14, session 26)
 
 **Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
 
-Source: Daniel's message of 2026-11-14 (Lab walk-through). Sheets continue the CL numbering of
+Source: the owner's message of 2026-11-14 (Lab walk-through). Sheets continue the CL numbering of
 `INTEGRATION__COMBAT_LAB_SPECS.md`. Pages live in `engine/lab/web` (index.html, lab.css, lab.js; ~1,000 lines),
 the server in `engine/lab/src` (main.rs, catalog.rs, runs.rs).
 
@@ -11,9 +11,9 @@ the server in `engine/lab/src` (main.rs, catalog.rs, runs.rs).
 mistakes would stay hidden. Art/page-only work follows CLAUDE.md's "visual assets" rule (run only the lab's own
 checks); anything touching `engine/core` runs everything (`python tests/run_checks.py`).
 
-`OPEN Q` = waiting on Daniel (questions are listed at the bottom).
+`OPEN Q` = waiting on the owner (questions are listed at the bottom).
 
-**Daniel's answers (2026-11-14) are folded in below; "Decided" lines carry them.** Daniel's call: the Lab pages,
+**The owner's answers (2026-11-14) are folded in below; "Decided" lines carry them.** The owner's call: the Lab pages,
 Mekbay-style filters and the map work are Sonnet's (queued). CL18 is a "save for Opus to think about" item.
 
 ## Suggested order
@@ -32,8 +32,8 @@ Mekbay-style filters and the map work are Sonnet's (queued). CL18 is a "save for
 A browser tab can't be dragged or resized by a page; the browser owns it. Options: (a) launch the Lab in its own
 app-style window (`combatlab` opens Chrome/Edge `--app=URL`, or `window.open` with `resizable`), which the user
 can move and resize like any program; (b) make the layout fully responsive so any size works; (c) Windows 3.x style
-floating, resizable panels inside the page. Plan: do (a)+(b) now, (c) only if Daniel wants panels he can arrange.
-**Decided:** windows inside the page, rearrangeable (drag by title bar, resize by edge, remember layout). Daniel may
+floating, resizable panels inside the page. Plan: do (a)+(b) now, (c) only if the owner wants panels he can arrange.
+**Decided:** windows inside the page, rearrangeable (drag by title bar, resize by edge, remember layout). The owner may
 drop the Windows 3.x look to avoid dead space; build it with no fixed chrome. Fix the page-scroll vs window-scroll
 fight: the page itself never scrolls, each window scrolls its own content only.
 Old plan, superseded:  Done when: the page is usable from ~900 px to full screen with no horizontal scroll, and `combatlab` opens it in an
@@ -43,7 +43,7 @@ app window where a browser is found (falls back to a tab).
 - Unit Browser buttons (Add selected, From file, and the other action buttons) move to the TOP of the list so they
   don't shift as units are added.
 - Top row across the Units tab: Battle (number of sims), Estimated Runtime, Run Simulation.
-- **Decided:** odd teams on the LEFT, even on the RIGHT (Daniel's correction; Western reading order), Unit Browser permanently open in the centre; advanced search is a movable popup window.
+- **Decided:** odd teams on the LEFT, even on the RIGHT (the owner's correction; Western reading order), Unit Browser permanently open in the centre; advanced search is a movable popup window.
 - Three-column layout: odd teams (1, 3, 5...) on the left, even teams (2, 4...) on the right, the Unit Browser in
   the centre. Needs a rule for 3+ teams (stack within each side); the page must never assume Red and Blue.
 - Weight-class icons (Light, Medium, Heavy, Assault) beside every listed unit, in the browser and in the team
@@ -84,14 +84,14 @@ battle start for every set, and the reference battles must stay identical with t
 
 ## Results and recording
 
-### CL16. Weapon firing order  `[TOP]`  DONE 2026-11-14 (REVIEW PENDING; Daniel confirmed the rule and that it is not a switch)
-Daniel: bots fire weapons in listed order; they should fire the weapon dealing the most damage to one location
+### CL16. Weapon firing order  `[TOP]`  DONE 2026-11-14 (REVIEW PENDING; the owner confirmed the rule and that it is not a switch)
+The owner: bots fire weapons in listed order; they should fire the weapon dealing the most damage to one location
 first, then descending by cluster size (AC-20 before SRM-6 even if the unit lists the SRM-6 first).
 First CHECK how the engine orders a unit's attacks (candidates: `attack_resolution.rs`, `orchestrator.rs`,
 `bot_targets.rs`; the Python is frozen, the Rust is the standard). Then implement a sort key: (damage that lands
 in one location per hit, desc), then (cluster size / number of hits, desc), then listed order as the tie-break.
 Because order changes which locations die first, it changes results everywhere: reference logs get `--update`d,
-recorded in the Change Record, and an A/B on the same seeds (`ab_batches.py`) goes to Daniel. A new bot decision
+recorded in the Change Record, and an A/B on the same seeds (`ab_batches.py`) goes to the owner. A new bot decision
 gets a PROJECT_MAP Section 6 row, and it must reach `bridge.rs`. Higher tier because a wrong order key is a quiet
 bias in every battle ever run.
 
@@ -110,7 +110,7 @@ the rewrite (log-only change); only CL16 changes results.
 ### CL18. Results: causes, standard stats, and user-built live search conditions  `[TOP]`: SAVE FOR OPUS TO DESIGN  (causes, standard stats, armor/structure apart DONE 2026-11-14; the live conditions are NOT built)
 - Add a **cause list** to outcomes, with Push (off-map by push) among them; current causes audited from the engine
   (destroyed, retreated, pushed off map, ejected, shutdown, etc.).
-- **Decided (Daniel):** the real ask is NOT the recording. It is letting the user build custom conditions (for
+- **Decided (the owner):** the real ask is NOT the recording. It is letting the user build custom conditions (for
   example "3+ units lose a gyro in the same turn") that are armed BEFORE a run and TRIGGER AS BATTLES HAPPEN, flagging
   and keeping those battles. Opus designs: a condition language/builder UI, evaluation per turn inside the engine without slowing
   the hot path or touching dice, how a hit is stored (seed + turn, so it replays), and what a condition may see.
@@ -146,12 +146,12 @@ jump if it jumps). Draw order: team selected = whole map; unit selected = masked
 it per turn into the history and draw it in Replay (a per-unit share needs her per-unit contribution, CHECK). Gladiator's
 move score and Hydra's price per hex still wait on CL6/CL7. Selecting a team shows the combined map; selecting a unit shows only that unit's share. Princess needs no CL6; the other bots need CL6 (battle restored
 from a saved state, `Opus or higher`) and CL7 (analysis overlays, `analyze(seed, step, unit, bot, what)`), then the
-drawing. Which bot map first is Daniel's call (Q8). Analysis must not change or draw dice from the battle. Not
-started until CL6/CL7 exist; scoped here so Daniel can see the dependency.
+drawing. Which bot map first is the owner's call (Q8). Analysis must not change or draw dice from the battle. Not
+started until CL6/CL7 exist; scoped here so the owner can see the dependency.
 
 ---
 
-## Questions for Daniel (round 1 answered 2026-11-14; round 2 at the end of this file)
+## Questions for the owner (round 1 answered 2026-11-14; round 2 at the end of this file)
 
 1. **Window (CL11).** A browser tab can't be dragged or resized by a page. Do you mean (a) the Lab opens in its own
    program-style window you can move and resize (my pick), (b) just resizes sensibly, or (c) windows inside the page
@@ -198,5 +198,5 @@ D. Data: faction availability needs MegaMek's source/data checked out for CL13: 
   NE<->SW, NW<->SE; a set is mirrored box by box). Center has no opposite, so a Center team can't be paired.
   OPEN Q E: with 3+ teams, what does "opposite" mean? Proposal: team 1 random, team 2 opposite, team 3 and up spread
   evenly between them (or anywhere free); or simply disable the check box above 2 teams.
-- Q E decided (Daniel, 2026-11-14): "Keep teams opposite" is DISABLED (greyed, tagged "2 teams only") when 3+ teams
+- Q E decided (the owner, 2026-11-14): "Keep teams opposite" is DISABLED (greyed, tagged "2 teams only") when 3+ teams
   are in play; most experiments are 1 v 1. Revisit for 3+ teams later.

@@ -1,5 +1,5 @@
 """
-tests/check_events.py - the event records (INTEGRATION__EVENTS.md; Daniel, 2026-11-24).
+tests/check_events.py - the event records (INTEGRATION__EVENTS.md; the owner, 2026-11-24).
 
     python tests/check_events.py
 

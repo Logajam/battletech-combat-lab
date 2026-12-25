@@ -1,5 +1,5 @@
 // BATTLEROM page, part 6 of 7: unit sheet and editor. The parts: see the top of lab.js.
-// ---------------------------------------------------------------- unit sheet and editor (Daniel, 2026-11-15)
+// ---------------------------------------------------------------- unit sheet and editor (the owner, 2026-11-15)
 // A unit from the browser opens as a read-only sheet; a unit on a team opens the same sheet with its values editable. This is a
 // .mtf editor feeding the engine, not a designer: nothing is checked for being a legal design, the aim is only that whatever
 // is made plays. What is edited is the unit's own .mtf text, changed line by line, so whatever the page does not understand is
@@ -21,7 +21,7 @@ const STRUCT_ROWS = [[10,4,3,1,2],[15,5,4,2,3],[20,6,5,3,4],[25,8,6,4,6],[30,10,
 const SHEET_POS = { "Head": [1, 3], "Left Arm": [2, 1], "Left Torso": [2, 2], "Center Torso": [2, 3], "Right Torso": [2, 4], "Right Arm": [2, 5],
   "Left Leg": [3, 2], "Center Leg": [3, 3], "Right Leg": [3, 4], "Front Left Leg": [3, 2], "Front Right Leg": [3, 4], "Rear Left Leg": [4, 2], "Rear Right Leg": [4, 4] };
 const slotCap = (loc) => (/Head|Leg/.test(loc) ? 6 : 12);                 // a head and a leg have 6 critical slots, everything else 12
-// parts that cannot be taken out (Daniel): shoulder, hip, upper arm / leg, lower leg, foot, sensors, life support, cockpit, engine, gyro
+// parts that cannot be taken out (the owner): shoulder, hip, upper arm / leg, lower leg, foot, sensors, life support, cockpit, engine, gyro
 const FIXED = new Set(["shoulder", "hip", "upperarmactuator", "upperlegactuator", "lowerlegactuator", "footactuator", "sensors", "lifesupport", "cockpit", "cockpit(armored)", "fusionengine", "gyro", "engine"]);
 const isFixed = (raw) => FIXED.has(normName(raw));
 const ACTUATORS = { 2: "Lower Arm Actuator", 3: "Hand Actuator" };      // the arm slots that are check boxes
@@ -400,7 +400,7 @@ function drawSheet() {
         cls += raw === act ? " fixed" : " empty";
       } else {
         if (raw === EMPTY) { cls += " empty"; freeN++; } else if (isFixed(raw)) { cls += " fixed"; title = "A built-in part of the 'Mech: it cannot be taken out"; }
-        // a weapon's name fits its slot with the weapon name width sheet's forms (weapon_names.js; Daniel, 2026-12-15, the abbreviation pass)
+        // a weapon's name fits its slot with the weapon name width sheet's forms (weapon_names.js; the owner, 2026-12-15, the abbreviation pass)
         inner = raw === EMPTY ? "(empty)" : wnRow(raw) ? `<span data-wn="${esc(raw)}">${esc(pretty(raw))}</span>` : esc(pretty(raw));
       }
       return `<div class="${cls}" data-loc="${esc(loc.name)}" data-k="${k}" title="${esc(title)}">${inner}</div>`;
@@ -542,7 +542,7 @@ function wireSheet(checks) {
   tray.addEventListener("drop", (e) => { e.preventDefault(); dropOnTray(e.dataTransfer.getData("text/x-sheet")); });
   q("sh-revert").addEventListener("click", () => { S.mtf = new Mtf(S.original); sheetChanged(); });
   q("sh-use").addEventListener("click", () => useDesign());
-  // Previous / Next unit (Daniel, 2026-12-03): keep this design, then open the neighbouring unit of the same team (round the ends)
+  // Previous / Next unit (the owner, 2026-12-03): keep this design, then open the neighbouring unit of the same team (round the ends)
   if (q("sh-prev")) q("sh-prev").addEventListener("click", () => useDesign(-1));
   if (q("sh-next")) q("sh-next").addEventListener("click", () => useDesign(1));
 }
@@ -625,7 +625,7 @@ function modifiedEntry(text, base, g, p, known) {
 }
 // A unit that carries its own text (custom, modified) has no Battle Value until the engine has read it. The answer is put on EVERY entry of
 // that text in the teams as they stand when it arrives, not on the object that asked: the asking entry is often gone by then (a copy made for
-// ammunition or a C3 link, or the whole team rebuilt by the other online player's message), and its BV was then never shown (Daniel, 2026-12-06:
+// ammunition or a C3 link, or the whole team rebuilt by the other online player's message), and its BV was then never shown (the owner, 2026-12-06:
 // a custom unit kept from the last visit had no BV; online, neither team's BV reached the other page). `drawTeams` calls `fillMissingBv` after
 // every redraw, so any path that leaves a unit without one asks again.
 const BV_ASKED = new Map();                      // unit text -> "pending" | "done" | "failed"

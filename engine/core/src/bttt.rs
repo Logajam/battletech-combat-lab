@@ -1,6 +1,6 @@
 //! BTTT, the fifth bot: a re-implementation of the computer opponent of BTTT: BattleTech TableTop by Raptor007 (Blair Sherman,
 //! github.com/Raptor007/BTTT; credit in CREDITS.md). BTTT has NO LICENCE, so nothing here is copied: this is written from the bot's
-//! algorithm and the rules it plays by, as studied (PROJECT_MAP P8), in this project's own code, on this project's engine. Daniel,
+//! algorithm and the rules it plays by, as studied (PROJECT_MAP P8), in this project's own code, on this project's engine. The owner,
 //! 2026-11-24 and 2026-11-25: "get a faithful version of BTTT up and running ... as faithful as possible. Give the bot every advantage
 //! its creator intended." It is a BASELINE opponent: a one-turn greedy bot with no team play and no look-ahead.
 //!

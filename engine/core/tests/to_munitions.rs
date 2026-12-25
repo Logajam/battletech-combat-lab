@@ -1,4 +1,4 @@
-//! Tactical Operations missile rounds, part 2 (TO:AUE pp.180-184; Daniel, 2026-12-10): tandem charge, swarm, magnetic pulse, Bola pod, incendiary, mine clearance.
+//! Tactical Operations missile rounds, part 2 (TO:AUE pp.180-184; the owner, 2026-12-10): tandem charge, swarm, magnetic pulse, Bola pod, incendiary, mine clearance.
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip. The weapon is the first missile launcher found, its bin switched in the test.
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;

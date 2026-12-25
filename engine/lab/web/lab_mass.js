@@ -26,11 +26,15 @@ window.MassReplay = (function () {
     $("mass-clear").disabled = !picked.size;
     $("mass-all").disabled = !!DEMO;
   }
-  const cell = (sim) => { sync(); return `<td><input type="checkbox" class="mass-pick" data-pick="${sim}" aria-label="Include battle ${sim} in the mass replay"${picked.has(sim) ? " checked" : ""}></td>`; };
+  const cell = (sim) => { sync(); return `<td class="pick"><label><input type="checkbox" class="mass-pick" data-pick="${sim}" aria-label="Include battle ${sim} in the mass replay"${picked.has(sim) ? " checked" : ""}></label></td>`; };
   function full() { setStatus(`A mass replay takes at most ${MAX_GAMES} battles`); }
   function wire(table) {
     table.querySelectorAll(".mass-pick").forEach((box) => {
-      box.parentNode.addEventListener("click", (e) => e.stopPropagation());      // a tick is not "watch this battle" (the row's own click)
+      // THE TICK'S TARGET is its whole cell and the battle's number beside it (the owner, 2026-12-25: "Can't click individual games in the results list for
+      // mass replay. It opens up a replay of that game": the box alone was 13 px, and a near miss was the row's own "watch this battle")
+      const cell = box.closest("td"), num = cell.nextElementSibling;
+      cell.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === cell) box.click(); });   // the label ticks the box by itself
+      num.classList.add("pick"); num.addEventListener("click", (e) => { e.stopPropagation(); box.click(); });
       box.addEventListener("change", () => {
         sync();
         if (box.checked && picked.size >= MAX_GAMES) { box.checked = false; full(); }

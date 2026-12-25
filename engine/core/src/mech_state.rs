@@ -359,7 +359,7 @@ pub struct Mech {
     // attributes other modules add (read with getattr(.., default) in the Python)
     pub secondary_hits: Option<i64>,
     pub console_lost: Option<bool>,
-    /// The command console's second warrior (Core p.203; Batch 4, Daniel 2026-12-13): the OTHER warrior's (gunnery, piloting), swapped with `gunnery` /
+    /// The command console's second warrior (Core p.203; Batch 4, the owner 2026-12-13): the OTHER warrior's (gunnery, piloting), swapped with `gunnery` /
     /// `piloting` when the two change seats; `console_b_pilots` says warrior B is the pilot now (A is the one the setup's skills name first).
     pub secondary_skills: Option<(i64, i64)>,
     /// who infantry starts aboard of, or a trailer behind, by side name; "": nobody (setup.rs `UnitSetup::aboard`). None = the engine picks at the start
@@ -1576,8 +1576,8 @@ pub fn display_crits(mech: &Mech, location: &str) -> Vec<String> {
 }
 
 /// An ammo bin's name with the round it is loaded with: "ISAmmoLRM10 (Semiguided)". A bin of the file's own (standard) round keeps its name.
-/// The play page's bin lists and Crits tab use it, so a bin set in Configure unit shows what it holds (Daniel, 2026-12-13); the battle log
-/// and the results' critical-slot map use it too (Daniel, 2026-12-13: "Battle Logs and the results should also use the correct name").
+/// The play page's bin lists and Crits tab use it, so a bin set in Configure unit shows what it holds (the owner, 2026-12-13); the battle log
+/// and the results' critical-slot map use it too (the owner, 2026-12-13: "Battle Logs and the results should also use the correct name").
 pub fn loaded_name(it: &Equipment) -> String {
     match it.munition.as_deref() {
         // Artemis and Narc are capabilities the file's own name already states ("ISLRM15 Ammo Artemis-capable", "ISNarc Pods"), not a changed round

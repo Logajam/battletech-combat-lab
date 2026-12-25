@@ -1,4 +1,4 @@
-//! A hex as a target of the Ranged Attack Phase (`hex_attack.rs`, P20, Daniel 2026-12-03): the line of sight to a hex (Core p.58), the
+//! A hex as a target of the Ranged Attack Phase (`hex_attack.rs`, P20, the owner 2026-12-03): the line of sight to a hex (Core p.58), the
 //! to-hit number (p.64: an immobile target, -4; p.66: the hex's own terrain adds nothing), a shot that does nothing to the ground, and
 //! fires set by heat or inferno missiles (p.123).
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip (its units and grassland board).
@@ -180,7 +180,7 @@ fn a_spotted_hex_can_be_fired_at_indirectly() {
     assert_eq!(btsim_core::spotting::own_attack_modifier(&b, s), 1);
     // a good spotter (+2 in all): a 'Mech mortar uses it (firing alone would be +3)
     assert_eq!(ctx.mortar_alone, 0);
-    // a jumping spotter (+3 more): a 'Mech mortar ignores it and fires alone at +3 (TO:AUE p.136; Daniel, 2026-12-03)
+    // a jumping spotter (+3 more): a 'Mech mortar ignores it and fires alone at +3 (TO:AUE p.136; the owner, 2026-12-03)
     b.units[s].move_mode = "Jump".into();
     let worse = hex_attack::prepare(&mut b, a, &target, true).expect("still spotted");
     assert!(worse.mortar_alone < 0, "a mortar should fire alone: {}", worse.mortar_alone);
@@ -237,7 +237,7 @@ fn the_spotting_action_needs_a_friend_who_can_use_it() {
 
 #[test]
 fn a_hex_holding_a_unit_a_friend_spotted_is_spotted_too() {
-    // Daniel, 2026-12-06: the hex was designated by TAG, an enemy 'Mech stood in it, and an Arrow IV was refused ("no friendly unit spots it"):
+    // The owner, 2026-12-06: the hex was designated by TAG, an enemy 'Mech stood in it, and an Arrow IV was refused ("no friendly unit spots it"):
     // a TAG hit spots the UNIT (p.70), and the hex it stands in is spotted with it
     let mut b = battle("tagspot");
     let a = 0;
@@ -262,7 +262,7 @@ fn a_hex_holding_a_unit_a_friend_spotted_is_spotted_too() {
     assert!(btsim_core::spotting::best_hex_spotter(&mut b, a, "0410").is_none());
 }
 
-/// Daniel, 2026-12-10 (GATOR): a shot at a hex shows its number as separate items that add up to it, none of them nothing, gunnery first,
+/// The owner, 2026-12-10 (GATOR): a shot at a hex shows its number as separate items that add up to it, none of them nothing, gunnery first,
 /// the hex an immobile target (-4), and no leftover line.
 #[test]
 fn a_hex_shot_is_shown_as_its_separate_items() {

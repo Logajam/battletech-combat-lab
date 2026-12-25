@@ -11,11 +11,11 @@
 //!             "meddle":  {"team": "Blue", "phase": "move" | "fire" | "phys", "unit": "Blue 1"}}}
 //! ```
 //!
-//! * `reseed`: the dice start afresh from that seed once `after_step` steps are done (Daniel, 2026-11-19: a branch gets its own seed).
+//! * `reseed`: the dice start afresh from that seed once `after_step` steps are done (the owner, 2026-11-19: a branch gets its own seed).
 //! * `control`: from then on the team is that bot, or asks the person (the team's setting for the rest of the game).
 //! * `meddle`: the team's NEXT decision in that phase is asked of the person whoever the team's owner is; after that unit's step the team
 //!   goes back to its owner. With `unit` (a unit's label) only that unit's decisions are the person's: firing and physical attacks are all
-//!   declared before any is resolved, so a cut at the start of the phase must name WHICH unit the person takes over. (Daniel, 2026-11-27: "That phase's choices are overwritten regardless of the original controller.")
+//!   declared before any is resolved, so a cut at the start of the phase must name WHICH unit the person takes over. (the owner, 2026-11-27: "That phase's choices are overwritten regardless of the original controller.")
 //!
 //! Everything is read from the list BEFORE the battle starts and applied by the step counter, so no position in the list matters and a
 //! branch replays exactly. Recording changes nothing: a game with no branch event never touches any of this.
@@ -80,7 +80,7 @@ impl Control {
         self.probe = Some(link);
     }
 
-    /// P32 (Daniel, 2026-12-11: starting a multiplayer game from a save): the first time a decision comes after the saved part has been played
+    /// P32 (the owner, 2026-12-11: starting a multiplayer game from a save): the first time a decision comes after the saved part has been played
     /// back, the teams the list names are handed over (to a person, or to a bot) and the step is kept. Both machines of an online game reach the
     /// same point of the same list, so both do it at the same decision.
     pub fn check_resume(&mut self, b: &mut Battle) {
@@ -150,7 +150,7 @@ impl Control {
     }
 
     /// The unit a meddle in `phase` ("fire" / "phys") names: its declaration is made FIRST of the phase, so the person meets it at once
-    /// instead of after their own units (Daniel, 2026-11-27: "the next state I saw was my own unit's turn to fire"). None: no such meddle.
+    /// instead of after their own units (the owner, 2026-11-27: "the next state I saw was my own unit's turn to fire"). None: no such meddle.
     pub fn meddle_first(&self, b: &Battle, phase: &str) -> Option<usize> {
         let (_, p, only) = self.meddle.as_ref()?;
         let label = only.as_deref().filter(|_| p == phase)?;

@@ -1,4 +1,4 @@
-//! Bombast laser charging and the auto-charge choice (Core p.185; Daniel, 2026-12-10: "bombast charge and capacitor are mode options too. Give an
+//! Bombast laser charging and the auto-charge choice (Core p.185; the owner, 2026-12-10: "bombast charge and capacitor are mode options too. Give an
 //! auto charge option that activates whenever you don't fire the weapon"): charge instead of firing, fire a charged laser at any Damage Value with
 //! no extra to-hit number, the charge is spent by the shot, and a critical hit to an idle charged laser explodes it.
 //! Input: the 2 v 2 mirror from engine/reference/scenarios.zip; unit 0's first weapon is turned into a bombast laser by hand.

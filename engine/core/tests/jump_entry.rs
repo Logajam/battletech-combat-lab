@@ -1,4 +1,4 @@
-// Core p.224 (Moving onto the Battlefield): a 'Mech enters "walking, running, jumping" (Daniel, 2026-12-01: "you can use jumping MP to enter the
+// Core p.224 (Moving onto the Battlefield): a 'Mech enters "walking, running, jumping" (the owner, 2026-12-01: "you can use jumping MP to enter the
 // battlefield on the first turn"). A person's first movement question for a jump-capable 'Mech that is still off the board lists Jump entries:
 // the edge hex itself, and hexes the rest of the jump reaches from the edge, all within the jump MP counted from the off-map hex.
 use btsim_core::play_session::Game;

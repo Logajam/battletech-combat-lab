@@ -277,7 +277,7 @@ fn the_board_effects_are_reported_for_the_pages_and_the_replay() {
     assert_eq!((e["smoke"][0][0].as_str(), e["smoke"][0][1].as_i64()), (Some("0505"), Some(2)));
 }
 
-/// The bin a person picks decides the round fired at a hex, as it does at a unit (Daniel, 2026-12-12: an iNarc aimed at a hex showed Nemesis from its
+/// The bin a person picks decides the round fired at a hex, as it does at a unit (the owner, 2026-12-12: an iNarc aimed at a hex showed Nemesis from its
 /// second bin but fired Haywire). Here the launcher's mode says standard while the bin picked holds homing rounds: the homing round is the one fired,
 /// and its shot comes out of that bin.
 #[test]

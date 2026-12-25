@@ -29,7 +29,7 @@ pub struct Pick {
     /// from there; the entering step's cost is that hex's). None for every other pick.
     pub entry: Option<State>,
     /// A drawn route of a unit that stood up this move: (the facing it stood in, the MP it had left after standing). The route's steps go on
-    /// from there, and its MP count from the stand (Daniel, 2026-12-13: stand-up moves take waypoints). None for every other pick.
+    /// from there, and its MP count from the stand (the owner, 2026-12-13: stand-up moves take waypoints). None for every other pick.
     pub stand: Option<(i64, i64)>,
     /// The enemy a bot's charge or death from above goes for, when it is not the target it was handed (Hydra weighs them all).
     pub on: Option<crate::battle::UnitId>,

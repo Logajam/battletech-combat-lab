@@ -1,4 +1,4 @@
-// custom_units.js - CUSTOM UNITS in the Lab page (Daniel, 2026-12-01: "Phones need custom mechs").
+// custom_units.js - CUSTOM UNITS in the Lab page (the owner, 2026-12-01: "Phones need custom mechs").
 // A custom unit is a unit file (.mtf) that is not in the unit pack. It is carried INSIDE the team entry (id "custom:<source>", the
 // file's text in `mtf`, a `custom` mark), the same way an edited unit is (lab.js modifiedEntry): it is saved with the team, sent in
 // the setup (so a saved run holds it) and sent to the other player online (lab_online.js trades the setup), so both browsers play the
@@ -15,8 +15,8 @@
 // unit list; its custom designs travel inside the force record (deflated JSON); a pilot is crew[0] ({g, p}, defaults 4 and 5).
 // Mordel's limits: 120 points a minute per key, a unit list page or a unit file costs 1; a 429 answer says how long to wait.
 // The API has no name search, so only the player's OWN units are listed (type=bm,im,cv,pm&owner=me, one or two pages) and searched here; searching all of
-// Mordel.Net is switched off (Daniel, 2026-12-02: input and token overload) and a single unit is added by its id or its web address instead.
-// ACCOUNTS (Daniel, 2026-12-02): Mordel.Net and MekBay are two sections, both active at once; both lists load by themselves when the page opens
+// Mordel.Net is switched off (the owner, 2026-12-02: input and token overload) and a single unit is added by its id or its web address instead.
+// ACCOUNTS (the owner, 2026-12-02): Mordel.Net and MekBay are two sections, both active at once; both lists load by themselves when the page opens
 // (at most once a day each; "Refresh now" per account) and appear in the Add units picker under its Source choice.
 (() => {
   const MORDEL = "https://www.mordel.net/api/v1";
@@ -346,7 +346,7 @@
   const when = (t) => (!t ? "not loaded yet" : Date.now() - t < 120000 ? "updated just now" : `updated ${new Date(t).toLocaleDateString()}`);
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
-  // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
+  // "All" (the owner, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
   const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, also: u.also, canon: true, priv: "public" }));
   // `pool`: every unit of the Source; `rowsOf`: those of the type chosen (lab_types.js). A Mordel.Net row is judged with what its file said, once read (`factsOf`)
   const pool = () => (S.src === "all" ? [...moUnits(), ...mbUnits(), ...libRows()] : S.src === "mordel" ? moUnits() : S.src === "mekbay-units" ? mbUnits() : S.src === "mekbay-forces" ? A.mekbay.forces : []);
@@ -359,9 +359,9 @@
     return [mo.length ? `${inWords(mo)} from Mordel.Net` : "", mb ? `${mb} custom unit${mb === 1 ? "" : "s"} from MekBay` : ""].filter(Boolean).join(", ");
   }
 
-  // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
+  // a failed load is LOUD (the owner, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
   // not only the status line inside the accounts dialog (which is closed). It stays until a load works or Refresh is pressed.
-  // TRUST BUT VERIFY (Daniel, 2026-12-02; text written from the paranoia check, INTEGRATION__PARANOIA_FINDINGS_2026-12-13.md)
+  // TRUST BUT VERIFY (the owner, 2026-12-02; text written from the paranoia check, INTEGRATION__PARANOIA_FINDINGS_2026-12-13.md)
   el("cu-trust-btn").addEventListener("click", () => { const p = el("cu-trust"); p.hidden = !p.hidden; el("cu-trust-btn").setAttribute("aria-expanded", String(!p.hidden)); });
   const loud = (who, msg) => { const t = `${who} could not be loaded: ${msg} (Accounts: Refresh tries again.)`; el("run-error").textContent = t; el("cu-status").textContent = t; };
   const quiet = (who) => { const t = el("run-error").textContent; if (t.startsWith(who)) el("run-error").textContent = ""; };
@@ -373,7 +373,7 @@
     const mine = c && c.rows && c.key === key, whole = mine && c.all;
     if (mine && !a.rows.length) { a.rows = c.rows; a.at = c.at; changed(); }
     if (a.busy) return;                                   // one load at a time
-    // ONCE A DAY (Daniel, 2026-12-04: "only update their unit lists once a day when the website is accessed ... no continuous checks"): the day
+    // ONCE A DAY (the owner, 2026-12-04: "only update their unit lists once a day when the website is accessed ... no continuous checks"): the day
     // counts from the last ATTEMPT, a failed one too (a failed load used to be tried again at every visit); Refresh forces a new one
     const tried = await kvGet("mordel-try");
     if (window.LOG) window.LOG("load", `mordel force=${!!force} lastTry=${tried ? Math.round((Date.now() - tried.at) / 60000) + " min ago" : "never"} cached=${!!mine}`);
@@ -491,10 +491,10 @@
     const words = nameWords(el("ub-name").value), cls = el("ub-class").value;
     ["Type", forces ? "Force" : "Unit", forces ? "" : "Model", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
     el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
-    // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
+    // the ADVANCED SEARCH applies here too (the owner, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
     // a linked unit with what the list knows of it (name, tons, BV); a filter on anything it has no data for turns it away
     // a linked unit is tested with what the engine read from its file (facts: equipment, armor, tech...), which fills in a moment after the list
-    // (Daniel, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
+    // (the owner, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
     const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
     const named = all.filter((u) => nameHit(u, words) !== null && (!cls || forces || classOf(u.tons) === cls));
     const hit = named.filter(advOk);
@@ -513,14 +513,14 @@
       tr.className = S.sel.has(rowKey(u)) ? "picked" : "";
       tr.innerHTML = `<td class="eye"></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
       tr.cells[1].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : { vehicle: "VEH", infantry: "INF", armor: "BA", proto: "PM" }[UT.family(u)] || "BM";
-      // unit and model in their own columns, as the library list has them (Daniel, 2026-12-15): known from the list (library, MekBay) or from
+      // unit and model in their own columns, as the library list has them (the owner, 2026-12-15): known from the list (library, MekBay) or from
       // the unit's file once the engine has read it (a Mordel.Net unit); until then the whole name stands in the unit column
       { const parts = rowParts(u), tag = u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : "";
         const cell = (c, text) => { const sp = document.createElement("span"); sp.className = "nm"; sp.textContent = text; tr.cells[c].title = text; tr.cells[c].appendChild(sp); };
         cell(2, parts.unit + (parts.model ? "" : tag)); if (parts.model) cell(3, parts.model + tag);
         const was = wasNote(u, words); if (was) { const sm = document.createElement("small"); sm.textContent = ` ${was}`; (tr.cells[3].firstChild || tr.cells[2].firstChild).appendChild(sm); } }
       tr.cells[4].textContent = u.tons; tr.cells[5].textContent = u.bv == null ? "" : u.bv; tr.cells[6].textContent = u.canon ? "Official" : u.by;
-      // the same ways of working as the library list (Daniel, 2026-12-07): an eye previews the unit's sheet, a long press does too, a double click
+      // the same ways of working as the library list (the owner, 2026-12-07): an eye previews the unit's sheet, a long press does too, a double click
       // (a double tap on a touch screen) adds the unit
       if (u.t !== "force") { tr.cells[0].innerHTML = `<span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span>`; tr.cells[0].firstChild.addEventListener("click", (e) => { e.stopPropagation(); previewRow(u); }); }
       tr.addEventListener("click", () => { const k = rowKey(u); S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); draw(); drawAddTo(); });
@@ -613,7 +613,7 @@
     save(); drawTeams(); draw(); drawAddTo();
     note(`${r.added} unit${r.added === 1 ? "" : "s"} added to ${team.name}.${r.notes.length ? " Notes: " + r.notes.join(" | ") : ""}`);
   }
-  // ONE Mordel unit by its id or its web address (https://mordel.net/tro.php?a=vt&ut=bm&id=100355): one request, no search (Daniel, 2026-12-02)
+  // ONE Mordel unit by its id or its web address (https://mordel.net/tro.php?a=vt&ut=bm&id=100355): one request, no search (the owner, 2026-12-02)
   function parseMordelUnit(text) {
     const t = text.trim();
     if (/^\d+$/.test(t)) return { ut: "bm", id: t };

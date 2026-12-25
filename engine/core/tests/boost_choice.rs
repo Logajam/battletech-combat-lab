@@ -1,4 +1,4 @@
-// MASC / supercharger on the play page (Daniel, 2026-12-02; Core pp.45, 204): the movement screen offers every hex the working systems could
+// MASC / supercharger on the play page (the owner, 2026-12-02; Core pp.45, 204): the movement screen offers every hex the working systems could
 // reach and says how many of them each hex needs; the systems are named with the destination and rolled only if the move needs them.
 use btsim_core::play_session::Game;
 use btsim_core::scenario::Scenario;

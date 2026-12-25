@@ -1,5 +1,5 @@
-// A HEX AS A TARGET OF THE RANGED ATTACK PHASE (a person's choice; P20, Daniel 2026-12-03). It replaces the separate "fire at a hex?" question
-// (hex_fire.rs, 2026-12-02), which Daniel ruled the wrong shape: "Firing at a hex is not a unique and separate action. It happens during the
+// A HEX AS A TARGET OF THE RANGED ATTACK PHASE (a person's choice; P20, the owner 2026-12-03). It replaces the separate "fire at a hex?" question
+// (hex_fire.rs, 2026-12-02), which the owner ruled the wrong shape: "Firing at a hex is not a unique and separate action. It happens during the
 // firing phase. You target the hex, and fire at it with weapons." Of the bots only Hydra targets a hex, with its
 // artillery (hydra.rs `shell_hex`, 2026-12-22); every other bot's `aim_of` is its unit target.
 // REPLACED, DO NOT BRING BACK the separate question: tombstone T2 in INTEGRATION__KEEPERS.md; keepers K1-K7 pin what this file must keep doing.
@@ -23,8 +23,8 @@
 //         hex in one phase (from any number of attackers) set it on fire at the END of the phase. Flammable: woods, jungle (foliage) and
 //         building hexes; ice, mud, snow or swamp make a hex ineligible, except a building. A BUILDING hex (p.136): its Fire Heat per Building
 //         Level (1 a class: Light 1 ... Hardened 4) times its levels. NOTE: lasers, PPCs and the like make heat for the FIRER, not on the
-//         target, so they light nothing (the book; Daniel's first words, "weapons that produce heat", read as the book says).
-//   EVERYTHING ELSE that hits a hex does nothing to it: the log says so, and prints no damage ("the ground does not care", Daniel).
+//         target, so they light nothing (the book; the owner's first words, "weapons that produce heat", read as the book says).
+//   EVERYTHING ELSE that hits a hex does nothing to it: the log says so, and prints no damage ("the ground does not care", the owner).
 //
 // NOT BUILT: building damage from a shot at a building hex (the engine's buildings are passive terrain); the Rain condition (no weather
 // in the engine); rapid fire at a hex (each weapon fires one shot); a capacitor's charged shot at a hex; hidden units (none here).
@@ -55,11 +55,11 @@ pub struct HexCtx {
     pub indirect: bool,
     pub spotter: Option<UnitId>,
     /// a 'Mech mortar through a spotter: how much lower its number is when it ignores the spotter and fires alone (indirect +1, no
-    /// spotter +2; the hex's own terrain adds nothing, p.66), 0 when the spotter is as good or better (TO:AUE p.136; Daniel, 2026-12-03)
+    /// spotter +2; the hex's own terrain adds nothing, p.66), 0 when the spotter is as good or better (TO:AUE p.136; the owner, 2026-12-03)
     pub mortar_alone: i64,
     /// a 'Mech mortar that SEES the hex (so it fires directly, +3) may still fire through a friend's spot when that gives the lower number
     /// (TO:AUE p.136: the firer chooses; the lower is the better pick; as at a unit, `attack_resolution` `mortar_spot`): by how much lower
-    /// (negative), 0 when the direct shot is as good. Soon plan Batch 1 item 3 (Daniel: "Mortar at a hex takes its best TN").
+    /// (negative), 0 when the direct shot is as good. Soon plan Batch 1 item 3 (the owner: "Mortar at a hex takes its best TN").
     pub mortar_spot: i64,
     pub los_modifier: i64,
     pub amm: i64,
@@ -92,7 +92,7 @@ pub struct HexChoice {
     pub twist: Option<i64>,
 }
 
-/// `HexChoice::twist` = ARM_FLIP: the person chose to FLIP the arms by hand (the page's flip arrow, Daniel 2026-12-12; Core p.62). A value no
+/// `HexChoice::twist` = ARM_FLIP: the person chose to FLIP the arms by hand (the page's flip arrow, the owner 2026-12-12; Core p.62). A value no
 /// twist can have (twists run -2..=3), so the struct keeps its two fields (the keeper tests build it).
 pub const ARM_FLIP: i64 = 99;
 
@@ -118,7 +118,7 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     if round.munition.starts_with("net:") {
         return "sensor";
     }
-    // an iNarc Nemesis pod that hits the hex lies there and draws enemy fire (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
+    // an iNarc Nemesis pod that hits the hex lies there and draws enemy fire (the owner, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
     if round.munition == "nemesis" && crate::electronics::is_narc(b, attacker, w) {
         return "nemesis pod";
     }
@@ -184,7 +184,7 @@ pub fn chosen_round(b: &mut Battle, attacker: UnitId, w: ItemId) -> Option<HexRo
     let rs = rounds(b, attacker, w);
     let name = b.units[attacker].side_name.clone().unwrap_or_default();
     let pick = b.player.unit(&name).and_then(|c| c.munition.get(&w).cloned());
-    // A PICKED BIN DECIDES THE ROUND, as it does at a unit (fire_modes.rs `decide`). Daniel, 2026-12-12: an iNarc aimed at a hex showed Nemesis
+    // A PICKED BIN DECIDES THE ROUND, as it does at a unit (fire_modes.rs `decide`). The owner, 2026-12-12: an iNarc aimed at a hex showed Nemesis
     // from the second bin but fired Haywire: the hex shot went by the mode alone, and the ammunition then came from a bin of that mode.
     let from_bin = b.player.unit(&name).and_then(|c| c.bin.get(&w)).copied().and_then(|i| {
         let it = b.units[attacker].items.get(i)?;
@@ -257,7 +257,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             only = Some(crate::spotting::indirect_capable(b, attacker));
         } else {
             let mut capable = crate::advanced_weapons::indirect_weapons(b, attacker);
-            // HOMING FIRES AT A HEX NOBODY SEES (Core p.190; Daniel, 2026-12-06; option HOMING_BLIND_FIRE, on): an Arrow IV with homing ammunition needs no spotter
+            // HOMING FIRES AT A HEX NOBODY SEES (Core p.190; the owner, 2026-12-06; option HOMING_BLIND_FIRE, on): an Arrow IV with homing ammunition needs no spotter
             for w in blind_homing_weapons(b, attacker) {
                 if !capable.contains(&w) {
                     capable.push(w);
@@ -400,7 +400,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
 /// An Arrow IV / Thumper / Sniper plain round at 18+ hexes is the DISTANT shot (p.182: announced now, lands next turn; with no line of sight it still needs a spotter);
 /// every other round is as it was.
 pub fn effective_round(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound) -> HexRound {
-    // the 18+ hex rule is the LAUNCHER's (p.182), whatever round it carries (Daniel, 2026-12-06: "the artillery does not care what ammo is loaded, only that
+    // the 18+ hex rule is the LAUNCHER's (p.182), whatever round it carries (the owner, 2026-12-06: "the artillery does not care what ammo is loaded, only that
     // the round goes down range"): the round travels with the shot and has its own effect when it lands (artillery.rs `land_round`)
     if r.plan.kind == "artillery" && ctx.distance >= crate::artillery::DISTANT_MIN && wp::is_arrow(b, ctx.attacker, w) {
         let kind = wp::artillery_kind(b, ctx.attacker, w).unwrap_or("ARROWIV");
@@ -691,7 +691,7 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
     report.weapon_heat += weapon_heat + surcharge;
     report.fired.extend(&weapons);
     crate::split_fire::record_aim(b, attacker, Aim::Hex(label.clone()), &weapons, weapon_heat + surcharge);
-    // the close homing rounds of this plan arrive now: a person assigns them one by one (Daniel, 2026-12-06)
+    // the close homing rounds of this plan arrive now: a person assigns them one by one (the owner, 2026-12-06)
     let homing_of = shots.iter().filter(|(_, r, _)| wp::is_homing_round(&r.munition) && r.plan.kind != "distant").count();
     let mut homing_n = 0;
     for (w, r, tn) in shots {
@@ -756,9 +756,9 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         }
         return;
     }
-    // NARC / iNARC PODS AT A HEX: a Nemesis pod that hits lies in the hex and draws enemy fire from the next phase (Daniel, 2026-12-12: "weapons can fire
+    // NARC / iNARC PODS AT A HEX: a Nemesis pod that hits lies in the hex and draws enemy fire from the next phase (the owner, 2026-12-12: "weapons can fire
     // at any target. And in the case of Inarc, Nemesis pods that are fired at a hex still attract fire", a forum ruling: electronics.rs `HexPod`);
-    // Any pod can technically sit in a hex (Daniel, 2026-12-12), but only a Nemesis pod does anything there yet: Narc and ECM pods in a hex belong to
+    // Any pod can technically sit in a hex (the owner, 2026-12-12), but only a Nemesis pod does anything there yet: Narc and ECM pods in a hex belong to
     // rules not added yet ("Narc and ECM would be edge cases for a set of rules we haven't added yet"), so those land with no effect
     if crate::electronics::is_narc(b, attacker, w) {
         if !hit {
@@ -766,7 +766,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         }
         if r.munition == "nemesis" {
             crate::electronics::place_hex_pod(b, attacker, &label);
-            b.log(format!("      The Nemesis pod lies in hex {}: from the next phase it draws enemy Narc, Artemis IV and semi-guided missiles on a line through it, and Arrow IV homing rounds aimed next to it (p.194; Daniel 2026-12-12, forum ruling).", label));
+            b.log(format!("      The Nemesis pod lies in hex {}: from the next phase it draws enemy Narc, Artemis IV and semi-guided missiles on a line through it, and Arrow IV homing rounds aimed next to it (p.194).", label));
         } else {
             b.log("      The pod lies in the hex with no effect: only a Nemesis pod does anything in a hex.".to_string());
         }
@@ -854,7 +854,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         add_fire(b, &label, heat, 0);
         return;
     }
-    // Daniel, 2026-12-03: "If say a laser is shot it will do nothing ... we say that the ground does not care."
+    // The owner, 2026-12-03: "If say a laser is shot it will do nothing ... we say that the ground does not care."
     if ctx.building.is_none() {
         b.log("      No effect: the ground does not care.".to_string());
     }
@@ -863,7 +863,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
 /// An Apollo saturation salvo that hit the hex (Core p.197): the cluster roll as usual (no MRM -1), each AMS of any unit in the hex engages
 /// the whole salvo (all units there count as targeted), a third of the missiles that connect (rounded normally) is area-effect damage to
 /// EVERY unit in the hex, friend or foe. Each AMS that engages costs its heat (`Battle::ams_heat_owed`). NOT BUILT: the building and the people
-/// in it (the engine's buildings are passive terrain; a rules question for later, Daniel 2026-12-10).
+/// in it (the engine's buildings are passive terrain; a rules question for later, the owner 2026-12-10).
 fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     let attacker = ctx.attacker;
     let wname = b.units[attacker].items[w].name.clone();
@@ -893,7 +893,7 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
                 o.insert(i.to_string(), serde_json::json!(n));
             }
             crate::ammo::spend(b, u, i, None, None);
-            // an AMS that fires makes its heat (p.206), added to its unit's turn (Daniel, 2026-12-10: "if AMS activates it costs heat")
+            // an AMS that fires makes its heat (p.206), added to its unit's turn (the owner, 2026-12-10: "if AMS activates it costs heat")
             b.ams_heat_owed.push((u, b.units[u].items[i].heat.unwrap_or(0)));
             engaged += 1;
             names.push(format!("{}'s {}", b.units[u].side_name.clone().unwrap_or_default(), b.units[u].items[i].name));

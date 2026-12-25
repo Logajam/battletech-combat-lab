@@ -1,5 +1,5 @@
 """
-tests/check_web_fireorder.py - P21 (b), CHOOSING THE FIRE ORDER ON THE PLAY PAGE (Daniel, 2026-12-03).
+tests/check_web_fireorder.py - P21 (b), CHOOSING THE FIRE ORDER ON THE PLAY PAGE (the owner, 2026-12-03).
 
 Two human Vikings v a Hunchback, phone-sized window. At the fire step the page shows the target screen of the unit first in line; a tap on the other
 unit selects it (nothing is sent); a plan is not a declaration until Commit; declared fire shows as arrows; a long press on one lists weapons and target
@@ -32,7 +32,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   for (let i = 0; i < 200 && !done; i++) {
     await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 60000 });
     if (await page.evaluate(() => !!window.__bm.over)) break;
-    // the combat report covers the action bar now (Daniel, 2026-12-05): its Close is the Report button
+    // the combat report covers the action bar now (the owner, 2026-12-05): its Close is the Report button
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) { await page.locator('[data-act="report-close"]').first().click(); await page.waitForTimeout(150); }
     const k = await kind();
     if (k === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(300); continue; }
@@ -71,7 +71,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       const st = await page.evaluate(() => ({ decl: (S.req && S.req.declared) || [], mine: document.querySelectorAll('#map [data-mine]').length }));
       ok(st.decl.length >= 1 && st.mine >= 1, 'declared fire fills the board with arrows: ' + JSON.stringify(st));
       ok(await page.evaluate(() => (S.req.declared || []).every((d) => d.w.every((w) => w.name && 'tn' in w && !('roll' in w) && !('hit' in w)))), 'the engine list holds weapons and target numbers, no rolls');
-      // the declared arrow's box holds the number of weapons alone, and its line is wider than the plan's (Daniel, 2026-12-16)
+      // the declared arrow's box holds the number of weapons alone, and its line is wider than the plan's (the owner, 2026-12-16)
       const ab = await page.evaluate(() => { const b = document.querySelector('#map [data-mine-box]'), l = document.querySelector('#map [data-mine-line]'); return { txt: b ? b.parentNode.querySelector('text').textContent : null, w: l ? +l.getAttribute('stroke-width') : 0 }; });
       ok(/^\d+$/.test(ab.txt || '') && ab.w > 3, "a declared arrow's box shows the number of weapons alone, on a wide line: " + JSON.stringify(ab));
       await page.locator('#map [data-mine]').first().dispatchEvent('pointerdown', { bubbles: true, button: 0 }).catch(() => {});

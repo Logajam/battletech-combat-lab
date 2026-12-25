@@ -1,4 +1,4 @@
-//! PRINCESS / CASPAR DISTANT ARTILLERY (backlog N2; Daniel, 2026-11-20: "Princess needs its artillery code"). The aim and
+//! PRINCESS / CASPAR DISTANT ARTILLERY (backlog N2; the owner, 2026-11-20: "Princess needs its artillery code"). The aim and
 //! the fire-or-hold choice of MegaMek's `ArtilleryTargetingControl` (MegaMek main 3f9f2fd), for the engine's distant shot
 //! (Arrow IV / Thumper / Sniper at 18+ hexes, lands next turn; Core p.182; artillery.rs). Rust only.
 //!

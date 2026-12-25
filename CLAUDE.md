@@ -1,22 +1,22 @@
 # CLAUDE.md
 
 BattleTech Monte Carlo simulator: two mechs (`.mtf`) fight on a hex board under
-the Core Rulebook, many times over, and the results are summarized. Daniel owns
+the Core Rulebook, many times over, and the results are summarized. The owner owns
 the BattleTech rules and scope calls; Claude owns the implementation and the
 GitHub logistics.
 
 ## Start here
 
-1. Read `INTEGRATION__PROJECT_MAP.md` **"WHAT BATTLEROM IS"** (Daniel's goals and priorities, 2026-12-08: accurate battle
+1. Read `INTEGRATION__PROJECT_MAP.md` **"WHAT BATTLEROM IS"** (the owner's goals and priorities, 2026-12-08: accurate battle
    data first, the game a byproduct; push back on work that cuts against it), then **Section 0** ("read this first"): what's
    built and how to run and test. Keep it short: finished work goes to the
    Change Record, not into Section 0.
-   **Every list lives in ONE file, `INTEGRATION__BACKLOG.md`** (Daniel,
+   **Every list lives in ONE file, `INTEGRATION__BACKLOG.md`** (the owner,
    2026-12-03: "Merge then purge"): bugs, wishes and ideas, rules checks, bot
-   work, research, parked items, the REVIEW QUEUE and the PLAY TEST LIST (Section 8: built things only Daniel can try; Daniel, 2026-12-07: "No news is good news", so an item leaves when he says it works and is never kept as "awaiting" elsewhere). Put every new to-do,
+   work, research, parked items, the REVIEW QUEUE and the PLAY TEST LIST (Section 8: built things only the owner can try; the owner, 2026-12-07: "No news is good news", so an item leaves when he says it works and is never kept as "awaiting" elsewhere). Put every new to-do,
    bug or idea there (never a new list elsewhere); when an item is finished,
    take it OUT of the backlog and write it up in the Change Record.
-2. Section 7 of the same file holds Daniel's standing instructions. Section 5
+2. Section 7 of the same file holds the owner's standing instructions. Section 5
    holds his decisions (implementation may not override them). Section 6 lists
    every bot decision point and the future-capability Memo.
    `INTEGRATION__CHANGE_RECORD.md` is the Change Record, newest first (new
@@ -27,17 +27,17 @@ GitHub logistics.
    up here N" mean that list). `INTEGRATION__TASK_SPECS.md` holds task
    write-ups and which model each suits.
    **The engine is Rust (`engine/`).** The Python engine was removed on
-   2026-11-20 (Daniel: "dead code the python"; it is in git history). Its
+   2026-11-20 (the owner: "dead code the python"; it is in git history). Its
    answers live on as the frozen answer key, `engine/answer_key.tar.xz`
    (`tools/unpack_answer_key.py` -> `engine/fixtures/`): since 2026-11-24 only
    INPUT (units, boards, settings) for a few cargo tests, no longer the standard
-   (Daniel: "The answer key is there to prevent unintended changes. Its not
+   (the owner: "The answer key is there to prevent unintended changes. Its not
    there to hold us back."; `stage6_battles.rs` was removed). The guard is the
    reference list, `engine/reference/battles.txt`.
    `INTEGRATION__RUST_PORT.md` is the translation's story and rules;
    `INTEGRATION__STATE.md` says what a battle's state is.
 3. `INTEGRATION__RULES_REVIEW.md` is the Core Rulebook vs code review: fixed
-   items, the gap list to build, and open questions for Daniel.
+   items, the gap list to build, and open questions for the owner.
    `INTEGRATION__CORE_CERTIFICATION.md` (GENERATED from `rules_cert/`) is the newer, complete one (2026-12-22): every Core rule, its status, its
    code and proof. Before any Core rules audit run `python tools/rules_cert.py`: only the rules it lists need checking again
    (`rules_cert/README.md`). Changed code that a certified rule rests on? See "Certified rules" under Working rules.
@@ -54,9 +54,9 @@ GitHub logistics.
 
 - **Checks run on the PUBLIC repo** (the owner, 2026-12-17: stop running or waiting on GitHub Actions in the private repo; sync to `Logajam/battletech-combat-lab` and run the checks there). Copy the tree (minus every path in `PRIVATE_PATHS`, `tools/publish_public.py`: the rulebook and the whole art side project; the owner, 2026-12-23: "any art should not be public yet"; delete them from the public copy if they are there) to a branch of the public clone, open a PR there, let its checks pass, merge it, then merge the private PR. **That run is the ONE full run** (the owner, 2026-12-22: "so long as they're the same, if they pass in one, they pass in the other"; "may as well use the public repo because free compute over there"): do NOT also run `run_checks.py --full` locally. It counts for the private repo only while the files are the same, so compare the two trees before merging (`git ls-tree -r` of both, without the private paths); if they differ, sync again. Local runs are for trying a change while building it, or for when GitHub's checks are unavailable.
 - **Never name the owner** (the owner, 2026-12-17: names and email addresses are to be scrubbed "just to avoid being casually scraped"; the hard scrub of existing text follows before the move to the BattleROM repo). In NEW docs, code comments, commit messages and PR text write "the owner", never a personal name or an email address. Quote his decisions with a date and his words, attributed to "the owner". Existing text keeps its names until that scrub.
-- **The rulebook beats house rules** (Daniel, 2026-10-21: "Follow the rules,
+- **The rulebook beats house rules** (the owner, 2026-10-21: "Follow the rules,
   not my calls"): where the Core Rulebook answers it and an earlier call of
-  Daniel's differs, follow the book and say so. Exception: switches kept for
+  the owner's differs, follow the book and say so. Exception: switches kept for
   speed, like `FIGHT_TO_THE_DEATH` off ("it saves time when the situation is
   hopeless").
 - **Certified rules: when to renew, when to leave alone** (the owner, 2026-12-22: "Need to have rules on when certifications are renewed").
@@ -73,42 +73,42 @@ GitHub logistics.
   `summary/core-rules/*.yaml` is the fast read); it also holds TO: Advanced
   Units & Equipment and TO: Advanced Rules. Cite the page in the code. If the
   library doesn't settle a rule, look at how MegaMek does it (its source;
-  Daniel, 2026-10-28), and ask Daniel only if that still leaves a question.
+  the owner, 2026-10-28), and ask the owner only if that still leaves a question.
   Interstellar Operations isn't indexed yet: its TSEMP / iATM rules came from
-  Daniel's pastes, and stats no paste or table gives come from MegaMek's
-  source at Daniel's word (cite "MegaMek" in the code). NEVER put rulebook
-  text in this repo (Daniel, 2026-11-13: it is to be publicly viewable):
+  the owner's pastes, and stats no paste or table gives come from MegaMek's
+  source at the owner's word (cite "MegaMek" in the code). NEVER put rulebook
+  text in this repo (the owner, 2026-11-13: it is to be publicly viewable):
   cite pages and describe rules in our own words. The old copy
   (`rules/Battletech_Rule_Reference_Index.zip`) was removed that day.
-- **Logistics are Claude's** (Daniel: "You're in charge of the logistics").
+- **Logistics are Claude's** (the owner: "You're in charge of the logistics").
   Work on the session branch, commit, push, open a PR to `main`, and merge it
   once every test passes. Merge with a MERGE COMMIT (`gh api -X PUT
   repos/{owner}/{repo}/pulls/N/merge -f merge_method=merge`), never squash: a
   squash puts a new copy of the work on `main`, so the session branch no longer
-  shares its history and the next PR from it conflicts (Daniel, 2026-12-09:
-  "they seem to cause problems"). Daniel doesn't use GitHub, so tell him in plain words
+  shares its history and the next PR from it conflicts (the owner, 2026-12-09:
+  "they seem to cause problems"). The owner doesn't use GitHub, so tell him in plain words
   what changed.
 - **Combat Lab art (visual assets only):** run only the art checks
   (`tests/test_token_shell.py`, `test_token_joined.py`, `test_token_volume.py`),
-  not the whole suite (Daniel, 2026-11-04: "We're not messing with the core
+  not the whole suite (the owner, 2026-11-04: "We're not messing with the core
   code, we're messing with visual assets ... Run only checks that are related").
   A change that touches engine code still runs the engine level below
   (`run_checks.py` picks the level by itself).
-- **Before the website checks, activate WASM (Daniel, 2026-12-01):** run `rustup target add wasm32-unknown-unknown` once per session
+- **Before the website checks, activate WASM (the owner, 2026-12-01):** run `rustup target add wasm32-unknown-unknown` once per session
   whenever `run_checks.py` will reach the website checks (Lab pages, engine level, `--full`). Without it `check_web_ui.py` is SKIPPED
   with a NOTE that looks like a pass; read the NOTE lines of the run.
-- **When to run the checks (Daniel, 2026-12-09):** while a branch is being worked on, hold the suite until the
+- **When to run the checks (the owner, 2026-12-09):** while a branch is being worked on, hold the suite until the
   branch is about to be merged ("I would of held off on running checks until it was time to actually merge this
   entire branch"); then let the public pull request run the full checks once (above; not locally as well). A single check that a change needs to be seen working (e.g.
   `check_play.py` for a play rule) may still be run on its own.
 - **After every change** (the checks themselves; run them at merge time, above):
   - Run `python tests/run_checks.py`: it picks the checks from the files
-    changed since origin/main (Daniel, 2026-11-17: "prune down the suite"):
+    changed since origin/main (the owner, 2026-11-17: "prune down the suite"):
     docs only -> nothing; art -> the three token tests; Lab pages
     (`engine/lab/web`, `engine/wasm/web`) -> the website checks
     (`check_web_ui.py`, `check_web_lab.py`) + `check_lab_server.py`; anything
     else (the engine) -> the Rust checks + the website + the Lab server. The BV-against-MegaMek check (`check_bv_megamek.py`) runs only when
-    a Battle Value file changed (`battle_value.rs`, `mtf_parser.rs`, `mech_state.rs`, `equipment.rs`, `mechsim/`) or with `--bv` (Daniel, 2026-12-01). The Rust reference
+    a Battle Value file changed (`battle_value.rs`, `mtf_parser.rs`, `mech_state.rs`, `equipment.rs`, `mechsim/`) or with `--bv` (the owner, 2026-12-01). The Rust reference
     battles (the 62 of the reference list, `engine/reference/battles.txt`, chosen for event coverage: INTEGRATION__EVENTS.md; `tests/check_rust_reference.py`; `--update` for a Rust
     change meant to alter results) and the MegaMek bridge's parity check
     (`tests/check_bridge_parity.py --quick`) run one after the other
@@ -123,18 +123,18 @@ GitHub logistics.
     a change that only alters the value of a number (a timing, a count, a size) may be merged and published without them (`--skip-checks`). Say so
     in the report. Anything that also changes how the code works is checked as above.
     `check_web_online.py` gets ONE retry; the first failure is printed as `NOTE: RETRY` lines on every run, never hidden.
-    A merge of docs, records or task write-ups alone runs nothing (Daniel, 2026-11-20: "only run the suite if the code
+    A merge of docs, records or task write-ups alone runs nothing (the owner, 2026-11-20: "only run the suite if the code
     changed"). All must pass. A new bot call (`BotSet`
     method) must be added to `bridge.rs` too, or the parity check misses it.
     Reference battles stop at the turn cap, 100 (the standard game since
     2026-11-12, `scenario::STANDARD_MAX_TURNS`); one that hits the cap prints a
-    NOTE (Daniel: "a possible flaw").
+    NOTE (the owner: "a possible flaw").
   - Every trial battle is kept in `trial_records/` (`tools/trial_records.py`),
     written as each battle ends (`btsim --stream`): a crash is recorded with
     its seed and the set goes on, and re-running a stopped command plays only
     the missing battles. `tools/replay_undecided.py` replays only a trial's
     capped battles.
-  - **Long sets survive a container restart (SOP, Daniel 2026-11-20).** Any set
+  - **Long sets survive a container restart (SOP, the owner 2026-11-20).** Any set
     longer than a few minutes: run it through a tool that writes each battle
     the moment it ends (`btsim --stream` into `trial_records/progress/`, or a
     tool's own progress file there, e.g. `tools/fair_duels.py`) and resumes by
@@ -143,7 +143,7 @@ GitHub logistics.
     run, or a resumed run picks different battles. Start it in the background
     with its log in the scratchpad. When a restart notice arrives: re-run the
     identical command at once, read its fresh "already recorded" count (not
-    the old log) before saying anything, and tell Daniel what survived.
+    the old log) before saying anything, and tell the owner what survived.
     `progress/` is git-ignored, so it lives through a restart but not a
     replaced container: commit the records file at every stage's end.
   - A reference log that differs: if the change was meant to alter results, run
@@ -151,7 +151,7 @@ GitHub logistics.
     Change Record. A speed-only change must keep the results identical.
 - **Bot changes:** compare settings on the same seeds with btsim
   (`--set KEY=VALUE`, `tools/round_robin.py`, `tools/hydra_trial.py`), and
-  show Daniel the numbers. 20 battles a setting by default (Daniel); longer
+  show the owner the numbers. 20 battles a setting by default (the owner); longer
   only if something looks very off, or to build a baseline during down time.
 - **The benchmark of the bots' strength: `python tools/commander_elo.py`** (the owner, 2026-12-23: "Save that tournament format as a benchmark for us"): every bot against every other over
   15 match-ups on 15 maps, an Elo each, about 30 minutes. Run it (own `--label`) after a change meant to make a bot stronger; it sets the order of the Commander list (`runs::BOTS`). A
@@ -165,72 +165,72 @@ GitHub logistics.
   enemy, mutual support off the BV-weighted heat map; Battle Value is
   `battle_value.rs`. The old Python study tools (`ab_batches.py`,
   `baseline_battery.py`, `pick_quality.py`, `bot_agreement.py`,
-  `legate_probe.py`) went with the Python engine. Daniel wants "general
+  `legate_probe.py`) went with the Python engine. The owner wants "general
   feel, not full stats": only the interesting series, few battles, unless he
   asks for a full run.
-- **A fifth, "bttt"** (Rust only, session 36, Daniel 2026-11-24): a from-scratch re-implementation of the computer opponent of Raptor007's BTTT (no licence: nothing copied; `engine/core/src/bttt.rs`, `INTEGRATION__BOTS.md`, PROJECT_MAP P16;
-  `btsim --bttt TEAM`; six `bttt_*` reference battles). A weak BASELINE opponent for A/Bs, not a bot to improve unless Daniel asks.
+- **A fifth, "bttt"** (Rust only, session 36, the owner 2026-11-24): a from-scratch re-implementation of the computer opponent of Raptor007's BTTT (no licence: nothing copied; `engine/core/src/bttt.rs`, `INTEGRATION__BOTS.md`, PROJECT_MAP P16;
+  `btsim --bttt TEAM`; six `bttt_*` reference battles). A weak BASELINE opponent for A/Bs, not a bot to improve unless the owner asks.
 - **A sixth, "duke"** (Rust only, 2026-12-19): MakaMek's rule-based bot (Anton Makarevich, GPL-3.0, ported with its author's permission;
   its creator named it Duke), `engine/core/src/duke.rs`. The owner: "Lets keep it code compliant with the original as much as possible."
   So: MakaMek's decisions as written (no physical attacks), the engine's rules under them; every departure is listed at the top of
   `duke.rs`. Team settings `DUKE_BEHAVIOR` sliders + two switches, MakaMek's values by default. Bot "duke" in `units.json` / the team window.
-- **Four bots now:** "caspar" (Rust only, session 29, Daniel 2026-11-18) is MegaMek's CASPAR: the Princess clone with the Mutual Support
+- **Four bots now:** "caspar" (Rust only, session 29, the owner 2026-11-18) is MegaMek's CASPAR: the Princess clone with the Mutual Support
   movement ranker and zone deployment swapped in (`engine/core/src/caspar.rs`, `princess_modern::choose_as`; `btsim --caspar TEAM`; in
   the Lab / website team bot list). Anywhere that asks "is this Princess?" uses `Mech::is_princess_family`. Reviewed against MegaMek's
   source 2026-11-19 (Change Record) and merged; four reference battles play it (`caspar_*` in `check_rust_reference.py`). A/B: `tools/round_robin.py --bots princess,caspar`.
 - **Three bots now:** "hydra" (Rust only, session 24) is Claude's own design: one planner per team, damage priced
-  by a forecast of how the battle ends. COMPLETE (Daniel, 2026-11-12; reopened once, 2026-11-17, for the map edge); `INTEGRATION__HYDRA.md` is its plan and
+  by a forecast of how the battle ends. COMPLETE (the owner, 2026-11-12; reopened once, 2026-11-17, for the map edge); `INTEGRATION__HYDRA.md` is its plan and
   results (read before the code). Trials: `tools/hydra_scenarios.py`, `tools/hydra_trial.py`, `tools/round_robin.py`,
   `btsim --hydra TEAM`.
 - **MegaMek bridge** (session 25; `INTEGRATION__MEGAMEK_BRIDGE.md`, `megamek_bridge/README.md`): our bots play as
-  players in a live MegaMek game (MegaMek is never edited, Daniel). `tools/megamek_bridge_games.py SCENARIO.mms
+  players in a live MegaMek game (MegaMek is never edited, the owner). `tools/megamek_bridge_games.py SCENARIO.mms
   --megamek DIR --bridge Red` plays games and keeps records; `btsim decide` is the decision process.
 - **Combat Lab** (session 25; `INTEGRATION__COMBAT_LAB_SPECS.md`): `engine/target/release/combatlab` starts the Lab (a
   local server, pages in `engine/lab/web`; `--no-browser --port N --web DIR`). `btsim --history N` writes replay pages from
-  the Rust engine (use these to show Daniel battles now that the Python is retired). `tools/make_lab_demo.py` makes the
-  pages into one demo page to publish for Daniel.
+  the Rust engine (use these to show the owner battles now that the Python is retired). `tools/make_lab_demo.py` makes the
+  pages into one demo page to publish for the owner.
 - **The 'Mech art project: read `reference_art/START_HERE.md` first** (where it stands, the steps, the prompts, what waits on the owner; on HARD PAUSE since 2026-12-25 until he says go). The entry below is its early history.
-- **Low-poly reference models** (session 27, Daniel 2026-11-16): `reference_art/` (README there) holds the TRO 3025 drawings and
+- **Low-poly reference models** (session 27, the owner 2026-11-16): `reference_art/` (README there) holds the TRO 3025 drawings and
   low-poly models redrawn from them, the source for the Combat Lab's block dictionary and override list. PRIVATE (on
   `publish_public.py`'s `PRIVATE_PATHS`; redrawn images and models never go public). `tools/lowpoly_ref.py`, art checks only.
   The block library (T15a) is `tools/lowpoly_blocks.py` + `reference_art/blocks/`: every block names the exact drawing crop it
-  came from and carries a verdict. The older token / shell art is on the back burner (Daniel, 2026-11-17). Whole 'Mechs:
+  came from and carries a verdict. The older token / shell art is on the back burner (the owner, 2026-11-17). Whole 'Mechs:
   `tools/lowpoly_assemble.py` (every block on a bone socket or seated flush; one connected piece, checked; `viewer` = the 3D page).
-  Daniel's assembly principles, WITH their reasons: `reference_art/blocks/ASSEMBLY_PRINCIPLES.md` (read first; add each new one).
+  The owner's assembly principles, WITH their reasons: `reference_art/blocks/ASSEMBLY_PRINCIPLES.md` (read first; add each new one).
   The per-unit pipeline (measure the five-view sheet with `tools/lowpoly_measure.py`, build HD, checks, five-view review): T15c.
-  Before showing Daniel a model: `tools/lowpoly_checklist.py UNIT` (every correction he has made, as checks).
-- **Movement searches:** Short Grid is the default. Daniel's IF/THEN, meant for
+  Before showing the owner a model: `tools/lowpoly_checklist.py UNIT` (every correction he has made, as checks).
+- **Movement searches:** Short Grid is the default. The owner's IF/THEN, meant for
   multi-unit threat estimates, lives on as Legate's pre-move estimate; the
   single-unit `"if_then"` search was retired 2026-12-03 with 72 other switches
   (`INTEGRATION__RETIRED_SWITCHES.md` records how each worked and what it found).
-- **Show Daniel battles as replays.** `btsim ... --history N`, then publish
+- **Show the owner battles as replays.** `btsim ... --history N`, then publish
   the page from `replays/` with the Artifact tool; give him the link (he
   doesn't run the code himself).
-- **Optional rules** (where the rulebook offers a choice, or Daniel's rule
+- **Optional rules** (where the rulebook offers a choice, or the owner's rule
   differs from it) are switches in `engine/defaults/config.json` (their words
   in `engine/defaults/config_notes.json`; `tools/make_options_registry.py`
   puts them on the Lab's Options tab), with the rules-as-written version
   available. Bot tuning knobs and stubs stay in config.json for `btsim --set`
-  but are NOT on the Options tab (Daniel, 2026-12-03); a rule with one working
+  but are NOT on the Options tab (the owner, 2026-12-03); a rule with one working
   value is shown greyed out (`LOCKED`).
-- **Keepers: features must not disappear** (Daniel, 2026-12-08: TAG at the ground was lost when the artillery
-  code changed and had to be built twice). `INTEGRATION__KEEPERS.md` lists what Daniel asked for, each pinned by a
+- **Keepers: features must not disappear** (the owner, 2026-12-08: TAG at the ground was lost when the artillery
+  code changed and had to be built twice). `INTEGRATION__KEEPERS.md` lists what the owner asked for, each pinned by a
   test whose code is fingerprinted, and the methods he replaced (tombstones). `tests/check_keepers.py` runs on every
-  change. A failing keeper is a question for Daniel, NEVER a test to loosen, delete or re-stamp on your own (re-stamp
-  only with `--daniel "<date>: <his words>"`). Before changing code a keeper covers, read its entry. Write a keeper
-  when Daniel confirms a play-test item or makes a design call that gets built; add a tombstone (and a comment at the
+  change. A failing keeper is a question for the owner, NEVER a test to loosen, delete or re-stamp on your own (re-stamp
+  only with `--owner "<date>: <his words>"`). Before changing code a keeper covers, read its entry. Write a keeper
+  when the owner confirms a play-test item or makes a design call that gets built; add a tombstone (and a comment at the
   code) when he replaces a method. Keeper tests never skip themselves: a missing setup FAILS.
-- **Label work for review** (Daniel, 2026-10-28, standing order): at the end
+- **Label work for review** (the owner, 2026-10-28, standing order): at the end
   of every session, list what you built in the REVIEW QUEUE
   (`INTEGRATION__BACKLOG.md` Section 7) and mark its Change Record entries "REVIEW PENDING (higher-level
   model)", so a stronger model can review it when there are spare cycles.
 - **Keep going.** Don't pause at natural checkpoints. Stop only for a rules or
-  scope call that is Daniel's.
-- **Fix the cause, not the symptom** (Daniel, 2026-12-17: "How do we get you to look for problems and not
+  scope call that is the owner's.
+- **Fix the cause, not the symptom** (the owner, 2026-12-17: "How do we get you to look for problems and not
   issues in the future?"; "Add it to the repo"). When fixing a bug, find its root cause before patching
   anything. When several symptoms are reported together, assume one shared cause first. Search the code for
   other symptoms of that same cause and fix them at the source. In the PR, the Change Record and the report
-  to Daniel, state the cause in a sentence or two.
+  to the owner, state the cause in a sentence or two.
 - **Work it out once** (the owner, 2026-12-23: "Might need a standard rule to cache information when possible.") The same question, asked again for each
   start, option, event or like unit, is answered once and the answer kept (six identical VTOLs each searched the whole map 384 times to walk on:
   CR-WALK-ON-SPEED). Before adding a cache, in this order:
@@ -241,22 +241,22 @@ GitHub logistics.
   3. **It is big enough for one whole round of askers.** A cache a little too small is emptied just before each answer is wanted again: 50 tables kept, 192 asked for in turn.
   4. **The battles stay the same**, line for line, with it and without; under `BTSIM_CHECK_CACHES` it checks every kept answer against a fresh one.
 - **Placeholders** are loud, counted stubs in `engine/core/src/stubs.rs`, never
-  silent defaults. New bot decisions get a Section 6 row. A decision Daniel
+  silent defaults. New bot decisions get a Section 6 row. A decision the owner
   calls "research" (rate of fire, MASC, ammo kind...) is built as options
   plus a stub that picks.
-- **Known issues** Daniel names go in `INTEGRATION__BACKLOG.md` Section 1
+- **Known issues** the owner names go in `INTEGRATION__BACKLOG.md` Section 1
   (Bugs); his ideas and wishes in its Section 2.
-- **Code style:** Daniel reads the code but doesn't write it. Keep it clean,
+- **Code style:** the owner reads the code but doesn't write it. Keep it clean,
   explicit and commented to match the surrounding files, and sign changes in
   the Change Record.
-- **Licence** (Daniel, 2026-11-13): the project is GNU GPL v3 or later (`LICENSE`, `CREDITS.md`). Credit borrowed work in
+- **Licence** (the owner, 2026-11-13): the project is GNU GPL v3 or later (`LICENSE`, `CREDITS.md`). Credit borrowed work in
   `CREDITS.md` (MegaMek's data is CC BY-NC-SA 4.0: keep each file's header); never put rulebook text in the repo; after a
-  change of Rust libraries run `python tools/third_party_licenses.py`. A download for anyone but Daniel needs its source
+  change of Rust libraries run `python tools/third_party_licenses.py`. A download for anyone but the owner needs its source
   with it (PROJECT_MAP E5).
-- **Public copy** (Daniel, 2026-11-13): work happens HERE (private). `github.com/Logajam/battletech-combat-lab` is the
+- **Public copy** (the owner, 2026-11-13): work happens HERE (private). `github.com/Logajam/battletech-combat-lab` is the
   public face, updated only with `python tools/publish_public.py --push` (it strips `rules/` and personal emails from all
   history and checks before pushing); never push to it by hand. Its history was rewritten on 2026-12-23 to take the art out: a clone or
-  branch of the PUBLIC repo from before 14:45 UTC that day must be deleted and cloned again, never merged or pushed (it would bring the art back). Publish when Daniel asks (PROJECT_MAP E6).
+  branch of the PUBLIC repo from before 14:45 UTC that day must be deleted and cloned again, never merged or pushed (it would bring the art back). Publish when the owner asks (PROJECT_MAP E6).
 - **File names:** the project's docs and the Combat Lab art modules keep the
   `INTEGRATION__` prefix; `mechsim/` now holds only the equipment tables the
   Rust engine reads (`equipment.json`, `equipment_bv.json`).

@@ -23,7 +23,7 @@ pub struct SideStats {
     pub max_structure: f64,
     pub final_structure: f64,
     /// location -> [front armor now, front armor at the start, structure now, structure at the start, rear armor now, rear armor at the
-    /// start] (front and rear kept apart, Daniel 2026-11-20; a location with no rear armor has 0 there)
+    /// start] (front and rear kept apart, the owner 2026-11-20; a location with no rear armor has 0 there)
     pub locations: IndexMap<String, [f64; 6]>,
     /// movement and spacing over the battle (Battle.tally.track, same order)
     pub track: [f64; 8],

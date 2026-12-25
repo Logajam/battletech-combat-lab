@@ -31,7 +31,7 @@
   </div>
   <div class="menu" id="menu" role="menu" hidden>
     <button class="mi" id="resume-btn" role="menuitem" hidden>Resume game</button>
-    <!-- the Menu's sections (Daniel, 2026-12-15): a tap on a title opens or closes it, the arrow points at the title when closed and down when open;
+    <!-- the Menu's sections (the owner, 2026-12-15): a tap on a title opens or closes it, the arrow points at the title when closed and down when open;
          every section starts closed ("Figure out defaults later"). Resume game (top) and Report a problem (bottom) stay outside them. -->
     <details class="msec"><summary>Files</summary>
       <button class="mi" id="open-game-btn" role="menuitem">Open game file&hellip;</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
@@ -40,6 +40,7 @@
     </details>
     <details class="msec"><summary>App and accounts</summary>
       <button class="mi" id="install-btn" role="menuitem" hidden>Add to home screen&hellip;<small class="mi-note">Puts a BattleROM icon on your device that opens it full screen, like an app.</small></button>
+      <a class="mi" id="download-btn" role="menuitem" href="https://battlerom.com/BattleROM-windows.zip" download>Download for Windows<small class="mi-note">The desktop program: unzip it and run CombatLab.exe. Windows will warn you that it is unsigned.</small></a>
       <button class="mi" id="cu-open" role="menuitem">Accounts and custom units&hellip;</button>
       <button class="mi" id="about-btn" role="menuitem">About</button>
     </details>
@@ -282,7 +283,7 @@
     </div>
   </div>
 
-  <!-- CRITICAL SLOT SURVIVAL (Daniel, 2026-11-20): one unit's critical diagram, each slot shaded by how often it was still working at the end -->
+  <!-- CRITICAL SLOT SURVIVAL (the owner, 2026-11-20): one unit's critical diagram, each slot shaded by how often it was still working at the end -->
   <div class="dialog critmap" id="critmap" role="dialog" aria-labelledby="critmap-title-text" hidden>
     <div class="titlebar" id="critmap-title"><span class="box" aria-hidden="true"></span><span class="name" id="critmap-title-text">Critical slots</span><button class="closebox" id="critmap-close" aria-label="Close">&times;</button></div>
     <div class="dialog-body"><div class="adv-scroll" id="critmap-body"></div><div class="adv-foot"><button class="btn" id="critmap-close2">Close</button></div></div>
@@ -338,13 +339,14 @@
   <div class="dialog about" id="about" role="dialog" aria-labelledby="about-title-text" hidden>
     <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="about-title-text">About BattleROM</span><button class="closebox" id="about-close" aria-label="Close">&times;</button></div>
     <div class="dialog-body about-body">
-      <p><b>BattleROM</b>, part of the BattleTech Monte Carlo simulator. Copyright &copy; 2026 Daniel (Logajam).<br>
-      By <b>Daniel</b> (design, direction, rules calls) and <b>Claude</b>, an AI model made by Anthropic (implementation).</p>
+      <p><b>BattleROM</b>, part of the BattleTech Monte Carlo simulator. Copyright &copy; 2026 Thunder.<br>
+      By <b>Thunder</b> (design, direction, rules calls) and <b>Claude</b>, an AI model made by Anthropic (implementation).</p>
       <p><b>Status: alpha.</b> This is an early, unfinished version. Rules are still being checked against the book, some rules and options are not built, and there are bugs. Treat its numbers as work in progress, and please report what you find (Suggestion / bug report, bottom right).</p>
-      <p>Free software under the <b>GNU General Public License v3</b> or later: anyone may use, study, change and share it, and what is shared that is built on it stays under the same licence. No warranty. See <code>LICENSE</code> and <code>CREDITS.md</code> in the BattleROM folder.</p>
-      <p>With thanks to <b>the MegaMek Team</b> (megamek.org). The units and boards are MegaMek Data, &copy; 2025 The MegaMek Team, under <b>CC BY-NC-SA 4.0</b> (non-commercial). The "princess" bot is a translation of MegaMek's Princess, and the "caspar" bot of its CASPAR (both GPL v3). The "bttt" bot is written from scratch after studying the computer opponent of <b>BTTT: BattleTech TableTop</b> by Raptor007 (Blair Sherman); none of its code or files is used. The "duke" bot is a translation, with its author's permission, of the bot of <b>MakaMek</b> by Anton Makarevich (github.com/anton-makarevich/MakaMek, GPL v3).</p>
+      <p>Free software under the <b>GNU General Public License v3</b> or later: anyone may use, study, change and share it, and what is shared that is built on it stays under the same licence. No warranty. See <a href="https://github.com/Logajam/battletech-combat-lab/blob/main/LICENSE" target="_blank" rel="noopener"><code>LICENSE</code></a> and <a href="https://github.com/Logajam/battletech-combat-lab/blob/main/CREDITS.md" target="_blank" rel="noopener"><code>CREDITS.md</code></a>.</p>
+      <p>With thanks to <b>the MegaMek Team</b> (megamek.org). The units and boards are MegaMek Data, &copy; 2025 The MegaMek Team, under <b>CC BY-NC-SA 4.0</b> (non-commercial). The "princess" bot is a translation of MegaMek's Princess, and the "caspar" bot of its CASPAR (both GPL v3). The "bttt" bot is written from scratch after studying the computer opponent of <b>BTTT: BattleTech TableTop</b> by Raptor007 (Blair Sherman); BTTT has no licence, so none of its code or files is used. The "duke" bot is a translation, with its author's permission, of the bot of <b>MakaMek</b> by Anton Makarevich (github.com/anton-makarevich/MakaMek, GPL v3).</p>
+      <p>A bot's &ldquo;last updated&rdquo; date in the Manual is the day its code last changed when this site was built. Princess and Caspar show the MegaMek version they follow instead.</p>
       <p class="note">An unofficial fan project, not affiliated with, endorsed by, or licensed by Microsoft Corporation, The Topps Company, Inc., or Catalyst Game Labs. MechWarrior, BattleMech, 'Mech and AeroTech are registered trademarks of The Topps Company, Inc. Catalyst Game Labs and its logo are trademarks of InMediaRes Productions, LLC. The BattleTech name for electronic games is a trademark of Microsoft Corporation.</p>
-      <p class="note">Built with open-source Rust libraries: their licences are in <code>THIRD_PARTY_LICENSES.txt</code>.</p>
+      <p class="note">Built with open-source Rust libraries: their licences are in <a href="https://github.com/Logajam/battletech-combat-lab/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener"><code>THIRD_PARTY_LICENSES.txt</code></a>.</p>
     </div>
   </div>
 

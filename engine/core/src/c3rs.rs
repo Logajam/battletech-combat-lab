@@ -1,4 +1,4 @@
-//! C3 REMOTE SENSOR LAUNCHER (C3RS; Tactical Operations: Advanced Units & Equipment p.111; Daniel, 2026-12-10: "continue work on the C3 remote
+//! C3 REMOTE SENSOR LAUNCHER (C3RS; Tactical Operations: Advanced Units & Equipment p.111; the owner, 2026-12-10: "continue work on the C3 remote
 //! sensor launcher (It hooks into its own network if there is space. If there is more than one network with space, we'll have to pull up the
 //! choice window I hate so much.)").
 //!
@@ -12,14 +12,14 @@
 //! HOW IT RUNS HERE. The launcher is a hex-only weapon (`is_launcher`): the unit-target lists leave it out (attack_resolution `unavailable`). At a hex
 //! it offers one ROUND per network it may join (`candidates`: every team network with room, its own first). One round is automatic; several
 //! rounds show as the weapon grid's mode button (the choice is the weapon's munition, as for any munition choice),
-//! so the "which network" question is the grid's own and no window opens for the common case. The pods are the ISC3Sensors bins: 4 pods a ton, a slot a ton (Daniel). A bot never targets a hex, so no bot fires it.
+//! so the "which network" question is the grid's own and no window opens for the common case. The pods are the ISC3Sensors bins: 4 pods a ton, a slot a ton (the owner). A bot never targets a hex, so no bot fires it.
 //! A sensor links like a Slave in `c3::best`: its distance to the target and its line of sight count when the network's Master is working; hostile
 //! ECM over the sensor or the Master degrades it as for a Slave.
 use crate::battle::{Battle, UnitId};
 use crate::c3;
 use crate::equipment::ItemId;
 
-/// "Works 3 full turns after the launch turn": the turns after the launch turn on which the sensor works (TO:AUE p.111 as read for Daniel's order).
+/// "Works 3 full turns after the launch turn": the turns after the launch turn on which the sensor works (TO:AUE p.111 as read for the owner's order).
 pub const WORKS_TURNS: i64 = 3;
 /// A network may hold at most this many 'Mechs (Core p.198).
 const NETWORK_MAX: usize = 12;
@@ -29,9 +29,9 @@ pub const KILL_DAMAGE: i64 = 2;
 pub const SMALL_TARGET: i64 = 2;
 /// Damage of the pod-bin explosion per unfired pod.
 pub const POD_EXPLOSION: i64 = 2;
-/// Pods in one ton of the "ammo" (Daniel, 2026-12-10: "It's 4 shots per ton of ammo"); each ISC3Sensors slot is one ton.
+/// Pods in one ton of the "ammo" (the owner, 2026-12-10: "It's 4 shots per ton of ammo"); each ISC3Sensors slot is one ton.
 pub const PODS_PER_TON: i64 = 4;
-/// Margin of success a shot at the hex needs to hit the sensor itself (Daniel, 2026-12-10: "I can live with needing a MoS of 2"): the +2 of its
+/// Margin of success a shot at the hex needs to hit the sensor itself (the owner, 2026-12-10: "I can live with needing a MoS of 2"): the +2 of its
 /// small size, read as a margin so the hex's own number stays as it is.
 pub const KILL_MARGIN: i64 = 2;
 
@@ -114,7 +114,7 @@ fn own_anchor(b: &mut Battle, u: UnitId) -> Option<UnitId> {
     anchor.filter(|&m| has_room(b, m))
 }
 
-/// The networks a sensor from `u` may be slaved to, as Masters: every network of its team with room, the unit's own first (Daniel, 2026-12-10:
+/// The networks a sensor from `u` may be slaved to, as Masters: every network of its team with room, the unit's own first (the owner, 2026-12-10:
 /// with more than one the choice is the person's; with one it is automatic). C3i units have none (p.111).
 pub fn candidates(b: &mut Battle, u: UnitId) -> Vec<UnitId> {
     let own = own_anchor(b, u);

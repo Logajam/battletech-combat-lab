@@ -1,22 +1,22 @@
 // BATTLEROM page, part 7 of 7: start-up, resume, Get Results, Watch replay. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- start
-// AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02: "an open game that was abandoned should be returned to automatically"): a visit
+// AN ABANDONED GAME COMES BACK BY ITSELF (the owner, 2026-12-02: "an open game that was abandoned should be returned to automatically"): a visit
 // that starts with a game kept in this browser (localStorage "bm_save"; the play page drops it when the game ends) goes straight back into it.
 // Only the FIRST page of a visit does so (sessionStorage): leaving the game for the Lab on purpose does not send the player back again, and
 // "Resume game" in the Menu is still there. A link with a query (?join=, ?replay=1) and the demo are left alone. The flag is written by the
 // play page when it opens (play.js), not here: a first visit on a host that has to install its service worker reloads this page once
 // (coi.js), and that reload must still find the game.
-// P30 (Daniel, 2026-12-09): build.json's UTC build time, shown in the reader's own time zone to the minute ("2026-12-09 14:05"); an older
+// P30 (the owner, 2026-12-09): build.json's UTC build time, shown in the reader's own time zone to the minute ("2026-12-09 14:05"); an older
 // build.json that holds a date alone is shown as it is
 function lastUpdated(v) {
   const d = /T/.test(v) ? new Date(v) : null; if (!d || isNaN(d)) return v;
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
-// ADD TO HOME SCREEN (Daniel, 2026-12-15: "Where to put the 'Do you want to add a button to your homescreen' button. Probably the menu for now."):
+// ADD TO HOME SCREEN (the owner, 2026-12-15: "Where to put the 'Do you want to add a button to your homescreen' button. Probably the menu for now."):
 // a Menu item of the browser build, hidden once the page runs as the installed app. Where the browser offers its own install window
 // (Chrome, Edge, Samsung Internet: beforeinstallprompt) the item opens it; elsewhere it names the browser's own command in one line
-// (Daniel, 2026-12-15: "Its instructions are unclear when using firefox"). Firefox installs web apps only on Windows (143 and later: the
+// (the owner, 2026-12-15: "Its instructions are unclear when using firefox"). Firefox installs web apps only on Windows (143 and later: the
 // web apps button in the address bar) and on Android; on a Mac or Linux it cannot, so the item is hidden there.
 // The listener is set as the script loads: the browser may offer the install before start() runs.
 (() => {
@@ -35,7 +35,7 @@ function lastUpdated(v) {
       if (offer) { const o = offer; offer = null; o.prompt(); o.userChoice.then(refresh, refresh); return; }
       // name a browser's own menu only when the page is sure which browser it is: Brave, Opera, Vivaldi and others also say "Chrome" in
       // their user agent, so go by the brand list where the browser gives one (Chromium browsers do), and otherwise give the general line.
-      // Any browser that offers its own install window has already taken the branch above, whatever its name (Daniel: "Brave and other browsers?")
+      // Any browser that offers its own install window has already taken the branch above, whatever its name (the owner: "Brave and other browsers?")
       const brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map((x) => x.brand);
       const edge = brands.length ? brands.includes("Microsoft Edge") : /Edg\//.test(ua);
       const chrome = brands.length ? brands.includes("Google Chrome")
@@ -81,11 +81,9 @@ async function start() {
     $("banner").innerHTML = `<span>${DEMO.banner}</span><button class="btn small" id="banner-x">Hide</button>`;
     $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
   } else {
-    // ALPHA: unfinished software (Daniel, 2026-11-14: "the program should probably be considered as Alpha status")
-    $("mode").textContent = "ALPHA";
-    // "LAST UPDATED" beside the status (Daniel, 2026-12-07, P25; down to the minute in the reader's own time zone, P30): build.json is written by tools/build_web_lab.py; the desktop Lab has none and shows only ALPHA
-    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
-    // the yellow "Alpha: unfinished, expect bugs" banner is gone (Daniel, 2026-12-15); the ALPHA tag in the title bar stays
+    // "LAST UPDATED" in the title bar (2026-12-07, P25; down to the minute in the reader's own time zone, P30): build.json is written by tools/build_web_lab.py;
+    // the desktop Lab has none and shows nothing. The "ALPHA" tag beside it is gone (the owner, 2026-12-25: "Lets remove the alpha header in the title bar")
+    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
   }
   lab.vehicles = false; if (!DEMO) UT.atStart();      // Combined Arms: the unit types beside the 'Mech (lab_types.js)
   setStatus("Loading the unit and board lists...");
@@ -113,7 +111,7 @@ async function start() {
   $("team-prev").addEventListener("click", () => selectTeam(lab.cur - 1));
   $("team-next").addEventListener("click", () => (lab.cur >= lab.teams.length - 1 ? addTeam() : selectTeam(lab.cur + 1)));
   $("picker-close").addEventListener("click", closePicker);
-  // THE RUNS ARROWS (Daniel, 2026-12-15: "The Runs button on the front page needs up and down arrows to help bring attention to that is a setting"):
+  // THE RUNS ARROWS (the owner, 2026-12-15: "The Runs button on the front page needs up and down arrows to help bring attention to that is a setting"):
   // an arrow steps the count along RUNS_STEPS (one at a time would take long to reach a hundred); a tap anywhere else opens the box to type a number
   $("runs-btn").addEventListener("click", (e) => {
     const arrow = e.target.closest("[data-runs]");
@@ -127,7 +125,7 @@ async function start() {
   const setMenu = (open) => {
     $("menu").hidden = !open; $("menu-btn").setAttribute("aria-expanded", String(open));
     if (open) { const r = $("menu-btn").getBoundingClientRect(); $("menu").style.left = `${Math.max(4, Math.min(r.left, innerWidth - $("menu").offsetWidth - 4))}px`; $("menu").style.top = `${r.bottom + 4}px`;
-      // a short screen (a phone held sideways): the menu scrolls inside the room under its button (Daniel, 2026-12-15: "Menu does not scroll down
+      // a short screen (a phone held sideways): the menu scrolls inside the room under its button (the owner, 2026-12-15: "Menu does not scroll down
       // in wide screen phone mode")
       $("menu").style.maxHeight = `${Math.max(120, (window.visualViewport ? visualViewport.height : innerHeight) - r.bottom - 10)}px`; }
   };
@@ -161,7 +159,7 @@ async function start() {
   $("log-btn").addEventListener("click", () => { $("menu").hidden = true; window.LOG.download(); });
   $("log-copy-btn").addEventListener("click", async () => { $("menu").hidden = true; setStatus((await window.LOG.copy()) ? "Diagnostic log copied: paste it into a message" : "Could not copy: use Diagnostic log: download"); });
   $("report-close").addEventListener("click", () => { $("report").hidden = true; });
-  // Cancel run (Daniel, 2026-11-17): beside the progress bar and beside the battle counter in the status bar
+  // Cancel run (the owner, 2026-11-17): beside the progress bar and beside the battle counter in the status bar
   const cancelRun = async () => { if (!lab.run) return; setStatus("Cancelling..."); await api("cancel", { run: lab.run }); };
   $("cancel-btn").addEventListener("click", cancelRun);
   $("cancel-btn-2").addEventListener("click", cancelRun);
@@ -231,9 +229,9 @@ function saveRunFile(file) {
   setStatus(`Saved ${file.stored} battles, ${file.crashed.length} crashes`);
 }
 
-// GET RESULTS (bug B21, Daniel 2026-11-22: when the battle is over the commit button becomes "Get Results", which switches to the results
+// GET RESULTS (bug B21, the owner 2026-11-22: when the battle is over the commit button becomes "Get Results", which switches to the results
 // tab with all the battle statistics): the play page leaves the finished game here as a one-battle run file; it opens like a saved run.
-// LINGERING RESULTS (Daniel 2026-12-10: "A completed live game should have its results linger in the results tab even after the viewer is
+// LINGERING RESULTS (the owner 2026-12-10: "A completed live game should have its results linger in the results tab even after the viewer is
 // closed"): a finished played game is also kept under "bm_last_played"; a plain Lab load with no fresh handover shows that last record in
 // the Results tab (without switching tabs). Only the played game is kept; a batch run's results are not.
 async function openPlayedGame() {
