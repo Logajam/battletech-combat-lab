@@ -51,11 +51,13 @@ pub struct BattleResult {
     pub teams: IndexMap<String, SideStats>,
     pub units: IndexMap<String, SideStats>,
     pub turn_cap: Option<i64>,
+    /// the team that won Initiative (moved last) in each turn, turn 1 first: what the Lab's Find battles asks about
+    pub initiative: Vec<String>,
 }
 
 impl BattleResult {
     pub fn new(turn_cap: Option<i64>) -> BattleResult {
-        BattleResult { turns_taken: 0, destroyed: None, winner: "Draw".into(), teams: IndexMap::default(), units: IndexMap::default(), turn_cap }
+        BattleResult { turns_taken: 0, destroyed: None, winner: "Draw".into(), teams: IndexMap::default(), units: IndexMap::default(), turn_cap, initiative: Vec::new() }
     }
 }
 
@@ -103,5 +105,5 @@ pub fn battle_line(sim: u64, seed: u64, r: &BattleResult, seconds: f64, board: &
         // every critical slot: its name, and 1 / 0 for working / lost at the end (one text per location, the slot order of the unit file)
         "crits": s.crit_names.iter().map(|(l, n)| (l.clone(), json!({"names": n.join("|"),
             "alive": s.crit_alive.get(l).map(|a| a.iter().map(|x| if *x { '1' } else { '0' }).collect::<String>()).unwrap_or_default()}))).collect::<serde_json::Map<String, Value>>()}))).collect();
-    json!({"sim": sim, "seed": seed.to_string(), "winner": r.winner, "turns": r.turns_taken, "seconds": seconds, "capped": r.turn_cap.is_some_and(|c| r.turns_taken >= c && r.winner == "Draw"), "teams": teams, "units": units, "board": board, "zones": zones})
+    json!({"sim": sim, "seed": seed.to_string(), "winner": r.winner, "turns": r.turns_taken, "seconds": seconds, "capped": r.turn_cap.is_some_and(|c| r.turns_taken >= c && r.winner == "Draw"), "teams": teams, "units": units, "board": board, "zones": zones, "initiative": r.initiative})
 }

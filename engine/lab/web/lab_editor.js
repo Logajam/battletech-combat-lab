@@ -426,6 +426,7 @@ function drawSheet() {
     <div class="head"><b>${esc(m.get("chassis"))} ${esc(m.get("model"))}</b><span>${tons} t</span><span>${esc(m.get("TechBase"))}</span><span>Battle Value ${esc(sheetBv())}</span>${changed ? `<span class="tag">modified (the original is ${esc(S.unitJson.bv ?? "?")})</span>` : ""}</div>
     <div class="sheet-msgs">${S.msg ? `<div class="bad">${esc(S.msg)}</div>` : ""}${checks.map((c, i) => `<div class="${c.level}">${c.level === "ok" ? "&#10003;" : c.level === "bad" ? "&#10007;" : "&#9888;"} ${esc(c.text)}${c.fix && ed ? ` <button class="btn small" data-fix="${i}">${esc(c.fix[0])}</button>` : ""}</div>`).join("")}</div>
     <div>
+      ${UnitPreview.html()}
       <h3>Identity</h3>
       <table>
         <tr><td>Chassis</td><td colspan="2"><input type="text" id="sh-chassis" value="${esc(m.get("chassis"))}" style="width:150px"${off}></td></tr>
@@ -456,6 +457,7 @@ function drawSheet() {
       <h3 style="margin-top:8px">Weapons and equipment</h3>
       <table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Slots</th><th class="num">Tons</th><th class="num">Heat</th><th class="num">Dmg</th></tr></thead><tbody>${eqRows}</tbody></table>
     </div>`;
+  UnitPreview.fill(root, { name: `${m.get("chassis")} ${m.get("model")}`.trim() || S.unitJson.name || "", colour: S.team != null ? (lab.teams[S.team] || {}).colour || defaultColour(S.team) : "", text: m.text() });
   const foot = root.querySelector(".sheet-foot");
   foot.innerHTML = ed
     ? `${lab.teams[S.team].units.length > 1 ? `<button class="btn" id="sh-prev" title="Keep this design and open the previous unit of the team">&#9664; Previous unit</button><button class="btn" id="sh-next" title="Keep this design and open the next unit of the team">Next unit &#9654;</button>` : ""}<span class="note" style="flex:1;text-align:left">A modified unit is temporary: it is kept in the team and saved only inside a saved run.</span><button class="btn" id="sh-use"${checks.some((c) => c.level === "bad") ? " disabled" : ""}>Use this design for ${esc(lab.teams[S.team].name)}</button><button class="btn" id="sh-revert"${changed ? "" : " disabled"}>Revert changes</button><button class="btn" id="sh-close2">Close</button>`

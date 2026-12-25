@@ -89,9 +89,11 @@ const { chromium } = require('playwright');
   out.figs = await page.evaluate(async () => {
     const V = MV.tabletop().three, M = window.UNIT_MODELS, wait = (ms) => new Promise((r) => setTimeout(r, ms)), r = { models: M ? Object.keys(M.models).length : 0 };
     // units with a model, found through the catalog: the lightest and the heaviest on two legs, and the one on three
-    const all = (await (await fetch('catalog.json')).json()).units.filter((c) => window.UnitFigs.keyOf(c.name)).sort((a, b) => a.tons - b.tons || (a.name < b.name ? -1 : 1)), legs3 = (c) => JSON.stringify(M.models[window.UnitFigs.keyOf(c.name)].map((q) => q[0])).includes('hip_C');
-    const two = all.filter((c) => !legs3(c)), LIGHT = two[0], HEAVY = two[two.length - 1].name, THREE_LEGS = all.find(legs3).name;
-    const u = { id: 901, hex: '0808', facing: 'N', torso: 'NE', tons: 40, colour: '#4b8fd8', mech: LIGHT.name }, w = { ...u, id: 902, hex: '0303', mech: 'Atlas AS7-K', torso: 'N' }, was = V.unitList;
+    const all = (await (await fetch('catalog.json')).json()).units.filter((c) => M.models[window.UnitFigs.keyOf(c.name)] && !c.kind).sort((a, b) => a.tons - b.tons || (a.name < b.name ? -1 : 1)), legs3 = (c) => JSON.stringify(M.models[window.UnitFigs.keyOf(c.name)].map((q) => q[0])).includes('hip_C');
+    const two = all.filter((c) => !legs3(c)), LIGHT = two[0], HEAVY = two.find((c) => c.chassis === 'Flashman').name /* its crown is its highest point: no antenna over it */, THREE_LEGS = all.find(legs3).name;
+    // every 'Mech of the site has a body (the owner, 2026-12-25: "I want all the models on the public site"); its file comes when the unit is first shown
+    { const cat = (await (await fetch('catalog.json')).json()).units.filter((c) => !c.kind); r.without = cat.filter((c) => !window.UnitFigs.keyOf(c.name)).map((c) => c.name).slice(0, 5); const far = cat.find((c) => !M.models[window.UnitFigs.keyOf(c.name)]), was = MV.figured({ mech: far.name }); await window.UnitFigs.ready(far.name); r.fetched = [was, MV.figured({ mech: far.name })]; }
+    const u = { id: 901, hex: '0808', facing: 'N', torso: 'NE', tons: 40, colour: '#4b8fd8', mech: LIGHT.name }, w = { ...u, id: 902, hex: '0303', mech: 'Nobody X', torso: 'N' }, was = V.unitList;
     const show = (l) => { MV.tabletop().setUnits(l); MV.tabletop().render(); };
     r.three = MV.figured({ ...u, mech: THREE_LEGS }); r.which = [MV.figured(u), MV.figured(w), MV.figured({ ...u, kind: { type: 'tracked' } }), MV.figured({ ...u, mech: LIGHT.chassis + ' II X-1' })];
     show([u, w]); await wait(500); let f = V.figs.get(901); r.figs = V.figs.size; r.pieces = Object.keys(f.J).length; r.twist = Math.round(f.J.waist_turn.rotation.y * 180 / Math.PI); r.legs = f.J.hip_L.rotation.x;
@@ -126,6 +128,17 @@ const { chromium } = require('playwright');
     { const f3 = V.figs.get(903), was = f3.body.rotation.y; show([{ ...u, id: 903, mech: THREE_LEGS, torso: 'SW', facing: 'SW', hex: '0812' }]); V.figTick(performance.now() + 900); r.turn3 = [Math.round((f3.body.rotation.y - was) * 180 / Math.PI), Math.round(f3.J.waist_turn.rotation.y * 180 / Math.PI)]; }
     MV.figPace(0);
     MV.tabletop().set({ models: false }); r.off = MV.figured(u); MV.tabletop().set({ models: true }); show(was || []); return r; });
+  // THE FREE CAMERA AND THE ORBIT (tabletop.js)
+  { await page.click('#zfit'); await page.waitForTimeout(400); const st = () => page.evaluate(() => { const c = MV.tabletop().camera; return { tilt: c.tilt, dist: c.dist, tx: c.tx, yaw: c.yaw, under: MV.under() }; }), f = (out.free = {});
+    f.was = await page.evaluate(() => [MV.free(), MV.orbit()]); await page.click('#zfree'); f.on = await page.evaluate(() => MV.free());
+    await page.evaluate(() => { const T = MV.tabletop(), c = T.camera; c.dist = 300; T.orbitBy(0, -360); T.render(); }); const low = await st(); f.tilt = low.tilt; f.under = low.under;
+    const look = () => page.evaluate(() => { const V = MV.tabletop().three, op = [], solid = []; V.stat.traverse((o) => { if (o.isMesh && o.visible) op.push(...[o.material].flat().map((m) => m.opacity)); }); for (const g of V.figs.values()) for (const j of Object.values(g.J)) for (const o of j.children) if (o.isMesh) solid.push(o.material.opacity); return { op: Math.max(...op), solid: Math.min(1, ...solid) }; });
+    const l = await look(); f.glass = l.op <= 0.121; f.solid = l.solid === 1; f.hexAt = await page.evaluate(([x, y]) => MV.hexAt(x, y), [cx, cy]);
+    f.tap = await page.evaluate(([x, y]) => { let n = 0; const s = document.getElementById('map'), on = (e) => { if (!e.defaultPrevented) n++; }; for (const t of [s.firstElementChild || s, s]) { t.addEventListener('click', on); t.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, cancelable: true })); t.removeEventListener('click', on); } return n; }, [cx, cy]);
+    f.held = await page.evaluate(async () => { const c = MV.tabletop().camera, a = [c.tx, c.tz, c.dist, c.tilt].join(); MV.centreOn('0101'); MV.focusOn(['0101', '0202'], 2); MV.fit(); MV.followStart(); MV.follow('0101', '0202', 0.5, 0.2); MV.followEnd(true); await new Promise((r) => setTimeout(r, 400)); return a === [c.tx, c.tz, c.dist, c.tilt].join(); });
+    await page.evaluate(() => { for (let i = 0; i < 30; i++) MV.zoom(0.8); }); f.near = (await st()).dist; await page.click('#zfree'); await page.waitForTimeout(200); const b2 = await st(); f.back = [b2.tilt, b2.dist, b2.under]; f.clear = (await look()).op > 0.5;
+    await page.click('#zfit'); await page.waitForTimeout(400); const y0 = (await st()).yaw; await page.click('#zorbit'); await page.waitForTimeout(1500); const y1 = (await st()).yaw, on = await page.evaluate(() => MV.orbit());
+    await page.mouse.move(cx, cy); await page.mouse.down({ button: 'right' }); await page.mouse.move(cx + 30, cy, { steps: 3 }); await page.mouse.up({ button: 'right' }); f.orbit = [Math.abs(y1 - y0), on, ...(await page.evaluate(() => [MV.orbit(), document.getElementById('zorbit').getAttribute('aria-pressed') === 'true']))]; await page.click('#zfit'); await page.waitForTimeout(400); }
   // a drag whose moves reach a page that is busy for longer than a long press (a slow 3D frame) is still a drag: it opened the inspector (CR-SLOW-DRAG)
   await page.mouse.move(cx, cy); await page.mouse.down(); const busy = page.evaluate(() => { const t = performance.now(); while (performance.now() - t < 900); }); await page.mouse.move(cx + 60, cy + 20, { steps: 3 }); await busy; await page.waitForTimeout(700);
   out.slowDrag = await page.evaluate(() => ({ opened: document.getElementById('insp').classList.contains('open') })); await page.mouse.up(); if (out.slowDrag.opened) await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -142,7 +155,7 @@ const { chromium } = require('playwright');
   // units: pieces in the scene, the page's marks projected over them, and redrawn when the camera moves
   out.units = await page.evaluate(async () => {
     MV.setUnits([{ id: 1, hex: '0909', facing: 'SE', tons: 100, colour: '#4b8fd8', mech: 'Atlas AS7-K', sel: true }, { id: 2, hex: '0910', facing: 'N', tons: 35, colour: '#d86a4b', mech: 'Nobody X' }]);
-    await new Promise((r) => setTimeout(r, 300)); const V = MV.tabletop().three, n0 = V.units ? V.units.children.length : 0;
+    const V = MV.tabletop().three, n0 = V.units ? V.units.children.length : 0; await new Promise((r) => setTimeout(r, 300));   // counted at once: a model that comes makes the page draw its own units again
     const poly = () => document.querySelector('#map polygon[points]'); const at = MV.at('0909'), p = MV.pt('0909', 1, 0);
     const tl = (() => { const d = document.createElement('div'); d.innerHTML = pageHtml('Options', {}); return d.querySelectorAll('[data-act="t3"]').length; })(); localStorage.setItem('bm_t_relief', '400'); MV.setting({ relief: 400 }); await new Promise((r) => setTimeout(r, 200));
     return { looks: tl, relief: MV.tabletop().settings.relief, pieces: n0, sprites: Object.keys(window.MECH_SPRITES || {}).length, at, east: p[0] - at[0], scale: MV.scale('0909'), k: MV.k(), hexPts: MV.hexPts('0909').split(' ').length };
@@ -253,7 +266,12 @@ def main():
     ck(o["quiet"]["mode"] == "top" and not o["quiet"]["card"] and o["quiet"]["hexes"] > 200, f"no WebGL and no choice made: the flat map stays, no card ({o['quiet']})")
     ck(t["mode"] == "3d" and t["hexes"] == 272 and t["tiles"] == 272 and t["caps"] > 3 and t["props"] > 3, f"?view=3d builds the board from the engine's data ({t})")
     g = o["figs"]
-    ck(g["models"] == 5 and g["which"] == [True, False, False, False] and g["figs"] == 1 and g["three"] and g["pieces"] == 10 and not g["off"], f"a 'Mech with a model stands as a figure, others keep the token, the switch puts it back ({g})")
+    ck(g["models"] >= 5 and g["which"] == [True, False, False, False] and g["figs"] == 1 and g["three"] and g["pieces"] == 10 and not g["off"], f"a 'Mech with a model stands as a figure, others keep the token, the switch puts it back ({g})")
+    ck(not g["without"] and g["fetched"] == [False, True], f"every 'Mech has a 3D body, fetched when it is first shown (without one: {g['without']}; before and after: {g['fetched']})")
+    fc = o["free"]
+    ck(fc["was"] == [False, False] and fc["on"] and fc["near"] < 10 and fc["tilt"] > 90 and fc["under"] and fc["glass"] and fc["solid"] and fc["hexAt"] is None and fc["tap"] == 0 and fc["held"], f"the free camera goes close and below, where the ground is glass, the units are solid and a tap is no order; the game leaves it alone ({fc})")
+    ck(fc["back"][0] <= 70 and fc["back"][1] >= 170 and not fc["back"][2] and fc["clear"], f"the free camera off: inside the limits again, the ground solid ({fc['back']})")
+    ck(fc["orbit"][0] > 3 and fc["orbit"][1] and not fc["orbit"][2] and not fc["orbit"][3], f"the orbit turns the camera until a hand turns it ({fc['orbit']})")
     ck(g["steps"] == ["L", "R", "C", "L"] and g["lifted"] == ["100", "010", "001", "100"], f"three legs step left, right, middle, the other two feet on the ground ({g['steps']} {g['lifted']})")
     ck(all(abs(a - b) < 0.03 for a, b in zip(g["levels"], [1.17, 2, 2.56, 3])), f"height goes by weight: 20 tons just over one level, 100 two, 200 three ({g['levels']})")
     ck([x and x[0] for x in g["guide"]] == [2, 2, 3, 1] and g["guide"][0][1] < 0.5 < 0.9 < g["guide"][1][1], f"the level guide: two levels, a superheavy three, prone one; faint, and bright on the selected unit ({g['guide']})")

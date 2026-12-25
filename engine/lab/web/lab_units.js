@@ -148,12 +148,15 @@ function wireCommit() {
     fill.style.width = `${p * 100}%`;
     if (p >= 1) { note("hold complete: starting"); cancel(); startNow(); } else raf = requestAnimationFrame(step);
   };
+  // a hint about holding the button goes by itself (the owner, 2026-12-25: "it tells me to hold it forever. Need an X ... or a timer"); other errors stay until tapped
+  let hintTimer = 0;
+  const holdHint = (words) => { $("run-error").textContent = words; clearTimeout(hintTimer); hintTimer = setTimeout(() => { if ($("run-error").textContent === words) $("run-error").textContent = ""; }, 5000); };
   const begin = () => { if (b.disabled || t0) return; $("run-error").textContent = ""; t0 = performance.now(); raf = requestAnimationFrame(step); };
-  const early = () => { if (t0) { note("released early"); cancel(); $("run-error").textContent = "Press and hold the button to start."; } };
+  const early = () => { if (t0) { note("released early"); cancel(); holdHint("Press and hold the button to start."); } };
   b.addEventListener("pointerdown", (e) => { if (e.button > 0) return; x0 = e.clientX; y0 = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ } begin(); });
-  b.addEventListener("pointermove", (e) => { if (t0 && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_STRAY) { note("finger strayed"); cancel(); $("run-error").textContent = "Keep your finger on the button until it fills."; } });
+  b.addEventListener("pointermove", (e) => { if (t0 && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_STRAY) { note("finger strayed"); cancel(); holdHint("Keep your finger on the button until it fills."); } });
   b.addEventListener("pointerup", early);
-  b.addEventListener("pointercancel", () => { if (t0) { note("pointercancel (the phone took the touch)"); cancel(); $("run-error").textContent = "The phone took the touch away. Hold the button again and keep your finger on it."; } });
+  b.addEventListener("pointercancel", () => { if (t0) { note("pointercancel (the phone took the touch)"); cancel(); holdHint("The phone took the touch away. Hold the button again and keep your finger on it."); } });
   b.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); begin(); } });
   b.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") early(); });
   b.addEventListener("contextmenu", (e) => e.preventDefault());

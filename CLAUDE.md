@@ -186,6 +186,7 @@ GitHub logistics.
   local server, pages in `engine/lab/web`; `--no-browser --port N --web DIR`). `btsim --history N` writes replay pages from
   the Rust engine (use these to show Daniel battles now that the Python is retired). `tools/make_lab_demo.py` makes the
   pages into one demo page to publish for Daniel.
+- **The 'Mech art project: read `reference_art/START_HERE.md` first** (where it stands, the steps, the prompts, what waits on the owner; on HARD PAUSE since 2026-12-25 until he says go). The entry below is its early history.
 - **Low-poly reference models** (session 27, Daniel 2026-11-16): `reference_art/` (README there) holds the TRO 3025 drawings and
   low-poly models redrawn from them, the source for the Combat Lab's block dictionary and override list. PRIVATE (on
   `publish_public.py`'s `PRIVATE_PATHS`; redrawn images and models never go public). `tools/lowpoly_ref.py`, art checks only.

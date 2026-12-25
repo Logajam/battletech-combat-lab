@@ -116,7 +116,7 @@
             <label for="playlist-order">Order <select id="playlist-order"><option value="sequence">Playlist order</option><option value="shuffle">Shuffle (a fresh order each pass)</option></select></label>
             <button class="btn small" id="playlist-clear">Clear list</button>
           </div>
-          <p class="note">Double-click boards in the list below to add them (a single click only previews one); the newest goes on top. Battle 1 uses the first map, battle 2 the next, and so on round again.</p>
+          <p class="note">Press + on boards in the list below to add them (a click on the name only previews one); the newest goes on top. Battle 1 uses the first map, battle 2 the next, and so on round again.</p>
           <div class="playlist sunken"><table class="leaves" id="playlist"><tbody></tbody></table></div>
         </fieldset>
         <fieldset id="stitch-box" hidden>
@@ -125,7 +125,7 @@
             <label class="row" for="stitch-cols">Across <input type="number" id="stitch-cols" min="1" max="8" value="1"></label>
             <label class="row" for="stitch-rows">Down <input type="number" id="stitch-rows" min="1" max="8" value="1"></label>
           </div>
-          <p class="note">Choose a place in the grid, then double-click a board in the list; the next place is chosen for you. Boards in a row must share a height, boards in a column a width. Random map fills every place with boards of one size.</p>
+          <p class="note">Choose a place in the grid, then press + on a board in the list; the next place is chosen for you. Boards in a row must share a height, boards in a column a width. Random map fills every place with boards of one size.</p>
           <div class="stitch-grid" id="stitch-grid"></div>
           <div class="filters"><button class="btn small" id="stitch-save" title="Keep which board sits in each place of this grid as a new map in the list below (places left empty stay empty)">Save this grid as a map</button></div>
         </fieldset>
@@ -133,9 +133,10 @@
           <label for="board-search">Search <input type="search" id="board-search" placeholder="Name or map set"></label>
           <label for="board-size">Size <select id="board-size"><option value="">Any</option></select></label>
           <button class="btn" id="board-random">Random map</button>
+          <span class="note" id="board-place" role="status"></span>
         </div>
-        <p class="note">Click a board to preview it; double-click to choose it.</p>
-        <div class="list sunken" style="max-height:420px"><table class="pick" id="boards"><thead><tr><th>Board</th><th>Size</th><th>Map set</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">Click a board to preview it; + or a double-click chooses it.</p>
+        <div class="list sunken" style="max-height:420px"><table class="pick" id="boards"><thead><tr><th>Board</th><th><span class="sr-only">Add</span></th><th>Size</th><th>Map set</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div class="right-col">
       <fieldset id="zones-box">
@@ -212,11 +213,17 @@
           <label for="f-tmin">Turns from <input type="number" id="f-tmin" min="0"></label>
           <label for="f-tmax">to <input type="number" id="f-tmax" min="0"></label>
         </div>
+        <div class="filters">
+          <label for="f-init">Initiative <select id="f-init"><option value="">Any</option></select></label>
+          <label for="f-init-turns">on turns 1 to <input type="number" id="f-init-turns" min="1" value="3"></label>
+          <label for="f-init-like" hidden id="f-init-like-label">Battle number <input type="number" id="f-init-like" min="1"></label>
+        </div>
         <div id="f-units"></div>
         <div class="filters">
           <button class="btn" id="f-add-unit">Add a unit condition</button>
           <button class="btn" id="f-apply">Find</button>
           <button class="btn" id="f-clear">Show all</button>
+          <button class="btn" id="f-save" title="A run file holding only the battles listed here: open it to see them alone">Save listed battles</button>
         </div>
       </fieldset>
       <p class="note" id="filter-note"></p>
@@ -233,7 +240,10 @@
         <summary>Unit statistics <span class="note">(one folder per team and unit: how they died, what was left, kills, each weapon)</span></summary>
         <div id="unit-stats" class="note">Open to load.</div>
       </details>
-      <h2>Battles <span class="note">(choose one to watch it)</span></h2>
+      <h2>Battles <span class="note">(choose one to watch it, or tick several and watch them at once)</span></h2>
+      <div class="filters"><button class="btn" id="mass-go" disabled title="Play the ticked battles all at once on one board">Replay together (0)</button>
+        <button class="btn" id="mass-all" title="Tick every battle the list shows (what Find has picked), up to 100">Tick all listed</button>
+        <button class="btn" id="mass-clear" disabled>Untick all</button></div>
       <div class="list sunken battles" id="battle-tree"></div>
     </div>
   </section>
@@ -245,6 +255,19 @@
       <label for="replay-sim">Battle number <input type="text" id="replay-sim" inputmode="numeric" placeholder="1" size="4"></label>
       <button class="btn" id="replay-seed-btn">Load by seed</button></span><span class="note" id="replay-what"></span><button class="btn small report-btn" id="viewer-report" title="Report a problem with this battle: opens a GitHub issue with its seed filled in">Report a problem</button></div>
     <iframe class="replay-frame" id="replay-frame" title="Battle viewer"></iframe>
+  </section>
+
+  <!-- MASS REPLAY (lab_mass.js): the ticked battles at once, over the whole window -->
+  <section class="viewer" id="page-mass" hidden>
+    <div class="viewer-bar"><button class="btn" id="mass-close">&larr; Back</button><b>Mass replay</b><span class="note" id="mass-what" role="status"></span><span class="note" id="mass-note"></span></div>
+    <div class="mass-board" id="mass-board"></div>
+    <div class="viewer-bar" id="mass-controls" hidden><button class="btn" id="mass-play">Play</button>
+      <input type="range" id="mass-time" min="0" step="0.05" value="0" aria-label="Where in the battles">
+      <label for="mass-speed">Speed <select id="mass-speed"><option value="0.5">&frac12;x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option><option value="8">8x</option></select></label>
+      <label for="mass-see">Solid <input type="range" id="mass-see" min="5" max="100" step="1" value="40"></label>
+      <label for="mass-clearover"><input type="checkbox" id="mass-clearover" checked> Clear finished games</label>
+      <button class="btn" id="mass-orbit" aria-pressed="false" title="The camera goes round by itself. Move it by hand to stop">Orbit</button><button class="btn" id="mass-free" aria-pressed="false" title="No limits, even from below. The picture may break up">Free camera</button>
+      <span class="note">Drag to move, right-drag or Shift-drag to turn, wheel to zoom.</span></div>
   </section>
 
   <!-- ADVANCED SEARCH: a popup window over the page (moves by its title bar); CL13 grows it to Mekbay's filters -->
@@ -384,6 +407,8 @@
 <script src="lab_map.js"></script>
 <script src="lab_results.js"></script>
 <script src="lab_breakdown.js"></script>
+<script src="unit_preview.js"></script>
+<script src="lab_mass.js"></script>
 <script src="lab_editor.js"></script>
 <script src="lab_start.js"></script>
 <script src="manual.js"></script>

@@ -419,7 +419,11 @@ function applyLook() { document.documentElement.setAttribute("data-theme", O.loo
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
 applyLook();
 // THE TABLETOP VIEW (P10, build step 2: a board preview, no units yet): chosen in the Menu, remembered on this device, or forced with ?view=3d / ?view=top
-$("ztilt").onclick = () => MV.cycleTilt();
+$("ztilt").onclick = () => { MV.free(false); MV.cycleTilt(); camButtons(); };
+// THE FREE CAMERA AND THE ORBIT (tabletop.js): never remembered, every game opens with the camera as it always was
+function camButtons() { $("zfree").setAttribute("aria-pressed", !!MV.free()); $("zorbit").setAttribute("aria-pressed", !!MV.orbit()); }
+$("zfree").onclick = () => { MV.free(!MV.free()); camButtons(); };
+$("zorbit").onclick = () => { MV.onOrbit(camButtons); MV.orbit(!MV.orbit()); camButtons(); };
 // the map controls behind ONE toggle (Daniel, 2026-11-29, P18 item 6); open to begin with, the choice is remembered on this device
 { const zm = document.querySelector("#topline .zm"), zb = $("zmore"), show = () => { const on = pref("zc", "1") !== "0"; zm.style.display = on ? "" : "none"; zb.classList.toggle("off", !on); };
   zb.onclick = () => { setPref("zc", pref("zc", "1") === "0" ? "1" : "0"); show(); }; show(); }

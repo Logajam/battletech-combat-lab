@@ -576,7 +576,7 @@ async function openUnitConfig(ti, ui) {
   const POD = { homing: "Homing pod", explosive: "Explosive pod", ecm: "ECM pod", haywire: "Haywire pod", nemesis: "Nemesis pod" };
   // a mortar bin's plain round is shaped charge, TO:AUE p.185 (armor-piercing: 2 damage a shell, in 2-point groups)
   const nameOf = (b, c) => { const pod = b.choices.includes("explosive"); return { lab: (pod && POD[c]) || (c === "standard" && b.choices.includes("airburst") && "Shaped charge") || label[c] || c }; };
-  body.innerHTML = `<div class="team-head">
+  body.innerHTML = `${UT.isBlk(text) ? "" : UnitPreview.html()}<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
       ${UT.skill2(u) ? `<label>${esc(UT.skill2(u))} <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>` : ""}
       ${UT.suitRow(u)}
@@ -598,6 +598,7 @@ async function openUnitConfig(ti, ui) {
     }).join("")}</tbody></table>` : `<p class="note">This unit carries no ammunition.</p>`}
     <h4>Starting states</h4>
     ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.names ? esc(x.names[0]) : x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.names ? esc(x.names[1]) : x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>` : `<p class="note">This unit has no gear with a starting state.</p>`}`;
+  UnitPreview.fill(body, { name: u.name, colour: t.colour || defaultColour(ti), text });
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
   num("gunnery").addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
   if (num("suits")) num("suits").addEventListener("change", (e) => {

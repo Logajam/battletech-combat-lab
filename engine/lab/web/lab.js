@@ -39,6 +39,8 @@ const lab = { addTo: 0,
   map: { mode: "stitch", cols: 1, rows: 1, cells: [null], cell: 0, playlist: [], order: "sequence" },   // a 1 x 1 grid is one board: Stitched is the way to choose a map (the owner, 2026-12-21)
   deploy: { mode: "switch", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook walk-on from each team's own side, else switch (the default since 2026-12-10) / fixed / rotating / random
   run: null, runSetup: null, filter: {}, poll: null,
+  runPicked: null,              // an opened file of listed battles: {of, said}
+  initOrder: null,              // the Find form's initiative condition, worked out (lab_results.js readInitiative)
   picked: new Set(),            // units selected in the unit browser
   cur: 0,                       // the team the Units page shows
   page: "units",                // the tab that is open

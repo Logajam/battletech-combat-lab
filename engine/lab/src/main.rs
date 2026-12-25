@@ -40,7 +40,16 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 44] = [
+const PAGES: [(&str, &str, &str); 53] = [
+    ("warbook.js", "text/javascript; charset=utf-8", include_str!("../web/warbook.js")),
+    ("warbook.html", "text/html; charset=utf-8", include_str!("../web/warbook.html")),
+    ("mech_build.js", "text/javascript; charset=utf-8", include_str!("../web/mech_build.js")),
+    ("mech_table.js", "text/javascript; charset=utf-8", include_str!("../web/mech_table.js")),
+    ("mech_blocks.js", "text/javascript; charset=utf-8", include_str!("../web/mech_blocks.js")),
+    ("unit_preview.js", "text/javascript; charset=utf-8", include_str!("../web/unit_preview.js")),
+    ("warbook_units.json", "application/json; charset=utf-8", include_str!("../web/warbook_units.json")),
+    ("warbook_drawn.json", "application/json; charset=utf-8", include_str!("../web/warbook_drawn.json")),
+    ("lab_mass.js", "text/javascript; charset=utf-8", include_str!("../web/lab_mass.js")),
     ("three.min.js", "text/javascript; charset=utf-8", include_str!("../web/three.min.js")),
     ("tabletop.js", "text/javascript; charset=utf-8", include_str!("../web/tabletop.js")),
     ("unit_figs.js", "text/javascript; charset=utf-8", include_str!("../web/unit_figs.js")),
@@ -261,8 +270,8 @@ fn pct_decode(s: &str) -> String {
 fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
     let name = if name.is_empty() { "index.html" } else { name };
     // MegaMek's unit pictures (tools/make_mechsprites_all.py): too many to build in, read from the folder they live in (CREDITS.txt goes with them)
-    // (sprites_units/: the other unit types', tools/make_unit_sprites.py)
-    if let Some((folder, file)) = name.split_once('/').filter(|(f, _)| ["sprites", "sprites_units"].contains(f)) {
+    // (sprites_units/: the other unit types', tools/make_unit_sprites.py; unit_models/: the 'Mechs' 3D models, one file each)
+    if let Some((folder, file)) = name.split_once('/').filter(|(f, _)| ["sprites", "sprites_units", "unit_models"].contains(f)) {
         let file = pct_decode(file);
         if file.contains("..") || file.contains('/') || file.contains('\\') {
             return None;
@@ -271,7 +280,7 @@ fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
             Some(d) => d.join(folder),
             None => lab.paths.root.join("engine").join("lab").join("web").join(folder),
         };
-        let kind = if file.ends_with(".png") { "image/png" } else { "text/plain; charset=utf-8" };
+        let kind = if file.ends_with(".png") { "image/png" } else if file.ends_with(".json") { "application/json" } else { "text/plain; charset=utf-8" };
         return std::fs::read(dir.join(&file)).ok().map(|b| (kind, b));
     }
     // THE SOUND LIST AND ITS CLIPS (play_sound.js, engine/lab/web/sounds/): read from the folder so a clip can be swapped without a rebuild
@@ -314,7 +323,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             // "human" is a team the person plays (Play button); a batch of simulations cannot include one
             "bots": std::iter::once("human").chain(runs::BOTS).collect::<Vec<_>>(),   // the Commander list, in order (the owner, 2026-12-23: "Put human at the top")
             "cores": std::thread::available_parallelism().map_or(1, |n| n.get()),
-            "default_board": "16x17_Grassland_1.board",
+            "default_board": "maps/Beginner Box/16x17 Grassland 1.board",
             "project": lab.paths.root.display().to_string(),
             "skill_table": btsim_core::battle_value::SKILL_TABLE,
             "missing_data": lab.catalog.units.is_empty() || lab.catalog.boards.is_empty(),
@@ -428,7 +437,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
                     }
                 }
             }
-            Ok(run.export(files, req["head"] == true))
+            Ok(run.export(files, req["head"] == true, &req["filter"]))
         }
         "load_run" => {
             let f = &req["file"];

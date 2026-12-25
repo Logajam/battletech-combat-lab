@@ -211,6 +211,11 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 /* the stitched map grid */
 .stitch-grid { display: grid; gap: 4px; margin-top: 6px; }
 .stitch-grid .cell { min-height: 54px; padding: 4px; font: inherit; font-size: 12px; text-align: center; background: var(--field); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+#boards td.name, #boards th:first-child { width: 1%; white-space: nowrap; }      /* the name takes only the room it needs, its + beside it */
+#boards td.add, #boards th:nth-child(2) { width: 1%; padding-top: 0; padding-bottom: 0; }
+#boards tbody td.name { max-width: 36vw; overflow: hidden; text-overflow: ellipsis; }
+.stitch-grid .place { display: block; font-size: 10px; opacity: .65; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stitch-grid .cell.on { outline: 2px solid var(--title); outline-offset: -4px; }
 #stitch-box { margin-bottom: 8px; }
 
@@ -390,6 +395,14 @@ details.folder[hidden] { display: none; }
 .crit-slot[draggable="true"] { cursor: grab; }
 .dialog.sheet:not(.editing) .sheet-scroll { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr); }
 .dialog.sheet:not(.editing) .crit-slot { font-size: 10px; }
+/* a phone: the sheet is ONE column and the critical tables two across, in the file's order of locations (the owner, 2026-12-25: the table was "crushed").
+   CAUSE: the read-only sheet's two-column rule just above outranked the phone's one-column rule, leaving the five-column table a sliver. */
+@media (max-width: 760px) {
+  .dialog.sheet .sheet-scroll, .dialog.sheet:not(.editing) .sheet-scroll { grid-template-columns: minmax(0, 1fr); }
+  .dialog.sheet .crit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dialog.sheet .crit-loc { grid-row: auto !important; grid-column: auto !important; }      /* over the paper-sheet places set on each */
+  .dialog.sheet .crit-slot, .dialog.sheet:not(.editing) .crit-slot { font-size: 11px; }
+}
 #unit-stats tr.cause-row { cursor: pointer; }
 #unit-stats tr.cause-row:hover td, #unit-stats tr.cause-row:hover a { background: var(--select); color: var(--title-text); }
 /* Full power's warning (Options > Run): grey until the box is ticked, then red */
@@ -555,6 +568,9 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 /* Report a problem: at the right of the Viewer's bar; its dialog opens above the Viewer (which sits over the window at z-index 50) */
 .viewer-bar .report-btn { margin-left: auto; }
 #report { z-index: 70; }
+.mass-board { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #0b0f14; touch-action: none; cursor: grab; }
+#mass-time { flex: 1; min-width: 120px; }
+#mass-controls label { flex-direction: row; align-items: center; gap: 4px; white-space: nowrap; }
 .viewer .replay-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--field); }
 
 @media (max-width: 760px) {
@@ -825,6 +841,8 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .infobar #status, .infobar #estimate { flex: 1 1 auto; }
 .infobar #run-error:not(:empty) { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--float-lift, 0px)); z-index: 26; flex: none; white-space: normal; overflow: visible; padding: 8px 10px; font-size: 13px; font-weight: 600; background: var(--face); border-top: 1px solid var(--bd); box-shadow: 0 -6px 14px rgba(26,26,26,.25); cursor: pointer; }
 
+.infobar #run-error:not(:empty)::after { content: "\00d7"; float: right; margin: -4px 0 0 12px; font-size: 22px; line-height: 1; color: var(--dark); }   /* the owner, 2026-12-25: "Need an X next to that message" */
+
 /* the press-and-hold start button on a real phone (the owner's log, 2026-12-17: pointercancel 26 ms into a hold): no scrolling or zooming starts on it,
    no long-press menu or highlight, and its inner texts pass the touch through so every hold begins on the button itself */
 .commit { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -852,3 +870,7 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .dialog.utsheet table.ammo { width: 100%; border-collapse: collapse; }
 .dialog.utsheet table.ammo td, .dialog.utsheet table.ammo th { padding: 2px 6px; text-align: left; }
 @media (max-width: 520px) { .dialog.utsheet { left: 16px !important; } }
+/* the picture of a 'Mech with its Edit Warbook button (unit_preview.js): in the unit sheet and the Configure unit window */
+.unit-pic { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 8px; }
+.unit-pic-at { display: grid; place-items: center; width: 130px; height: 143px; flex: none; background: var(--panel); border: 1px solid var(--shadow); }
+.unit-pic-at img { width: 100%; height: 100%; object-fit: contain; display: block; }

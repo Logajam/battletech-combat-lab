@@ -50,18 +50,24 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 2. Wishes and features
 
+- **Unit view preview** (idea, the owner, 2026-12-25, "considering"): a preview, along with an "Edit Warbook" button, on the unit view window and on a team unit's configuration window. What "Edit Warbook" is: ask first.
+
+- **The demo battle becomes a reference battle** (the owner, 2026-12-25: "the demo is definitly becoming a reference battle"): once it is picked, add it to `engine/reference/battles.txt` with its exact setup and seeds. The demo states the real settings used to make it.
+
 - **A superheavy without a model still has a TOKEN two levels tall** (seen 2026-12-24): the rules give it three levels, and the 3D board shows that only for a figure.
 - **Field guns' facing is shown but not enforced** (seen 2026-12-24): the rules have the player point all of a platoon's field guns one way, like a turret (TO:AUE p.123); the engine lets them fire any way, as long as one turn's shots share an arc (`infantry_fire::barred`). Only an artillery piece's facing counts today.
+- **LOW-POLY MODEL OF EVERY 'MECH (private art project): ON HARD PAUSE** (the owner, 2026-12-25). All 437 with a picture are drafted; 80 fair ones wait for a redo, 91 models for his votes. Everything needed to go on: `reference_art/START_HERE.md`.
 - **Paint schemes on the 3D models: maybe someday** (the owner, 2026-12-24: "Having this really terrible urge to allow... paint schemes on models"). Nothing to build now. Today a figure is grey with a tint of its team's colour.
 - **3D 'MECHS ON THE BOARD, STAGE 2: a made-up model for any 'Mech, from a hash of its name** (the owner, 2026-12-24: "Plan for stage 2, Making up a model based on a hash."; long term: a recipe
   for every official 'Mech, unknown ones hashed "so the same type is recognizable"). Starts when stage 1 (five real models on the board, CR-FIGURES) is proven. The plan: (1) the CHASSIS name's hash picks body plan,
   straight or bird legs, head, pads and fins; the UNIT's own data gives tonnage, legs, hands or guns and each weapon in its place, so variants differ only there. `tools/lowpoly_hashed.py` (private) already does this offline
   with an early block set: rework it on today's blocks and leave out what the owner rejected. (2) Build it IN THE PAGE (a small script of blocks and boxes), so a player's own custom 'Mech gets a body too and nothing big is downloaded.
   (3) `V.figured` / `shapes` in `unit_figs.js` take any list of moving pieces, so a hashed body walks and twists like a real one. (4) A real model always wins over a hashed one. (5) Hashed bodies are drawn from no picture at
-  all, so they can be public from the start. Drafting batch 7 on is paused until stage 1 is proven (the owner, 2026-12-24).
+  all, so they can be public from the start.
   MASS TEST, 2026-12-24 (the owner: "every mech would be modeled. Just wrongly. which is a good mass test of hashing"): `python -I tools/lowpoly_hashed.py check`, all 4,227 unit files, about a minute. First run (every fifth file): 387 of 846 with a loose
   part or over the old limit. Causes: the `barrel` limb block is shorter than its bone, and a second gun beside a round arm hung a hair off it; both mended. Now 0 of 4,227; 732 chassis, 732 different bodies; 488 to 1,116 triangles.
-  A switch "every 'Mech hashed" on the test page is the same test on the board.
+  2026-12-25: reworked on today's blocks, clashes 0 of 4,227 (`tools/lowpoly_clash.py`, run it after every new block or option), walking on the private test page (CR-HASHED-CLASH). LEFT: his look at them.
+  **THE WARBOOK** is on the site with all the models (CR-3D-PUBLIC). LEFT: the rolled body's arms are its weakest part (57% of the outline); whether names may roll a signature part; an online opponent does not see a saved look; the picture for units that are no 'Mech.
 
 - RANDOM MAP (Daniel, 2026-12-10, back burner "if its more work than its worth"): a 16x17 "Random map" entry in the map list that rolls a new map for every battle of a bot-on-bot run, or hides the map from a human player. His faster idea: set up a 2x2 grid of maps and assign Random to each place, for results from many environments. Today's "Random map" button fills the stitched grid ONCE. Needs per-battle generation from the battle's seed and the map recorded in the results.
 
@@ -73,7 +79,7 @@ Its items are worked from that file; finished items go to the Change Record as u
 ### 2a. Play page (BattleROM)
 - **Attack lines and a flyer's height** (found 2026-12-23, CR-FLYERS-SEEN): in 3D the attack lines and arrows start and end at the hex under a VTOL, not at the VTOL up on its stand (`at(hex, unitHeight())` in `play_map.js`, `play_playback.js`, `play_questions.js`).
 
-- P43. PARALLEL REPLAY (the owner, 2026-12-24: "mass parallel replay option available in the results menu"; "it compiles the action log from every simulation to be played back visually at the same time"; "Free orbit option for the camera."; "Beat zero. Cold start black screen. The actual set up for the simulation is displayed breifly before the replay starts."). Not built.
+- P43. PARALLEL REPLAY (the owner, 2026-12-24: "mass parallel replay option available in the results menu"; "it compiles the action log from every simulation to be played back visually at the same time"; "Free orbit option for the camera." (built, CR-3D-PUBLIC); "Beat zero. Cold start black screen. The actual set up for the simulation is displayed breifly before the replay starts."). Not built.
   Plan, measurements and order of work: `reference_art/trailer/RELEASE_TRAILER_HOWTO.md` Section 0 (private; the release trailer is a recording of it). A batch keeps no moves today, only seeds; fixed start zones make the games begin as one.
   Also his: "an option to only accept games that are filtered for replay", with the same team winning initiative each turn "until contact is made": a new part of the Results filter.
 - P42. CONTEXT BUTTON 2 DOES A JOB (the owner, 2026-12-22: "Using 2 to open the inspector seems a waste"; Back up there: "Sure.  And maybe a short cut to the weapons tab during the firing phase.").
@@ -295,8 +301,7 @@ Its items are worked from that file; finished items go to the Change Record as u
   it becomes possible, misses scorching the terrain (needs a per-step line-of-sight query).
 - C7 (d) SOUNDS, original only (never BTTT's): lasers, PPCs, autocannon, missiles, impacts, explosions, heat
   warning. (Clicks, switches, footsteps and jumps are built as placeholders, CR-SOUND1; the real files wait for Daniel's picks.) C7 (e) JOKE SOUNDS as an opt-in switch ("Authentic 1987 Sound Mode"), the good set the default.
-- E3b. LOW-POLY REFERENCE MODELS (`reference_art/`, PRIVATE): next T15c (the per-unit pipeline) for the rest of the
-  taxonomy's blocks, then retrofit the three models, then the other 31 (T15). Daniel's calls waiting: should an old unit
+- E3b. LOW-POLY REFERENCE MODELS (`reference_art/`, PRIVATE): the early plan (T15, T15c) was overtaken by the drafts of every 'Mech: `reference_art/START_HERE.md`. Daniel's calls waiting: should an old unit
   look old; the 20 merges of `prune_1`; whether the common dozen look right.
 
 ---
@@ -471,6 +476,17 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-3D-PUBLIC** (2026-12-25): `V.draw` / `V.isUnder` (glass from below, put back after), `V.free` at every camera move the game makes, `slide`, `readOwn` and the `storage` event in `unit_figs.js`, `unit_preview.js`, what `warbook.js` takes from localStorage and the address.
+- **CR-WARBOOK-DRAWN** (2026-12-25, art): `mech_table.js`, `wearable` (what a pasted code may change).
+- **CR-WARBOOK-CRAB** (2026-12-25, art): `REST`, `SHELL`, the turn and shift of the top half at the end of `build`.
+- **CR-WARBOOK** (2026-12-25, art): `engine/lab/web/mech_build.js` against `tools/lowpoly_hashed.py`; `clean` and `goodUnit` in the page (what a pasted code may hold).
+- **CR-HASHED-CLASH** (2026-12-25, art): `tools/lowpoly_clash.py` limits (6% of the smaller part), `Relief` in `tools/lowpoly_hashed.py`.
+- **CR-WALK-TEST** (2026-12-25): `unit_figs.js` four-legged walk, models on demand, name matching; `tools/lowpoly_web.py all / page`.
+- **CR-PHONE-SHEET-HINT** (2026-12-25): phone layout of the unit sheet; × and timer on the hint (`lab.css`, `lab_units.js`).
+- **CR-MAP-PICKER** (2026-12-25): hidden boards (`catalog.rs` `hide_repeats`), the + button, the position note.
+- **CR-FIND-INITIATIVE** (2026-12-25): initiative recorded per battle, the Find condition, Save listed battles. `runs.rs` `matches` / `export`, `lab_results.js`.
+- **CR-MASS-REPLAY** (2026-12-25): many battles replayed at once from the Results tab, `lab_mass.js`. Look at the lock-step by turn and phase, and the load time and frame rate with large forces.
+- **CR-ART-HANDOFF** (2026-12-25, art): `reference_art/START_HERE.md`; the 90 FAIR and 347 GOOD of `drafts/verdicts.json` are one pair of eyes; `tools/lowpoly_pose.py` (are its limits on trust right?).
 - **CR-WALKON-FACING** (2026-12-24): a unit walking on faces its way from the first hex.
 - **CR-GRID-RAC** (2026-12-24): weapon grid width on a phone, and "RAC 5".
 - **CR-TRAILER-HOWTO** (2026-12-24, document): `reference_art/trailer/RELEASE_TRAILER_HOWTO.md`: the page snippets were never run.
@@ -829,6 +845,12 @@ reports it again if it is wrong. Claude adds an item when it ships something no 
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
+- (2026-12-25, CR-3D-PUBLIC; needs the site published) Try: a game with your own force (every 'Mech in 3D); the eye on a unit, Edit Warbook, change it, Save, look at it in a game; the two new map buttons, Orbit and Free camera, also from below; the same on your phone.
+- (2026-12-25, CR-PHONE-SHEET-HINT; needs the site published) Try on your phone: open a unit with the eye icon and scroll the critical tables; tap Run once and watch the hint.
+- (2026-12-25, CR-MAP-PICKER; needs the site published) Try on your phone: the Map tab's + buttons, the shorter names, the position note; is any map you use missing?
+- (2026-12-25, CR-FIND-INITIATIVE; needs the site published) Try: run a batch, Find "Red wins it" on turns 1 to 3, Save listed battles, open that file, Tick all listed, Replay together.
+- (2026-12-25, CR-MASS-REPLAY; needs the site published) Try: Results, tick some battles (or Find, then Tick all listed), Replay together. Is it readable with 50? Speed, turn the camera, and try it on your phone.
+- (2026-12-24, CR-FIGURES; on the site) Try: a game with one of the 3D 'Mechs, on the 3D board: walk, run, jump, twist, fall and stand up; several units in its hex; the level guide when you select it; the Menu switch that turns the figures off; whether it stays smooth on your phone.
 - (2026-12-24, CR-SUIT-GEAR-FOLLOWUPS; needs the site published) Try: jettison a missile pack; set a suit's mine type and a pop-up mine count; the sweep, implant and front-tool switches; fire a cruise missile at a hex; a glider ProtoMech against a tank.
 - (2026-12-23, CR-MORDEL-VEHICLES; needs the site published) Try: Combined Arms on, your real Mordel.Net account, Refresh now: are all your tanks there, and does each go into a team? Any note on a Battle Value that differs from Mordel's, or an item the engine does not know, is worth reporting. The Type menu on a phone.
 - (2026-12-23, CR-MEKBAY-FORCES; needs the site published) Try: a MekBay force of yours with vehicles, infantry or battle armor in it; a MekBay share link pasted into the MekBay box (Menu, custom units); a search for a unit's old name.

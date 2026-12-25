@@ -642,14 +642,24 @@ impl Run {
     /// what a bug report wants); the per-battle statistics (`lines`, what "Open a run file" shows) come after.
     /// A run of more than `PLAIN_LINES` battles has them packed (`pieces`, run_store.rs) and `lines` empty: 100,000 plain lines are 800 MB of text,
     /// more than a browser can hold as one. HEAD = without the battles (Copy summary).
-    pub fn export(&self, unit_files: serde_json::Map<String, Value>, head: bool) -> Value {
+    /// With a FILTER (the Results page's Save listed battles) the file holds only the battles that pass it, "of" saying how many there were to choose
+    /// from; it keeps their numbers and the setup, so they play again the same.
+    pub fn export(&self, unit_files: serde_json::Map<String, Value>, head: bool, filter: &Value) -> Value {
         let held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
-        let order = held.in_order();
+        let mut order = held.in_order();
+        let of = order.len();
+        let part = filter.as_object().is_some_and(|f| !f.is_empty());
+        if part {
+            order.retain(|(_, i)| matches(&held.get(*i), filter));
+        }
         let plain = !head && order.len() <= PLAIN_LINES;
         let lines: Vec<Value> = if plain { order.iter().map(|(_, i)| held.get(*i)).collect() } else { Vec::new() };
         let pieces: Vec<Value> = if plain || head { Vec::new() } else { order.chunks(PIECE).map(|c| held.piece(c.iter().map(|(_, i)| *i))).collect() };
         let mut crashed = self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone();
         crashed.sort_by_key(|l| l["sim"].as_u64());
+        if part {
+            crashed.clear();      // a crashed battle has no line to filter by
+        }
         let capped: Vec<Value> = if head { Vec::new() } else {
             order.iter().map(|(_, i)| held.get(*i)).filter(|l| l["capped"] == true).map(|l| json!({"sim": l["sim"], "seed": l["seed"], "board": l["board"], "zones": l["zones"]})).collect()
         };
@@ -660,7 +670,7 @@ impl Run {
                "seed_rule": "battle n is played on battle_seed(batch_seed, n): battle 1 on the batch seed itself, the others on a fixed mix of the batch seed and n. Each battle's own seed is its `seed` in `lines`, `crashed` and `capped`.",
                "batch_seed": self.seed, "battles": self.battles, "setup": self.setup,
                "crashed": crashed, "capped": capped,
-               "seconds": self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or(0.0), "stored": order.len(), "lines": lines, "pieces": pieces,
+               "seconds": self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or(0.0), "stored": order.len(), "of": of, "lines": lines, "pieces": pieces,
                "unit_files": unit_files})
     }
 
@@ -769,6 +779,14 @@ pub fn matches(line: &Value, f: &Value) -> bool {
     if f["min_turns"].as_i64().is_some_and(|m| turns < m) || f["max_turns"].as_i64().is_some_and(|m| turns > m) {
         return false;
     }
+    // `initiative`: the team that must have won it on turn 1, 2, 3 ... (the owner, 2026-12-25: the mass replay is picked from games whose opening
+    // matches). A battle that ended sooner, or one saved before the winners were recorded, does not pass.
+    if let Some(order) = f["initiative"].as_array().filter(|o| !o.is_empty()) {
+        let won = line["initiative"].as_array().map(Vec::as_slice).unwrap_or_default();
+        if won.len() < order.len() || won.iter().zip(order).any(|(a, b)| a != b) {
+            return false;
+        }
+    }
     for c in f["units"].as_array().into_iter().flatten() {
         let u = &line["units"][c["unit"].as_str().unwrap_or("")];
         let destroyed = u["destroyed"].as_bool().unwrap_or(false);
@@ -855,6 +873,15 @@ mod zone_mode_tests {
     }
     fn boxes_of(z: &Value, team: &str) -> Vec<usize> {
         z[team]["boxes"].as_array().unwrap().iter().enumerate().filter(|(_, v)| v.as_bool() == Some(true)).map(|(k, _)| k).collect()
+    }
+
+    #[test]
+    fn the_initiative_condition_takes_only_the_matching_openings() {
+        let line = json!({"initiative": ["Red", "Blue", "Red"]});
+        assert!(matches(&line, &json!({"initiative": ["Red", "Blue"]})));
+        assert!(!matches(&line, &json!({"initiative": ["Red", "Red"]})));
+        assert!(!matches(&line, &json!({"initiative": ["Red", "Blue", "Red", "Red"]})));       // over before turn 4
+        assert!(!matches(&json!({}), &json!({"initiative": ["Red"]})));                         // saved before it was recorded
     }
 
     #[test]
