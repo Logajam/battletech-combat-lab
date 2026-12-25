@@ -6,6 +6,15 @@ The owner: a live game (played or watched) that exceeds the turn limit gets "a b
 - `tabletop.js`: `raze` (a hex's standing props go), dust kept by hex so hundreds of falling buildings stay fast.
 - Keeper K21.
 
+## CR-MASS-BARRAGE (2026-12-25) REVIEW PENDING (higher-level model)
+The owner, on the demo video: "Barrage should be in each individual game. the 75% comes from tuning the number of turns in the simulation run. Figure use the first run in a set's Seed to determine the randomnes of the barage's timing and additional Blasts."
+- **Mass replay:** every game that reached the turn limit is wiped off the board after its last turn (they all reach it at the same beat, so one barrage serves them); the city comes down and ends as rubble; the time slider runs it both ways. A game decided earlier has no barrage.
+- **One plan for both** (`boardart.js` `barrage`): seeded, the extra blasts AND each strike's timing. The mass replay seeds it from the set's first battle, a live game from its own seed. The same set gives the same barrage.
+- **Fixed:** the live barrage left its rubble at roof height (a board's `l` is a building's roof); `boardart.js` `groundOf`.
+- **Fewer extra blasts** (the owner: "1 strike per 7 hexes, plus a few random ones"; "Sure."): one in eight of the grid's strikes, was half as many again. A 16x17 board: 54 strikes, was 72.
+- How many games reach the barrage is set by Max turns (the owner's way of getting about 75% finished).
+- Tried in headless Chromium, browser build: 12 battles on a city board, Max turns 6, no page errors. Not tried: a phone, a company-sized fight.
+
 ## CR-3D-PUBLIC (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "I want all the models on the public site, The unit viewer and editor on the public site, The camera updates on the public site. The last task for the camera side is also the orbit option."
 - **Models:** `engine/lab/web/unit_models/`, one file a chassis, fetched when a unit is first shown: the 569 drawn models and, for the 162 chassis without one, the body made from the name. 15 MB in all, about 20 KB a 'Mech. Every 'Mech on the 3D board is now a figure. Written by `tools/lowpoly_web.py`; the drawings, the tables' sources and the Python tools stay private.

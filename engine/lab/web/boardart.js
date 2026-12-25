@@ -61,5 +61,32 @@
     if (cls === "civilian") { g.beginPath(); g.moveTo(l, t); g.lineTo(x, y); g.lineTo(l + bw, t); g.moveTo(l, t + bh); g.lineTo(x, y); g.lineTo(l + bw, t + bh); g.stroke(); }
     if (cls === "hardened" || cls === "Castle Brian") { g.fillStyle = edge; const s = R * (cls === "hardened" ? 0.22 : 0.3); for (const cx of [l, l + bw]) for (const cy of [t, t + bh]) g.fillRect(cx - s / 2, cy - s / 2, s, s); }
   }
-  window.BoardArt = { levelColour, paintHexes };
+  // THE LAST BARRAGE's strikes (the owner, 2026-12-25), one plan for the live page (play_playback.js) and the mass replay (lab_mass.js). The flower of 7
+  // hexes (a hex and its six neighbours) tiles the board with no gap and no overlap; one more in eight falls at random (the owner: "a few random ones to break up the grid"), and all are shuffled.
+  // SEEDED: "Figure use the first run in a set's Seed to determine the randomnes of the barage's timing and additional Blasts."
+  // Times in ms: the strikes start over SPREAD, a blast's damage lands HIT into it, a building then takes FALL to come down (under 6 s in all).
+  const TIMES = { SPREAD: 4500, HIT: 225, FALL: 1200, BLAST: 1125 };
+  function barrage(labels, seed) {
+    let state = 2166136261; for (const ch of String(seed)) state = Math.imul(state ^ ch.charCodeAt(0), 16777619);
+    const random = () => { state = (state + 0x6d2b79f5) | 0; let x = Math.imul(state ^ (state >>> 15), 1 | state); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const half = labels[0].length / 2, on = new Set(labels), at = new Map(labels.map((l) => [(+l.slice(0, half)) + "," + (+l.slice(half)), l]));
+    const around = (c, r) => [[c, r], [c, r - 1], [c, r + 1], ...[c - 1, c + 1].flatMap((x) => (c % 2 ? [[x, r - 1], [x, r]] : [[x, r], [x, r + 1]]))];
+    const flower = (c, r) => around(c, r).map(([x, y]) => at.get(x + "," + y)).filter((l) => on.has(l));
+    let w = 0, h = 0; for (const l of labels) { w = Math.max(w, +l.slice(0, half)); h = Math.max(h, +l.slice(half)); }
+    const out = [], sorted = [...labels].sort();
+    for (let c = 0; c <= w + 1; c++) for (let r = 0; r <= h + 1; r++) {
+      const s = r - Math.floor((c - 1) / 2); if ((((c + 3 * s) % 7) + 7) % 7) continue;
+      const hit = flower(c, r); if (hit.length) out.push({ hex: at.get(c + "," + r) || hit[0], hit });
+    }
+    for (let k = Math.ceil(out.length / 8); k > 0; k--) { const l = sorted[Math.floor(random() * sorted.length)]; out.push({ hex: l, hit: flower(+l.slice(0, half), +l.slice(half)) }); }
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    const step = TIMES.SPREAD / out.length;
+    out.forEach((b, i) => { b.from = (i + random()) * step; });      // the timing is uneven too
+    return out;
+  }
+
+  // the level a building's hex stands on: a board's `l` is its ROOF (history.rs `board`), and rubble lies on the ground
+  const groundOf = (hex) => (hex.core ? hex.core.ground : hex.l - (+((hex.f || {}).bldg_elev) || 2));
+
+  window.BoardArt = { levelColour, paintHexes, barrage, BARRAGE: TIMES, groundOf };
 })();

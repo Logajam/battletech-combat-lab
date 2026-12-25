@@ -5,7 +5,10 @@
 // each battle's history (`history`, the same record a single replay reads) is cut down to what moves, fires and dies, then read like a script.
 // The games are kept in step by TURN and PHASE: in turn 3, every game's first 'Mech to move goes at once, then every second one; then all the
 // weapons fire together, then the physical attacks, then the turn ends. A game with fewer movers waits for the others.
-// Not shown: buildings coming down (each game knocks down different ones, and there is one board), smoke, fire and mines.
+// Not shown: buildings coming down in play (each game knocks down different ones, and there is one board), smoke, fire and mines.
+// THE BARRAGE (the owner, 2026-12-25: "Barrage should be in each individual game"): every game that reached the turn limit is wiped off the board after its
+// last turn. They all reach it at the same beat, so one barrage serves them; it is seeded from the set's first battle (boardart.js `barrage`), its units
+// stay until a strike reaches them, and the city comes down with it. A game decided earlier has left the board already and has none.
 window.MassReplay = (function () {
   const R = 34, D2R = Math.PI / 180, FACE = { N: 0, NE: 60, SE: 120, S: 180, SW: 240, NW: 300 }, HEADING = ["N", "NE", "SE", "S", "SW", "NW"];
   const MAX_GAMES = 100;                                              // each history is a few MB while it is read, and every unit of every game is drawn
@@ -76,7 +79,7 @@ window.MassReplay = (function () {
         T.phys = { state: read(s), shots: (T.phys ? T.phys.shots : []).concat(shots) };
       } else T.end = { state: read(s), shots: [] };
     }
-    return { sim, names, start, turns, winner: rec.result.winner, last: rec.result.turns };
+    return { sim, names, start, turns, winner: rec.result.winner, last: rec.result.turns, capped: rec.result.winner === "Draw" && rec.result.turns >= ((lab.runSetup || {}).max_turns || 100) };
   }
 
   // the games onto one clock: every turn has as many movement beats as its busiest game, then fire, physical and the turn's end
@@ -107,7 +110,10 @@ window.MassReplay = (function () {
     }
     // a game still open at the last beat (its record ends without a turn's end) is over there
     games.forEach((g, n) => { if (done[n] === null) done[n] = beats.length - 1; });
-    return { beats, frames, done, length: clock + 1 };
+    // the barrage starts when the last beat of the games on the turn limit is over
+    const over = games.flatMap((g, n) => (g.capped ? [beats[done[n]].at + beats[done[n]].len] : []));
+    const barrageAt = over.length ? Math.max(...over) : null, T = BoardArt.BARRAGE;
+    return { beats, frames, done, barrageAt, length: Math.max(clock + 1, barrageAt === null ? 0 : barrageAt + (T.SPREAD + T.HIT + T.FALL) / 1000 + 0.5) };
   }
 
   // ---------------------------------------------------------------- the 3D board
@@ -144,7 +150,10 @@ window.MassReplay = (function () {
     // a unit destroyed: a short burst where it stood
     const MAX_BLASTS = 400, blasts = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xff9a30, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }), MAX_BLASTS);
     blasts.frustumCulled = false; blasts.renderOrder = 26; V.scene.add(blasts);
-    return { V, names, teams, colour, radius, bases, pics, lines, blasts, MAX_SHOTS, MAX_BLASTS, meshes: [bases, ...pics, lines, blasts] };
+    // the barrage's fireballs: an orange ball and a hot core inside it, a strike
+    const MAX_FIRE = 320, ball = (color, opacity) => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }), MAX_FIRE); m.frustumCulled = false; m.renderOrder = 27; m.count = 0; V.scene.add(m); return m; };
+    const fire = [ball(0xff7a1a, 0.55), ball(0xffd24a, 0.75)];
+    return { V, names, teams, colour, radius, bases, pics, lines, blasts, fire, MAX_SHOTS, MAX_BLASTS, MAX_FIRE, meshes: [bases, ...pics, lines, blasts, ...fire] };
   }
 
   const ease = (p) => p * p * (3 - 2 * p);
@@ -177,6 +186,34 @@ window.MassReplay = (function () {
     return { x: from.x + (dest.x - from.x) * k, y: from.top + (dest.top - from.top) * k + over, z: from.z + (dest.z - from.z) * k, turn: FACE[b[1]] || 0, prone: b[2] };
   }
 
+  // the barrage at time `ms` after it began (below 0: not yet): the hexes struck so far; the fireballs, the falling buildings and the gone trees are set to
+  // match, forwards or backwards (the time slider)
+  function strikes(ms) {
+    const { V, fire, MAX_FIRE } = P.pieces, S = scratch(), { HIT, FALL, BLAST } = BoardArt.BARRAGE, B = P.barrage;
+    const struck = new Map();                                          // hex -> when its damage landed
+    let balls = 0;
+    if (ms >= 0) for (const b of B.plan) {
+      const lands = b.from + HIT;
+      if (ms >= lands) for (const h of b.hit) if (!struck.has(h) || struck.get(h) > lands) struck.set(h, lands);
+      const k = (ms - b.from) / BLAST, h = V.hexOf(b.hex);
+      if (k <= 0 || k >= 1 || !h || balls >= MAX_FIRE) continue;
+      const r = R * 2.6 * (1 - (1 - Math.min(1, k * 1.15)) ** 2) * (k < 0.5 ? 1 : (1 - k) * 2);
+      fire.forEach((m, i) => { const size = r * (i ? 0.55 : 1); S.q.identity(); S.p.set(h.x, h.top + r * 0.3, h.z); S.s.set(size, size * 0.8, size); S.m.compose(S.p, S.q, S.s); m.setMatrixAt(balls, S.m); });
+      balls++;
+    }
+    fire.forEach((m) => { m.count = balls; m.instanceMatrix.needsUpdate = true; });
+    // when the last one is down, the board shows their rubble (as the live barrage leaves it); back on the slider, they stand again
+    const down = ms >= BoardArt.BARRAGE.SPREAD + HIT + FALL;
+    if (down !== B.down) { B.down = down; P.tt.changeBoard(down ? B.rubble : B.standing); B.fallen.clear(); B.razed = 0; V.raze(null); }
+    if (!down) for (const l of B.buildings) {
+      const t = struck.has(l) ? Math.min(0.999, (ms - struck.get(l)) / FALL) : 0;      // short of 1: tabletop.js would clear every building's dust there
+      if (t !== (B.fallen.get(l) || 0)) { B.fallen.set(l, t); V.collapse([l], t); }
+    }
+    const flat = [...struck.keys()].filter((l) => !B.isBuilding.has(l));
+    if (flat.length !== B.razed) { V.raze(null); if (flat.length) V.raze(flat); B.razed = flat.length; }
+    return struck;
+  }
+
   function draw() {
     const { V, names, radius, bases, pics, lines, blasts, colour, MAX_SHOTS, MAX_BLASTS } = P.pieces, { beats, frames, done } = P.line;
     const S = scratch(), baseH = V.baseH;
@@ -184,15 +221,18 @@ window.MassReplay = (function () {
     while (b < hi) { const mid = (b + hi + 1) >> 1; if (beats[mid].at <= P.t) b = mid; else hi = mid - 1; }
     const beat = beats[b], since = P.t - beat.at, p = Math.min(1, Math.max(0, since / beat.len));
     const lp = lines.geometry.attributes.position, lc = lines.geometry.attributes.color;
-    let shot = 0, burst = 0, running = 0;
+    let shot = 0, burst = 0, running = 0, wiped = 0;
+    const barrageMs = P.line.barrageAt === null ? -1 : (P.t - P.line.barrageAt) * 1000, struck = P.line.barrageAt === null ? new Map() : strikes(barrageMs);
     const put = (mesh, i, x, y, z, turn, sx, sy, sz) => { S.q.setFromAxisAngle(S.up, -turn * D2R); S.p.set(x, y, z); S.s.set(sx, sy, sz); S.m.compose(S.p, S.q, S.s); mesh.setMatrixAt(i, S.m); };
     const hide = (mesh, i) => put(mesh, i, 0, 0, 0, 0, 0, 0, 0);
     P.games.forEach((g, n) => {
       const f = frames[n][b], end = done[n], over = b > end || (b === end && p >= 1);
       if (!over) running++;
       // a finished game leaves the board, the winners too, over the second after its last beat
-      const last = beats[end], gone = P.clear ? Math.min(1, Math.max(0, P.t - (last.at + last.len))) : 0;
-      const where = names.map((_, u) => (f.to[u][3] && (f.from[u][3] || p > 0.7) ? null : place(V, f, u, p)));
+      // (a game on the turn limit stays where it stands for the barrage to take)
+      const last = beats[end], gone = P.clear && !g.capped ? Math.min(1, Math.max(0, P.t - (last.at + last.len))) : 0;
+      const where = names.map((_, u) => (f.to[u][3] && (f.from[u][3] || p > 0.7) ? null : g.capped && over && struck.has(String(f.to[u][0]).replace(/i$/, "")) ? null : place(V, f, u, p)));
+      if (g.capped && over && where.every((w) => !w)) wiped++;
       names.forEach((_, u) => {
         const w = where[u], i = n * names.length + u;
         if (!w || gone >= 1) { hide(bases, i); hide(pics[u], n); }
@@ -224,7 +264,8 @@ window.MassReplay = (function () {
     const tally = {};
     P.games.forEach((g, n) => { if (b > done[n] || (b === done[n] && p >= 1)) tally[g.winner] = (tally[g.winner] || 0) + 1; });
     $("mass-what").textContent = `Turn ${beat.turn}, ${phase.toLowerCase()}. ${running} of ${P.games.length} games still running.`
-      + (Object.keys(tally).length ? " Finished: " + Object.entries(tally).map(([w, k]) => `${w} ${k}`).join(", ") + "." : "");
+      + (Object.keys(tally).length ? " Finished: " + Object.entries(tally).map(([w, k]) => `${w} ${k}`).join(", ") + "." : "")
+      + (barrageMs >= 0 ? ` Turn limit: the barrage (${wiped} game${wiped === 1 ? "" : "s"} wiped).` : "");
   }
 
   function tick(now) {
@@ -248,7 +289,7 @@ window.MassReplay = (function () {
   }
   function opacity(v) {
     if (!P) return;
-    const [bases, ...pics] = P.pieces.meshes.slice(0, -2);
+    const [bases, ...pics] = P.pieces.meshes.slice(0, -4);
     bases.material.opacity = v; pics.forEach((m) => { m.material.opacity = Math.min(1, v * 1.4); });
     P.dirty = true;
   }
@@ -285,9 +326,20 @@ window.MassReplay = (function () {
       const left = recs.length - games.length;
       const head = first.hexes === recs[0].hexes ? first : await api("history", { run, sim: sims[0] });
       if (mine !== loading) return;
+      // the set's first battle seeds the barrage: the same set, the same barrage, whichever of its battles are ticked
+      const one = await api("results", { run, filter: {}, from: 1, to: 1, bucket: 1 });
+      if (mine !== loading) return;
+      const seed = (((one || {}).battles || [])[0] || {}).seed || (lab.runSetup || {}).seed || 1;
+      const labels = Object.keys(head.board.hexes), buildings = labels.filter((l) => head.board.hexes[l].b);
       const tt = Tabletop.create(host, { settings: { cut: false, fx: false } });
       tt.setBoard(head.board);
       P = { tt, games, line: timeline(games), pieces: pieces(tt, head, games, head.colours || {}), t: 0, speed: +$("mass-speed").value, clear: $("mass-clearover").checked, playing: false, dirty: true };
+      const rubble = Object.assign({}, head.board, { hexes: Object.assign({}, head.board.hexes) });
+      for (const l of buildings) {
+        const h = head.board.hexes[l], f = Object.fromEntries(Object.entries(h.f || {}).filter(([n]) => n !== "building" && n !== "fire" && !n.startsWith("bldg_")));
+        rubble.hexes[l] = { l: BoardArt.groundOf(h), f: Object.assign(f, { rubble: "1" }) };
+      }
+      P.barrage = { plan: BoardArt.barrage(labels, seed), buildings, isBuilding: new Set(buildings), fallen: new Map(), razed: 0, down: false, standing: head.board, rubble };
       $("mass-time").max = P.line.length; $("mass-time").value = 0;
       const see = Math.round(100 * Math.max(0.25, Math.min(1, 1.8 / Math.sqrt(games.length))));
       $("mass-see").value = see; opacity(see / 100);
