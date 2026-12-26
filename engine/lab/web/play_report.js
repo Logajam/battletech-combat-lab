@@ -47,6 +47,9 @@ function teamDrivers(t, events) {
   return [...new Set(who)];
 }
 // the finished game as a one-battle run file for the Lab (lab.js openPlayedGame); the setup is the one the Lab handed over
+// the unit files a battle carries with it (custom and edited units): unit_figs.js builds a body from one whose chassis has no model
+const ownUnits = (setup) => { window.OWN_UNITS = ((setup || {}).teams || []).flatMap((t) => t.units || []).map((u) => u.mtf_text).filter(Boolean); };
+
 function getResults() {
   const end = S.end; if (!end || !end.line) return;
   let setup = S.setup || null; if (!setup) try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); } catch (e) { setup = null; }
@@ -482,6 +485,7 @@ async function boot() {
     // an earlier timeline that was a watched battle is watched again (a list with no answer and no new driver in it: nobody will be asked anything)
     if (setup && resume && !orders.events.length && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     if (setup) {
+      ownUnits(setup);
       const r = await api("play_start", { setup, seed, resume: orders, sim });
       if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
       GAME = r.game; COLOURS = r.colours || {};
@@ -544,6 +548,7 @@ function onlineBoot() {
       if (!f || !f.online || !f.orders || String(f.seed) !== String(seed)) { setPhase("could not return"); ask('<h3>Could not return</h3><div class="msg">This browser holds no saved copy of this online game. The game cannot be taken up here.</div>'); return; }
       S.recvApplied = f.online.recv || 0; ONL.peer.rewindTo(S.recvApplied);
     }
+    ownUnits(setup);
     const r = await api("play_start", resume ? { setup, seed, resume: f.orders } : saved ? { setup, seed, resume: saved.orders } : { setup, seed });
     if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
     GAME = r.game; COLOURS = r.colours || {};

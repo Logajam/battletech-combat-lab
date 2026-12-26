@@ -26,15 +26,22 @@
     if (M) for (let n = w.length; n > 0; n--) { const p = full(w.slice(0, n).join("")); if (Object.hasOwn(own, p) && !(n < w.length && OTHER.test(w[n]))) { key = "own:" + p; M.models[key] = own[p]; found.set(mech, key); return key; } }
     const at = (k) => (M.models[k] ? k : M.files && k in M.files ? M.files[k] : null);   // "" in `files`: a chassis known to have none, so that it does not wear one of a shorter name ("Spirit Walker", the Spirit's)
     if (M) for (let n = w.length; n > 0 && !key; n--) { const k = hash(plain(w.slice(0, n).join(""))); if (at(k) === "") break; if (at(k)) { key = OTHER.test(w[n] || "") ? null : at(k); break; } }
+    if (M && !key) { const text = (window.OWN_UNITS || []).find((t) => titleOf(t) === full(String(mech || ""))); if (text) { key = "made:" + full(String(mech)); made.set(key, text); } }
     found.set(mech, key); return key;
   };
+  // A DESIGN OF THE PLAYER'S OWN has no file in unit_models/ (those are made ahead, one a chassis in the library). The page puts the unit files of such units in `OWN_UNITS` (play_report.js) and
+  // the body is built here from the file, by the warbook's own builder (mech_build.js): the chassis name picks the look, so a design looks the same every time (the owner, 2026-12-26)
+  const made = new Map(), titleOf = (t) => { const c = /^chassis:(.*)$/im.exec(t), m = /^model:(.*)$/im.exec(t), old = t.split(/\r?\n/, 3); return full(c ? c[1] + (m ? m[1] : "") : (old[1] || "") + (old[2] || "")); };
+  const script = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  let builder = null;
+  const build = async (key) => { await (builder = builder || (window.MechBuild ? Promise.resolve() : script("mech_blocks.js").then(() => script("mech_build.js")))); const B = window.MechBuild, u = B.parse(made.get(key)); return B.pieces(B.build(u, B.look(u))); };
   const bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
   // A MODEL FETCHED WHEN IT IS FIRST NEEDED: `files` (chassis hash -> the name of its file in unit_models/) lists models that did not come with the page. Until its file is here a unit
   // keeps its token; then every board is drawn anew and the page is told ("unit-model"). A file that does not come is not asked for again.
   const asked = new Map(), boards = new Set();
   const fetchModel = (key) => {
     if (asked.has(key)) return asked.get(key);
-    const got = fetch("unit_models/" + key + ".json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => { window.UNIT_MODELS.models[key] = m; redo();
+    const got = (key.startsWith("made:") ? build(key) : fetch("unit_models/" + key + ".json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })).then((m) => { window.UNIT_MODELS.models[key] = m; redo();
       window.dispatchEvent(new CustomEvent("unit-model", { detail: key })); }).catch(() => {});
     asked.set(key, got); return got;
   };

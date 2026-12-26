@@ -1,3 +1,8 @@
+## CR-OWN-BODIES (2026-12-26) REVIEW PENDING (higher-level model)
+A design of the player's own stood as a token on the 3D board (the owner: "Shouldn't the model hash activated on the 2 custom mechs?"). Cause: the made-up bodies
+are files made ahead, one for each chassis in the library, so a new chassis had none. Now the play page hands the unit files a battle carries to `unit_figs.js`
+(`OWN_UNITS`), which builds the body in the browser with the warbook's builder (`mech_build.js`). The Lab's replay tab and unit preview still show a token.
+
 ## CR-CVD-BARS (2026-12-26) REVIEW PENDING (higher-level model)
 Colour-blind mode left the armour and structure bars in green and light red, which look alike (the owner: "yes, fix the bars and add the Extra tall step").
 In that mode: armour left blue, structure left pale grey, lost dark orange (`play_map.js` `BAR`, `play_panels.js` `armorBars`); the commit button and the

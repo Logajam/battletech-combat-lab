@@ -33,6 +33,9 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 1. Bugs (it does something wrong now)
 
+- **Custom designs still show a token in the Lab's replay tab and unit preview** (2026-12-26; the play board is fixed, CR-OWN-BODIES).
+- **Unit names on the chips can be unreadable** (seen 2026-12-26 in the owner's screenshot): a dark team colour (navy, dark red) as text on the dark panel.
+
 - **3D models lose their shape past short range** (the owner, 2026-12-26). Seen in renders: mid-grey paint, fixed-width dark edge lines and the height frame merge into a dark blob when small. Mockups shown (team-coloured paint without lines; also larger when zoomed out). The owner's idea, 2026-12-26: bigger models with level height tied to model size, hex width unchanged. That tie exists (the "Height of a level" setting; Extra tall 560 added, CR-CVD-BARS); a new default, and the paint and line fix, wait on the owner.
 
 - **Colour-blind mode, what is left** (audited 2026-12-26; CR-CVD-BARS fixed the bars, button and trails): terrain level colours (`boardart.js`, `tabletop.js` `RAMP`: green to tan; check whether level labels cover it); the replay and stats viewer pages have no setting and were not audited.
@@ -495,6 +498,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-OWN-BODIES** (2026-12-26): bodies for custom chassis built in the browser (`unit_figs.js` `build`, `play_report.js` `ownUnits`).
 - **CR-CVD-BARS** (2026-12-26): colour-blind bar colours (`play_map.js` `BAR` getters), the Extra tall level height.
 - **CR-LAST-BARRAGE** (2026-12-25): the turn-limit barrage (`play_playback.js` `pbBarrage`, `tabletop.js` `raze`), keeper K21.
 - **CR-3D-PUBLIC** (2026-12-25): `V.draw` / `V.isUnder` (glass from below, put back after), `V.free` at every camera move the game makes, `slide`, `readOwn` and the `storage` event in `unit_figs.js`, `unit_preview.js`, what `warbook.js` takes from localStorage and the address.
