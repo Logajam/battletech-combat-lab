@@ -1,3 +1,10 @@
+## CR-GUN-FACING (2026-12-26) REVIEW PENDING (higher-level model)
+Field guns (the owner: "Lets fix that gap."). They turn like a turret: any facing when firing, forward again in the End Phase (Core p.61, TW p.99, TO:AUE
+p.123), so the old "one turn's shots share an arc" rule was right. Two faults fixed: only the first two targets were compared, so three guns could cover
+more than one arc (cause: the phase's split-fire state kept the first target only; it now keeps the facings that hold all of them), and the facing used did
+not show (`InfantryData::gun_facing`, the base's front until the End Phase). Certified rules touched are glances; CR-PLAY-END-PHASE and
+CR-CMB1-TORSO-TWIST were already due and are left due.
+
 ## CR-OWN-BODIES (2026-12-26) REVIEW PENDING (higher-level model)
 A design of the player's own stood as a token on the 3D board (the owner: "Shouldn't the model hash activated on the 2 custom mechs?"). Cause: the made-up bodies
 are files made ahead, one for each chassis in the library, so a new chassis had none. Now the play page hands the unit files a battle carries to `unit_figs.js`

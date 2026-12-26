@@ -73,7 +73,6 @@ Its items are worked from that file; finished items go to the Change Record as u
 - **The demo battle becomes a reference battle** (the owner, 2026-12-25: "the demo is definitly becoming a reference battle"): once it is picked, add it to `engine/reference/battles.txt` with its exact setup and seeds. The demo states the real settings used to make it.
 
 - **A superheavy without a model still has a TOKEN two levels tall** (seen 2026-12-24): the rules give it three levels, and the 3D board shows that only for a figure.
-- **Field guns' facing is shown but not enforced** (seen 2026-12-24): the rules have the player point all of a platoon's field guns one way, like a turret (TO:AUE p.123); the engine lets them fire any way, as long as one turn's shots share an arc (`infantry_fire::barred`). Only an artillery piece's facing counts today.
 - **LOW-POLY MODEL OF EVERY 'MECH (private art project): ON HARD PAUSE** (the owner, 2026-12-25). All 437 with a picture are drafted; 80 fair ones wait for a redo, 91 models for his votes. Everything needed to go on: `reference_art/START_HERE.md`.
 - **Paint schemes on the 3D models: maybe someday** (the owner, 2026-12-24: "Having this really terrible urge to allow... paint schemes on models"). Nothing to build now. Today a figure is grey with a tint of its team's colour.
 - **3D 'MECHS ON THE BOARD, STAGE 2: a made-up model for any 'Mech, from a hash of its name** (the owner, 2026-12-24: "Plan for stage 2, Making up a model based on a hash."; long term: a recipe
@@ -498,6 +497,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-GUN-FACING** (2026-12-26): field guns' arc over three or more targets (`split_fire.rs` `gun_arcs`), their facing on the map.
 - **CR-OWN-BODIES** (2026-12-26): bodies for custom chassis built in the browser (`unit_figs.js` `build`, `play_report.js` `ownUnits`).
 - **CR-CVD-BARS** (2026-12-26): colour-blind bar colours (`play_map.js` `BAR` getters), the Extra tall level height.
 - **CR-LAST-BARRAGE** (2026-12-25): the turn-limit barrage (`play_playback.js` `pbBarrage`, `tabletop.js` `raze`), keeper K21.

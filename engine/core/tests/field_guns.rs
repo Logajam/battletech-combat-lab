@@ -61,6 +61,23 @@ fn guns_stand_still_to_fire_and_not_into_their_own_hex() {
 }
 
 #[test]
+fn every_gun_target_lies_in_one_arc() {
+    let mut m = load(GUNS);
+    m.hex = Some("0505".into());
+    let mut b = battle(m);
+    let guns = pieces(&b);
+    // north first, then a target to the south-east: one facing still holds both
+    btsim_core::split_fire::record_aim(&mut b, 0, btsim_core::split_fire::Aim::Hex("0501".into()), &guns[..1], 0);
+    assert!(!infantry_fire::barred(&b, 0, "0907").contains(&guns[1]));
+    btsim_core::split_fire::record_aim(&mut b, 0, btsim_core::split_fire::Aim::Hex("0907".into()), &guns[1..], 0);
+    // west-north-west shares an arc with north, but not with the south-east as well
+    assert!(infantry_fire::barred(&b, 0, "0103").contains(&guns[0]));
+    assert!(b.units[0].infantry().unwrap().gun_facing.is_some());
+    btsim_core::arcs::end_turn(&mut b.units[0]);
+    assert_eq!(b.units[0].infantry().unwrap().gun_facing, None);
+}
+
+#[test]
 fn guns_or_rifles_not_both() {
     let b = battle(load(GUNS));
     let (guns, own) = (pieces(&b), b.units[0].infantry().unwrap().guns[0].item);

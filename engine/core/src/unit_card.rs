@@ -108,6 +108,9 @@ pub fn state(b: &Battle, u: UnitId) -> Option<Value> {
         // infantry has no facing (TW p.214) unless it serves field guns or an artillery piece, which point one way (TO:AUE p.123): only then does its base show a front
         if crate::infantry::serves_pieces(m) {
             out["faces"] = json!(true);
+            if let Some(f) = d.gun_facing.and_then(|f| crate::hex_geometry::facing_to_compass(f).ok()) {
+                out["gun_facing"] = json!(f);
+            }
         }
         if let Some((host, _)) = d.swarming {
             out["host"] = json!([host, "swarm"]);

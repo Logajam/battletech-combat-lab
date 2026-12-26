@@ -174,6 +174,7 @@ pub fn load_state(b: &mut Battle, v: &Value, base: &[Value]) {
         used: s[2].as_array().unwrap().iter().map(|w| w.as_u64().unwrap() as usize).collect(),
         heat: s[3].as_i64().unwrap(),
         more: s[4].as_i64().unwrap_or(0),
+        gun_arcs: crate::split_fire::ALL_ARCS,
     }).collect()).unwrap_or_default();
     b.pending_artillery = v.get("pending_artillery").and_then(|p| p.as_array()).map(|p| p.iter().map(|s| {
         let i = |k: usize| s[k].as_i64().unwrap();

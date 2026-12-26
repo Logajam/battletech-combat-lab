@@ -133,6 +133,8 @@ pub struct InfantryData {
     pub guns: Vec<Gun>,
     /// the field guns or the artillery piece it tows; `manned` says which still have their crew
     pub pieces: Vec<Piece>,
+    /// where its field guns were turned to fire this turn (a hexside), until the End Phase
+    pub gun_facing: Option<i64>,
     pub tools: Vec<Tool>,
     /// battle armor still carries its detachable weapon packs (TO:AUE p.99)
     pub packs: bool,
@@ -307,6 +309,9 @@ impl InfantryData {
         if !self.gear.is_empty() {
             v["gear"] = json!(self.gear);
         }
+        if let Some(f) = self.gun_facing {
+            v["gun_facing"] = json!(f);
+        }
         if !self.drop.is_empty() {
             v["drop"] = json!(self.drop.iter().map(|i| addr(*i)).collect::<Vec<_>>());
         }
@@ -324,6 +329,7 @@ impl InfantryData {
             walk: int(v, "walk"),
             guns: v["guns"].as_array().into_iter().flatten().map(|g| Gun::from_json(g, item)).collect(),
             pieces: v["pieces"].as_array().into_iter().flatten().map(|p| Piece { item: item(p[0].as_str().unwrap()), crew: p[1].as_i64().unwrap(), artillery: p[2].as_bool().unwrap() }).collect(),
+            gun_facing: v["gun_facing"].as_i64(),
             tools: v["tools"].as_array().into_iter().flatten().map(|t| Tool { item: item(t[0].as_str().unwrap()), carriers: list(&t[1]), shots: t[2].as_i64() }).collect(),
             packs: flag(v, "packs"),
             feedback: v["feedback"].as_i64(),
@@ -783,6 +789,7 @@ pub fn parse_platoon(db: &crate::equipment::EquipmentDb, text: &str, out: &mut S
         walk,
         guns,
         pieces,
+        gun_facing: None,
         tools: Vec::new(),
         packs: false,
         feedback: None,
@@ -1355,6 +1362,7 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
         walk,
         guns,
         pieces: Vec::new(),
+        gun_facing: None,
         tools,
         packs,
         feedback: None,

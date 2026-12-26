@@ -503,6 +503,9 @@ pub fn declare(mech: &mut Mech, action: ArcAction) {
 
 /// End Phase: the torso turns forward and reversed arms return.
 pub fn end_turn(mech: &mut Mech) {
+    if let Some(d) = mech.infantry_mut() {
+        d.gun_facing = None; // field guns turn forward again, as a turret does (TW p.99)
+    }
     if let Some(v) = mech.vehicle_mut() {
         // the turrets turn forward again, unless stuck (TW p.99)
         for t in v.turrets.iter_mut().filter(|t| !t.jammed && !t.locked) {

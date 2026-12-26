@@ -226,16 +226,8 @@ pub fn barred(b: &Battle, u: UnitId, hex: &str) -> Vec<ItemId> {
         return Vec::new();
     }
     let mut out: Vec<ItemId> = d.guns.iter().map(|g| g.item).collect();
-    let first = match &s.primary {
-        crate::split_fire::Aim::Unit(t) => b.units[*t].hex.clone(),
-        crate::split_fire::Aim::Hex(h) => Some(h.clone()),
-    };
-    let at = |h: &str| crate::hex_geometry::parse_hex_label(h).ok();
-    if let (Some(me), Some(one), Some(two)) = (m.hex.as_deref().and_then(at), first.as_deref().and_then(at), at(hex)) {
-        let (x, y) = (crate::arcs::arcs_between(me, one), crate::arcs::arcs_between(me, two));
-        if !(0..6).any(|f| x[f] == crate::arcs::FORWARD && y[f] == crate::arcs::FORWARD) {
-            out.extend(guns);
-        }
+    if s.gun_arcs & crate::split_fire::gun_arcs(m.hex.as_deref(), Some(hex)) == 0 {
+        out.extend(guns);
     }
     out
 }

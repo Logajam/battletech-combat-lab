@@ -461,7 +461,7 @@ function drawUnits(layer) {
       const q = (a, b) => PT.pt(u, d[0] * a + d[1] * b / R * -1, d[1] * a + d[0] * b / R, uh).join(",");
       return el("polygon", { points: `${q(tipR, 0)} ${q(baseR, -hw)} ${q(baseR, hw)}`, fill, stroke: "#000", "stroke-width": sw * s, "pointer-events": "none" }, g);
     };
-    const d = DIR[u.facing] || DIR.N;
+    const d = DIR[u.gun_facing || u.facing] || DIR.N;   // (field guns show where they were turned to fire)
     if (!fig && PT.faces(u)) tri(d, 0.82, 0.58, 6, "#fff", 1.2);
     // TORSO TWIST, either side (the owner, 2026-11-24: "a clear signal of torso twists made by both sides"): an amber arrow the way the torso faces
     const td = PT.turretDir(u); if (td) { tri(DIR[td], 0.62, 0.3, 6, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = `turret turned to ${td}`; }   // a vehicle's turret, all six sides

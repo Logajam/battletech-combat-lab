@@ -52,6 +52,8 @@ pub struct SplitState {
     pub heat: i64,
     /// targets declared after the primary one
     pub more: i64,
+    /// field guns: the facings (bit per hexside) whose arc holds every target they have fired at (TO:AUE p.123)
+    pub gun_arcs: u8,
 }
 
 pub fn state_of(b: &Battle, attacker: UnitId) -> Option<&SplitState> {
@@ -70,13 +72,47 @@ pub fn record(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemI
 
 /// `record` for any target, a hex included.
 pub fn record_aim(b: &mut Battle, attacker: UnitId, target: Aim, weapons: &[ItemId], heat: i64) {
+    let gun_arcs = turn_guns(b, attacker, &target, weapons);
     if let Some(s) = b.split_fire.iter_mut().find(|s| s.attacker == attacker) {
         s.used.extend_from_slice(weapons);
         s.heat += heat;
         s.more += 1;
+        s.gun_arcs &= gun_arcs;
         return;
     }
-    b.split_fire.push(SplitState { attacker, primary: target, used: weapons.to_vec(), heat, more: 0 });
+    b.split_fire.push(SplitState { attacker, primary: target, used: weapons.to_vec(), heat, more: 0, gun_arcs });
+}
+
+pub const ALL_ARCS: u8 = 0b11_1111;
+
+/// The facings whose forward arc holds `target`, when field guns are among `weapons` (else all). The platoon's guns are turned to one of those that
+/// also hold what they have fired at already, the nearest to the platoon's own facing: they turn like a vehicle's turret and stay so until the
+/// End Phase (Core p.61, TW p.99, TO:AUE p.123).
+fn turn_guns(b: &mut Battle, attacker: UnitId, target: &Aim, weapons: &[ItemId]) -> u8 {
+    let m = &b.units[attacker];
+    if !weapons.iter().any(|w| crate::infantry::piece(m, *w).is_some_and(|p| !p.artillery)) {
+        return ALL_ARCS;
+    }
+    let hex = match target {
+        Aim::Unit(t) => b.units[*t].hex.as_deref(),
+        Aim::Hex(h) => Some(h.as_str()),
+    };
+    let arcs = gun_arcs(m.hex.as_deref(), hex);
+    let so_far = state_of(b, attacker).map_or(ALL_ARCS, |s| s.gun_arcs) & arcs;
+    let own = crate::hex_geometry::compass_to_facing(&m.facing).unwrap_or(0);
+    let to = [0, 1, -1, 2, -2, 3].iter().map(|o| (own + o).rem_euclid(6)).find(|f| so_far & (1 << f) != 0);
+    if let Some(d) = b.units[attacker].infantry_mut() {
+        d.gun_facing = to;
+    }
+    arcs
+}
+
+/// The facings whose forward arc, from hex `from`, holds hex `to`.
+pub fn gun_arcs(from: Option<&str>, to: Option<&str>) -> u8 {
+    let at = |h: Option<&str>| h.and_then(|h| crate::hex_geometry::parse_hex_label(h).ok());
+    let (Some(a), Some(t)) = (at(from), at(to)) else { return ALL_ARCS };
+    let arcs = crate::arcs::arcs_between(a, t);
+    (0..6).filter(|f| arcs[*f] == crate::arcs::FORWARD).fold(0, |m, f| m | 1 << f)
 }
 
 /// The modifier for this secondary target. Field guns fire at several without it (TO:AUE p.123), and nothing else of their platoon fires beside
