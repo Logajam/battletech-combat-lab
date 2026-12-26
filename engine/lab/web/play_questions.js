@@ -1439,7 +1439,7 @@ function drawMoved(layer) {
     if (u.destroyed || !u.route || u.route.length < 2 || !u.moved) continue;
     const pts = [...u.route.filter((h) => S.board.hexes[gnd(h)]), ...(u.hex && u.route[u.route.length - 1] !== u.hex ? [u.hex] : [])].map((h) => at(h, 0));
     if (pts.length < 2) continue;
-    const hi = focus.has(u.id), col = u.team !== S.myTeam ? "#e07468" : "#8fd1ff";
+    const hi = focus.has(u.id), col = O.cvd ? teamColour(u) : u.team !== S.myTeam ? "#e07468" : "#8fd1ff";
     el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": hi ? 3 : 1.8, "stroke-opacity": hi ? ".8" : ".28", "stroke-linejoin": "round", "stroke-dasharray": hi ? "" : "5 4", "pointer-events": "none" }, layer);
   }
 }

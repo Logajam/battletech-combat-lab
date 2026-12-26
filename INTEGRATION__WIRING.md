@@ -307,7 +307,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 
 - `O.look`: play.js:147, play_controls.js:245, play_panels.js:1110, play_panels.js:1170, play_report.js:424
-- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:246, play_map.js:179, play_panels.js:1111, play_panels.js:1171 (+3)
+- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:246, play_map.js:179, play_map.js:425, play_map.js:426 (+7)
 - `O.rings`: play_controls.js:267, play_panels.js:1111, play_panels.js:1171, play_questions.js:1352
 - `O.los`: play_controls.js:266, play_panels.js:1111, play_panels.js:1171, play_questions.js:1382
 - `O.dbg`: play_controls.js:251, play_panels.js:234, play_panels.js:243, play_panels.js:1115, play_panels.js:1172

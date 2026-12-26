@@ -12,7 +12,7 @@ const centre = MV.centre, pts = MV.pts;
 // below is written in board units and multiplied by it, so the flat drawing is unchanged)
 // the 3D looks (Menu, View, Tabletop looks), remembered on this device: height of a level, how clear the glass of a raised tile is, the bevel,
 // the kind of tree and the table (a holotable or wood)
-const T3 = { relief: [["Low", 170], ["Table", 280], ["Tall", 400]], glass: [["Solid", 0], ["Light", 20], ["Glass", 40], ["Clear", 60]], trees: [["Cones", "cone"], ["Balls", "round"], ["Mixed", "mixed"]], skin: [["Holotable", "holo"], ["Wood", "wood"]], models: [["On", true], ["Off", false]] };
+const T3 = { relief: [["Low", 170], ["Table", 280], ["Tall", 400], ["Extra tall", 560]], glass: [["Solid", 0], ["Light", 20], ["Glass", 40], ["Clear", 60]], trees: [["Cones", "cone"], ["Balls", "round"], ["Mixed", "mixed"]], skin: [["Holotable", "holo"], ["Wood", "wood"]], models: [["On", true], ["Off", false]] };
 const t3get = () => ({ relief: +pref("t_relief", 280), glass: +pref("t_glass", 40), bevel: pref("t_bevel", "1") === "1", trees: pref("t_trees", "cone"), skin: pref("t_skin", "holo"), models: pref("t_models", "true") === "true" });
 const t3name = (k) => { const v = t3get()[k]; return (T3[k].find((x) => x[1] === v) || [v])[0]; };
 const t3next = (k) => { const v = t3get()[k], i = T3[k].findIndex((x) => x[1] === v); return T3[k][(i + 1) % T3[k].length][1]; };
@@ -421,7 +421,9 @@ function levelMark(layer, u, L, x, y, col) {
   const t = el("text", { x, y: y + 10.5 * L.m, "text-anchor": "middle", "font-size": 10.5 * L.m, "font-weight": 700, fill: "#9fd3ff" }, g); t.textContent = L.t;
 }
 // the placard bars' colours: what is left (armour green, structure blue, heat orange) and what is lost (armour light red, structure dark red)
-const BAR = { a: "#6fbf86", aLost: "#f28b82", s: "#8fb2d4", sLost: "#a3262a", h: "#ff7a3c" };
+// In colour-blind mode green and light red look alike, so what is left is blue (armour) or pale grey (structure) and what is lost is dark orange.
+const BAR = { h: "#ff7a3c", get a() { return O.cvd ? "#56B4E9" : "#6fbf86"; }, get aLost() { return O.cvd ? "#9c4a00" : "#f28b82"; },
+  get s() { return O.cvd ? "#d8dee6" : "#8fb2d4"; }, get sLost() { return O.cvd ? "#9c4a00" : "#a3262a"; } };
 function drawUnits(layer) {
   const placed = [], lines = [];
   const list = S.units.filter(PT.onMap).filter((u) => !(PB.wiped && u.hex && PB.wiped.has(gnd(u.hex))));

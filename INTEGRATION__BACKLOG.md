@@ -33,6 +33,10 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 1. Bugs (it does something wrong now)
 
+- **3D models lose their shape past short range** (the owner, 2026-12-26). Seen in renders: mid-grey paint, fixed-width dark edge lines and the height frame merge into a dark blob when small. Mockups shown (team-coloured paint without lines; also larger when zoomed out). The owner's idea, 2026-12-26: bigger models with level height tied to model size, hex width unchanged. That tie exists (the "Height of a level" setting; Extra tall 560 added, CR-CVD-BARS); a new default, and the paint and line fix, wait on the owner.
+
+- **Colour-blind mode, what is left** (audited 2026-12-26; CR-CVD-BARS fixed the bars, button and trails): terrain level colours (`boardart.js`, `tabletop.js` `RAMP`: green to tan; check whether level labels cover it); the replay and stats viewer pages have no setting and were not audited.
+
 - **A few charges have no route** (found 2026-12-24, on `main` too): `ranged_combat::path_to` finds none for a charge the bot is offered. SEEN: a Saladin at 0805 facing N on level clear ground, target at 0814, the stop 0914 facing SW (Walk, 4 hexes, 8 MP). What the game then does was not checked.
 - **Atlas HD model: thumb meets the knee ring at the last degree of the elbow (82)** (found 2026-12-23 by `lowpoly_articulate.py`, which used to stop at 75). Art only. The Commando and Catapult HD models have older clips too (run the tool).
 - THE MEGAMEK BRIDGE DOES NOT KNOW THE MP LEFT AFTER A MINE (found 2026-12-23, `btsim --bridge-parity`; 'Mechs too, on `main`): a unit that a mine stopped is asked for a new move with the MP it has left, and the snapshot (`bridge.rs` `state_json`) does not carry that number, so the bot in the bridge plans with the whole turn's MP. The bridge is parked.
@@ -49,6 +53,17 @@ Its items are worked from that file; finished items go to the Change Record as u
 - (2026-12-24) The cargo test `stage2_pathfinder` (`movement_tables_match_python`, against the frozen answers) fails on main as well as after the gear work; neither `run_checks.py` nor the pull request checks run it. Find whether a rule change meant it, then mend or retire it.
 
 ## 2. Wishes and features
+
+**What still needs improvement, now that BattleROM is out** (the owner, 2026-12-26; a list of themes to plan, no order given):
+- Statistics: still need improvement; more tools for analysis.
+- More bots.
+- Tournament setup.
+- More models, especially conventional forces.
+- Dynamic maps ("I eventually want a 3d multi level map. With moving parts.").
+- More optional rules.
+- Multi-domain battle.
+- Fixing things that aren't right.
+- Ease of use.
 
 - **Unit view preview** (idea, the owner, 2026-12-25, "considering"): a preview, along with an "Edit Warbook" button, on the unit view window and on a team unit's configuration window. What "Edit Warbook" is: ask first.
 
@@ -480,6 +495,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-CVD-BARS** (2026-12-26): colour-blind bar colours (`play_map.js` `BAR` getters), the Extra tall level height.
 - **CR-LAST-BARRAGE** (2026-12-25): the turn-limit barrage (`play_playback.js` `pbBarrage`, `tabletop.js` `raze`), keeper K21.
 - **CR-3D-PUBLIC** (2026-12-25): `V.draw` / `V.isUnder` (glass from below, put back after), `V.free` at every camera move the game makes, `slide`, `readOwn` and the `storage` event in `unit_figs.js`, `unit_preview.js`, what `warbook.js` takes from localStorage and the address.
 - **CR-WARBOOK-DRAWN** (2026-12-25, art): `mech_table.js`, `wearable` (what a pasted code may change).

@@ -1,3 +1,8 @@
+## CR-CVD-BARS (2026-12-26) REVIEW PENDING (higher-level model)
+Colour-blind mode left the armour and structure bars in green and light red, which look alike (the owner: "yes, fix the bars and add the Extra tall step").
+In that mode: armour left blue, structure left pale grey, lost dark orange (`play_map.js` `BAR`, `play_panels.js` `armorBars`); the commit button and the
+movement trails follow the mode's colours. "Height of a level" has a fourth step, Extra tall (560, twice the default), which grows models with it.
+
 ## CR-SCRUB-NAMES (2026-12-25) REVIEW PENDING (higher-level model)
 The owner: "Set up an agent in charge of scrubbing."
 - Every published file now says "the owner" where it gave the owner's first name: website, code comments, engine log lines, tools, tests and docs. Dated quotes are unchanged, only re-attributed. No history was rewritten.
