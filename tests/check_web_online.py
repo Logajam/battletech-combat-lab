@@ -156,6 +156,18 @@ const AUTO = `(() => {
   await waitOn(A); await waitOn(B);
   console.log("CONNECTED");
 
+  // ---- A MALICIOUS OTHER PLAYER asks for files by name (the owner, 2026-12-28: "preventing malicious actors from doing anything malicious"): nothing
+  // is sent that is not a unit of the page's own list on one of its teams
+  {
+    const got = await B.p.evaluate(() => new Promise((res) => {
+      const seen = [];
+      __online.peer.on((m) => { if (m.t === "units") { seen.push([m.id, m.text ? m.text.length : 0]); if (seen.length === 3) res(seen); } });
+      __online.peer.send({ t: "need", ids: ["/etc/passwd", "../defaults.json", "Locust LCT-1V.mtf"] });
+      setTimeout(() => res(seen), 20000);
+    }));
+    if (got.length !== 3 || got.some((x) => x[1] !== 0)) fail("the host sent a file that is not a unit on its teams: " + JSON.stringify(got));
+  }
+
   // ---- the shared Units tab: each fills their own team; the other's shows, locked, under their name
   await A.p.evaluate(() => { lab.teams[0].units = []; addUnits(lab.teams[0], ["Atlas AS7-K.mtf", "Griffin GRF-1N.mtf"]); });
   await B.p.evaluate(() => { lab.teams[1].units = []; addUnits(lab.teams[1], ["Awesome AWS-8Q.mtf", "Hunchback HBK-4G.mtf"]); });
