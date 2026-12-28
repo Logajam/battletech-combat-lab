@@ -169,12 +169,18 @@
     status();
   }
   function askMissing() { if (ON.waiting.size && ON.peer && ON.peer.state === "open") ON.peer.send({ t: "need", ids: [...ON.waiting] }); }
-  // one message a unit: a unit file is small, a team of them in one message may not be
+  // one message a unit: a unit file is small, a team of them in one message may not be.
+  // THE OTHER PAGE IS NOT TRUSTED: it names what it wants, so only a unit of this page's own list that is on a team here is read (never a name it
+  // made up: in the desktop program a name is a file's name). Anything else is answered empty.
   async function serveUnits(ids, peer) {
+    const onTeams = new Set(window.setup().teams.flatMap((t) => t.units).map((u) => u.unit));
     for (const id of (Array.isArray(ids) ? ids : []).slice(0, 500)) {
-      let text = ON.texts.get(id);
-      if (!text) { try { const r = await api("unit_text", { id }); text = r && r.text; } catch (e) { console.error(e); } }
-      if (text) ON.texts.set(id, text);
+      let text = null;
+      if (onTeams.has(id) && lab.byId.has(id)) {
+        text = ON.texts.get(id);
+        if (!text) { try { const r = await api("unit_text", { id }); text = r && r.text; } catch (e) { console.error(e); } }
+        if (text) ON.texts.set(id, text);
+      }
       peer.send({ t: "units", id, text: text || null });
     }
   }

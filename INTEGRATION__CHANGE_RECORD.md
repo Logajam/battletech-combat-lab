@@ -1,3 +1,11 @@
+## CR-ONLINE-SAFE-SHARE (2026-12-28) REVIEW PENDING (higher-level model)
+A hole in CR-ONLINE-UNIT-LISTS, found the same day (the owner, on sharing: "preventing malicious actors from doing anything malicious").
+- Cause: the page read whatever unit name the other player asked for, and the desktop program's `catalog::ensure` let a full path stand in place of its data
+  folder, so in the Windows program the other player of an online game could have been sent any text file of the computer. The website reads only its own packs.
+- The page now sends only a unit of its own list that is on one of its teams; `ensure` takes only names inside the data folder. Checked in
+  `check_web_online.py` and `check_lab_server.py`.
+- It was in Combat Lab's copy of the site and its download (build ebfbde1) for a short while; battlerom.com never had it.
+
 ## CR-ONLINE-UNIT-LISTS (2026-12-28) REVIEW PENDING (higher-level model)
 The owner: "Connection is being refused because the unit counts differ. That needs to stop."
 - Causes: the lobby compared how many units and maps each page had loaded, and Combined Arms adds units to that count. After a refusal the page kept the other

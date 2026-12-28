@@ -74,6 +74,13 @@ def main(argv):
         # the unit sheet / editor's calls (2026-11-15): a unit's text, the equipment catalogue, the engine's reading of edited text
         text = lab.api("unit_text", {"id": "Atlas AS7-K.mtf"}).get("text", "")
         check("chassis:Atlas" in text, "unit_text returns a unit's file", failures)
+        # a name is never a path of its own: an online game carries names the other player chose
+        for bad in (os.path.abspath(__file__), "../defaults/config.json"):
+            try:
+                got = lab.api("unit_text", {"id": bad})
+            except Exception as e:
+                got = {"error": str(e)}
+            check(not got.get("text"), f"unit_text refuses the path {bad}", failures)
         base = lab.api("unit_eval", {"text": text})
         listed = next(u for u in units if u["id"] == "Atlas AS7-K.mtf")
         check(base["unit"]["ok"] and base["unit"]["bv"] == listed["bv"], f"unit_eval gives the listed BV ({base['unit'].get('bv')} v {listed['bv']})", failures)

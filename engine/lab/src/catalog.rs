@@ -80,7 +80,9 @@ impl Catalog {
     /// Makes sure the unit or board named `id` is a file under the data folder (unpacking it from its pack if need be).
     /// Err = no such unit or board.
     pub fn ensure(&self, id: &str) -> Result<(), String> {
-        if id.contains("..") {
+        // only a name inside the data folder: no "..", and no path of its own (`join` would take an absolute one in place of the folder, and an online
+        // game's setup carries names the other player chose)
+        if id.contains("..") || !Path::new(id).components().all(|c| matches!(c, std::path::Component::Normal(_))) {
             return Err(format!("bad name '{}'", id));
         }
         let target = self.data.join(id);

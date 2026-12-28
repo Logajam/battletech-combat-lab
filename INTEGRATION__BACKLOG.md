@@ -57,6 +57,13 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 2. Wishes and features
 
+- **A networked game shares whatever one side is missing** (the owner, 2026-12-28: "a requirement for networked games to cross share the information
+  required to play a game if one instance is lacking it. (While at the same time preventing malicious actors from doing anything malicious)").
+  Done: units (CR-ONLINE-UNIT-LISTS) and the host's options. Left: maps (Ready only names the missing one; the engine reads a map from its own
+  packs, so it needs a way to take a map's text with the setup), then anything else a later feature adds to a setup.
+  Safety, for every kind shared: a side sends only what the game in front of it uses, from its own lists, never a file by a name or path the other
+  side gives; what arrives is read as data, held to a size limit, kept for that game only, never written into the lists or to disk.
+
 **What still needs improvement, now that BattleROM is out** (the owner, 2026-12-26; a list of themes to plan, no order given):
 - Statistics: still need improvement; more tools for analysis.
 - More bots.
@@ -497,6 +504,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-ONLINE-SAFE-SHARE** (2026-12-28): what the other player can make this side read (`lab_online.js` `serveUnits`, `catalog.rs` `ensure`); worth a look over the whole online surface.
 - **CR-ONLINE-UNIT-LISTS** (2026-12-28): the other player's units sent as text, the player's own setup put back after an online game (`lab_online.js`).
 - **CR-GUN-FACING** (2026-12-26): field guns' arc over three or more targets (`split_fire.rs` `gun_arcs`), their facing on the map.
 - **CR-OWN-BODIES** (2026-12-26): bodies for custom chassis built in the browser (`unit_figs.js` `build`, `play_report.js` `ownUnits`).
