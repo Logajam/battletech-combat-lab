@@ -8,6 +8,8 @@ The owner: "Connection is being refused because the unit counts differ. That nee
 - The host's options, map and team are borrowed: the player's own are kept aside (`battlerom.online.own`) and put back on leaving, or on the next visit.
 - Unit versions: two copies of the same kind (both browsers, or both desktop) must still be the same release; the refusal now says each one's release date.
 - A map the joiner does not have is still not sent: Ready says which one. Keeper K24; `check_web_online.py` plays the case.
+- Two page checks that read the view after a fixed delay, and failed on the slow runner, now wait for what they check or use the figure's own clock
+  (`check_web_fx.py` the dashes, which repeat every 1.6 s; `check_web_tabletop.py` the walking step and the free camera).
 
 ## CR-GUN-FACING (2026-12-26) REVIEW PENDING (higher-level model)
 Field guns (the owner: "Lets fix that gap."). They turn like a turret: any facing when firing, forward again in the End Phase (Core p.61, TW p.99, TO:AUE
