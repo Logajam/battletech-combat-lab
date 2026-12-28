@@ -32,7 +32,8 @@
 (function () {
   const ON = { on: false, peer: null, role: null, slot: 0, names: ["", ""], peerName: "", peerHello: null, meReady: false, peerReady: false,
     r: null, nonce: null, commit: null, peerCommit: null, peerR: null, revealed: false, started: false, win: null, applying: false, pendingJoin: null, save: null, seat: 0, rx: null,
-    watchers: new Map(), wstream: [], feedId: null, roster: null };
+    watchers: new Map(), wstream: [], feedId: null, roster: null,
+    texts: new Map(), waiting: new Set(), redo: null };
   window.__online = ON;
   const $ = (id) => document.getElementById(id);
   const NAME_KEY = "battlerom.username";
@@ -91,6 +92,7 @@
     peer.keepTrying = true;
     ON.peer = peer; ON.role = rec.role; ON.slot = rec.slot; ON.names = rec.names || ["", ""]; ON.peerName = rec.peerName || ""; ON.save = null;
     ON.on = true; ON.started = true; ON.game = { setup: rec.setup, seed: rec.seed, saved: false, myTeam: rec.myTeam };
+    keepOwn();
     ON.applying = true;
     try { window.applySetup(rec.setup); window.setTeamCount(2); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); } catch (e) { console.error(e); } finally { ON.applying = false; }
     writeRec();
@@ -135,13 +137,117 @@
   }
   // build and engine (code review S3): the two battles stay the same only if both machines run the same engine. The build is the commit the
   // Lab was made from; "desktop" or "browser" says which engine plays (the desktop Lab's own, or the one in the browser)
-  const hello = () => ({ name: userName(), proto: window.ONLINE_PROTO, units: lab.units.length, boards: lab.boards.length, build: lab.info.build || "unknown", engine: lab.info.engine || "unknown" });
+  const hello = () => ({ name: userName(), proto: window.ONLINE_PROTO, build: lab.info.build || "unknown", released: lab.released || "", engine: lab.info.engine || "unknown" });
   // why two players cannot play together, in words, or "" when they can
   function buildProblem(m) {
     const mine = lab.info.build || "unknown", theirs = m.build || "unknown";
     if ((lab.info.engine || "") === (m.engine || "") && mine !== "unknown" && theirs !== "unknown" && mine !== theirs)
-      return `You and ${ON.peerName} run different versions of BattleROM (${String(mine).slice(0, 7)} here, ${String(theirs).slice(0, 7)} there). Both players need the same version: reload the page, or update the Lab, and connect again.`;
+    {
+      const which = (build, released) => (released ? `released ${lastUpdated(released)}` : String(build).slice(0, 7));
+      return `You and ${ON.peerName} run different versions of BattleROM (${which(mine, lab.released)} here, ${which(theirs, m.released)} there). Both players need the same version: reload the page, or update the Lab, and connect again.`;
+    }
     return "";
+  }
+
+  // ---- THE OTHER PLAYER'S UNITS (the owner, 2026-12-28: "If one side picks a unit the other does not have on file, it needs to get a temporary copy of
+  // that unit which is not added to their unit list"). Two players are never turned away for having different unit lists. A team entry that names a
+  // unit this page does not have is asked for (`need`), the other page sends its file's text (`units`), and the entry then carries the text itself,
+  // as a custom unit does: it is in the teams and the game, never in the unit list. `ON.texts` holds those texts, sent ones too, so that the
+  // host's `start` setup is the same on both machines. Between the desktop program and a browser, whose files may be of different releases, every unit
+  // of the other player's is taken from them.
+  const patchTeam = (t) => ({ ...t, units: (t.units || []).map((u) => (!u.mtf_text && ON.texts.has(u.unit) ? { ...u, mtf_text: ON.texts.get(u.unit), custom: u.custom || "the other player's copy" } : u)) });
+  const patchSetup = (s) => ({ ...s, teams: (s.teams || []).map(patchTeam) });
+  const mixedEngines = () => !!(ON.peerHello && ON.peerHello.engine && lab.info.engine && ON.peerHello.engine !== lab.info.engine);
+  // after the other player's teams were put on the page: ask for what is not here. `redo` puts them on the page again once it is
+  async function fetchMissing(teams, redo) {
+    ON.redo = redo;
+    await UT.listed();              // Combined Arms just switched on: its units are still loading, and none of them is "missing"
+    if (ON.redo !== redo || !ON.on) return;
+    const ids = teams.flatMap((t) => t.units || []).filter((u) => u.unit && !u.mtf_text && !ON.texts.has(u.unit) && (mixedEngines() || !lab.byId.has(u.unit))).map((u) => u.unit);
+    ON.waiting = new Set(ids);
+    if (ids.length) askMissing();
+    status();
+  }
+  function askMissing() { if (ON.waiting.size && ON.peer && ON.peer.state === "open") ON.peer.send({ t: "need", ids: [...ON.waiting] }); }
+  // one message a unit: a unit file is small, a team of them in one message may not be
+  async function serveUnits(ids, peer) {
+    for (const id of (Array.isArray(ids) ? ids : []).slice(0, 500)) {
+      let text = ON.texts.get(id);
+      if (!text) { try { const r = await api("unit_text", { id }); text = r && r.text; } catch (e) { console.error(e); } }
+      if (text) ON.texts.set(id, text);
+      peer.send({ t: "units", id, text: text || null });
+    }
+  }
+  function takeUnit(m) {
+    if (!ON.waiting.has(m.id)) return;
+    if (typeof m.text !== "string") { $("run-error").textContent = `${ON.peerName}'s BattleROM could not send the unit "${m.id}": they need to pick another.`; return; }
+    ON.texts.set(m.id, m.text); ON.waiting.delete(m.id);
+    if (!ON.waiting.size && ON.redo) ON.redo();
+    status();
+  }
+
+  // ---- THE PLAYER'S OWN SETUP (the owner, 2026-12-28: "The host picks the Options, the joiner temporarily uses those options when they connect"). The
+  // shared setup is written over this page's own (map, options, the other team), so what was here before is kept aside, and put back when the online
+  // side ends; a page that was closed instead gets it back when it is next opened. The team the player built in the lobby stays.
+  const OWN_KEY = "battlerom.online.own";
+  let own = null, ownRelease = null;
+  // one tab of this browser looks after it (a second tab must not put it back under a game in progress)
+  function holdOwn() {
+    if (!navigator.locks || !navigator.locks.request || ownRelease) return Promise.resolve(true);
+    return new Promise((res) => {
+      navigator.locks.request("battlerom-online-setup", { ifAvailable: true }, (lock) => {
+        if (!lock) { res(false); return undefined; }
+        res(true); return new Promise((done) => { ownRelease = done; });
+      }).catch(() => res(true));
+    });
+  }
+  const readOwn = () => { if (own) return own; try { return JSON.parse(localStorage.getItem(OWN_KEY) || "null"); } catch (e) { return null; } };
+  const writeOwn = () => { try { localStorage.setItem(OWN_KEY, JSON.stringify(own)); } catch (e) { /* storage off: kept while the page lives */ } };
+  function keepOwn() {
+    holdOwn();
+    own = readOwn();                 // already kept (a page reloaded in mid-game): the first one is the player's own
+    if (own) return;
+    window.save();
+    let store = null; try { store = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { store = null; }
+    if (!store) return;
+    own = { store, slot: ON.slot }; writeOwn();
+  }
+  // the team of the player's own that they keep as it now is; -1 = none (a watcher, or a game started from a save: both teams were the save's)
+  function ownTeam(slot) { if (own) { own.slot = slot; writeOwn(); } }
+  function restoreOwn() {
+    const kept = readOwn(); own = null;
+    try { localStorage.removeItem(OWN_KEY); } catch (e) { /* storage off */ }
+    if (ownRelease) { ownRelease(); ownRelease = null; }
+    if (!kept) return;
+    const mine = kept.slot >= 0 && lab.teams[kept.slot] ? lab.teams[kept.slot].units.slice() : null;
+    const hadVehicles = lab.vehicles;
+    lab.options = kept.store.options || {}; UT.sync();
+    const store = { ...kept.store, teams: kept.store.teams.map((t, i) => {
+      if (i !== kept.slot || !mine) return t;
+      // the host's options had Combined Arms off and the player's own have it on: what it took out of their team comes back
+      const back = !hadVehicles && lab.vehicles ? t.units.filter((u) => /\.blk$/i.test(u.base || u.id) || (lab.byId.get(u.id) || {}).kind) : [];
+      return { ...t, units: [...mine, ...back] };
+    }) };
+    try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { return; }
+    window.restore();
+    lab.cur = 0; $("team-count").value = lab.teams.length;
+    window.save(); window.drawTeams(); window.drawZones(); window.drawBoards(); window.drawOptions(); window.selectTeam(0);
+  }
+  // on opening the page: an online setup that was left behind (the page closed in the lobby, or after the game) is put away
+  function restoreLeftOver() {
+    if (!readOwn()) return;
+    const want = Date.now() + 90000;
+    const wait = async () => {
+      if (ON.on) return;
+      if (typeof lab !== "undefined" && lab.units && lab.units.length && lab.teams && lab.teams.length && window.restore) {
+        const rec = readRec();
+        if (rec && savedFor(rec) && !new URLSearchParams(location.search).get("join")) return;      // it is going back into its game
+        if (!(await holdOwn()) || ON.on) return;
+        restoreOwn(); return;
+      }
+      if (Date.now() < want) setTimeout(wait, 300);
+    };
+    wait();
   }
 
   // the two players' team names: the host's name as typed, the guest's as typed unless it is the same (then "(2)")
@@ -273,6 +379,7 @@
     const h = f.setup.teams.findIndex((t) => t.bot === "human"); ON.seat = h >= 0 ? h : 0;     // the team a person played is the host's, unless they choose
     ON.applying = true;
     try { window.applySetup(f.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
+    ownTeam(-1); ON.waiting = new Set(); ON.redo = null;
     savedErr(""); sendSaved(); status();
   }
   // the whole file goes over in pieces (a long game's list is large; one message of that size is not safe on every browser)
@@ -289,14 +396,16 @@
     ON.seat = m.seat;
     let f = null; try { f = JSON.parse(txt); } catch (e) { f = null; }
     if (!f || !f.setup || !f.orders) return savedErr("The saved game that came over the connection could not be read.");
-    ON.save = f; clearReady();
-    ON.applying = true;
-    try { window.applySetup(f.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
-    status();
+    ON.save = f; clearReady(); ownTeam(-1);
+    const show = () => {
+      ON.applying = true;
+      try { f.setup = patchSetup(f.setup); window.applySetup(f.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
+    };
+    show(); status(); fetchMissing(f.setup.teams, show);
   }
   function clearSaved(tellPeer) {
     if (!ON.save) return;
-    ON.save = null; ON.rx = null; clearReady();
+    ON.save = null; ON.rx = null; clearReady(); ownTeam(ON.slot);
     if (tellPeer && ON.peer && ON.peer.state === "open") ON.peer.send({ t: "nosaved" });
     window.drawTeams(); status(); if (ON.role === "guest" || tellPeer) push(true);
   }
@@ -365,23 +474,22 @@
   window.save = function () { save0.apply(this, arguments); if (ON.on) schedulePush(false); };
 
   // ---- receiving the other side
-  function applyIncoming(fn) {
+  // `again`: the same message put on the page a second time, once its units are here. That is no edit: nobody's Ready mark goes
+  function applyIncoming(fn, again) {
     ON.applying = true;
     try { fn(); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
-    clearReady(); status();
+    if (!again) clearReady();
+    status();
   }
   function onMessage(m) {
-    if (m.t === "state") { status(); return; }
+    if (m.t === "state") { if (m.state === "open") askMissing(); status(); return; }
     if (m.t === "hello") {
       ON.peerName = String(m.name || "Player").slice(0, 24); ON.peerHello = m;
       if (!ON.role) return;   // the connect window has not told us who hosts yet: `connect` replays this message
       if (ON.on) { resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); return; }
-      if (m.units !== lab.units.length || m.boards !== lab.boards.length) {
-        $("run-error").textContent = `Your unit list and ${ON.peerName}'s differ (${lab.units.length} units here, ${m.units} there): both players need the same build of BattleROM.`;
-        ON.peer.close(); ON.peer = null; return;
-      }
       const why = buildProblem(m);
-      if (why) { $("run-error").textContent = why; ON.peer.close(); ON.peer = null; return; }
+      // a connection that is refused is forgotten whole: its greeting and seat must not be taken for the next one's
+      if (why) { $("run-error").textContent = why; ON.peer.close(); ON.peer = null; ON.peerHello = null; ON.role = null; return; }
       enter();
       // a desktop Lab and a browser play the battle with two different builds of the engine: allowed, but the two may part (the game says OUT OF STEP)
       if (m.engine && lab.info.engine && m.engine !== lab.info.engine)
@@ -390,15 +498,19 @@
     }
     if (!ON.on) return;
     if (m.t === "roster") { ON.roster = m; status(); return; }
+    if (m.t === "units") { takeUnit(m); return; }
     if (ON.role === "watcher") { watcherMessage(m); return; }
+    if (m.t === "need") { serveUnits(m.ids, ON.peer); return; }
     if (m.t === "saved") { receiveSaved(m); return; }
-    if (m.t === "nosaved") { if (ON.save) { ON.save = null; ON.rx = null; clearReady(); window.drawTeams(); status(); push(true); } return; }
+    if (m.t === "nosaved") { if (ON.save) { ON.save = null; ON.rx = null; clearReady(); ownTeam(ON.slot); window.drawTeams(); status(); push(true); } return; }
     if (m.t === "seat" && ON.save) { ON.seat = m.seat; clearReady(); status(); return; }
     if (ON.save && (m.t === "setup" || m.t === "team")) return;
     if (m.t === "setup" && ON.role === "guest") {
-      applyIncoming(() => { const mine = window.setup().teams[1]; window.applySetup({ ...m.setup, teams: [m.setup.teams[0], mine] }); });
+      const show = (again) => applyIncoming(() => { const mine = window.setup().teams[1]; window.applySetup({ ...m.setup, teams: [patchTeam(m.setup.teams[0]), mine] }); }, again);
+      show(false); fetchMissing([m.setup.teams[0]], () => show(true));
     } else if (m.t === "team" && ON.role === "host") {
-      applyIncoming(() => { const s = window.setup(); s.teams[1] = m.team; window.applySetup(s); });
+      const show = (again) => applyIncoming(() => { const s = window.setup(); s.teams[1] = patchTeam(m.team); window.applySetup(s); }, again);
+      show(false); fetchMissing([m.team], () => show(true));
     } else if (m.t === "ready") {
       ON.peerReady = !!m.on; ON.peerCommit = m.on ? m.commit : null; if (!m.on) { ON.revealed = false; ON.peerR = null; }
       status(); maybeReveal();
@@ -409,6 +521,7 @@
       });
     } else if (m.t === "start" && ON.role === "guest") {
       if (m.saved && !ON.save) { abort("The saved game did not arrive in time, so the game was not started."); return; }
+      if (m.saved) ON.save.setup = patchSetup(ON.save.setup);
       launch(m.saved ? ON.save.setup : m.setup, m.seed, !!m.saved);
     } else if (m.t === "abort") {
       abort(m.why || "The other player cancelled.", true);
@@ -423,6 +536,8 @@
   function enter() {
     ON.on = true; ON.onAt = Date.now(); ON.slot = ON.role === "host" ? 0 : ON.role === "guest" ? 1 : -1;
     $("online-box").classList.remove("open");     // the name box (opened to ask for a name) floats over the page: put it away once connected
+    ON.texts = new Map(); ON.waiting = new Set(); ON.redo = null;
+    keepOwn();
     if (ON.role === "watcher") {                 // the host's page sends the setup and the people (`setup`, `roster`) as soon as the link opens
       ON.applying = true;
       try { lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); window.selectTeam(0); } finally { ON.applying = false; }
@@ -449,7 +564,8 @@
     for (const w of ON.watchers.values()) w.peer.close();
     $("online-box").classList.remove("open");       // the box must not stay up with nothing to close it (the Lobby button only starts a new connection now)
     ON.on = false; ON.peer = null; ON.started = false; ON.save = null; ON.rx = null; ON.watchers = new Map(); ON.wstream = []; ON.feedId = null; ON.roster = null; ON.role = null;
-    clearReady(); unlock(); window.drawTeams(); status();
+    ON.peerHello = null; ON.texts = new Map(); ON.waiting = new Set(); ON.redo = null;
+    clearReady(); unlock(); restoreOwn(); window.drawTeams(); status();
   }
   // THE OTHER PLAYER LEFT THE GAME ON PURPOSE ("bye"): nobody is coming back to this room, so the online side ends here at once and the lobby is a normal offline
   // setup again (the owner, 2026-12-19). The game's save stays: it can be continued from "From this browser's saved game".
@@ -472,7 +588,8 @@
     }
     const peer = new window.OnlinePeer();
     wirePeer(peer);
-    ON.peer = peer;
+    ON.peer = peer; ON.role = null; ON.peerHello = null;       // nothing of an earlier try counts
+    if (readOwn() && await holdOwn()) restoreOwn();
     const role = await window.onlineConnectDialog(peer, joinCode ? { joinCode } : {});
     if (!role) { ON.peer = null; return; }
     ON.role = role;
@@ -506,6 +623,10 @@
     status(); maybeReveal();
   }
   function problem() {
+    if (ON.waiting.size) return `Still getting ${ON.waiting.size} of ${ON.peerName}'s units: press Ready again in a moment.`;
+    const b = window.setup().board, ids = typeof b === "string" ? [b] : [...(b.grid || []).flat(), ...(b.playlist || []).flatMap((x) => (typeof x === "string" ? [x] : (x.grid || []).flat()))];
+    const lost = ids.find((id) => id && !lab.boardById.has(id));
+    if (lost) return `This BattleROM does not have the map "${lost}": the host needs to pick another.`;
     if (ON.save) return "";
     if (!window.mapCheck().ok) return "The map is not ready: see the Map page.";
     const zp = window.zonesProblem(); if (zp) return zp + " See the Map page.";
@@ -522,12 +643,13 @@
     if (peopleWatching().some((w) => w.on && !w.ready)) return;          // everyone connected must be ready: a watcher's Ready comes back here
     if (ON.save) {            // the dice are the save's own: no seed is made
       const seed = String(ON.save.seed);
+      ON.save.setup = patchSetup(ON.save.setup);
       ON.peer.send({ t: "start", seed, saved: true });
       launch(ON.save.setup, seed, true);
       return;
     }
     const seed = ((ON.r ^ ON.peerR) >>> 0) || 1;
-    const s = window.setup();
+    const s = patchSetup(window.setup());
     s.teams = s.teams.map((t) => ({ ...t, bot: "human" }));
     s.battles = 1; s.seed = seed; s.threads = 0;
     ON.peer.send({ t: "start", setup: s, seed });
@@ -604,6 +726,7 @@
       status(); return;
     }
     if (m.t === "hello") { w.hello = true; w.name = String(m.name || "Watcher").slice(0, 24); status(); return; }
+    if (m.t === "need") { serveUnits(m.ids, w.peer); return; }
     if (m.t === "wsync") { w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started }); hostTellsWatchers(true); return; }
     if (m.t === "ready") { w.ready = !!m.on; status(); checkStart(); }
   }
@@ -648,9 +771,12 @@
   // WATCHER: what the host's page says
   function watcherMessage(m) {
     if (m.t === "setup") {
-      ON.applying = true;
-      try { window.applySetup(m.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
-      status(); return;
+      const show = () => {
+        ON.applying = true;
+        try { window.applySetup(patchSetup(m.setup)); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
+        status();
+      };
+      show(); fetchMissing(m.setup.teams, show); return;
     }
     if (m.t === "whost") {
       // a different stream (a new game, or the host's page was reloaded): the battle is shown again from its start
@@ -721,4 +847,5 @@
   if (code) { ON.pendingJoin = code; $("online-status").textContent = "You were invited to a game: type your name, then press Play online."; if (userName() && confirm("This link invites you to an online game. Join it now? Only press OK if you know who sent it.")) setTimeout(() => connect(code), 400); }   // asked first (2026-12-17 hardening): a link must not join a stranger's game by itself
   status();
   autoRejoin();
+  restoreLeftOver();
 })();

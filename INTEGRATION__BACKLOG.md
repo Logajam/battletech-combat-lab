@@ -497,6 +497,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-ONLINE-UNIT-LISTS** (2026-12-28): the other player's units sent as text, the player's own setup put back after an online game (`lab_online.js`).
 - **CR-GUN-FACING** (2026-12-26): field guns' arc over three or more targets (`split_fire.rs` `gun_arcs`), their facing on the map.
 - **CR-OWN-BODIES** (2026-12-26): bodies for custom chassis built in the browser (`unit_figs.js` `build`, `play_report.js` `ownUnits`).
 - **CR-CVD-BARS** (2026-12-26): colour-blind bar colours (`play_map.js` `BAR` getters), the Extra tall level height.
@@ -870,6 +871,7 @@ reports it again if it is wrong. Claude adds an item when it ships something no 
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; the owner, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
+- (2026-12-28, CR-ONLINE-UNIT-LISTS; needs the site published) Try: your networked game again, with Combined Arms on for one of you; after Leave, are your own options and team back?
 - (2026-12-25, CR-LAST-BARRAGE; needs the site published) Try: set Max turns to 2 or 3, then Watch or Play to the limit. Watch it on your phone and listen.
 - (2026-12-25, CR-3D-PUBLIC; needs the site published) Try: a game with your own force (every 'Mech in 3D); the eye on a unit, Edit Warbook, change it, Save, look at it in a game; the two new map buttons, Orbit and Free camera, also from below; the same on your phone.
 - (2026-12-25, CR-PHONE-SHEET-HINT; needs the site published) Try on your phone: open a unit with the eye icon and scroll the critical tables; tap Run once and watch the hint.

@@ -212,6 +212,15 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: f877034b4954
 - Status: built
 
+### K24 - Online players are not turned away for different unit lists; the host's options are borrowed
+- The owner (2026-12-28): "If one side picks a unit the other does not have on file, it needs to get a temporary copy of that unit which is not added
+  to their unit list." / "The host picks the Options, the joiner temporarily uses those options when they connect."
+- Promise: two pages with different unit lists and options connect; the joiner gets the host's units without them entering their unit list, plays the
+  host's options, both play the same battle, and after leaving the joiner has their own options and team back.
+- Test: web tests/check_web_online.py::K24
+- Fingerprint: 39328b230845
+- Status: built
+
 ## Tombstones
 
 ### T4 - A barrage whose blasts fall in random order

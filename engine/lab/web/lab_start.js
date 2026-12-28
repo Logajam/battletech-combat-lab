@@ -83,7 +83,7 @@ async function start() {
   } else {
     // "LAST UPDATED" in the title bar (2026-12-07, P25; down to the minute in the reader's own time zone, P30): build.json is written by tools/build_web_lab.py;
     // the desktop Lab has none and shows nothing. The "ALPHA" tag beside it is gone (the owner, 2026-12-25: "Lets remove the alpha header in the title bar")
-    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
+    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { lab.released = j.updated; $("mode").textContent = `LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
   }
   lab.vehicles = false; if (!DEMO) UT.atStart();      // Combined Arms: the unit types beside the 'Mech (lab_types.js)
   setStatus("Loading the unit and board lists...");

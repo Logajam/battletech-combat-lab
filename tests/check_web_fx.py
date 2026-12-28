@@ -77,8 +77,8 @@ const { chromium } = require('playwright');
     a0.artemis = true; redrawNow(); r.flareArtemis = q('[data-fx^="ecm"] .fx-hot').length;
     a0.artemis = false; a0.narc = true; redrawNow(); r.flareNarc = q('[data-fx^="ecm"] .fx-hot').length;
     window.attacksOfLatestTurn = keep; a0.narc = false; redrawNow();
-    await new Promise((res) => setTimeout(res, 700));
-    const d2 = q('[data-fx^="ecm"] g[clip-path] path')[0]; r.dashD2 = d2 ? d2.getAttribute('d') : '';
+    // the patterns loop every 1.6 s, so ONE later look can land on the first one again: look until it differs (at most 3 s)
+    for (let i = 0; i < 30; i++) { await new Promise((res) => setTimeout(res, 100)); const d2 = q('[data-fx^="ecm"] g[clip-path] path')[0]; r.dashD2 = d2 ? d2.getAttribute('d') : ''; if (r.dashD2 !== r.dashD1) break; }
     return r;
   });
   for (const view of ['top', '3d']) {
