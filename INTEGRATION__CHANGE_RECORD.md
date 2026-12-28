@@ -1,3 +1,14 @@
+## CR-ONLINE-UNIT-LISTS (2026-12-28) REVIEW PENDING (higher-level model)
+The owner: "Connection is being refused because the unit counts differ. That needs to stop."
+- Causes: the lobby compared how many units and maps each page had loaded, and Combined Arms adds units to that count. After a refusal the page kept the other
+  player's greeting and its own seat, and replayed them on the next try, so the warning stayed with Combined Arms off again.
+- The counts are no longer compared, and a refused connection is forgotten whole. A unit this page does not have is asked for and arrives as its file text in the
+  team entry (`need` / `units`, `lab_online.js`): never added to the unit list. Between the desktop program and a browser every unit of the other player's is taken
+  from them, so both play the same file.
+- The host's options, map and team are borrowed: the player's own are kept aside (`battlerom.online.own`) and put back on leaving, or on the next visit.
+- Unit versions: two copies of the same kind (both browsers, or both desktop) must still be the same release; the refusal now says each one's release date.
+- A map the joiner does not have is still not sent: Ready says which one. Keeper K24; `check_web_online.py` plays the case.
+
 ## CR-GUN-FACING (2026-12-26) REVIEW PENDING (higher-level model)
 Field guns (the owner: "Lets fix that gap."). They turn like a turret: any facing when firing, forward again in the End Phase (Core p.61, TW p.99, TO:AUE
 p.123), so the old "one turn's shots share an arc" rule was right. Two faults fixed: only the first two targets were compared, so three guns could cover

@@ -94,6 +94,56 @@ const AUTO = `(() => {
     await X.ctx.close(); await Y.ctx.close();
   }
 
+  // KEEPER K24 begin
+  // ---- DIFFERENT UNIT LISTS (the owner, 2026-12-28: "Connection is being refused because the unit counts differ. That needs to stop"): the host has
+  // Combined Arms on and picks a vehicle and a 'Mech the joiner does not have on file; the joiner gets temporary copies, takes the host's options,
+  // plays the same battle, and after leaving has their own options and team again, with the unit list as it was
+  {
+    const X = await lab("Hana", false), Y = await lab("Juno", false);
+    await X.p.evaluate(() => { lab.options.VEHICLES = true; save(); UT.sync(); drawOptions(); });
+    await X.p.waitForFunction(() => lab.units.some((u) => u.kind === "tracked"), null, { timeout: 60000 });
+    const lost = "Atlas AS7-K.mtf";
+    const before = await Y.p.evaluate((id) => {
+      lab.units = lab.units.filter((u) => u.id !== id); lab.byId.delete(id);                   // a unit this browser does not have on file
+      lab.options = { FIGHT_TO_THE_DEATH: true }; lab.teams[0].units = []; addUnits(lab.teams[0], ["Locust LCT-1V.mtf"]); save(); drawTeams();
+      return { units: lab.units.length, options: JSON.stringify(lab.options), first: lab.teams[0].units.map((u) => u.id).join() };
+    }, lost);
+    await X.p.click("#online-btn"); await btn(X.p, "Host a game");
+    const code = await ro(X.p);
+    await Y.p.click("#online-btn"); await btn(Y.p, "Join a game");
+    await Y.p.locator("textarea:not([readonly])").first().fill(code); await btn(Y.p, "Join");
+    const reply = await ro(Y.p);
+    await X.p.locator("textarea:not([readonly])").first().fill(reply); await btn(X.p, "Connect");
+    await waitOn(X); await waitOn(Y);
+    const tank = await X.p.evaluate(() => lab.units.find((u) => u.kind === "tracked" && u.ok !== false && u.tons >= 40).id);
+    await X.p.evaluate(([a, t]) => { lab.teams[0].units = []; addUnits(lab.teams[0], [a, t]); save(); drawTeams(); }, [lost, tank]);
+    await Y.p.evaluate(() => { lab.teams[1].units = []; addUnits(lab.teams[1], ["Awesome AWS-8Q.mtf"]); save(); drawTeams(); });
+    await X.p.waitForFunction(() => lab.teams[1].units.length === 1 && lab.teams[1].units[0].id === "Awesome AWS-8Q.mtf", null, { timeout: 30000 });
+    await Y.p.waitForFunction((t) => lab.teams[0].units.length === 2 && lab.teams[0].units.some((u) => (u.base || u.id) === t) && lab.teams[0].units.every((u) => u.bv != null) && !__online.waiting.size && lab.vehicles, tank, { timeout: 90000 })
+      .catch(async () => { console.log("JUNO STATE " + JSON.stringify(await Y.p.evaluate(() => ({ teams: lab.teams.map((t) => t.units.map((u) => u.id)), wait: [...__online.waiting], err: document.getElementById("run-error").textContent })))); throw new Error("the joiner did not get the host's units"); });
+    const got = await Y.p.evaluate((id) => ({ names: lab.teams[0].units.map((u) => u.name), listed: lab.byId.has(id), opts: lab.options.VEHICLES === true && !lab.options.FIGHT_TO_THE_DEATH }), lost);
+    console.log("Juno sees " + JSON.stringify(got));
+    if (got.listed) fail("the temporary copy was added to the joiner's unit list");
+    if (!got.opts) fail("the joiner is not using the host's options");
+    if (got.names.some((n) => /modified/i.test(n))) fail("a temporary copy is shown as a modified unit: " + got.names);
+    await X.p.click("#ready-btn"); await Y.p.click("#ready-btn");
+    const frames = [];
+    for (const x of [X, Y]) { await x.p.waitForSelector("#game-frame", { state: "attached", timeout: 60000 }); frames.push(await (await x.p.$("#game-frame")).contentFrame()); }
+    for (const p of frames) await p.waitForFunction(() => window.__bm && window.__bm.units && window.__bm.units.length === 3, null, { timeout: 90000 });
+    for (const p of frames) await p.evaluate(AUTO);
+    for (const p of frames) await p.waitForFunction(() => window.__bm.seq >= 8 || window.__bm.over, null, { timeout: 120000 });
+    const n = Math.min(...await Promise.all(frames.map((p) => p.evaluate(() => __bm.log.length))));
+    const logs = await Promise.all(frames.map((p) => p.evaluate((k) => ({ log: JSON.stringify(__bm.log.slice(0, k)), desync: window.__desync || null }), n)));
+    if (logs[0].log !== logs[1].log || logs.some((l) => l.desync)) fail("the battles with a temporary copy differ");
+    for (const x of [X, Y]) await x.p.evaluate(() => { window.confirm = () => true; });
+    await Y.p.evaluate(() => __online.leaveGame());
+    const after = await Y.p.evaluate(() => ({ units: lab.units.length, options: JSON.stringify(lab.options), first: lab.teams[0].units.map((u) => u.id).join(), mine: lab.teams[1].units.map((u) => u.id).join(), vehicles: lab.vehicles }));
+    if (after.units !== before.units || after.options !== before.options || after.first !== before.first || after.mine !== "Awesome AWS-8Q.mtf" || after.vehicles) fail("the joiner's own setup was not put back: " + JSON.stringify({ before, after }));
+    console.log("DIFFERENT UNIT LISTS OK");
+    await X.ctx.close(); await Y.ctx.close();
+  }
+  // KEEPER K24 end
+
   // ---- 2. the short room code (through the relay): the host reads out five characters, the guest types them, nothing is pasted
   const A = await lab("Dana", true), B = await lab("Sam", true);
   await A.p.click("#online-btn"); await btn(A.p, "Host a game");

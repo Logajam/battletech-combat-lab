@@ -59,12 +59,16 @@ const UT = (() => {
     redraw();
   }
   function redraw() { lab.picked.clear(); $("loaded").textContent = `${lab.units.length} units loaded`; save(); drawTeams(); pickedChanged(); if (window.CU) window.CU.refresh(); }
-  const newcomer = (id, g, p) => (lab.vehicles && !others ? { id, name: id.replace(/^.*\/|\.(blk|mtf)$/gi, ""), tons: null, bv: null, gunnery: g, piloting: p, newcomer: true } : undefined);
+  // Combined Arms is on and its units are not in the list yet (a page opened with it on has them from the start, `others` unset)
+  const loading = () => lab.vehicles && !others && !lab.units.some((u) => u.kind);
+  // waits, at most a minute, until the list is as long as the options make it (lab_online.js: before a unit is called missing)
+  async function listed() { for (let i = 0; i < 600 && loading(); i++) await new Promise((r) => setTimeout(r, 100)); }
+  const newcomer = (id, g, p) => (loading() ? { id, name: id.replace(/^.*\/|\.(blk|mtf)$/gi, ""), tons: null, bv: null, gunnery: g, piloting: p, newcomer: true } : undefined);
   // on, with the list here: for a MekBay force that holds such units (custom_units.js). False = it could not be
   async function turnOn() {
     if (!lab.vehicles) { lab.options.VEHICLES = true; save(); sync(); drawOptions(); }
-    for (let i = 0; i < 600 && lab.vehicles && !others; i++) await new Promise((r) => setTimeout(r, 100));
-    return !!(lab.vehicles && others);
+    await listed();
+    return !!(lab.vehicles && !loading());
   }
   // the option was just switched by hand: off takes units out of the teams, so it asks first. False = it stays on
   function mayChange() {
@@ -201,5 +205,5 @@ const UT = (() => {
       ${(e.warnings || []).map((w) => `<p class="note">${esc(w.replace(/^NOTE: /, ""))}</p>`).join("")}`;
   }
 
-  return { atStart, sync, mayChange, turnOn, newcomer, suits, bv, suitRow, suitsOut, entry, family, isBlk, facts, skill2, weight, icon, drawBar, shown, move, aboardOut, aboardIn, removed, berthRows, teamRows, sheet, pick, source, unread, needsRead };
+  return { atStart, sync, mayChange, listed, turnOn, newcomer, suits, bv, suitRow, suitsOut, entry, family, isBlk, facts, skill2, weight, icon, drawBar, shown, move, aboardOut, aboardIn, removed, berthRows, teamRows, sheet, pick, source, unread, needsRead };
 })();
