@@ -1,0 +1,589 @@
+{
+ "v": 1,
+ "note": "THE SOUND LIST. Swap a clip by editing the file and its entry here: no code change. `file` is in this folder; `synth` = made in the browser (play_sound.js), kept for the menu clicks, the jump sounds and the locked explosions. `blank.wav` is the shared silent placeholder. `on` = engine event records that play it (k, and ok when given). `wired: false` = the code has no hook for this moment yet. Credits for every clip other than blank.wav: CREDITS.md. Checked by tests/check_sounds.py.",
+ "blank": "blank.wav",
+ "events": {
+  "walk_step": {
+   "list": 1,
+   "what": "Walk step",
+   "file": "step.mp3",
+   "gain": 1,
+   "rate": 1,
+   "wired": true,
+   "gap_ms": 60,
+   "weight": {
+    "light_t": 20,
+    "heavy_t": 100,
+    "light_rate": 1.3,
+    "light_gain": 0.5
+   },
+   "far": {
+    "rate_per_hex": 0.02,
+    "cap": 0.3
+   },
+   "alternate": {
+    "rate": 1.05,
+    "gain": 0.85
+   }
+  },
+  "run_step": {
+   "list": 2,
+   "what": "Run step",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "fall": {
+   "list": 3,
+   "what": "Fall / knocked prone",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "FALL"
+    }
+   ]
+  },
+  "stand_up": {
+   "list": 4,
+   "what": "Stand up",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "STAND_ATTEMPT",
+     "ok": true
+    }
+   ]
+  },
+  "back_step": {
+   "list": 5,
+   "what": "Backing up",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "water": {
+   "list": 6,
+   "what": "Water wading",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "WATER_ENTER"
+    }
+   ]
+  },
+  "laser": {
+   "list": 7,
+   "what": "Laser",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "ppc": {
+   "list": 8,
+   "what": "PPC",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "flamer": {
+   "list": 9,
+   "what": "Flamer",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "autocannon": {
+   "list": 10,
+   "what": "Autocannon",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "gauss": {
+   "list": 11,
+   "what": "Gauss rifle",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "machine_gun": {
+   "list": 12,
+   "what": "Machine gun / array",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "missile": {
+   "list": 13,
+   "what": "LRM / SRM / missile pods",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "streak": {
+   "list": 14,
+   "what": "Streak / ATM / MML",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "artillery_launch": {
+   "list": 15,
+   "what": "Artillery launch",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "mortar": {
+   "list": 16,
+   "what": "Mortar / small area weapons",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "designator": {
+   "list": 17,
+   "what": "Narc / TAG / designator",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "TAG_DESIGNATE"
+    }
+   ]
+  },
+  "armor_hit": {
+   "list": 18,
+   "what": "Armor hit",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "HIT"
+    }
+   ]
+  },
+  "miss": {
+   "list": 19,
+   "what": "Miss",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "structure_hit": {
+   "list": 20,
+   "what": "Structure hit",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "critical": {
+   "list": 21,
+   "what": "Critical hit",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "CRIT"
+    }
+   ]
+  },
+  "location_destroyed": {
+   "list": 22,
+   "what": "Location destroyed",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "LOCATION_DESTROYED"
+    }
+   ]
+  },
+  "ammo_explosion": {
+   "list": 23,
+   "what": "Ammunition explosion",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "AMMO_EXPLOSION"
+    }
+   ]
+  },
+  "pilot_hit": {
+   "list": 24,
+   "what": "Head hit / pilot damage",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "PILOT_HIT"
+    }
+   ]
+  },
+  "unit_destroyed": {
+   "list": 25,
+   "what": "Unit destroyed",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "UNIT_DESTROYED"
+    }
+   ]
+  },
+  "component_destroyed": {
+   "list": 26,
+   "what": "Engine / gyro / cockpit destroyed",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "COMPONENT_DESTROYED"
+    }
+   ]
+  },
+  "melee": {
+   "list": 27,
+   "what": "Punch / hatchet / club",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "PHYS_PUNCH"
+    },
+    {
+     "k": "PHYS_CLUB"
+    }
+   ]
+  },
+  "kick": {
+   "list": 28,
+   "what": "Kick",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "PHYS_KICK"
+    }
+   ]
+  },
+  "charge": {
+   "list": 29,
+   "what": "Charge / death from above",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "PHYS_CHARGE"
+    },
+    {
+     "k": "PHYS_DFA"
+    }
+   ]
+  },
+  "push": {
+   "list": 30,
+   "what": "Push",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "PHYS_PUSH"
+    }
+   ]
+  },
+  "heat_warning": {
+   "list": 31,
+   "what": "Heat reaches a danger level",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "HEAT_LEVEL"
+    }
+   ]
+  },
+  "shutdown": {
+   "list": 32,
+   "what": "Shutdown",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "SHUTDOWN"
+    }
+   ]
+  },
+  "restart": {
+   "list": 33,
+   "what": "Restart",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "RESTART",
+     "ok": true
+    }
+   ]
+  },
+  "ammo_warning": {
+   "list": 34,
+   "what": "Ammunition about to explode warning",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "ecm_probe_on": {
+   "list": 35,
+   "what": "ECM / Active Probe switched on",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "chaff_smoke": {
+   "list": 36,
+   "what": "Chaff burst / smoke launch",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "fire_starts": {
+   "list": 37,
+   "what": "Fire starts",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "mine_placed": {
+   "list": 38,
+   "what": "Mine placed / minefield cleared",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "building_hit": {
+   "list": 39,
+   "what": "Building hit / collapse",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "ice_water": {
+   "list": 40,
+   "what": "Ice breaks / water splash",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "HAZARD"
+    }
+   ]
+  },
+  "booby_trap_armed": {
+   "list": 41,
+   "what": "Booby trap armed",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "your_turn": {
+   "list": 42,
+   "what": "Your turn to act",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "phase_begins": {
+   "list": 43,
+   "what": "A phase begins",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "turn_begins": {
+   "list": 44,
+   "what": "A new turn begins",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "initiative": {
+   "list": 45,
+   "what": "Initiative result",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "INITIATIVE_ROLL"
+    }
+   ]
+  },
+  "dice_roll": {
+   "list": 46,
+   "what": "Dice roll",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "battle_won": {
+   "list": 47,
+   "what": "Battle won",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "battle_lost": {
+   "list": 48,
+   "what": "Battle lost",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "spotted": {
+   "list": 49,
+   "what": "A friend or an enemy spots",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "on": [
+    {
+     "k": "SPOT"
+    }
+   ]
+  },
+  "online_notice": {
+   "list": 50,
+   "what": "Online: opponent's turn ends / reconnect",
+   "file": "blank.wav",
+   "gain": 1,
+   "rate": 1,
+   "wired": false
+  },
+  "select": {
+   "what": "menu select",
+   "synth": true,
+   "gap_ms": 40,
+   "wired": true
+  },
+  "reselect": {
+   "what": "select again",
+   "synth": true,
+   "gap_ms": 40,
+   "wired": true
+  },
+  "press": {
+   "what": "press",
+   "synth": true,
+   "gap_ms": 40,
+   "wired": true
+  },
+  "toggle_on": {
+   "what": "switch on",
+   "synth": true,
+   "gap_ms": 40,
+   "wired": true
+  },
+  "toggle_off": {
+   "what": "switch off",
+   "synth": true,
+   "gap_ms": 40,
+   "wired": true
+  },
+  "turn": {
+   "what": "facing tick",
+   "file": "step.mp3",
+   "gain": 0.4,
+   "rate": 1.1,
+   "dur_ms": 180,
+   "gap_ms": 60,
+   "wired": true
+  },
+  "land": {
+   "what": "jump landing",
+   "synth": true,
+   "gap_ms": 60,
+   "wired": true
+  },
+  "rocket": {
+   "what": "jump launch",
+   "synth": true,
+   "gap_ms": 150,
+   "wired": true
+  },
+  "collapse": {
+   "what": "building collapse",
+   "synth": true,
+   "gap_ms": 200,
+   "wired": true
+  },
+  "blast_big": {
+   "what": "big blast",
+   "synth": true,
+   "gap_ms": 200,
+   "wired": true
+  },
+  "blast_ripple": {
+   "what": "ripple blast",
+   "synth": true,
+   "gap_ms": 200,
+   "wired": true
+  },
+  "blast_mine": {
+   "what": "mine blast",
+   "synth": true,
+   "gap_ms": 200,
+   "wired": true
+  }
+ }
+}
