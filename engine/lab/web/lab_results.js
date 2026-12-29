@@ -288,6 +288,7 @@ function applySetup(s) {
   lab.options = s.options || {}; UT.sync();       // first: the option says whether the teams may hold units that are not 'Mechs
   lab.teams = s.teams.map((t, i) => ({ name: t.name, colour: t.colour || defaultColour(i), bot: t.bot, zone: t.zone, ...(t.settings ? { settings: t.settings } : {}),
     units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5, u.custom ? { custom: true, src: u.custom } : undefined) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3), u.start, u.crew2, UT.aboardIn(t, u.aboard), u.suits)).filter(Boolean) }));
+  if (s.maps) lendMaps(s.maps);
   const m = lab.map;
   if (typeof s.board === "string") Object.assign(m, { mode: "stitch", cols: 1, rows: 1, cells: [s.board], cell: 0 });
   else if (s.board && s.board.playlist) { m.mode = "playlist"; m.playlist = [...s.board.playlist]; m.order = s.board.order || "sequence"; }

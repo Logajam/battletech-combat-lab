@@ -156,16 +156,30 @@ const AUTO = `(() => {
   await waitOn(A); await waitOn(B);
   console.log("CONNECTED");
 
-  // ---- A MALICIOUS OTHER PLAYER asks for files by name (the owner, 2026-12-28: "preventing malicious actors from doing anything malicious"): nothing
-  // is sent that is not a unit of the page's own list on one of its teams
+  // ---- A MALICIOUS OTHER PLAYER (the owner, 2026-12-28: "preventing malicious actors from doing anything malicious"): a file is never sent because it was asked for;
+  // what is not the joiner's to say (the saved game, the seats, the map, the start) changes nothing; tags and paths in a team are refused or defused. The desktop
+  // program's side, and shared maps: tests/check_lab_online.py
   {
-    const got = await B.p.evaluate(() => new Promise((res) => {
-      const seen = [];
-      __online.peer.on((m) => { if (m.t === "units") { seen.push([m.id, m.text ? m.text.length : 0]); if (seen.length === 3) res(seen); } });
-      __online.peer.send({ t: "need", ids: ["/etc/passwd", "../defaults.json", "Locust LCT-1V.mtf"] });
-      setTimeout(() => res(seen), 20000);
-    }));
-    if (got.length !== 3 || got.some((x) => x[1] !== 0)) fail("the host sent a file that is not a unit on its teams: " + JSON.stringify(got));
+    await A.p.evaluate(() => { window.__out = []; const s0 = __online.peer._raw; __online.peer._raw = function (m) { window.__out.push(m && m.t); return s0.call(this, m); }; });
+    const before = await A.p.evaluate(() => JSON.stringify([lab.map.cells, lab.options, lab.teams[0].units.map((u) => u.id)]));
+    await B.p.evaluate(() => {
+      const raw = (m) => __online.peer.send(m), good = setup(), tag = '<img src=x class=evil>';
+      raw({ t: "need", ids: ["/etc/passwd", "../defaults.json", "Atlas AS7-K.mtf"] });
+      raw({ t: "setup", setup: { ...good, board: "maps/x.board", options: { FIGHT_TO_THE_DEATH: true } } });
+      raw({ t: "saved", i: 0, n: 1, seat: 1, data: JSON.stringify({ battlerom_game: 1, seed: 1, setup: good, orders: { events: [] } }) });
+      raw({ t: "seat", seat: 1 }); raw({ t: "start", setup: good, seed: 5 });
+      raw({ t: "roster", players: 5, watchers: [{ name: tag, on: tag }] }); raw(null); raw(7); raw({ t: 5 });
+      raw({ t: "team", team: { ...good.teams[1], units: [{ unit: "C:\\x\\y.mtf" }] } });
+      raw({ t: "team", team: { ...good.teams[1], colour: '"><img src=x class=evil>', units: [{ unit: "Locust LCT-1V.mtf", gunnery: tag, piloting: '5"><img src=x class=evil>' }, { unit: tag, mtf_text: "chassis:" + tag + "\nmodel:" + tag + "\nMass:20", custom: tag }] } });
+    });
+    await A.p.waitForFunction(() => lab.teams[1].units.length === 2, null, { timeout: 20000 }).catch(() => fail("the team with tags in it was not shown at all"));
+    const st = await A.p.evaluate(() => ({ now: JSON.stringify([lab.map.cells, lab.options, lab.teams[0].units.map((u) => u.id)]), evil: document.querySelectorAll(".evil").length, out: window.__out, save: !!__online.save, started: __online.started }));
+    if (st.now !== before || st.save || st.started) fail("the joiner changed what is the host's: " + JSON.stringify([before, st.now, st.save, st.started]));
+    if (st.evil) fail(st.evil + " tags of the other player's got into the page");
+    if (st.out.some((t) => t === "file" || t === "units" || t === "part")) fail("a file was sent because it was asked for: " + st.out);
+    // no Ready was pressed by the host here, so a joiner that says it is ready does not start anything; put the joiner's own team back
+    await B.p.evaluate(() => { __online.lastSent = null; save(); });
+    console.log("MALICIOUS JOINER OK");
   }
 
   // ---- the shared Units tab: each fills their own team; the other's shows, locked, under their name

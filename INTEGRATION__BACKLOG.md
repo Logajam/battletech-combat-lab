@@ -57,12 +57,6 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 2. Wishes and features
 
-- **A networked game shares whatever one side is missing** (the owner, 2026-12-28: "a requirement for networked games to cross share the information
-  required to play a game if one instance is lacking it. (While at the same time preventing malicious actors from doing anything malicious)").
-  Done: units (CR-ONLINE-UNIT-LISTS) and the host's options. Left: maps (Ready only names the missing one; the engine reads a map from its own
-  packs, so it needs a way to take a map's text with the setup), then anything else a later feature adds to a setup.
-  Safety, for every kind shared: a side sends only what the game in front of it uses, from its own lists, never a file by a name or path the other
-  side gives; what arrives is read as data, held to a size limit, kept for that game only, never written into the lists or to disk.
 
 **What still needs improvement, now that BattleROM is out** (the owner, 2026-12-26; a list of themes to plan, no order given):
 - Statistics: still need improvement; more tools for analysis.
@@ -504,6 +498,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-ONLINE-PUSH** (2026-12-29): units and maps sent, never asked for; everything received is read by `online_safe.js` first; the Lab server answers only its own page (`own_page`).
 - **CR-ONLINE-SAFE-SHARE** (2026-12-28): what the other player can make this side read (`lab_online.js` `serveUnits`, `catalog.rs` `ensure`); worth a look over the whole online surface.
 - **CR-ONLINE-UNIT-LISTS** (2026-12-28): the other player's units sent as text, the player's own setup put back after an online game (`lab_online.js`).
 - **CR-GUN-FACING** (2026-12-26): field guns' arc over three or more targets (`split_fire.rs` `gun_arcs`), their facing on the map.
@@ -879,6 +874,7 @@ reports it again if it is wrong. Claude adds an item when it ships something no 
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; the owner, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
+- (2026-12-29, CR-ONLINE-PUSH; needs the site and the download published) Try: host a networked game from the desktop program on a map only you have (a .board file in its data folder); does the other player see it and play on it?
 - (2026-12-28, CR-ONLINE-UNIT-LISTS; needs the site published) Try: your networked game again, with Combined Arms on for one of you; after Leave, are your own options and team back?
 - (2026-12-25, CR-LAST-BARRAGE; needs the site published) Try: set Max turns to 2 or 3, then Watch or Play to the limit. Watch it on your phone and listen.
 - (2026-12-25, CR-3D-PUBLIC; needs the site published) Try: a game with your own force (every 'Mech in 3D); the eye on a unit, Edit Warbook, change it, Save, look at it in a game; the two new map buttons, Orbit and Free camera, also from below; the same on your phone.

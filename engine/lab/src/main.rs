@@ -40,7 +40,7 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 54] = [
+const PAGES: [(&str, &str, &str); 55] = [
     ("logo.svg", "image/svg+xml", include_str!("../web/logo.svg")),
     ("warbook.js", "text/javascript; charset=utf-8", include_str!("../web/warbook.js")),
     ("warbook.html", "text/html; charset=utf-8", include_str!("../web/warbook.html")),
@@ -90,6 +90,7 @@ const PAGES: [(&str, &str, &str); 54] = [
     ("lab_start.js", "text/javascript; charset=utf-8", include_str!("../web/lab_start.js")),
     ("manual.js", "text/javascript; charset=utf-8", include_str!("../web/manual.js")),
     ("custom_units.js", "text/javascript; charset=utf-8", include_str!("../web/custom_units.js")),
+    ("online_safe.js", "text/javascript; charset=utf-8", include_str!("../web/online_safe.js")),
     ("online.js", "text/javascript; charset=utf-8", include_str!("../web/online.js")),
     ("lab_online.js", "text/javascript; charset=utf-8", include_str!("../web/lab_online.js")),
     ("options.json", "application/json", include_str!("../web/options.json")),
@@ -147,13 +148,15 @@ fn lower_priority() {
 fn main() {
     lower_priority();
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let paths = SetupPaths::find();
+    let mut paths = SetupPaths::find();
+    paths.fenced = true;
     let defaults: Value = std::fs::read_to_string(&paths.defaults)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| panic!("combatlab: no settings defaults at {} (set BTSIM_ROOT to the project folder)", paths.defaults.display()));
     let data = paths.root.join(defaults["DATA_DIR"].as_str().unwrap_or("./data"));
     let catalog = catalog::Catalog::load(&data, &paths.root.join("lab_cache"), &defaults);
+    paths.held = catalog.held.clone();
     eprintln!("combatlab: {} units, {} boards in {}", catalog.units.len(), catalog.boards.len(), data.display());
     if catalog.units.is_empty() || catalog.boards.is_empty() {
         println!("NO UNITS OR BOARDS FOUND in {}.\nThe download comes in two parts: unzip the data part into the same folder as this program (its data folder\nmust sit beside CombatLab.exe), then start CombatLab again.", data.display());
@@ -206,16 +209,25 @@ fn serve(stream: TcpStream, lab: &Lab) -> std::io::Result<()> {
     let mut parts = first.split_whitespace();
     let (method, target) = (parts.next().unwrap_or("").to_string(), parts.next().unwrap_or("/").to_string());
     let mut length = 0usize;
-    loop {
+    let (mut host, mut origin, mut site) = (None, None, None);
+    for _ in 0..200 {
         let mut line = String::new();
-        if reader.read_line(&mut line)? == 0 || line.trim().is_empty() {
+        if (&mut reader).take(16 << 10).read_line(&mut line)? == 0 || line.trim().is_empty() {
             break;
         }
         if let Some((k, v)) = line.split_once(':') {
-            if k.trim().eq_ignore_ascii_case("content-length") {
-                length = v.trim().parse().unwrap_or(0);
+            match k.trim().to_ascii_lowercase().as_str() {
+                "content-length" => length = v.trim().parse().unwrap_or(0),
+                "host" => host = Some(v.trim().to_string()),
+                "origin" => origin = Some(v.trim().to_string()),
+                "sec-fetch-site" => site = Some(v.trim().to_string()),
+                _ => {}
             }
         }
+    }
+    if !own_page(stream.local_addr()?.port(), host.as_deref(), origin.as_deref(), site.as_deref(), &method, &target) {
+        let mut out = stream;
+        return out.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 51\r\nConnection: close\r\n\r\nOnly BattleROM's own page can talk to this program.");
     }
     let mut body = vec![0u8; length.min(64 << 20)];
     reader.read_exact(&mut body)?;
@@ -244,9 +256,20 @@ fn serve(stream: TcpStream, lab: &Lab) -> std::io::Result<()> {
         ("405 Method Not Allowed", "text/plain; charset=utf-8", Vec::new())
     };
     let mut out = stream;
-    write!(out, "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n", status, kind, content.len())?;
+    write!(out, "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: frame-ancestors 'self'\r\nConnection: close\r\n\r\n", status, kind, content.len())?;
     out.write_all(&content)?;
     out.flush()
+}
+
+/// ONLY THE PROGRAM'S OWN PAGE IS ANSWERED (2026-12-29): the address asked for must be this program's, and a browser that says where a request comes from
+/// must name this page. A tool that is not a browser (the tests, curl) names no origin and is answered. Opening the page from a link or a bookmark works.
+fn own_page(port: u16, host: Option<&str>, origin: Option<&str>, site: Option<&str>, method: &str, target: &str) -> bool {
+    let names = [format!("127.0.0.1:{}", port), format!("localhost:{}", port)];
+    let ours = |h: &str| names.iter().any(|n| n.eq_ignore_ascii_case(h));
+    let front = method == "GET" && ["/", "/index.html"].contains(&target.split('?').next().unwrap_or(""));
+    host.is_some_and(|h| ours(h))
+        && origin.map_or(true, |o| o.strip_prefix("http://").is_some_and(|h| ours(h)))
+        && (front || site.map_or(true, |s| s == "same-origin" || s == "none"))
 }
 
 /// A URL path piece with its %XX escapes undone (the page asks for `sprites/` + encodeURIComponent(name)).
@@ -255,8 +278,8 @@ fn pct_decode(s: &str) -> String {
     let mut out: Vec<u8> = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
-        if b[i] == b'%' && i + 2 < b.len() && i + 2 < b.len() {
-            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Some(v) = s.get(i + 1..i + 3).and_then(|h| u8::from_str_radix(h, 16).ok()) {
                 out.push(v);
                 i += 3;
                 continue;
@@ -274,7 +297,7 @@ fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
     // (sprites_units/: the other unit types', tools/make_unit_sprites.py; unit_models/: the 'Mechs' 3D models, one file each)
     if let Some((folder, file)) = name.split_once('/').filter(|(f, _)| ["sprites", "sprites_units", "unit_models"].contains(f)) {
         let file = pct_decode(file);
-        if file.contains("..") || file.contains('/') || file.contains('\\') {
+        if file.contains('/') || !btsim_core::scenario::plain_name(&file) {
             return None;
         }
         let dir = match &lab.web {
@@ -286,7 +309,7 @@ fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
     }
     // THE SOUND LIST AND ITS CLIPS (play_sound.js, engine/lab/web/sounds/): read from the folder so a clip can be swapped without a rebuild
     if let Some(file) = name.strip_prefix("sounds/") {
-        if file.contains("..") || file.contains('/') || file.contains('\\') {
+        if file.contains('/') || !btsim_core::scenario::plain_name(&file) {
             return None;
         }
         let dir = match &lab.web {
@@ -343,7 +366,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         // the unit sheet and editor (the owner, 2026-11-15): a unit's file text, the equipment it can be built from, and the
         // engine's reading (Battle Value, or why it cannot be played) of a text that has been edited on the page
         "unit_text" => {
-            let id = req["id"].as_str().ok_or("which unit?")?;
+            let id = req["id"].as_str().filter(|id| unit_file(id)).ok_or("which unit?")?;
             lab.catalog.ensure(id)?;
             let text = std::fs::read_to_string(lab.catalog.data.join(id)).map_err(|e| format!("{}: {}", id, e))?;
             Ok(json!({"id": id, "text": text}))
@@ -360,7 +383,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         "list_boards" => Ok(json!({"boards": lab.catalog.boards})),
         // a board file's text, for the Map page's preview (the page draws it); the map pack's boards are unpacked on the way
         "board" => {
-            let id = req["id"].as_str().ok_or("which board?")?;
+            let id = req["id"].as_str().filter(|id| id.to_lowercase().ends_with(".board")).ok_or("which board?")?;
             lab.catalog.ensure(id)?;
             let text = std::fs::read_to_string(lab.catalog.data.join(id)).map_err(|e| format!("{}: {}", id, e))?;
             Ok(json!({"id": id, "text": text}))
@@ -430,7 +453,8 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
                         continue;        // a modified unit travels inside the setup itself
                     }
                     if let Some(id) = u["unit"].as_str() {
-                        if !id.contains('/') && !id.contains("..") {
+                        // the player's own files only (a pack's unit is named by its folder); a name from a setup is never a path
+                        if !id.contains('/') && btsim_core::scenario::plain_name(id) && unit_file(id) {
                             if let Ok(text) = std::fs::read_to_string(lab.catalog.data.join(id)) {
                                 files.insert(id.to_string(), json!(text));
                             }
@@ -446,11 +470,10 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
                 return Err("this is not a BattleROM run file".into());
             }
             for (id, text) in f["unit_files"].as_object().into_iter().flatten() {
-                let target = lab.catalog.data.join(id);
-                if id.contains('/') || id.contains("..") || !(id.to_lowercase().ends_with(".mtf") || id.to_lowercase().ends_with(".blk")) {
+                if id.contains('/') || !btsim_core::scenario::plain_name(id) || !unit_file(id) {
                     continue;
                 }
-                if !target.exists() {
+                if !lab.catalog.data.join(id).exists() {
                     add_unit(lab, &json!({"file": id, "text": text}))?;
                 }
             }
@@ -469,6 +492,11 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             .unwrap_or_else(|e| Err(format!("this battle crashes when played again: {}", e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_else(|| "panic".into())))),
         _ => Err(format!("unknown request '{}'", name)),
     }
+}
+
+fn unit_file(id: &str) -> bool {
+    let id = id.to_lowercase();
+    id.ends_with(".mtf") || id.ends_with(".blk")
 }
 
 /// A unit file the user dropped on a team (Part B: "A dropped file is copied into the project's Mech folder if it is not
@@ -517,7 +545,7 @@ fn play_start(lab: &Lab, req: &Value) -> Result<Value, String> {
 fn add_unit(lab: &Lab, req: &Value) -> Result<Value, String> {
     let file = req["file"].as_str().ok_or("no file name")?;
     let name = std::path::Path::new(file).file_name().map(|n| n.to_string_lossy().to_string()).ok_or("no file name")?;
-    if !(name.to_lowercase().ends_with(".mtf") || name.to_lowercase().ends_with(".blk")) {
+    if !btsim_core::scenario::plain_name(&name) || !unit_file(&name) {
         return Err("only .mtf and .blk unit files can be added".into());
     }
     let target = lab.catalog.data.join(&name);

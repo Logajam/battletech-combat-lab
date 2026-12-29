@@ -14,6 +14,8 @@
 // (the dice are the save's own: no seed is made), and from the saved point on the two players answer for the two teams (engine: a `branch` with
 // `at_resume` hands a team that was a bot to its player). The two pages compare fingerprints from the first question, as in any online game.
 //
+// NOTHING THE OTHER SIDE SENDS IS TRUSTED: every message goes through online_safe.js, and a player sends files but never asks for one (UNITS AND MAPS, below).
+//
 // STARTING: each side pressing Ready sends a COMMIT (a hash of a random number); when both are ready each reveals its number, the checks must
 // match, and the seed is the two numbers combined (neither player picks the dice). The host then sends the final setup and the seed, and both
 // pages hand them to the play page (a frame over the lobby, opened when the game starts): `startOnline` in play.js.
@@ -33,7 +35,8 @@
   const ON = { on: false, peer: null, role: null, slot: 0, names: ["", ""], peerName: "", peerHello: null, meReady: false, peerReady: false,
     r: null, nonce: null, commit: null, peerCommit: null, peerR: null, revealed: false, started: false, win: null, applying: false, pendingJoin: null, save: null, seat: 0, rx: null,
     watchers: new Map(), wstream: [], feedId: null, roster: null,
-    texts: new Map(), waiting: new Set(), redo: null };
+    got: new Map(), texts: new Map(), waiting: new Set(), early: [] };
+  const SAFE = window.ONLINE_SAFE;
   window.__online = ON;
   const $ = (id) => document.getElementById(id);
   const NAME_KEY = "battlerom.username";
@@ -73,9 +76,9 @@
     });
   }
   function wirePeer(peer) {
-    peer.on(onMessage);
+    peer.on((m) => take(peer, m));
     peer.on((m) => {
-      if (m.t === "state" && m.state === "open") peer.send({ t: "hello", ...hello() });
+      if (m.t === "state" && m.state === "open") say(peer, { t: "hello", ...hello() });
       if (m.t === "bye" && ON.on && ON.role !== "watcher" && peer === ON.peer) { peerLeft(); return; }
       if (m.t === "room-gone" && ON.role !== "watcher") dropRec();        // nothing to rejoin: the next visit does not try again (the save stays, for "From this browser's saved game")
       if (m.t === "auto" || m.t === "room-gone") status();
@@ -118,7 +121,7 @@
   }
 
   // ---- the user name line
-  function userName() { return ($("user-name").value || "").trim().slice(0, 24); }
+  function userName() { return SAFE.text($("user-name").value || "", 24).trim(); }
   function initName() {
     let n = ""; try { n = localStorage.getItem(NAME_KEY) || ""; } catch (e) { /* storage off */ }
     $("user-name").value = n;
@@ -133,7 +136,7 @@
   }
   function nameChanged() {
     try { localStorage.setItem(NAME_KEY, userName()); } catch (e) { /* storage off */ }
-    if (ON.on) { ON.peer.send({ t: "hello", ...hello() }); resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); schedulePush(true); }
+    if (ON.on) { say(ON.peer, { t: "hello", ...hello() }); resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); schedulePush(true); }
   }
   // build and engine (code review S3): the two battles stay the same only if both machines run the same engine. The build is the commit the
   // Lab was made from; "desktop" or "browser" says which engine plays (the desktop Lab's own, or the one in the browser)
@@ -149,47 +152,102 @@
     return "";
   }
 
-  // ---- THE OTHER PLAYER'S UNITS (the owner, 2026-12-28: "If one side picks a unit the other does not have on file, it needs to get a temporary copy of
-  // that unit which is not added to their unit list"). Two players are never turned away for having different unit lists. A team entry that names a
-  // unit this page does not have is asked for (`need`), the other page sends its file's text (`units`), and the entry then carries the text itself,
-  // as a custom unit does: it is in the teams and the game, never in the unit list. `ON.texts` holds those texts, sent ones too, so that the
-  // host's `start` setup is the same on both machines. Between the desktop program and a browser, whose files may be of different releases, every unit
-  // of the other player's is taken from them.
-  const patchTeam = (t) => ({ ...t, units: (t.units || []).map((u) => (!u.mtf_text && ON.texts.has(u.unit) ? { ...u, mtf_text: ON.texts.get(u.unit), custom: u.custom || "the other player's copy" } : u)) });
-  const patchSetup = (s) => ({ ...s, teams: (s.teams || []).map(patchTeam) });
-  const mixedEngines = () => !!(ON.peerHello && ON.peerHello.engine && lab.info.engine && ON.peerHello.engine !== lab.info.engine);
-  // after the other player's teams were put on the page: ask for what is not here. `redo` puts them on the page again once it is
-  async function fetchMissing(teams, redo) {
-    ON.redo = redo;
-    await UT.listed();              // Combined Arms just switched on: its units are still loading, and none of them is "missing"
-    if (ON.redo !== redo || !ON.on) return;
-    const ids = teams.flatMap((t) => t.units || []).filter((u) => u.unit && !u.mtf_text && !ON.texts.has(u.unit) && (mixedEngines() || !lab.byId.has(u.unit))).map((u) => u.unit);
-    ON.waiting = new Set(ids);
-    if (ids.length) askMissing();
-    status();
-  }
-  function askMissing() { if (ON.waiting.size && ON.peer && ON.peer.state === "open") ON.peer.send({ t: "need", ids: [...ON.waiting] }); }
-  // one message a unit: a unit file is small, a team of them in one message may not be.
-  // THE OTHER PAGE IS NOT TRUSTED: it names what it wants, so only a unit of this page's own list that is on a team here is read (never a name it
-  // made up: in the desktop program a name is a file's name). Anything else is answered empty.
-  async function serveUnits(ids, peer) {
-    const onTeams = new Set(window.setup().teams.flatMap((t) => t.units).map((u) => u.unit));
-    for (const id of (Array.isArray(ids) ? ids : []).slice(0, 500)) {
-      let text = null;
-      if (onTeams.has(id) && lab.byId.has(id)) {
-        text = ON.texts.get(id);
-        if (!text) { try { const r = await api("unit_text", { id }); text = r && r.text; } catch (e) { console.error(e); } }
-        if (text) ON.texts.set(id, text);
+  // ---- UNITS AND MAPS THE OTHER PLAYER DOES NOT HAVE (the owner, 2026-12-28: "If one side picks a unit the other does not have on file, it needs to get a
+  // temporary copy of that unit which is not added to their unit list"; and, on sharing, "preventing malicious actors from doing anything malicious").
+  //
+  // A PLAYER SENDS FILES AND NEVER ASKS FOR THEM (2026-12-29). Each page sends the text of every unit of ITS OWN team, and the host of every map it chose, once,
+  // ahead of the message that names it (`file`). There is no message that asks for a file, so there is no name or path to trust: what can leave this computer is
+  // what its player put into the game. (Until then the other page asked by name, and the desktop program took a full path for a name.)
+  //
+  // WHAT ARRIVES is read by online_safe.js, then by the engine, and is kept in this page's memory for this connection (`ON.got`). A file this page has too, letter
+  // for letter, is not used; one that is missing or different here is used in its place for this game (`ON.texts`; a map is lent, lab.js `lendMaps`), so both
+  // machines play the same file. Nothing of it enters the unit list or the map list, and nothing is written into the data folder.
+  const ownText = new Map();                   // this page's own files, asked of the engine once each: "unit Atlas AS7-K.mtf" -> a promise of the text or null
+  const readOwnFile = (kind, id) => {
+    const key = `${kind} ${id}`;
+    if (!ownText.has(key)) ownText.set(key, api(kind === "map" ? "board" : "unit_text", { id }).then((r) => (r && typeof r.text === "string" ? r.text : null)).catch(() => null));
+    return ownText.get(key);
+  };
+  // EVERY LOBBY MESSAGE GOES OUT THROUGH ONE LINE FOR EACH LINK, so a file is always ahead of the message that names it. `files`: [[kind, id], ...]
+  const lines = new WeakMap();                 // peer -> {line: a promise, sent: the files it has had}
+  const lineOf = (peer) => { let l = lines.get(peer); if (!l) lines.set(peer, l = { line: Promise.resolve(), sent: new Set() }); return l; };
+  function say(peer, m, files) {
+    const l = lineOf(peer);
+    l.line = l.line.then(async () => {
+      for (const [kind, id] of files || []) {
+        const key = `${kind} ${id}`;
+        if (l.sent.has(key) || peer.state !== "open") continue;
+        l.sent.add(key);
+        const g = ON.got.get(key);             // a file of the other player's, passed on to a watcher
+        const text = g ? g.text : kind === "map" && lab.lent.has(id) ? lab.lent.get(id).text : await readOwnFile(kind, id);
+        peer.send({ t: "file", kind, id, text });
       }
-      peer.send({ t: "units", id, text: text || null });
-    }
+      peer.send(m);
+    }).catch((e) => console.error(e));
   }
-  function takeUnit(m) {
-    if (!ON.waiting.has(m.id)) return;
-    if (typeof m.text !== "string") { $("run-error").textContent = `${ON.peerName}'s BattleROM could not send the unit "${m.id}": they need to pick another.`; return; }
-    ON.texts.set(m.id, m.text); ON.waiting.delete(m.id);
-    if (!ON.waiting.size && ON.redo) ON.redo();
-    status();
+  const unitFiles = (teams) => teams.flatMap((t) => t.units || []).filter((u) => u.unit && !u.mtf_text).map((u) => ["unit", u.unit]);
+  const mapFiles = (board) => SAFE.boardIds(board).map((id) => ["map", id]);
+
+  // EVERY MESSAGE THAT ARRIVES waits its turn too: a setup is put on the page before the Ready that follows it is looked at. The link's own words (state, bye...)
+  // and the greeting are not kept waiting
+  let inLine = Promise.resolve();
+  function take(peer, m) {
+    if (m.t === "state") { onMessage(m); return; }
+    let c = null; try { c = SAFE.message(m); } catch (e) { badMessage(peer, e); return; }
+    if (!c) return;
+    if (c.t === "hello") { if (peer === ON.peer) onMessage(c); return; }
+    if (c.t === "file") { takeFile(peer, c); return; }
+    if (!ON.on) { if (peer === ON.peer && ON.early.length < 40) ON.early.push(c); return; }          // the lobby is not open yet (`enter` takes them up)
+    readInTurn(peer, c);
+  }
+  function readInTurn(peer, c) {
+    inLine = inLine.then(() => (peer === ON.peer ? onMessage(c) : undefined)).catch((e) => badMessage(peer, e));
+  }
+  function badMessage(peer, e) {
+    console.error(e); peer.note("refused", { e: String((e && e.message) || e) });
+    if (peer === ON.peer && ON.on) $("run-error").textContent = `${ON.peerName || "The other player"}: ${(e && e.message) || e}`;
+  }
+  // a file: its own check (`check`) starts at once and is waited for by the setup that names it
+  function takeFile(peer, m) {
+    if (peer !== ON.peer) return;
+    const key = `${m.kind} ${m.id}`;
+    if (ON.got.has(key) || ON.got.size >= SAFE.MAX.files) return;
+    const total = [...ON.got.values()].reduce((n, g) => n + (g.raw || "").length, 0);
+    const g = { raw: m.text, text: null, why: "it was not sent" };
+    ON.got.set(key, g);
+    if (m.text === null) { g.check = Promise.resolve(); return; }
+    if (total + m.text.length > SAFE.MAX.filesTotal) { g.raw = null; g.why = "too much was sent"; g.check = Promise.resolve(); return; }
+    g.check = (async () => {
+      if (m.kind === "map") { g.text = SAFE.mapText(m.text); return; }
+      const text = SAFE.unitText(m.text), r = await api("unit_eval", { text }), u = r && r.unit;
+      if (!u || !u.ok) throw new Error((u && u.why) || (r && r.error) || "the engine could not read it");
+      if ([u.walk, u.jump].some((n) => +n > 60) || +u.tons > 600) throw new Error("no unit moves or weighs that much");
+      g.text = text;
+    })().catch((e) => { g.text = null; g.why = String((e && e.message) || e); });
+  }
+  const patchTeam = (t) => ({ ...t, units: (t.units || []).map((u) => (!u.mtf_text && ON.texts.has(u.unit) ? { ...u, mtf_text: ON.texts.get(u.unit), custom: u.custom || "the other player's copy" } : u)) });
+  const patchSetup = (s) => ({ ...s, teams: (s.teams || []).map(patchTeam), ...lentMaps(s.board) });
+  const mixedEngines = () => !!(ON.peerHello && ON.peerHello.engine && lab.info.engine && ON.peerHello.engine !== lab.info.engine);
+  // Which files of the other player's are needed for these teams and this map? True when something new came into use (the setup is then put on the page again)
+  async function useFiles(teams, board) {
+    const peer = ON.peer;
+    await UT.listed();              // Combined Arms just switched on: its units are still loading, and none of them is "missing"
+    let fresh = false;
+    const missing = new Set(), gone = () => peer !== ON.peer || !ON.on;
+    for (const [kind, id] of [...unitFiles(teams), ...mapFiles(board)]) {
+      if (kind === "map" ? lab.lent.has(id) : ON.texts.has(id)) continue;                          // in use already
+      const here = kind === "map" ? lab.boardById.has(id) : lab.byId.has(id), g = ON.got.get(`${kind} ${id}`);
+      if (here && (!g || g.raw === null || (!mixedEngines() && (await readOwnFile(kind, id)) === g.raw))) continue;       // the same file is here: ours is used
+      if (g) await g.check;
+      if (gone()) return false;
+      if (!g || g.text === null) { missing.add(id); if (ON.role !== "watcher") $("run-error").textContent = `${ON.peerName}'s ${kind} "${id}" cannot be used here${g ? `: ${g.why}` : ""}. They need to pick another.`; continue; }
+      if (kind === "map") lendMaps({ [id]: g.text }); else ON.texts.set(id, g.text);
+      fresh = true;
+    }
+    if (gone()) return false;
+    if (ON.waiting.size && !missing.size) $("run-error").textContent = "";          // what could not be used has been replaced
+    ON.waiting = missing;
+    return fresh;
   }
 
   // ---- THE PLAYER'S OWN SETUP (the owner, 2026-12-28: "The host picks the Options, the joiner temporarily uses those options when they connect"). The
@@ -221,6 +279,7 @@
   // the team of the player's own that they keep as it now is; -1 = none (a watcher, or a game started from a save: both teams were the save's)
   function ownTeam(slot) { if (own) { own.slot = slot; writeOwn(); } }
   function restoreOwn() {
+    lendMaps(null);
     const kept = readOwn(); own = null;
     try { localStorage.removeItem(OWN_KEY); } catch (e) { /* storage off */ }
     if (ownRelease) { ownRelease(); ownRelease = null; }
@@ -379,40 +438,43 @@
     let f = null; try { f = JSON.parse(text); } catch (e) { f = null; }
     if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders || !Array.isArray(f.orders.events) || !f.setup || !Array.isArray(f.setup.teams)) return savedErr("That is not a BattleROM saved game.");
     if (f.setup.teams.length !== 2) return savedErr("An online game has two teams: this saved game has " + f.setup.teams.length + ".");
-    delete f.online;                                  // a save made in an online game: the other player's events are in its list, the connection's own counts are not wanted
+    // the same reading the other player's page gives it, so both start from the same file (it keeps nothing of an earlier online game's connection)
+    try { f = SAFE.saved(f); } catch (e) { return savedErr(e.message); }
     if (!f.title) f.title = f.setup.teams.map((t) => t.name).join(" vs ");
     prepSaved(f); ON.save = f; clearReady();
     const h = f.setup.teams.findIndex((t) => t.bot === "human"); ON.seat = h >= 0 ? h : 0;     // the team a person played is the host's, unless they choose
     ON.applying = true;
     try { window.applySetup(f.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
-    ownTeam(-1); ON.waiting = new Set(); ON.redo = null;
+    ownTeam(-1); ON.waiting = new Set();
     savedErr(""); sendSaved(); status();
   }
   // the whole file goes over in pieces (a long game's list is large; one message of that size is not safe on every browser)
   function sendSaved() {
     if (!ON.on || !ON.save || ON.role !== "host" || ON.peer.state !== "open") return;
     const txt = JSON.stringify(ON.save), N = 40000, n = Math.max(1, Math.ceil(txt.length / N));
-    for (let i = 0; i < n; i++) ON.peer.send({ t: "saved", i, n, seat: ON.seat, data: txt.slice(i * N, (i + 1) * N) });
+    for (let i = 0; i < n; i++) say(ON.peer, { t: "saved", i, n, seat: ON.seat, data: txt.slice(i * N, (i + 1) * N) }, i ? [] : [...unitFiles(ON.save.setup.teams), ...mapFiles(ON.save.setup.board)]);
   }
-  function receiveSaved(m) {
+  async function receiveSaved(m) {
     if (!ON.rx || ON.rx.n !== m.n || m.i === 0) ON.rx = { n: m.n, parts: [] };
+    if (m.i >= m.n) return;
     ON.rx.parts[m.i] = m.data;
     if (ON.rx.parts.filter((x) => x !== undefined).length < m.n) return;
     const txt = ON.rx.parts.join(""); ON.rx = null;
     ON.seat = m.seat;
-    let f = null; try { f = JSON.parse(txt); } catch (e) { f = null; }
-    if (!f || !f.setup || !f.orders) return savedErr("The saved game that came over the connection could not be read.");
+    let f = null; try { f = SAFE.saved(JSON.parse(txt)); } catch (e) { return savedErr("The saved game that came over the connection could not be read."); }
     ON.save = f; clearReady(); ownTeam(-1);
     const show = () => {
       ON.applying = true;
       try { f.setup = patchSetup(f.setup); window.applySetup(f.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
     };
-    show(); status(); fetchMissing(f.setup.teams, show);
+    show(); status();
+    if (await useFiles(f.setup.teams, f.setup.board) && ON.save === f) show();
+    status();
   }
   function clearSaved(tellPeer) {
     if (!ON.save) return;
     ON.save = null; ON.rx = null; clearReady(); ownTeam(ON.slot);
-    if (tellPeer && ON.peer && ON.peer.state === "open") ON.peer.send({ t: "nosaved" });
+    if (tellPeer && ON.peer && ON.peer.state === "open") say(ON.peer, { t: "nosaved" });
     window.drawTeams(); status(); if (ON.role === "guest" || tellPeer) push(true);
   }
 
@@ -464,7 +526,7 @@
     const clearing = !!(ON.meReady || ON.peerReady);
     if (clearing) { clearReady(); status(); }
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => push(clearing), now ? 0 : 300);
+    pushTimer = setTimeout(() => { pushTimer = null; push(clearing); }, now ? 0 : 300);
   }
   function push(force) {
     if (!ON.on || ON.peer.state !== "open" || ON.role === "watcher") return;
@@ -474,7 +536,8 @@
     // never send the same thing twice in a row: a page that only re-draws what it was just told has nothing to say (the second safeguard
     // against two pages answering each other forever)
     const sig = JSON.stringify(msg); if (sig === ON.lastSent && !force) return; ON.lastSent = sig;
-    ON.peer.send(msg);
+    // the files of this player's own team, and the host's maps, go ahead of it: never one the other player named
+    say(ON.peer, msg, ON.role === "host" ? [...unitFiles([s.teams[0]]), ...mapFiles(s.board)] : unitFiles([s.teams[1]]));
   }
   const save0 = window.save;
   window.save = function () { save0.apply(this, arguments); if (ON.on) schedulePush(false); };
@@ -487,8 +550,24 @@
     if (!again) clearReady();
     status();
   }
-  function onMessage(m) {
-    if (m.t === "state") { if (m.state === "open") askMissing(); status(); return; }
+  async function showSetup(sent) {
+    const show = (again) => applyIncoming(() => { const mine = window.setup().teams[1]; window.applySetup({ ...sent, teams: [patchTeam(sent.teams[0]), mine] }); }, again);
+    show(false);
+    if (await useFiles([sent.teams[0]], sent.board)) show(true);
+    status();
+  }
+  async function showTeam(sent) {
+    const show = (again) => applyIncoming(() => { const s = window.setup(); s.teams[1] = patchTeam(sent); window.applySetup(s); }, again);
+    show(false);
+    if (await useFiles([sent], null)) show(true);
+    status();
+  }
+  async function onMessage(m) {
+    if (m.t === "state") {
+      // the link is made, or made again: what was on its way when it dropped is lost, so this side says everything afresh, and nobody is Ready
+      if (m.state === "open" && ON.on && ON.peer) { lineOf(ON.peer).sent.clear(); if (!ON.started && ON.role !== "watcher") { clearReady(); push(true); } }
+      status(); return;
+    }
     if (m.t === "hello") {
       ON.peerName = String(m.name || "Player").slice(0, 24); ON.peerHello = m;
       if (!ON.role) return;   // the connect window has not told us who hosts yet: `connect` replays this message
@@ -503,38 +582,41 @@
       return;
     }
     if (!ON.on) return;
-    if (m.t === "roster") { ON.roster = m; status(); return; }
-    if (m.t === "units") { takeUnit(m); return; }
-    if (ON.role === "watcher") { watcherMessage(m); return; }
-    if (m.t === "need") { serveUnits(m.ids, ON.peer); return; }
-    if (m.t === "saved") { receiveSaved(m); return; }
+    if (m.t === "roster") { if (ON.role !== "host") { ON.roster = m; status(); } return; }
+    if (ON.role === "watcher") return watcherMessage(m);
+    // the saved game, the seats and the map are the host's to choose: only the joiner takes them from the other side
+    if (["saved", "nosaved", "seat", "setup", "start"].includes(m.t) && ON.role !== "guest") return;
+    if (m.t === "saved") return receiveSaved(m);
     if (m.t === "nosaved") { if (ON.save) { ON.save = null; ON.rx = null; clearReady(); ownTeam(ON.slot); window.drawTeams(); status(); push(true); } return; }
     if (m.t === "seat" && ON.save) { ON.seat = m.seat; clearReady(); status(); return; }
     if (ON.save && (m.t === "setup" || m.t === "team")) return;
-    if (m.t === "setup" && ON.role === "guest") {
-      const show = (again) => applyIncoming(() => { const mine = window.setup().teams[1]; window.applySetup({ ...m.setup, teams: [patchTeam(m.setup.teams[0]), mine] }); }, again);
-      show(false); fetchMissing([m.setup.teams[0]], () => show(true));
-    } else if (m.t === "team" && ON.role === "host") {
-      const show = (again) => applyIncoming(() => { const s = window.setup(); s.teams[1] = patchTeam(m.team); window.applySetup(s); }, again);
-      show(false); fetchMissing([m.team], () => show(true));
-    } else if (m.t === "ready") {
-      ON.peerReady = !!m.on; ON.peerCommit = m.on ? m.commit : null; if (!m.on) { ON.revealed = false; ON.peerR = null; }
+    if (m.t === "setup") return showSetup(m.setup);
+    if (m.t === "team" && ON.role === "host") return showTeam(m.team);
+    if (m.t === "ready") {
+      if (m.on && !m.commit) return;
+      // THE DICE: a number is settled (its commit) before the other side's is known; when one player's changes, so does the other's
+      const told = ON.revealed && (!m.on || m.commit !== ON.peerCommit);
+      ON.peerReady = m.on; ON.peerCommit = m.on ? m.commit : null;
+      if (!m.on || told) { ON.revealed = false; ON.peerR = null; }
+      if (ON.meReady && (told || !m.on)) await roll();
       status(); maybeReveal();
     } else if (m.t === "reveal") {
-      sha(`${m.r}:${m.nonce}`).then((h) => {
-        if (h !== ON.peerCommit) { abort(`${ON.peerName}'s dice seed did not check out, so the game was not started.`); return; }
-        ON.peerR = m.r; checkStart();
-      });
-    } else if (m.t === "start" && ON.role === "guest") {
-      if (m.saved && !ON.save) { abort("The saved game did not arrive in time, so the game was not started."); return; }
-      if (m.saved) ON.save.setup = patchSetup(ON.save.setup);
-      launch(m.saved ? ON.save.setup : m.setup, m.seed, !!m.saved);
+      if (!ON.peerCommit || ON.peerR != null) return;
+      if ((await sha(`${m.r}:${m.nonce}`)) !== ON.peerCommit) { abort(`${ON.peerName}'s dice seed did not check out, so the game was not started.`); return; }
+      ON.peerR = m.r; checkStart();
+    } else if (m.t === "start") {
+      // only after this player pressed Ready, and with the dice the two numbers give
+      if (ON.started || !ON.meReady || !ON.revealed || ON.peerR == null) return;
+      if (m.saved !== !!ON.save) { abort("The saved game did not arrive in time, so the game was not started."); return; }
+      if (m.seed !== (ON.save ? String(ON.save.seed) : String(gameSeed()))) { abort(`${ON.peerName}'s dice seed did not check out, so the game was not started.`); return; }
+      if (ON.save) ON.save.setup = patchSetup(ON.save.setup);
+      launch(ON.save ? ON.save.setup : patchSetup(m.setup), m.seed, m.saved);
     } else if (m.t === "abort") {
       abort(m.why || "The other player cancelled.", true);
     }
   }
   function abort(why, fromPeer) {
-    if (!fromPeer && ON.peer) ON.peer.send({ t: "abort", why });
+    if (!fromPeer && ON.peer) say(ON.peer, { t: "abort", why });
     clearReady(); status(); $("run-error").textContent = why;
   }
 
@@ -542,12 +624,13 @@
   function enter() {
     ON.on = true; ON.onAt = Date.now(); ON.slot = ON.role === "host" ? 0 : ON.role === "guest" ? 1 : -1;
     $("online-box").classList.remove("open");     // the name box (opened to ask for a name) floats over the page: put it away once connected
-    ON.texts = new Map(); ON.waiting = new Set(); ON.redo = null;
+    ON.texts = new Map(); ON.waiting = new Set();
     keepOwn();
     if (ON.role === "watcher") {                 // the host's page sends the setup and the people (`setup`, `roster`) as soon as the link opens
       ON.applying = true;
       try { lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); window.selectTeam(0); } finally { ON.applying = false; }
-      ON.peer.send({ t: "wsync" });            // what came before this page knew it was a watcher was not taken: the host's page sends it again
+      say(ON.peer, { t: "wsync" });            // what came before this page knew it was a watcher was not taken: the host's page sends it again
+      ON.early.splice(0).forEach((m) => readInTurn(ON.peer, m));
       status(); return;
     }
     resolveNames();
@@ -555,6 +638,7 @@
     try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); window.selectTeam(ON.slot); } finally { ON.applying = false; }
     status();
     push(true);
+    ON.early.splice(0).forEach((m) => readInTurn(ON.peer, m));
   }
   // LEAVE during an unfinished game (REJOIN): asked first; the game is not lost: its record stays, so Host / Join (or opening the page again) goes back to it
   function leave(asked) {
@@ -570,7 +654,7 @@
     for (const w of ON.watchers.values()) w.peer.close();
     $("online-box").classList.remove("open");       // the box must not stay up with nothing to close it (the Lobby button only starts a new connection now)
     ON.on = false; ON.peer = null; ON.started = false; ON.save = null; ON.rx = null; ON.watchers = new Map(); ON.wstream = []; ON.feedId = null; ON.roster = null; ON.role = null;
-    ON.peerHello = null; ON.texts = new Map(); ON.waiting = new Set(); ON.redo = null;
+    ON.peerHello = null; ON.got = new Map(); ON.early = []; ON.texts = new Map(); ON.waiting = new Set();
     clearReady(); unlock(); restoreOwn(); window.drawTeams(); status();
   }
   // THE OTHER PLAYER LEFT THE GAME ON PURPOSE ("bye"): nobody is coming back to this room, so the online side ends here at once and the lobby is a normal offline
@@ -594,7 +678,7 @@
     }
     const peer = new window.OnlinePeer();
     wirePeer(peer);
-    ON.peer = peer; ON.role = null; ON.peerHello = null;       // nothing of an earlier try counts
+    ON.peer = peer; ON.role = null; ON.peerHello = null; ON.got = new Map(); ON.early = [];       // nothing of an earlier try counts
     if (readOwn() && await holdOwn()) restoreOwn();
     const role = await window.onlineConnectDialog(peer, joinCode ? { joinCode } : {});
     if (!role) { ON.peer = null; return; }
@@ -616,20 +700,28 @@
   async function toggleReady() {
     if (ON.peer.state !== "open") return reconnect();
     // a watcher has no dice to settle: its Ready only says it is there
-    if (ON.role === "watcher") { ON.meReady = !ON.meReady; ON.peer.send({ t: "ready", on: ON.meReady }); status(); return; }
-    if (ON.meReady) { clearReady(); ON.peer.send({ t: "ready", on: false }); status(); return; }
+    if (ON.role === "watcher") { ON.meReady = !ON.meReady; say(ON.peer, { t: "ready", on: ON.meReady }); status(); return; }
+    if (ON.meReady) { clearReady(); say(ON.peer, { t: "ready", on: false }); status(); return; }
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; push(false); }          // an edit made a moment ago goes ahead of the Ready
+    const peer = ON.peer; await inLine;                                                  // and what the other player sent is read first
+    if (peer !== ON.peer || ON.meReady || peer.state !== "open") return;
     const err = problem();
     if (err) { $("run-error").textContent = err; return; }
     $("run-error").textContent = "";
-    const a = new Uint32Array(2); crypto.getRandomValues(a);
-    ON.r = a[0]; ON.nonce = a[1].toString(16);
-    ON.commit = await sha(`${ON.r}:${ON.nonce}`);
-    ON.meReady = true;
-    ON.peer.send({ t: "ready", on: true, commit: ON.commit });
+    await roll();
     status(); maybeReveal();
   }
+  // this player's number for the dice, and its commit, which is all the other side is told until both are ready
+  async function roll() {
+    const a = new Uint32Array(5); crypto.getRandomValues(a);
+    const r = a[0], nonce = [...a.slice(1)].map((x) => x.toString(16)).join("");
+    const commit = await sha(`${r}:${nonce}`);
+    ON.r = r; ON.nonce = nonce; ON.commit = commit; ON.meReady = true;
+    say(ON.peer, { t: "ready", on: true, commit });
+  }
+  const gameSeed = () => ((ON.r ^ ON.peerR) >>> 0) || 1;
   function problem() {
-    if (ON.waiting.size) return `Still getting ${ON.waiting.size} of ${ON.peerName}'s units: press Ready again in a moment.`;
+    if (ON.waiting.size) return `${ON.peerName} needs to pick something else in place of ${[...ON.waiting].slice(0, 3).join(", ")}: it cannot be used here.`;
     const b = window.setup().board, ids = typeof b === "string" ? [b] : [...(b.grid || []).flat(), ...(b.playlist || []).flatMap((x) => (typeof x === "string" ? [x] : (x.grid || []).flat()))];
     const lost = ids.find((id) => id && !lab.boardById.has(id));
     if (lost) return `This BattleROM does not have the map "${lost}": the host needs to pick another.`;
@@ -641,7 +733,7 @@
     return "";
   }
   function maybeReveal() {
-    if (ON.meReady && ON.peerReady && !ON.revealed) { ON.revealed = true; ON.peer.send({ t: "reveal", r: ON.r, nonce: ON.nonce }); }
+    if (ON.meReady && ON.peerReady && !ON.revealed) { ON.revealed = true; say(ON.peer, { t: "reveal", r: ON.r, nonce: ON.nonce }); }
     checkStart();
   }
   function checkStart() {
@@ -650,15 +742,16 @@
     if (ON.save) {            // the dice are the save's own: no seed is made
       const seed = String(ON.save.seed);
       ON.save.setup = patchSetup(ON.save.setup);
-      ON.peer.send({ t: "start", seed, saved: true });
+      say(ON.peer, { t: "start", seed, saved: true });
       launch(ON.save.setup, seed, true);
       return;
     }
-    const seed = ((ON.r ^ ON.peerR) >>> 0) || 1;
-    const s = patchSetup(window.setup());
+    const seed = gameSeed();
+    let s = patchSetup(window.setup());
     s.teams = s.teams.map((t) => ({ ...t, bot: "human" }));
     s.battles = 1; s.seed = seed; s.threads = 0;
-    ON.peer.send({ t: "start", setup: s, seed });
+    try { s = SAFE.setup(s); } catch (e) { abort(e.message); return; }          // the joiner's page reads it the same way: both play the same setup
+    say(ON.peer, { t: "start", setup: s, seed }, unitFiles([s.teams[0]]));
     launch(s, seed);
   }
   async function launch(setupObj, seed, saved) {
@@ -697,7 +790,7 @@
   function newStream() {
     ON.feedId = newFeedId(); ON.lastI = -1;
     ON.wstream = [{ w: "start", setup: ON.game.setup, seed: String(ON.game.seed), names: ON.names }];
-    for (const w of ON.watchers.values()) { w.peer.outbox = []; w.peer.sendGame(ON.wstream[0]); w.peer.send({ t: "whost", feedId: ON.feedId, started: true }); }
+    for (const w of ON.watchers.values()) { w.peer.outbox = []; w.peer.sendGame(ON.wstream[0]); say(w.peer, { t: "whost", feedId: ON.feedId, started: true }); }
   }
   function streamOut(m) { if (ON.role !== "host" || !ON.started || !ON.wstream.length) return; ON.wstream.push(m); for (const w of ON.watchers.values()) w.peer.sendGame(m); }
   // a game page that came back (the lobby's Return to game) plays the save back silently and then shows again the steps after the last answer it
@@ -713,27 +806,33 @@
     const rs = JSON.stringify(roster);
     if (rs !== rosterSig || force) {
       rosterSig = rs;
-      if (ON.peer && ON.peer.state === "open") ON.peer.send(roster);
-      for (const w of ON.watchers.values()) if (w.peer.state === "open") w.peer.send(roster);
+      if (ON.peer && ON.peer.state === "open") say(ON.peer, roster);
+      for (const w of ON.watchers.values()) if (w.peer.state === "open") say(w.peer, roster);
     }
     if (ON.started || !ON.watchers.size) return;
     const setupMsg = { t: "setup", setup: ON.save ? ON.save.setup : window.setup() };
     const ss = JSON.stringify(setupMsg);
-    if (ss !== setupSig || force) { setupSig = ss; for (const w of ON.watchers.values()) if (w.peer.state === "open") w.peer.send(setupMsg); }
+    if (ss !== setupSig || force) { setupSig = ss;
+      // a watcher gets the host's own files, and of the joiner's only what the joiner sent here
+      const t = setupMsg.setup.teams, files = [...unitFiles(ON.save ? t : [t[0]]), ...(ON.save ? [] : unitFiles([t[1]]).filter(([k, id]) => ON.got.has(`${k} ${id}`))), ...mapFiles(setupMsg.setup.board)];
+      for (const w of ON.watchers.values()) if (w.peer.state === "open") say(w.peer, setupMsg, files);
+    }
   }
-  function onWatcher(w, m) {
+  function onWatcher(w, sent) {
+    let m = sent;
+    if (sent.t !== "state") { try { m = SAFE.message(sent); } catch (e) { m = null; } if (!m) return; }
     if (m.t === "state") {
       if (m.state === "open") {
         w.lostAt = 0;
-        w.peer.send({ t: "hello", ...hello() });
-        w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started });
+        lineOf(w.peer).sent.clear();
+        say(w.peer, { t: "hello", ...hello() });
+        say(w.peer, { t: "whost", feedId: ON.feedId, started: !!ON.started });
         hostTellsWatchers(true);
       } else if (m.state === "closed" && !w.lostAt) w.lostAt = Date.now();
       status(); return;
     }
     if (m.t === "hello") { w.hello = true; w.name = String(m.name || "Watcher").slice(0, 24); status(); return; }
-    if (m.t === "need") { serveUnits(m.ids, w.peer); return; }
-    if (m.t === "wsync") { w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started }); hostTellsWatchers(true); return; }
+    if (m.t === "wsync") { say(w.peer, { t: "whost", feedId: ON.feedId, started: !!ON.started }); hostTellsWatchers(true); return; }
     if (m.t === "ready") { w.ready = !!m.on; status(); checkStart(); }
   }
   function watcherFor(seat, era) {
@@ -775,14 +874,16 @@
     }
   }
   // WATCHER: what the host's page says
-  function watcherMessage(m) {
+  async function watcherMessage(m) {
     if (m.t === "setup") {
       const show = () => {
         ON.applying = true;
         try { window.applySetup(patchSetup(m.setup)); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
         status();
       };
-      show(); fetchMissing(m.setup.teams, show); return;
+      show();
+      if (await useFiles(m.setup.teams, m.setup.board)) show();
+      status(); return;
     }
     if (m.t === "whost") {
       // a different stream (a new game, or the host's page was reloaded): the battle is shown again from its start
@@ -846,7 +947,7 @@
   $("online-leave").addEventListener("click", () => leave());
   $("saved-file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) { const rd = new FileReader(); rd.onload = () => takeSaved(String(rd.result)); rd.readAsText(f); } });
   $("saved-mem").addEventListener("click", () => { let t = null; try { t = localStorage.getItem("bm_save"); } catch (e) { /* storage off */ } if (t) takeSaved(t); else savedErr("This browser holds no saved game."); });
-  $("saved-seat").addEventListener("change", (e) => { ON.seat = +e.target.value; clearReady(); if (ON.peer.state === "open") ON.peer.send({ t: "seat", seat: ON.seat }); status(); });
+  $("saved-seat").addEventListener("change", (e) => { ON.seat = +e.target.value; clearReady(); if (ON.peer.state === "open") say(ON.peer, { t: "seat", seat: ON.seat }); status(); });
   $("saved-clear").addEventListener("click", () => clearSaved(true));
   // a link with a code ("index.html?join=BR1-...") opens the join window after the name is typed
   const code = new URLSearchParams(location.search).get("join");

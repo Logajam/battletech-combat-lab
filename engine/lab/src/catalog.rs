@@ -26,9 +26,13 @@ pub struct Catalog {
     pub data: PathBuf,
     pub units: Vec<UnitEntry>,
     pub boards: Vec<Value>,
+    /// the texts setups brought with them, shared with `SetupPaths::held` (main.rs)
+    pub held: btsim_core::scenario::HeldTexts,
 }
 
-/// where the units edited on the page are kept while a run needs them (emptied when the Lab starts)
+/// the most text `hold` keeps, in bytes (a unit is under 10 KB, a big map 130 KB)
+const HELD_MAX: usize = 128 << 20;
+/// what a held text's name starts with (`hold`). Until 2026-12-29 these were scratch files in a folder of this name, which is still emptied at the start
 const MODIFIED_DIR: &str = "_modified/";
 const UNIT_PACK: &str = "meks.zip";
 /// vehicles, infantry, battle armor and ProtoMechs, named under "units/" (tools/make_unit_pack.py)
@@ -59,30 +63,38 @@ impl Catalog {
             }
         };
         let units = units_json.into_iter().map(|j| UnitEntry { id: j["id"].as_str().unwrap_or("").to_string(), json: j }).collect();
-        Catalog { data: data.to_path_buf(), units, boards: index_boards(data) }
+        Catalog { data: data.to_path_buf(), units, boards: index_boards(data), held: Default::default() }
     }
 
-    /// A unit edited on the page: its text as a scratch file under `data/_modified/` (named by a hash of the text), the name the
-    /// engine reads it by. See runs.rs.
+    /// A unit that came as text in the setup (edited on the page, or the other online player's copy): held in memory under a name made from the text, the
+    /// name the engine reads it by (`SetupPaths::held`). Nothing a stranger sent is written to the disk. See runs.rs.
     pub fn scratch_unit(&self, text: &str) -> Result<String, String> {
+        self.hold(text, if btsim_core::unit_kind::is_blk(text) { "blk" } else { "mtf" })
+    }
+
+    /// The same for a map that came with the setup (`setup.maps`).
+    pub fn scratch_board(&self, text: &str) -> Result<String, String> {
+        self.hold(text, "board")
+    }
+
+    fn hold(&self, text: &str, ext: &str) -> Result<String, String> {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
         text.hash(&mut h);
-        let id = format!("{}{:016x}.{}", MODIFIED_DIR, h.finish(), if btsim_core::unit_kind::is_blk(text) { "blk" } else { "mtf" });
-        let target = self.data.join(&id);
-        if !target.exists() {
-            fs::create_dir_all(self.data.join(MODIFIED_DIR)).map_err(|e| e.to_string())?;
-            fs::write(&target, text).map_err(|e| e.to_string())?;
+        let id = format!("{}{:016x}.{}", MODIFIED_DIR, h.finish(), ext);
+        let mut held = self.held.lock().unwrap_or_else(|e| e.into_inner());
+        if !held.contains_key(&id) && held.values().map(|t| t.len()).sum::<usize>() + text.len() > HELD_MAX {
+            return Err("too many edited or received units and maps are open: start BattleROM again".into());
         }
+        held.insert(id.clone(), text.to_string());
         Ok(id)
     }
 
     /// Makes sure the unit or board named `id` is a file under the data folder (unpacking it from its pack if need be).
     /// Err = no such unit or board.
     pub fn ensure(&self, id: &str) -> Result<(), String> {
-        // only a name inside the data folder: no "..", and no path of its own (`join` would take an absolute one in place of the folder, and an online
-        // game's setup carries names the other player chose)
-        if id.contains("..") || !Path::new(id).components().all(|c| matches!(c, std::path::Component::Normal(_))) {
+        // only a name inside the data folder (an online game's setup, or a saved file, carries names somebody else chose)
+        if !btsim_core::scenario::plain_name(id) {
             return Err(format!("bad name '{}'", id));
         }
         let target = self.data.join(id);

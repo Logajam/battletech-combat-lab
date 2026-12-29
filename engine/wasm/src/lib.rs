@@ -56,6 +56,10 @@ mod catalog {
         pub fn scratch_unit(&self, text: &str) -> Result<String, String> {
             Ok(super::scratch_id(text))
         }
+        /// A map whose text came in the setup (`setup.maps`), held by `plan_of` in the same way.
+        pub fn scratch_board(&self, text: &str) -> Result<String, String> {
+            Ok(super::scratch_board_id(text))
+        }
     }
 }
 
@@ -123,7 +127,7 @@ struct State {
 
 thread_local! {
     static STATE: RefCell<State> = RefCell::new(State {
-        paths: SetupPaths { defaults: Default::default(), root: Default::default(), memory: Some(MemoryFiles::default()) },
+        paths: SetupPaths { defaults: Default::default(), root: Default::default(), memory: Some(MemoryFiles::default()), fenced: true, held: Default::default() },
         runs: HashMap::new(),
         next_run: 1,
         prepared: None,
@@ -191,6 +195,13 @@ fn scratch_id(text: &str) -> String {
     format!("_modified/{:016x}.{}", h.finish(), if btsim_core::unit_kind::is_blk(text) { "blk" } else { "mtf" })
 }
 
+fn scratch_board_id(text: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    text.hash(&mut h);
+    format!("_modified/{:016x}.board", h.finish())
+}
+
 /// A setup made into a plan, from the files held (and the texts of its modified units, held first).
 fn plan_of(setup: &Value) -> Result<runs::Plan, String> {
     STATE.with(|s| {
@@ -202,6 +213,9 @@ fn plan_of(setup: &Value) -> Result<runs::Plan, String> {
                     m.files.insert(scratch_id(text), text.to_string());
                 }
             }
+        }
+        for text in setup["maps"].as_object().into_iter().flat_map(|o| o.values()).filter_map(|v| v.as_str()) {
+            m.files.insert(scratch_board_id(text), text.to_string());
         }
     });
     // shared borrows only: the catalog's `ensure` looks at the same files
