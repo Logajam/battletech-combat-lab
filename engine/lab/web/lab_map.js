@@ -345,7 +345,7 @@ function mapCheck() {
   let w = 0, h = 0;
   for (let c = 0; c < m.cols; c++) w += at(0, c).width;
   for (let r = 0; r < m.rows; r++) h += at(r, 0).height;
-  if (m.cols * m.rows === 1) { const b = at(0, 0); return { ok: `${mapLabel(b)} (${b.width}×${b.height})`, text: `<p><b>${esc(mapLabel(b))}</b><br>${b.width} &times; ${b.height} hexes<br>${esc(b.source === "project" ? "Project folder" : "Map pack: " + b.source)}</p>` }; }
+  if (m.cols * m.rows === 1) { const b = at(0, 0); return { ok: `${mapLabel(b)} (${b.width}×${b.height})`, text: `<p><b>${esc(mapLabel(b))}</b><br>${b.width} &times; ${b.height} hexes<br>${esc(b.lent ? "Lent for this game" : b.source === "project" ? "Project folder" : "Map pack: " + b.source)}</p>` }; }
   return { ok: `${m.cols * m.rows} boards stitched (${w}×${h})`, text: `<p><b>${m.cols * m.rows} boards stitched together</b><br>${w} &times; ${h} hexes</p>` };
 }
 

@@ -164,6 +164,7 @@ local server and opens the browser; works offline.
 
 **Build.** A third crate in `engine/` (`lab`), using `btsim_core`. It serves the page files and
 answers these requests (all JSON, coarse on purpose so the GUI never needs engine detail):
+- The server answers only its own page (`own_page`: the address asked for and the request's origin); a script names no origin and is answered.
 - `list_units`, `list_boards`: what is in the project folder (name, tonnage, Battle Value).
 - `estimate(setup)`: seconds for the batch, from a few pilot battles scaled by battles / threads.
 - `run(setup)`: starts a batch; `progress`: battles done; `results`: the statistics and the battle

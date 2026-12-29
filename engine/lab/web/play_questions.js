@@ -215,7 +215,7 @@ async function remoteWait(r) {
 }
 async function remoteLoop(seq) {
   for (;;) {
-    const ev = await ONL.peer.nextGame();
+    const ev = ONLINE_SAFE.deep(await ONL.peer.nextGame());
     ONL.peer.note("apply", { seq, ev: OnlinePeer.brief(ev.q !== undefined ? { q: ev.q } : { a: ev.a }) });
     if (S.over) return;
     REMOTE_APPLY = true;

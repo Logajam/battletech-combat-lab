@@ -81,6 +81,20 @@ def main(argv):
             except Exception as e:
                 got = {"error": str(e)}
             check(not got.get("text"), f"unit_text refuses the path {bad}", failures)
+        # only the program's own page is answered (main.rs `own_page`); a tool that names no origin is too
+        import http.client
+        def asks(headers, method="POST", target="/api/info"):
+            c = http.client.HTTPConnection("127.0.0.1", port)
+            c.putrequest(method, target, skip_host=True)
+            for k, v in headers.items():
+                c.putheader(k, v)
+            c.putheader("Content-Length", "2"); c.endheaders(b"{}")
+            return c.getresponse().status
+        me = f"127.0.0.1:{port}"
+        check(asks({"Host": me}) == 200 and asks({"Host": me, "Origin": f"http://{me}", "Sec-Fetch-Site": "same-origin"}) == 200, "the program answers its own page, and a tool", failures)
+        check(asks({"Host": me, "Sec-Fetch-Site": "cross-site"}, "GET", "/") == 200, "a link to the program opens it", failures)
+        for h in ({"Host": me, "Origin": "https://example.com"}, {"Host": me, "Origin": "null"}, {"Host": f"example.com:{port}", "Origin": f"http://example.com:{port}"}, {"Host": me, "Origin": "http://127.0.0.1:1"}, {}):
+            check(asks(h) == 403, f"another page is not answered: {h}", failures)
         base = lab.api("unit_eval", {"text": text})
         listed = next(u for u in units if u["id"] == "Atlas AS7-K.mtf")
         check(base["unit"]["ok"] and base["unit"]["bv"] == listed["bv"], f"unit_eval gives the listed BV ({base['unit'].get('bv')} v {listed['bv']})", failures)
@@ -170,6 +184,25 @@ def main(argv):
         check("error" not in lab.api("estimate", {"setup": {**base, "options": {"FLOATING_CRITICALS": False}}}), "an option is accepted", failures)
         for name, opts in (("wrong kind", {"FIGHT_TO_THE_DEATH": "yes"}), ("unknown", {"NO_SUCH_SETTING": 1}), ("Lab-owned", {"SEED": 3})):
             check("error" in lab.api("estimate", {"setup": {**base, "options": opts}}), f"option refused: {name}", failures)
+        # every setting the Lab makes itself, whatever the board is (runs.rs LAB_OWN)
+        with open(os.path.join(ENGINE, "defaults", "config.json")) as f:
+            defaults = json.load(f)
+        for key in ("SEED", "MAX_TURNS", "FORCES", "FORCE_DEFAULTS", "DEPLOYMENT", "DATA_DIR", "DEFAULT_BOARD_PATH", "STITCH_MAPS", "STITCH_BOARDS", "STITCH_GRID_COLS", "MECH_RED_MTF"):
+            for b in ("16x17_Grassland_1.board", {"grid": [["16x17_Grassland_1.board"]]}):
+                got = lab.api("estimate", {"setup": {**base, "board": b, "options": {key: defaults.get(key, [])}}})
+                check("the Lab sets this one itself" in str(got.get("error")) or "no such setting" in str(got.get("error")), f"option refused: {key} ({'grid' if isinstance(b, dict) else 'one board'})", failures)
+        # a map that comes as text in the setup plays, alone and in a grid, and is written nowhere
+        with open(os.path.join(REPO_ROOT, "data", "16x17_Grassland_1.board")) as f:
+            board = f.read()
+        kept = sorted(os.listdir(os.path.join(REPO_ROOT, "data")))
+        for b in ("Not Here.board", {"grid": [["Not Here.board", "16x17_Grassland_1.board"]]}):
+            check("error" not in lab.api("estimate", {"setup": {**base, "board": b, "maps": {"Not Here.board": board}}}), f"a map sent with the setup plays: {b}", failures)
+            check("error" in lab.api("estimate", {"setup": {**base, "board": b}}), "without its text it does not", failures)
+        check("error" in lab.api("estimate", {"setup": {**base, "board": "x.board", "maps": {"x.board": board.replace("size 16 17", "size 9999 9999")}}}), "a map that is not what it says is refused", failures)
+        check(sorted(os.listdir(os.path.join(REPO_ROOT, "data"))) == kept, "nothing was written into the data folder", failures)
+        # a run file somebody sent: its unit files go in by a plain name or not at all
+        r = lab.api("load_run", {"file": {"battlerom_run": 1, "setup": base, "lines": [], "unit_files": {"C:\\x.mtf": text, "../y.mtf": text, "a/z.mtf": text, "NUL.mtf": text}}})
+        check("run" in r and sorted(os.listdir(os.path.join(REPO_ROOT, "data"))) == kept, f"a run file's unit names stay inside the data folder: {str(r)[:80]}", failures)
         check("units" in lab.api("list_units"), "the server still answers", failures)
     finally:
         if "--keep-running" not in argv:

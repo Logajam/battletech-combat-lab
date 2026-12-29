@@ -131,6 +131,23 @@ function boardOfSetup() {
 
 // a team with no units: a bot's is left out of the game (the owner, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
 const liveTeams = () => lab.teams.map((t, ti) => ({ t, ti })).filter(({ t }) => t.units.length || t.bot === "human");
+// MAPS LENT FOR A GAME: the other online player's copy of a map this page does not have (lab_online.js), or a map that came inside a saved setup. A lent map
+// is not in the map list; its text goes with the setup ("maps": {id: text}), which the engine reads it from (runs.rs). `lendMaps(null)` ends the loan
+lab.lent = new Map();
+function lendMaps(maps) {
+  for (const [id, l] of maps ? [] : lab.lent) { if (l.had) lab.boardById.set(id, l.had); else lab.boardById.delete(id); boardCache.delete(id); }
+  if (!maps) { lab.lent.clear(); return; }
+  for (const [id, sent] of Object.entries(maps)) {
+    let text; try { text = ONLINE_SAFE.mapText(sent); } catch (e) { continue; }          // not a map: the Map page then says the place needs a board
+    if (lab.lent.has(id) && lab.lent.get(id).text === text) continue;
+    const had = lab.lent.has(id) ? lab.lent.get(id).had : lab.boardById.get(id);
+    lab.lent.set(id, { text, had });
+    lab.boardById.set(id, { id, name: id.replace(/^.*\//, "").replace(/\.board$/i, "").replace(/_/g, " "), ...ONLINE_SAFE.mapSize(text), source: "lent for this game", lent: true });
+    boardCache.set(id, Promise.resolve(parseBoardText(text)));
+  }
+}
+const lentMaps = (board) => { const ids = ONLINE_SAFE.boardIds(board).filter((id) => lab.lent.has(id)); return ids.length ? { maps: Object.fromEntries(ids.map((id) => [id, lab.lent.get(id).text])) } : {}; };
+
 function setup() {
   const live = liveTeams();
   return {
@@ -144,7 +161,7 @@ function setup() {
       zone: zoneOf(t, ti) })),
     // the Core Rulebook mode walks every team on from its own chosen side too (the owner, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
     zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && live.length === 2,
-    board: boardOfSetup(),
+    board: boardOfSetup(), ...lentMaps(boardOfSetup()),
     battles: +$("battles").value || 20,
     seed: +$("seed").value || 0,
     threads: +$("threads").value || 0,

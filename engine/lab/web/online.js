@@ -12,7 +12,8 @@
 // two machines exchange only the answers the players give (engine/core/src/seat_link.rs is the engine-side test of that idea).
 "use strict";
 (function () {
-  const PROTO = 1;
+  // 2 (2026-12-29): units and maps are sent with the setup, never asked for (lab_online.js `say`). A page or program from before cannot join one from after
+  const PROTO = 2;
   // AUTOMATIC RECONNECT (P31; the owner, 2026-12-11: "I'd give it only a 5 minute reconnect limit. After that they can reload from a saved game"):
   // after that the manual Reconnect window and a saved game are what is left
   // REJOIN (the owner, 2026-12-12): both players may close everything and come back later: a page that comes back starts its tries afresh, and the relay
@@ -98,7 +99,7 @@
     let raw = fromB64u(code.slice(4));
     if (tag === "BR1-") raw = await inflateCapped(raw, "deflate-raw", 256 * 1024);
     const o = JSON.parse(dec.decode(raw));
-    if (o.p !== PROTO) throw new Error("That code comes from a different version of online play.");
+    if (o.p !== PROTO) throw new Error("That code comes from a different version of BattleROM. Both players need the same version: reload the page, or download the program again.");
     return { type: o.t, sdp: o.s };
   }
 
@@ -230,6 +231,7 @@
     // a game event: numbered and kept, so a dropped connection loses nothing
     sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this.note("send", { n: ev.n, ev: OnlinePeer.brief(m), open: !!(this.dc && this.dc.readyState === "open") }); this._raw(ev); }
     _in(m) {
+      if (!m || typeof m !== "object") return;
       this.lastIn = Date.now();
       if (this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");      // the link mended
       if (m.t === "ping") { this._raw({ t: "pong" }); return; }
@@ -238,6 +240,7 @@
       // reconnecting, and the lobby is told, so it can end the online side
       if (m.t === "bye") { this.peerLeft = true; this.autoStop = true; this.note("peer-left"); this.emit({ t: "bye" }); return; }
       if (m.t === "sync") {
+        m = { t: "sync", have: Number.isInteger(m.have) && m.have > 0 ? m.have : 0 };
         this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length });
         // they hold more of MY moves than this page kept (a save older than the last move sent): the two games cannot be put back in step here
         if ((m.have || 0) > this.outbox.length) { this.note("they-are-ahead", { they_have: m.have, mine: this.outbox.length }); this.emit({ t: "ahead", have: m.have, mine: this.outbox.length }); return; }

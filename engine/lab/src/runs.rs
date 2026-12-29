@@ -89,8 +89,8 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
         let units = t["units"].as_array().filter(|u| !u.is_empty()).ok_or_else(|| format!("team {} has no units", name))?;
         for u in units {
             // a unit edited on the page (the owner, 2026-11-15) carries its whole file text in the setup, so it lives and dies with the
-            // setup: it is saved only with the run's file. The engine reads it from a scratch file named by the text's hash
-            // under data/_modified/ (emptied each time the Lab starts); it never enters the unit list or the unit folder.
+            // setup: it is saved only with the run's file. The engine reads it by a name made from the text's hash
+            // (held in memory, `SetupPaths::held`); it never enters the unit list or the unit folder.
             let inline_id;
             let id = if let Some(text) = u["mtf_text"].as_str() {
                 inline_id = catalog.scratch_unit(text)?;
@@ -146,10 +146,16 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
     if !team_settings.is_empty() {
         settings[btsim_core::team_settings::KEY] = Value::Object(team_settings);
     }
+    // a map whose text came with the setup ("maps": {id: text}; the other online player's copy) is read from that text, the rest from the data folder
+    let map = |id: &str| -> Result<String, String> {
+        match setup["maps"][id].as_str() {
+            Some(text) => btsim_core::board_parser::check_sent_map(text).and_then(|_| catalog.scratch_board(text)),
+            None => catalog.ensure(id).map(|_| id.to_string()),
+        }
+    };
     match &setup["board"] {
         Value::String(board) => {
-            catalog.ensure(board)?;
-            settings["DEFAULT_BOARD_PATH"] = json!(board);
+            settings["DEFAULT_BOARD_PATH"] = json!(map(board)?);
         }
         Value::Object(o) => {
             let rows: Vec<Vec<String>> = o.get("grid").and_then(|g| g.as_array()).ok_or("no boards chosen")?
@@ -160,11 +166,8 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
             if rows.is_empty() || cols == 0 || rows.iter().any(|r| r.len() != cols) {
                 return Err("every place in the board grid needs a board".into());
             }
-            for id in rows.iter().flatten() {
-                catalog.ensure(id)?;
-            }
             settings["STITCH_MAPS"] = json!(true);
-            settings["STITCH_BOARDS"] = json!(rows.concat());
+            settings["STITCH_BOARDS"] = json!(rows.iter().flatten().map(|id| map(id)).collect::<Result<Vec<_>, _>>()?);
             settings["STITCH_GRID_COLS"] = json!(cols);
             settings["STITCH_GRID_ROWS"] = json!(rows.len());
         }
@@ -199,12 +202,16 @@ fn apply_options(settings: &mut Value, options: &Value, paths: &SetupPaths) -> R
     Ok(())
 }
 
+/// Settings the Lab makes itself from the rest of the setup (the teams, the Map page), never taken from the options.
+const LAB_OWN: [&str; 19] = ["SEED", "MAX_TURNS", "WORKERS", "NUM_SIMULATIONS", "BOT", "FORCES", "FORCE_DEFAULTS", "TEAM_SETTINGS", "DEPLOYMENT", "DATA_DIR", "DEFAULT_BOARD_PATH",
+    "STITCH_MAPS", "STITCH_BOARDS", "STITCH_GRID_COLS", "STITCH_GRID_ROWS", "MECH_RED_MTF", "MECH_BLUE_MTF", "MECH_RED_CONFIG", "MECH_BLUE_CONFIG"];
+
 /// One setting from the page (the Options tab, or a team's own in the Configure team window): it must exist, not be one the
 /// Lab sets itself, and have the default's kind (a wrong kind would crash a battle's worker: `Config::b` and friends panic).
 fn check_option(defaults: &Value, key: &str, value: &Value) -> Result<(), String> {
     {
         let Some(default) = defaults.get(key) else { return Err(format!("option {}: no such setting", key)) };
-        if key.starts_with('_') || ["SEED", "MAX_TURNS", "WORKERS", "NUM_SIMULATIONS", "BOT", "FORCES", "TEAM_SETTINGS"].contains(&key) {
+        if key.starts_with('_') || LAB_OWN.contains(&key) {
             return Err(format!("option {}: the Lab sets this one itself", key));
         }
         let same_kind = match default {

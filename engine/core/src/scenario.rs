@@ -68,6 +68,25 @@ pub struct SetupPaths {
     /// the settings defaults come from `memory.defaults` and a data file `name` (a unit or board id) from
     /// `memory.files[name]`. `None` = read from `defaults` and `root/DATA_DIR` as always.
     pub memory: Option<MemoryFiles>,
+    /// THE LAB'S FENCE: a unit or board is named by a plain name inside the data folder (`plain_name`), never by a path of its own. On in the Lab; off for btsim, whose tools give full paths.
+    pub fenced: bool,
+    /// Texts a setup brought with it (a unit edited on the page, the other player's copy of a unit or a map), by the scratch name the settings give them:
+    /// kept in memory while the program runs, never written to the disk.
+    pub held: HeldTexts,
+}
+
+pub type HeldTexts = std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, String>>>;
+
+/// A name of a file INSIDE a folder: relative, no "..", nothing that Windows reads as a drive, a network address, a device (NUL, COM1) or another stream
+/// of a file. The same answer on every system, so a check on one covers the others.
+pub fn plain_name(name: &str) -> bool {
+    let device = |p: &str| {
+        let stem = p.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+        ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"].contains(&stem.as_str()) || (stem.chars().count() == 4 && (stem.starts_with("COM") || stem.starts_with("LPT")))
+    };
+    name.len() <= 300
+        && !name.chars().any(|c| c.is_control() || "\\:*?\"<>|".contains(c))
+        && name.split('/').all(|p| !p.is_empty() && !p.ends_with('.') && !p.ends_with(' ') && !device(p))
 }
 
 /// The files a scenario needs, held in memory (see `SetupPaths::memory`).
@@ -95,7 +114,7 @@ impl SetupPaths {
 
     /// From the repository root.
     pub fn at(root: &Path) -> SetupPaths {
-        SetupPaths { defaults: root.join("engine").join("defaults").join("config.json"), root: root.to_path_buf(), memory: None }
+        SetupPaths { defaults: root.join("engine").join("defaults").join("config.json"), root: root.to_path_buf(), memory: None, fenced: false, held: Default::default() }
     }
 
     /// The settings defaults' text (from memory or from the file).
@@ -128,6 +147,12 @@ impl Scenario {
         let read = |name: &str| -> Result<(String, String), String> {
             if let Some(m) = &paths.memory {
                 return m.files.get(name).map(|t| (name.to_string(), t.clone())).ok_or_else(|| format!("{}: no such unit or board", name));
+            }
+            if let Some(t) = paths.held.lock().unwrap_or_else(|e| e.into_inner()).get(name) {
+                return Ok((name.to_string(), t.clone()));
+            }
+            if paths.fenced && !plain_name(name) {
+                return Err(format!("bad name '{}'", name));
             }
             let p = data.join(name);
             let t = fs::read_to_string(&p).map_err(|e| format!("{}: {} (a map packed in data/maps.zip must be unpacked first)", p.display(), e))?;

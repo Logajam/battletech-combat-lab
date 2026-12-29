@@ -309,6 +309,25 @@ pub fn parse_board_file(path: &str, text: &str, out: &mut String) -> Result<Boar
     Ok(Board { width, height, hexes, grid: Default::default(), psr_terrain: Default::default(), hazard_terrain: Default::default(), interiors: false })
 }
 
+/// A map somebody else sent (`setup.maps`): read whole by the same parser, and held to a size, before it is used. A file that says it is a million hexes wide,
+/// or that leaves hexes out, would stop the engine.
+pub const SENT_MAP_BYTES: usize = 1 << 20;
+pub const SENT_MAP_SIDE: i64 = 200;
+pub fn check_sent_map(text: &str) -> Result<(), String> {
+    if text.len() > SENT_MAP_BYTES {
+        return Err("a map that was sent is too large".into());
+    }
+    let b = parse_board_file("the map that was sent", text, &mut String::new())?;
+    if !(1..=SENT_MAP_SIDE).contains(&b.width) || !(1..=SENT_MAP_SIDE).contains(&b.height) {
+        return Err(format!("a map that was sent is {} by {} hexes: more than {} is not played", b.width, b.height, SENT_MAP_SIDE));
+    }
+    let all = (1..=b.width).all(|c| (1..=b.height).all(|r| b.hexes.contains_key(&format!("{:02}{:02}", c, r))));
+    if !all || b.hexes.len() as i64 != b.width * b.height {
+        return Err("a map that was sent does not have every hex of its size".into());
+    }
+    Ok(())
+}
+
 /// MegaMek's columnPaddingWidth default: the blank columns after an odd-width board.
 pub const ODD_WIDTH_PADDING: i64 = 1;
 

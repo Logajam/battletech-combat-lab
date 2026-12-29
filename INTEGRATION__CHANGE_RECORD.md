@@ -1,3 +1,20 @@
+## CR-ONLINE-PUSH (2026-12-29) REVIEW PENDING (higher-level model)
+The owner: "what can be done about that security hole while still allowing file sharing?" and, on fixing: "Im not going to say no to fixing things."
+- Cause: the online code took what the other page sent as if this project's own page had written it, and let it name files. The fix of CR-ONLINE-SAFE-SHARE checked
+  the names; now nobody names anything.
+- **Players send files and never ask for them.** Each page sends the text of its own team's units, and the host of the maps, ahead of the message that names them
+  (`lab_online.js` `say`, message `file`). The messages `need` / `units` are gone.
+- **Maps are shared too**, so a networked game shares whatever one side is missing. A map the joiner lacks, or has under the same name with other contents, is lent for the
+  game (`lab.js` `lendMaps`; `setup.maps` in the engine's setup, `runs.rs`): not in the map list, given back on leaving. Units work the same way.
+- **Everything received is read by `online_safe.js` first**: known messages with known fields, each of its own kind and inside its limits. A unit is then read by the engine and a
+  map by the engine's own parser (`check_sent_map`). Texts that came with a setup are kept in memory (`SetupPaths::held`), no longer as scratch files.
+- The engine takes a unit's or a map's name only as a plain name inside the data folder (`plain_name`), refuses the Lab's own settings as options (`LAB_OWN`), and the
+  desktop program answers only its own page (`own_page`).
+- The saved game, the seats, the map and the start are the host's to send; a start counts only after this player's Ready, with the seed the two players' numbers give.
+- Online play's version is 2: a page or a download from before cannot join one from after, and says so.
+- Tests: `check_online_safe.mjs`, `check_lab_online.py` (two desktop programs, one with a map and units the other lacks), `names_inside.rs`, more in `check_lab_server.py` and
+  `check_web_online.py`. No battle changes: no reference log differs; no certified rule touched.
+
 ## CR-ONLINE-SAFE-SHARE (2026-12-28) REVIEW PENDING (higher-level model)
 A hole in CR-ONLINE-UNIT-LISTS, found the same day (the owner, on sharing: "preventing malicious actors from doing anything malicious").
 - Cause: the page read whatever unit name the other player asked for, and the desktop program's `catalog::ensure` let a full path stand in place of its data
