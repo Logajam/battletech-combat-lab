@@ -965,7 +965,7 @@ The uneven sets: the owner's forces on 16x17 Badlands 2; 12 of his Hunchbacks v 
 6 Hunchbacks v 2 Catapults and 2 Archers (woods); 8 Locusts v an Archer and an Atlas (Desert Hills).
 
 The range rule's own test (`tests/hydra_range.rs`, three VTOLs against five Demolishers) compares it with Hydra as it was, so its "without" now sets `HYDRA_BASE=best`.
-With this change alone and no range rule, the VTOLs lost 47 points where the range rule loses 58 and Hydra as it was 100-odd: on that set the two agree.
+With this change alone and no range rule, the VTOLs lost 47 points (tanks 1590) where the range rule loses 58 (tanks 1426) and Hydra as it was 104 (tanks 1686).
 
 **Not fixed: the Hunchbacks still do not go in.** With Hydra on both sides, the Clans win 10 - 0 and keep 80% of their strength. BTTT's straight rush is the better play for the
 Hunchbacks (7 - 12 against the new Clans where Hydra's Hunchbacks win none), but it loses too, so "rush" is not a winning answer against a side that no longer walks
