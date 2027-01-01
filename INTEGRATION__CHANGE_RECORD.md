@@ -1,3 +1,9 @@
+## CR-MAP-KALIDASA (2026-12-31) REVIEW PENDING (higher-level model)
+The owner, with a screenshot of a Mech Almanac video: "Do you think you can make that map and add it to battleROM?"; "I have determined the bridges are level 0."
+- New board `data/44x34_Kalidasa.board`, read hex by hex off the screenshot: hills to level 3, light and heavy woods, a depth 1 river, single rough hexes.
+- The river's pale stretches are land bridges (the owner: "land bridge in this case"): plain clear ground at level 0.
+- Read off a picture: the outer columns were under unit icons (left clear), light against heavy woods and the rough hexes are judged from the drawing.
+
 ## CR-ONLINE-PUSH (2026-12-29) REVIEW PENDING (higher-level model)
 The owner: "what can be done about that security hole while still allowing file sharing?" and, on fixing: "Im not going to say no to fixing things."
 - Cause: the online code took what the other page sent as if this project's own page had written it, and let it name files. The fix of CR-ONLINE-SAFE-SHARE checked
