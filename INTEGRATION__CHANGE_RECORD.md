@@ -1,3 +1,16 @@
+## CR-HYDRA-PRESENT (2027-01-01) REVIEW PENDING (higher-level model)
+The owner, on a run of 36 Hunchbacks (BTTT) against 15 Clan 'Mechs (Hydra): "Why is hydra letting BTTT beat the snot out of it?"; "that's supposed to be the kalidasa map".
+- Cause: Hydra judged each trade against a typical turn read off every gun at its best range. Against 36 AC/20s that said the Clans take 665 for every 192 they deal, so a
+  trade of one for three beat waiting and they walked into the Hunchbacks; Hydra's Hunchbacks read the reverse and waited for three-for-one trades while out-shot.
+- Fix: the ratio of the two sides' typical turns is read at the ranges they stand at now (`hydra_range::present_turn`; switch `HYDRA_BASE`, ON by default, "best" = as
+  before, checked to play identically). Nothing else changes.
+- Kalidasa, his forces, the Clans against BTTT: 12 - 7 where Hydra was 3 - 17. The 16 standard sets head to head: level (310 - 320). Six uneven sets against BTTT, Princess
+  and CASPAR: 510 - 197 where Hydra was 447 - 241. INTEGRATION__HYDRA.md "The exchange as it stands" has every number and what was tried and dropped.
+- Not fixed: Hydra driving the Hunchbacks still stands off (cause noted there).
+- His run file was played on 16x17 Badlands 2 because its setup named that board; no fault found in the map choice.
+- Reference logs updated (`check_rust_reference.py --update`): the Hydra battles play differently; `hydra_first_*` plays the first version with `HYDRA_BASE=best` and is
+  unchanged. `hydra_both__ev_dfa_b` no longer has its death from above, so PHYS_DFA is in one reference battle (it was in two): still covered, a NOTE.
+  Commander benchmark, same engine: Hydra 1648 (1642 without the change).
 ## CR-VIEWER-WATCH (2026-12-31) REVIEW PENDING (higher-level model)
 The owner: "when viewing a battle, you can start viewing it before the battle is done replaying." and "are there any other places where this type of error is occurring? Lets fix them too."
 - **A click on a Results battle (or Load by seed) now WATCHES it**: the Viewer's frame is the play page playing that seed from turn 1 (`lab_results.js` `watchBattle`,

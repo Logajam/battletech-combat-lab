@@ -929,6 +929,54 @@ asks more enemies (38 ms for 24).
 | Enemies answering with the worst they could do, not with what suits them best | 60 - 35, 58 - 36 where the rule as kept took 77 - 18 |
 | Going round an enemy for up to two turns when the only trades are bad ones | hardly ever comes up (1 choice in 100); no difference |
 
+### The exchange as it stands (2027-01-01)
+
+The owner, 2027-01-01, on a run of 36 Hunchbacks HBK-4G (BTTT) against 15 Clan 'Mechs (Hydra) of the same Battle Value: "Why is hydra letting BTTT beat the snot out
+of it?", and "that's supposed to be the kalidasa map". Code: `hydra_range::present_turn`, switch `HYDRA_BASE`, on by default ["best": as before].
+(His run file was played on 16x17 Badlands 2: its setup named that board. Every number here is on `44x34_Kalidasa.board`, with his forces, skills and zones.)
+
+**What happened.** On Kalidasa, fresh dice, BTTT's Hunchbacks beat Hydra's Clans 16 - 4, 18 - 2 and 17 - 3. The Clans' fast 'Mechs walked forward to meet the
+Hunchbacks in turns 2 to 5 and were caught by a dozen of them at once; Hydra v Hydra, the Clans won 20 - 0 while Hydra's Hunchbacks stood 8 to 15 hexes off for
+forty turns, being shot.
+
+**CAUSE: what a typical turn is, again.** The Mover rates a spot by (d0 + gain) / (r0 + cost), and a spot that trades nothing scores d0 / r0. d0 and r0 were both sides'
+guns at their best range. For the Clans that read 192 dealt for 665 taken (36 AC/20s at three hexes), so a trade of one for three beat waiting, and they took it. For
+the Hunchbacks it read 688 for 201, so they waited for trades of three for one, which a side that is out-ranged never gets. Both are true only at point blank; at the ranges
+the fight was fought at they were the other way round. A diagnostic switch that only tilted the ratio showed it is the lever: the Clans' ratio times 3, 8 - 2 against BTTT;
+times 10, 10 - 0; the Hunchbacks' times 0.1, 5 - 5 against Hydra's Clans. (The first "keeping the range" fix does not apply: the Daishi runs 5, so the side as a whole
+cannot keep away, and `typical_turn` then counts every gun in full, as designed.)
+
+**FIX.** The ratio of the two sides' typical turns is read at the ranges they stand at now: each unit's guns count for the share of its best fire it has at its present
+distance to the nearest enemy, each side keeping at least a tenth (`LEAK`). Their product stays as at the best range, so one unit's trade weighs as much against the team's
+turn as before. While neither side has a tenth of its fire in range, nothing changes. A side that keeps the range still uses `typical_turn` first.
+
+**Results**, the candidate's settings on its own side only (`tools/hydra_gauntlet.py --cand HYDRA_BASE=present`), both seatings:
+
+| Set | New | Hydra as it was |
+|---|---|---|
+| Kalidasa, the owner's forces, Clans v BTTT's Hunchbacks (fresh seeds, 20) | 12 - 7 | 3 - 17 |
+| 16 standard sets (`hy_*`, `hl_*`: duels, lances, 8 v 8, 12 v 12) head to head, 640 battles | 310 - 320 - 10, margin -0.003 (z -0.5): level | |
+| 6 uneven sets (below) head to head, 240 battles | 146 - 92, margin +0.084 (z +7.2), ahead on every one | |
+| the same 6 v BTTT, Princess, CASPAR, 720 battles | 510 - 197 | 447 - 241 |
+| Kalidasa and 64x34 Deserts BFM, the owner's forces, v BTTT, Princess, CASPAR, 120 battles | 83 - 33 | 68 - 49 |
+| the same two maps v BTTT alone | 34 - 2 | 27 - 11 |
+
+The uneven sets: the owner's forces on 16x17 Badlands 2; 12 of his Hunchbacks v 5 of his Clans (Caustic Valley); 8 v 3 (Desert Hills); 3 Hunchbacks v 2 Griffins (grass);
+6 Hunchbacks v 2 Catapults and 2 Archers (woods); 8 Locusts v an Archer and an Atlas (Desert Hills).
+
+**Not fixed: the Hunchbacks still do not go in.** With Hydra on both sides, the Clans win 10 - 0 and keep 80% of their strength. BTTT's straight rush is the better play for the
+Hunchbacks (7 - 12 against the new Clans where Hydra's Hunchbacks win none), but it loses too, so "rush" is not a winning answer against a side that no longer walks
+into it. What holds Hydra's Hunchbacks back, as far as seen: with no shot on offer a unit goes to the "nearest safe spot" (this turn's cost against hexes gained), and the
+holds ("waits for its friends"); the Hunchbacks are spread out and arrive a few at a time. Left for another pass.
+
+**TRIED AND DROPPED**
+
+| Idea | Result |
+|---|---|
+| Every enemy still to move answers a spot (`wary` for any side, not only one keeping the range) | no help: 19 - 1 to BTTT (18 - 2 without) |
+| Each side's guns counted by whether they can reach the other side this turn (move + longest gun), all or nothing | 12 - 8 against BTTT, first look; no change for the Hunchbacks; the present ranges did better |
+| The ratio from the strength each side has lost so far this battle (one turn of guns at best range as the prior) | 14 - 5 against BTTT, but 291 - 322 - 27 on the 16 standard sets (z -1.7), with more battles that reach the cap: a lucky first exchange makes one side too careful |
+
 ## 8. Status
 
 **COMPLETE (the owner, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -959,3 +1007,4 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | Gear: stealth, shields, capacitors, mines (2026-12-22) | built, `hydra_gear.rs`, switches `HYDRA_STEALTH` / `HYDRA_SHIELD` / `HYDRA_CAPACITOR`, ON by default |
 | The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |
 | Keeping the range (2026-12-23) | built, `hydra_range.rs`, switch `HYDRA_KEEP_RANGE`, ON by default |
+| The exchange as it stands (2027-01-01) | built, `hydra_range.rs` `present_turn`, switch `HYDRA_BASE`, ON by default |
