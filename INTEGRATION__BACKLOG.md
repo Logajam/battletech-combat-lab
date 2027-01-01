@@ -498,6 +498,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- CR-MAP-KALIDASA (2026-12-31): the Kalidasa board read off a video screenshot; its land bridges are clear ground.
 - **CR-ONLINE-PUSH** (2026-12-29): units and maps sent, never asked for; everything received is read by `online_safe.js` first; the Lab server answers only its own page (`own_page`).
 - **CR-ONLINE-SAFE-SHARE** (2026-12-28): what the other player can make this side read (`lab_online.js` `serveUnits`, `catalog.rs` `ensure`); worth a look over the whole online surface.
 - **CR-ONLINE-UNIT-LISTS** (2026-12-28): the other player's units sent as text, the player's own setup put back after an online game (`lab_online.js`).

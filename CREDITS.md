@@ -24,6 +24,7 @@ and the documents. The material below keeps its own owners and terms.
 With thanks to **the MegaMek Team** (<https://megamek.org>), a non-profit group of volunteers creating free software for
 the BattleTech community. This project would not exist without their work.
 
+- **One board is not MegaMek's:** `data/44x34_Kalidasa.board` is this project's own file, its layout redrawn from a map shown in a video by Mech Almanac.
 - **Units and boards.** Every unit file (`data/*.mtf`, `data/meks.zip`) and board (`data/*.board`, `data/maps.zip`) is
   MegaMek Data, (C) 2025 by The MegaMek Team, licensed under **Creative Commons Attribution-NonCommercial-ShareAlike
   4.0 International** (CC BY-NC-SA 4.0): [`licenses/CC-BY-NC-SA-4.0.txt`](licenses/CC-BY-NC-SA-4.0.txt), or
