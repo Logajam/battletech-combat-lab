@@ -117,3 +117,44 @@ pub fn could_do(b: &mut Battle, e: UnitId, u: UnitId, spots: impl Iterator<Item 
     b.hydra.range.fire.insert(key, fire);
     out
 }
+
+/// THE TYPICAL TURN AS THE FIGHT STANDS (2027-01-01; INTEGRATION__HYDRA.md "The exchange as it stands"). Switch HYDRA_BASE, ON by default ["best": as
+/// before]. The owner's run of 36 Hunchbacks (BTTT) against 15 Clan 'Mechs (Hydra) on Kalidasa: read off every gun at its best range, the Clans' typical
+/// turn was 192 dealt for 665 taken, so a trade of one for three beat waiting and they walked into the Hunchbacks; Hydra driving the Hunchbacks read
+/// 688 for 201, waited for trades of three for one and stood eight to fifteen hexes out while the Clans shot it to pieces. Both are true only at point
+/// blank. Here each unit's guns count for the share of its best fire it has at its present distance to the nearest enemy (each side at least `LEAK`
+/// of its guns), and that sets the ratio of the two sides' turns; their product stays as at the best range, so one unit's trade weighs as much as
+/// before. None while neither side has a tenth of its fire in range: then the guns at their best range, as before.
+pub fn present_is_on(b: &Battle) -> bool {
+    !(b.cfg.has("HYDRA_BASE") && b.cfg.s("HYDRA_BASE") == "best")
+}
+
+/// (guns my side brings to bear, guns it meets) at the ranges the units stand at now, or None (`present_is_on`).
+pub fn present_turn(b: &mut Battle, mine: &[Entry], theirs: &[Entry]) -> Option<(f64, f64)> {
+    fn side(b: &mut Battle, from: &[Entry], to: &[Entry]) -> (f64, f64) {
+        let (mut got, mut all) = (0.0, 0.0);
+        for e in from {
+            all += e.guns;
+            let Some(at) = b.units[e.unit].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { continue };
+            let nearest = to
+                .iter()
+                .filter_map(|t| b.units[t.unit].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()).map(|h| (crate::los::hex_distance(at, h), t.unit)))
+                .min();
+            let Some((d, near)) = nearest else { continue };
+            let fire = move_select::range_profiles(b, e.unit, near, 0..1).pop().unwrap_or_default();
+            let best = fire.iter().copied().fold(0.0, f64::max);
+            if best > 0.0 {
+                got += e.guns * fire.get(d.max(1) as usize).copied().unwrap_or(0.0) / best;
+            }
+        }
+        (got, all)
+    }
+    let (m, m_all) = side(b, mine, theirs);
+    let (t, t_all) = side(b, theirs, mine);
+    if m_all <= 0.0 || t_all <= 0.0 || (m < LEAK * m_all && t < LEAK * t_all) {
+        return None;
+    }
+    let ratio = m.max(LEAK * m_all) / t.max(LEAK * t_all);
+    let product = m_all * t_all;
+    Some(((product * ratio).sqrt(), (product / ratio).sqrt()))
+}

@@ -110,7 +110,11 @@ fn eight_turns(keep: bool) -> (f64, f64) {
     paths.memory = Some(MemoryFiles { defaults: read("engine/defaults/config.json"), files });
     let side = |n: usize, team: &str, unit: &str, bot: &str| vec![json!({"team": team, "mtf": unit, "gunnery": 4, "piloting": 5, "bot": bot}); n];
     let forces: Vec<_> = side(3, "Red", "sniper.blk", "hydra").into_iter().chain(side(5, "Blue", "demolisher2.blk", "princess")).collect();
-    let settings = json!({"FORCES": forces, "VEHICLES": true, "HYDRA_KEEP_RANGE": keep, "STITCH_MAPS": true, "STITCH_BOARDS": boards, "STITCH_GRID_COLS": 2, "STITCH_GRID_ROWS": 1});
+    let mut settings = json!({"FORCES": forces, "VEHICLES": true, "HYDRA_KEEP_RANGE": keep, "STITCH_MAPS": true, "STITCH_BOARDS": boards, "STITCH_GRID_COLS": 2, "STITCH_GRID_ROWS": 1});
+    if !keep {
+        // "without" is Hydra as it was before the range rule: the exchange as it stands (2027-01-01, HYDRA_BASE) also keeps VTOLs out of the tanks' reach
+        settings["HYDRA_BASE"] = json!("best");
+    }
     let scenario = Scenario::from_settings(&settings, &paths).unwrap();
     let hp = |b: &Battle, team: &str| b.units.iter().filter(|m| m.team.as_deref() == Some(team)).map(|m| btsim_core::attack_resolution::total_hp(m).f()).sum::<f64>();
     let (mut lost, mut dealt) = (0.0, 0.0);

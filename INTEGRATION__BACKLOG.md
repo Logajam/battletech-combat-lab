@@ -449,6 +449,9 @@ the same names)
   other bots (Gladiator, Princess, CASPAR fired no artillery in the test battles: MegaMek's bots do).
 - H11. TAKING TURNS (the owner, 2026-12-22: "fire the capacitor, then spend the next turn hiding to cool down and recharge"): alone it lost 268 - 306
   (HYDRA.md "Gear"). Next idea: pairs that trade places, one out of sight recharging and cooling while the other holds the enemy's fire.
+- H12. THE OUT-RANGED SIDE DOES NOT GO IN (2027-01-01, the owner's Kalidasa run): Hydra driving 36 Hunchbacks against 15 Clan 'Mechs stands 8 to 15 hexes off
+  and is shot (Hydra v Hydra 0 - 10). With no shot on offer a unit takes the "nearest safe spot" (this turn's cost against hexes gained) or holds for friends, so the
+  Hunchbacks arrive a few at a time. Tilting their typical turn by 0.1 reached 5 - 5, so the pay-off is there; a general way to see that standing off loses is not.
 - H8. THINKING TIME: the next turn's ground (2026-12-22) about doubles a lone unit's thinking time. Ideas: share the enemies' reachable
   states between the spots of one decision; skip the look when no enemy can reach a shot next turn.
 
