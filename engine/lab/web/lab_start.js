@@ -138,7 +138,7 @@ async function start() {
   $("ready-btn").addEventListener("click", () => { const m = $("ready-btn").dataset.mode; if (m === "peek") peek(true); else if (m === "spectate") { lab.spectate = !lab.spectate; save(); } });
   window.addEventListener("resize", drawSpare);
   $("map-peek-close").addEventListener("click", () => peek(false));
-  $("viewer-close").addEventListener("click", () => { $("page-replay").hidden = true; });
+  $("viewer-close").addEventListener("click", closeViewer);
   $("resume-btn").addEventListener("click", resumeGame);
   $("open-game-btn").addEventListener("click", () => $("open-game-file").click());
   $("open-game-file").addEventListener("change", (e) => { if (e.target.files[0]) openGameFile(e.target.files[0]); e.target.value = ""; });
@@ -236,15 +236,13 @@ function saveRunFile(file) {
 // the Results tab (without switching tabs). Only the played game is kept; a batch run's results are not.
 async function openPlayedGame() {
   let file = null, fresh = false;
-  try { file = JSON.parse(localStorage.getItem("bm_play_result") || "null"); localStorage.removeItem("bm_play_result"); } catch (e) { file = null; }
+  file = await unstash(localStorage, "bm_play_result");
+  try { localStorage.removeItem("bm_play_result"); } catch (e) { /* storage off */ }
   if (file) {
     fresh = true;
-    try { localStorage.setItem("bm_last_played", JSON.stringify(file)); }
-    catch (e) { // storage full: keep the results without the replay, which is the bulky part
-      try { const slim = Object.assign({}, file); delete slim.replay; delete slim.played_orders; delete slim.played_setup; localStorage.setItem("bm_last_played", JSON.stringify(slim)); } catch (e2) { /* nothing more to do */ }
-    }
+    await stash(localStorage, "bm_last_played", file);
   } else {
-    try { file = JSON.parse(localStorage.getItem("bm_last_played") || "null"); } catch (e) { file = null; }
+    file = await unstash(localStorage, "bm_last_played");
   }
   if (!file) return;
   // a game played before `drivers` was written: its setup says a bot played the person's team, so the Results tab says "not recorded"
@@ -258,10 +256,10 @@ async function openPlayedGame() {
   if (fresh) { show("results"); setStatus("Your played game: its results (Replay shows your own moves)"); }
   else setStatus("Showing the results of your last played game (open the Results tab)");
 }
-// WATCH REPLAY from the play page: the Replay tab, with the record the play page left in localStorage "bm_replay"
-function openStoredReplay() {
+// WATCH REPLAY from the play page: the Replay tab, with the record the play page left in "bm_replay" (replay_handover.js)
+async function openStoredReplay() {
   if (!/[?&]replay=1/.test(location.search)) return;
-  let meta = null; try { meta = JSON.parse(localStorage.getItem("bm_replay") || "null"); } catch (e) { meta = null; }
+  const meta = await takeReplay();
   if (!meta || !meta.record) return;
   show("replay"); $("replay-what").textContent = "Your played game";
   const frame = $("replay-frame"); frame.removeAttribute("srcdoc"); frame.src = `play.html?replay=1&t=${Date.now()}`;

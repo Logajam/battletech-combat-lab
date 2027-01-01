@@ -506,8 +506,8 @@ const { chromium } = require('playwright');
 
     // a battle's replay
     await p.locator("#battle-tree tbody tr").first().click();
-    // the Replay tab is the play page's REC layer (play.html?replay=1) since the REC build: its record is read when the page inside has loaded
-    await p.waitForFunction(() => { const f = document.getElementById("replay-frame"); try { return !!(f && /replay=1/.test(f.getAttribute("src") || "") && f.contentWindow.eval('typeof TT !== "undefined" && TT._st.steps.length')); } catch (e) { return false; } }, null, { timeout: 120000 });
+    // the Viewer is the play page WATCHING the battle as it is played again (2026-12-31): it shows steps while the engine is still at work
+    await p.waitForFunction(() => { const f = document.getElementById("replay-frame"); try { return !!(f && /play\.html/.test(f.getAttribute("src") || "") && f.contentWindow.eval('typeof PB !== "undefined" && PB.watch && PB.hist.length > 0')); } catch (e) { return false; } }, null, { timeout: 120000 });
     check("a click on a battle opens its replay", await p.isVisible("#page-replay"));
     // KEEPER K10 begin: Report a problem on the front page, in the Viewer's bar and in the play page's Menu, opening a filled-in GitHub issue
     const issueOf = (href) => ({ ok: /^https:\/\/github\.com\/Logajam\/battletech-combat-lab\/issues\/new\?title=/.test(href || "") && (href || "").length < 7100, body: decodeURIComponent(((href || "").split("&body=")[1]) || "") });

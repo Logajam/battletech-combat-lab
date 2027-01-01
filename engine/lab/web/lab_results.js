@@ -385,8 +385,8 @@ async function fillRange(box, from, to, res) {
     const table = document.createElement("table");
     table.className = "leaves";
     table.innerHTML = `<thead><tr><th></th><th class="num">#</th><th>Seed</th><th>Winner</th><th class="num">Turns</th><th title="The team that won initiative on each of the first turns, turn 1 at the left">Initiative</th><th class="num">Seconds</th><th>Map</th><th>Zones</th></tr></thead><tbody>` +
-      res.battles.map((b) => `<tr data-sim="${b.sim}">${MassReplay.cell(b.sim)}<td class="num">${b.sim}</td><td>${b.seed}</td><td><span style="color:${colourOf(b.winner)}">&#9632;</span> ${esc(b.winner)}${b.capped ? " (turn cap)" : ""}</td><td class="num">${b.turns}</td><td>${initiativeMarks(b.initiative)}</td><td class="num">${b.seconds.toFixed(2)}</td><td>${esc(String(b.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${b.zones ? esc(Object.entries(b.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td></tr>`).join("") + "</tbody>";
-    table.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => openReplay({ run: lab.run, sim: +tr.dataset.sim })));
+      res.battles.map((b) => `<tr data-sim="${b.sim}" data-seed="${b.seed}">${MassReplay.cell(b.sim)}<td class="num">${b.sim}</td><td>${b.seed}</td><td><span style="color:${colourOf(b.winner)}">&#9632;</span> ${esc(b.winner)}${b.capped ? " (turn cap)" : ""}</td><td class="num">${b.turns}</td><td>${initiativeMarks(b.initiative)}</td><td class="num">${b.seconds.toFixed(2)}</td><td>${esc(String(b.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${b.zones ? esc(Object.entries(b.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td></tr>`).join("") + "</tbody>";
+    table.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => openReplay({ run: lab.run, sim: +tr.dataset.sim, seed: tr.dataset.seed })));
     MassReplay.wire(table);
     box.appendChild(table);
     return;
@@ -508,21 +508,44 @@ async function openReplay(which) {
     frame.srcdoc = rec ? DEMO.viewer.replace("__REPLAY_JSON__", JSON.stringify(rec).replace(/<\//g, "<\\/"))
       : `<p style="font:13px Tahoma,sans-serif;padding:12px">This demo carries the replays of battles ${Object.keys(DEMO.histories).join(", ")} only. In the full BattleROM any battle replays.</p>`;
   } else {
-    // THE REPLAY IS THE PLAY PAGE'S REC LAYER (play.html?replay=1; prompt Phase D): the record of the battle is handed over in localStorage "bm_replay".
+    // THE REPLAY IS THE PLAY PAGE'S REC LAYER (play.html?replay=1; prompt Phase D): the record of the battle is handed over in "bm_replay" (replay_handover.js).
     // A played game replays its own record (your moves); any other battle is played again from its seed.
+    // ANY OTHER BATTLE IS WATCHED WHILE IT IS PLAYED AGAIN (the owner, 2026-12-31: "you can start viewing it before the battle is done replaying"): the play page
+    // plays it from its seed and shows it from turn 1. The browser build's watch needs a cross-origin isolated page; without one the record is made first, below.
+    if (!(which.run && lab.playedReplay && which.run === lab.run) && (!window.LAB_WASM || window.crossOriginIsolated)) { watchBattle(which); return; }
     let rec, meta;
+    // playing a long battle again takes a while: say so in the Viewer itself (the status line is under it), and clear the last replay
+    frame.onload = null;
+    frame.srcdoc = `<p style="font:13px Tahoma,sans-serif;padding:12px">Playing the battle again for its replay... A long battle between many units can take a minute.</p>`;
+    const failed = (why) => { setStatus(why); frame.srcdoc = `<p style="font:13px Tahoma,sans-serif;padding:12px">${esc(why)}</p>`; };
     if (which.run && lab.playedReplay && which.run === lab.run) { rec = lab.playedReplay.record; meta = { record: rec, setup: lab.playedReplay.setup || lab.runSetup, orders: lab.playedReplay.orders, seed: rec.seed }; }
     else {
       const sim = which.run ? which.sim : Math.max(1, +$("replay-sim").value || 1);
       rec = await api("history", which.run ? { run: which.run, sim: which.sim } : { setup: setup(), seed: which.seed, sim });
-      if (rec.error) { setStatus(rec.error); return; }
+      if (rec.error) { failed(rec.error); return; }
       meta = { record: rec, setup: which.run ? lab.runSetup || setup() : setup(), orders: null, seed: rec.seed };
     }
-    try { localStorage.setItem("bm_replay", JSON.stringify(meta)); } catch (e) { setStatus("This browser will not hand the replay over (storage is full or off)."); return; }
+    if (!await handReplay(meta)) { failed("This browser will not hand the replay over (storage is full or off)."); return; }
     frame.removeAttribute("srcdoc");
     frame.src = `play.html?replay=1&t=${Date.now()}`;
   }
   frame.onload = () => setStatus("Replay ready");
+}
+
+// the battle handed to the play page in the Viewer's frame: the run's setup, a Spectator team (so it is watched), and which battle
+function watchBattle(which) {
+  const s = which.run ? lab.runSetup || setup() : setup(), sim = which.run ? which.sim : Math.max(1, +$("replay-sim").value || 1);
+  const seed = which.seed;   // the battle's own seed: a results row's, or the one typed into "Load by seed"
+  const chosen = { ...s, battles: 1, teams: [...s.teams, { name: "Spectator", bot: "human", units: [] }], viewer: { seed, sim } };
+  try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { setStatus("This browser will not let the page hand the battle over (storage is off)."); return; }
+  const frame = $("replay-frame");
+  frame.onload = () => setStatus("");
+  frame.removeAttribute("srcdoc");
+  frame.src = `play.html?t=${Date.now()}`;
+}
+function closeViewer() {
+  $("page-replay").hidden = true;
+  $("replay-frame").removeAttribute("srcdoc"); $("replay-frame").src = "about:blank";   // a battle still being played stops with its page
 }
 
 // ---------------------------------------------------------------- tabs

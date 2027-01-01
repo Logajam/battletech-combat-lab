@@ -498,6 +498,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-VIEWER-WATCH** (2026-12-31): the Viewer watches a battle as it is replayed; differential feed; `stash` for big records.
+- **CR-REPLAY-DIFF** (2026-12-31): replay steps hold only changed units; readers fill them in (`fullStates`); big records go through IndexedDB.
 - CR-MAP-KALIDASA (2026-12-31): the Kalidasa board read off a video screenshot; its land bridges are clear ground.
 - **CR-ONLINE-PUSH** (2026-12-29): units and maps sent, never asked for; everything received is read by `online_safe.js` first; the Lab server answers only its own page (`own_page`).
 - **CR-ONLINE-SAFE-SHARE** (2026-12-28): what the other player can make this side read (`lab_online.js` `serveUnits`, `catalog.rs` `ensure`); worth a look over the whole online surface.
@@ -875,6 +877,7 @@ reports it again if it is wrong. Claude adds an item when it ships something no 
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; the owner, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
 
+- (2026-12-31, CR-VIEWER-WATCH; needs the site published) Try: open a big battle from Results on your device. Does it start playing at once, does "Jump to end" light up, and does it take you to the result?
 - (2026-12-29, CR-ONLINE-PUSH; needs the site and the download published) Try: host a networked game from the desktop program on a map only you have (a .board file in its data folder); does the other player see it and play on it?
 - (2026-12-28, CR-ONLINE-UNIT-LISTS; needs the site published) Try: your networked game again, with Combined Arms on for one of you; after Leave, are your own options and team back?
 - (2026-12-25, CR-LAST-BARRAGE; needs the site published) Try: set Max turns to 2 or 3, then Watch or Play to the limit. Watch it on your phone and listen.

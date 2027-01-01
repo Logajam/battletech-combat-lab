@@ -60,7 +60,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   // of the Log. false = two bars again, turn and event, the event bar then running over the whole turn; nothing else depends on it.
   const PHASE_BAR = true;
   function index(rec) {
-    st.rec = rec; st.steps = rec.steps || []; st.turns = []; st.log = []; st.logEnd = [];
+    st.rec = rec; st.steps = fullStates(rec.steps); st.turns = []; st.log = []; st.logEnd = [];
     // the whole log once, and where it stood after each step (code review E9: a copy of the log so far at every step took time and memory
     // that grew with the square of the battle's length)
     st.steps.forEach((s) => {
@@ -410,17 +410,20 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   // THE BATTLE A NEW TIMELINE CAME FROM (the owner, 2026-12-23: "I think I got locked into a truncated timeline despite not commiting to a modify plan"): the page of the
   // new timeline replays only the part before the cut, so what follows the cut lives nowhere in it. Until the first answer is held this tab keeps the whole battle:
   // its record (the bars show it), its game file (another action of it can be modified) and, when it was over, its end. Kept in sessionStorage: this tab's own, gone
-  // with it, and not counted in the saves' room. A battle too long for that: the bars show the part before the cut, and the way back still works.
-  let from_;
-  function origin() {
-    if (from_ === undefined) { try { from_ = JSON.parse(sessionStorage.getItem("bm_from") || "null"); } catch (e) { from_ = null; } if (from_ && !from_.rec && from_.end) from_.rec = from_.end.replay; }
-    return from_;
+  // with it, and not counted in the saves' room; a battle too long for that goes into the database (replay_handover.js `stash`), read back as the page loads.
+  let from_ = null;
+  const withRec = (o) => { if (o && !o.rec && o.end) o.rec = o.end.replay; return o; };
+  const originReady = unstash(sessionStorage, "bm_from").then((o) => { from_ = from_ || withRec(o); });
+  const origin = () => from_;
+  async function keepOrigin(o) {
+    const kept = await stash(sessionStorage, "bm_from", o);
+    if (!kept) { try { sessionStorage.removeItem("bm_from"); } catch (e) { /* storage off */ } }
+    from_ = kept ? withRec(o) : null;
   }
-  function keepOrigin(o) { from_ = undefined; try { sessionStorage.setItem("bm_from", JSON.stringify(o)); } catch (e) { try { sessionStorage.removeItem("bm_from"); } catch (e2) { /* storage off */ } } }
   function dropOrigin() { from_ = null; try { sessionStorage.removeItem("bm_from"); } catch (e) { /* storage off */ } }
   // The original game is stored as it stands, the branch is written to "bm_try" and the page reloads into it (play.html?resume=try). Nothing of the
   // game being left is overwritten: bm_save stays as it was until the first answer of the new timeline is held.
-  function makeBranch(body, cut, label, src) {
+  async function makeBranch(body, cut, label, src) {
     // src: where the game being branched comes from: the live game (default) or a replay's own record and order list (replay mode: Play from here)
     // a second thought while a new timeline waits: the branch is cut from the battle both came from, not from the timeline that was not kept
     const again = SAVE.candidate && !S.over ? origin() : null;
@@ -436,7 +439,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const { unit: who, target } = st.steps[cut.step] || {};
     const file = { ...f, from: { kind, step: cut.step, ...(body.meddle ? { unit: who, target } : {}) }, parent: kind === "replay" ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
     try { localStorage.setItem("bm_try", JSON.stringify(file)); } catch (e) { toast("This browser will not keep the new timeline (storage is full or off): save the game to a file first."); return; }
-    if (!again) keepOrigin({ kind, seen: PB.hist.length, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
+    if (!again) await keepOrigin({ kind, seen: PB.hist.length, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
     SAVE.frozen = true;
     (window.top || window).location.href = "play.html?resume=try";
   }
@@ -461,11 +464,11 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const t = ((st.meta.setup || {}).teams || []).find((x) => x.name === team); return (t && t.bot) || "gladiator";
   }
   async function replayBoot() {
-    let meta = null; try { meta = JSON.parse(localStorage.getItem("bm_replay") || "null"); } catch (e) { meta = null; }
+    const meta = await takeReplay();
     if (!meta || !meta.record || !meta.record.steps) { setPhase("no replay"); ask('<h3>No replay</h3><div class="msg">Open a battle from the Results tab.</div>'); return; }
     const rec = meta.record; st.meta = meta; st.replay = true; document.body.classList.add("tt-replay");
     S.setup = meta.setup || null; COLOURS = rec.colours || {};
-    const last = rec.steps[rec.steps.length - 1].state, labels = Object.keys(rec.mechs);
+    const last = fullStates(rec.steps).pop().state, labels = Object.keys(rec.mechs);
     S.units = labels.map((label, i) => { const m = rec.mechs[label];
       return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, kind: m.kind, gunnery: m.gunnery, piloting: m.piloting, walk: "?", run: "?", jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...stateOf(last[label]) }; });   // "?": a replay recorded before 2026-12-23 has no MP and no skills
     S.board = rec.board; S.myTeam = (rec.team_order || [])[0]; S.over = true; S.end = { replay: rec };
@@ -593,6 +596,6 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   document.addEventListener("click", (e) => { if (pastIndex() != null && e.target.closest && e.target.closest("#map")) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener("resize", () => { if (st.open) sync(); });
 
-  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, backToWatch, afterTake, aim, followTeam, isOpen: () => st.open, past: () => curK() != null, placeOf: (step) => { let k = st.evs.findIndex((e, i) => st.evStep[i] === step && e.k !== "turn"); if (k < 0) k = st.evs.reduce((b, e, i) => (st.evStep[i] <= step && e.k !== "turn" ? i : b), st.turns[0].phases[0].evs[0]); return placeOf(k); },   // a step with no line of its own (the end of a phase nothing happened in): the last line before it
+  return { toggle, enter, draw, sync, replayBoot, originReady, commitCandidate, candidateOver, backToEnd, backToWatch, afterTake, aim, followTeam, isOpen: () => st.open, past: () => curK() != null, placeOf: (step) => { let k = st.evs.findIndex((e, i) => st.evStep[i] === step && e.k !== "turn"); if (k < 0) k = st.evs.reduce((b, e, i) => (st.evStep[i] <= step && e.k !== "turn" ? i : b), st.turns[0].phases[0].evs[0]); return placeOf(k); },   // a step with no line of its own (the end of a phase nothing happened in): the last line before it
     refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
 })();

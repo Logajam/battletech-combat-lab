@@ -1,3 +1,26 @@
+## CR-VIEWER-WATCH (2026-12-31) REVIEW PENDING (higher-level model)
+The owner: "when viewing a battle, you can start viewing it before the battle is done replaying." and "are there any other places where this type of error is occurring? Lets fix them too."
+- **A click on a Results battle (or Load by seed) now WATCHES it**: the Viewer's frame is the play page playing that seed from turn 1 (`lab_results.js` `watchBattle`,
+  `setup.viewer`), not the finished record opened at its end. Go back in time gives the bars. A played game still opens its own record;
+  a page with no cross-origin isolation falls back to the old way.
+- **Jump to end** on the playback bar of every watched battle (not an online watcher's): greyed out until the engine has finished, then lit (the owner: "add jump
+  to end. Have the button. its greyed out until its ready. then it lights up."). `pbAwaitEnd` asks for the end apart from the playback (`play_playback.js`).
+- Same cause, repeated data: the live feed's steps are differential too (a playback holds a skipped attack step's changes in `PB.held`); Princess's heat maps are null
+  when unchanged; the game's end no longer carries the record a second time inside an unused viewer page (`replay_html`).
+- Same cause, storage refusing big things: a played game's results and last-played copy, and the battle "go back in time" came from, go through `stash` / `unstash`.
+- Checked: `check_web_ui` (its replay step now waits for the watch), `check_web_lab`, `check_web_online`, `check_web_play`, `check_web_rec`, `check_web_watch`,
+  `check_web_replayfx`, `check_play`, `check_lab_server`, `play_session`, keepers; the reported battle watched in a browser (Steiner, turn 68, as its run file). Not `--full`.
+
+## CR-REPLAY-DIFF (2026-12-31) REVIEW PENDING (higher-level model)
+The owner: "When I click on the battle, the view is not opening so I can watch it." then "So it needs to be using differential changes. Make it so."
+- Cause: every replay step held every unit's whole state. A 68-turn, 51-unit battle made 72 million characters (65 million repeats), which localStorage refused, so the
+  Viewer stayed blank with the error hidden under it.
+- **A step now holds only the units that changed** (`history.rs`); the pages carry the rest forward (`fullStates`, `replay_handover.js`; the built-in viewer page does
+  its own). That battle's record: 4.1 million characters, identical to the old one once filled in.
+- A record still too big for localStorage is handed to the Viewer through IndexedDB (`handReplay` / `takeReplay`); the Viewer says it is working, and shows a failure.
+- Checked: `check_web_replayfx`, `check_web_rec`, `check_web_watch`, `check_web_play`, `check_lab_server`, the `play_session` tests, and the reported battle opened in a
+  browser. Not the full run. `cl2_history.rs` checks nothing (the answer key holds no replay records).
+
 ## CR-MAP-KALIDASA (2026-12-31) REVIEW PENDING (higher-level model)
 The owner, with a screenshot of a Mech Almanac video: "Do you think you can make that map and add it to battleROM?"; "I have determined the bridges are level 0."
 - New board `data/44x34_Kalidasa.board`, read hex by hex off the screenshot: hills to level 3, light and heavy woods, a depth 1 river, single rough hexes.

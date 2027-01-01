@@ -7,7 +7,7 @@
 //!  "mechs": {label: {name, bot, tons, gunnery, piloting, max_hp, locations, max: {loc: [armor, rear, structure]}}},
 //!  "teams": {label: team}, "team_order": [team, ...],
 //!  "board": {width, height, hexes: {label: {"l": level, "f": {feature: first param}, "b": 1 if a building, "x": the sides a road leaves by}}},
-//!  "steps": [{"turn", "phase", "state": {label: UNIT STATE}, "log": [lines since the last step]}],
+//!  "steps": [{"turn", "phase", "state": {label: UNIT STATE, only of the units that CHANGED since the step before}, "log": [lines since the last step]}],
 //!  "result": {"winner", "turns", "causes": {label: cause of death or null}}}
 //! UNIT STATE = {hex, facing, twist, prone, shutdown, destroyed, heat, hp, pilot_hits,
 //!               locs: {loc: [armor, rear, structure, destroyed]}}
@@ -17,6 +17,12 @@
 //! attacks", "Physical attacks", "Heat and end phase"; log lines written after the last of them go to a final
 //! "Battle over" step. A battle is (setup, seed): the same pair always gives the same history, so the Lab keeps only
 //! seeds and re-makes a history when one is asked for (`Scenario::run_history`).
+//!
+//! DIFFERENTIAL STATE (the owner, 2026-12-31: "it needs to be using differential changes"): the first step holds every
+//! unit, each later one only the units whose state differs from the step before (whole units, not single fields). A reader
+//! carries the others forward (the pages: replay_handover.js `fullStates`; INTEGRATION__replay_viewer.html has its own).
+//! Whole states at every step made a 68-turn, 51-unit record 72 million characters, 65 million of them repeats.
+//! The live feed (`feed_item`) sends the same steps. The heat maps are the same: null when unchanged since the step before.
 //!
 //! RECORDING CHANGES NOTHING: it only reads. Whether a unit is destroyed is asked of a copy (`mech_state::is_destroyed`
 //! marks the unit it is asked about), so the battle draws the same dice with or without a history.
@@ -29,8 +35,11 @@ use crate::results::BattleResult;
 pub struct History {
     data: Map<String, Value>,
     steps: Vec<Value>,
-    /// one entry per step (Combat Lab, CL21): Princess's team heat maps and each unit's reach at that step
+    /// every unit's state at the last step marked: what the next step is compared with, and what the live feed sends
+    now: Map<String, Value>,
+    /// one entry per step (Combat Lab, CL21): Princess's team heat maps and each unit's reach at that step; null = as the step before
     heat: Vec<Value>,
+    heat_last: Value,
     /// how many of the battle's log lines are in a step already
     logged: usize,
     /// how many of the battle's event records are in a step already
@@ -46,7 +55,7 @@ impl History {
         let mut data = Map::new();
         data.insert("sim".into(), json!(sim));
         data.insert("seed".into(), json!(seed.to_string()));
-        History { data, steps: Vec::new(), heat: Vec::new(), logged: 0, ev_done: 0, orders: 0 }
+        History { data, steps: Vec::new(), now: Map::new(), heat: Vec::new(), heat_last: Value::Null, logged: 0, ev_done: 0, orders: 0 }
     }
 
     /// The `Marks` hook: one step, the units as they are now and the log lines since the last step. The first step
@@ -63,7 +72,11 @@ impl History {
         }
         let mut state = Map::new();
         for u in 0..b.units.len() {
-            state.insert(label(b, u), unit_state(b, u));
+            let (name, unit) = (label(b, u), unit_state(b, u));
+            if self.now.get(&name) != Some(&unit) {
+                state.insert(name.clone(), unit.clone());
+                self.now.insert(name, unit);
+            }
         }
         // config.log's lines only: a bare print went to the screen, not to the Python's replay record
         let lines: Vec<&String> = (self.logged..b.log.lines.len()).filter(|i| !b.log.printed.contains(i)).map(|i| &b.log.lines[i]).collect();
@@ -102,7 +115,13 @@ impl History {
             self.ev_done = n;
         }
         self.steps.push(step);
-        self.heat.push(heat_now(b));
+        let heat = heat_now(b);
+        if heat == self.heat_last {
+            self.heat.push(Value::Null);
+        } else {
+            self.heat_last = heat.clone();
+            self.heat.push(heat);
+        }
     }
 
     /// SPECTATOR PLAYBACK: the step just marked, for the page while the battle goes on: {"i": its number, "step", "events": the event
@@ -136,7 +155,7 @@ impl History {
     pub fn snapshot(&self, b: &Battle) -> Value {
         let mut data = self.data.clone();
         data.insert("steps".into(), Value::Array(self.steps.clone()));
-        if self.heat.iter().any(|h| !h["maps"].as_object().is_none_or(|m| m.is_empty())) {
+        if self.heat.iter().any(|h| !h.is_null() || h["maps"].as_object().is_none_or(|m| m.is_empty())) {
             data.insert("heat".into(), Value::Array(self.heat.clone()));
         }
         if b.log.ev.on {
@@ -155,7 +174,7 @@ impl History {
         let causes: Map<String, Value> = result.units.iter().map(|(k, s)| (k.clone(), json!(s.cause_of_death))).collect();
         self.data.insert("steps".into(), Value::Array(self.steps));
         // the heat maps ride beside the steps (a separate list, same length), only when some team has Princess units
-        if self.heat.iter().any(|h| !h["maps"].as_object().is_none_or(|m| m.is_empty())) {
+        if self.heat.iter().any(|h| !h.is_null() || h["maps"].as_object().is_none_or(|m| m.is_empty())) {
             self.data.insert("heat".into(), Value::Array(self.heat));
         }
         // the event records (events.rs), for the replay page's search; a record made before they existed has no "events"
