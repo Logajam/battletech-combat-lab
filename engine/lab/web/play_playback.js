@@ -22,9 +22,13 @@
 const PB = {
   got: 0,            // how many fed steps this page has taken (play_poll's "feed_from")
   q: [],             // the steps not shown yet
+  held: null,        // unit states of attack steps not yet put on the map (pbApply)
   hist: [],          // the steps shown, for REC while no question waits (tt_layer.js `ownRecord`); the browser build's engine page holds the same objects
   hold: false,       // REC is open on a battle that has no question to wait at: the playback stands still until it is closed
   busy: false, watch: false,
+  end: null,          // a watched battle's end, once the engine has finished it (`pbAwaitEnd`): "Jump to end" lights up
+  jumped: false,      // "Jump to end" was pressed: nothing more is played, `loop` shows the end
+  awaiting: false,    // `pbAwaitEnd` is running
   speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, followWatch: pref("pbfollow", "1") !== "0", followLive: pref("pbfollow_live", "1") !== "0",
   anim: null,        // the attack line being drawn: {a, b, t, fire, done, hits}
   card: null,        // the selcard's content while an attack is shown
@@ -110,7 +114,7 @@ async function pbDrain() {
   if (PB.busy) return; PB.busy = true;
   let shown = false;
   try {
-    while (PB.q.length) {
+    while (PB.q.length && !PB.jumped) {
       while (PB.hold) await pbFrame();
       const it = PB.q.shift(), st = it.step || {}, behind = !!(PB.behind && PB.behind());
       // SKIP ENDS WITH ITS PHASE (the owner, 2026-12-21: "Pushed it once... the bots finished the game"). A watched bots-only game runs far ahead of its playback, so the queue
@@ -193,7 +197,10 @@ function pbApply(it) {
   const st = it.step || {};
   if (PB.watch && it.units) takeBoard(it, true);
   else {
-    const state = st.k === "fire" || st.k === "phys" || st.k === "decl" ? {} : st.state || {};
+    // a step holds only the units that changed (history.rs): what a fire or physical step changed is held for the phase's end, not lost
+    let state = {};
+    if (st.k === "fire" || st.k === "phys") PB.held = { ...PB.held, ...st.state };
+    else if (st.k !== "decl") { state = { ...PB.held, ...st.state }; PB.held = null; }
     S.units = S.units.map((u) => { const p = state[u.name]; return p ? { ...u, flip: false, ut: null, ...p } : u; });   // a step's unit carries `flip` only while the arms are flipped, so its absence clears the FLIP tag
     if (st.fx || PB.watch) { S.effects = st.fx || S.effects || { fires: [], mines: [], smoke: [] }; MV.setEffects(S.effects); }
   }
@@ -566,7 +573,28 @@ function pbBarrageUndo() {
   if (MV.is3d && MV.is3d()) MV.tabletop().raze(null);
   MV.setWiped(null); redraw();
 }
-// THE PLAYBACK BAR: pause / play, one action at a time while paused, the speed, skip the rest, and whether the camera follows
+// JUMP TO END (the owner, 2026-12-31: "Have the button. its greyed out until its ready. then it lights up."). The engine runs far ahead of a watched battle, and
+// `loop` asks it for nothing while a poll's steps are being shown; so the end is asked for here, apart, by a poll that takes no steps.
+async function pbAwaitEnd() {
+  if (PB.on) pbBar(true);   // the button is there from the start
+  while (!S.over && !PB.end) {
+    await new Promise((r) => setTimeout(r, 1000));
+    let p; try { p = await api("play_poll", { wait_ms: 0, feed_from: 1e9 }); } catch (e) { continue; }
+    if (p.state === "done") PB.end = p.end; else if (p.state === "failed" || p.error) return;
+  }
+  if (!S.over && PB.on) pbBar(true);
+}
+function pbJumpToEnd() {
+  if (!PB.end || PB.jumped) return;
+  PB.jumped = true; PB.q.length = 0; PB.skip = PB.busy; PB.paused = false; PB.hold = false;   // the action being shown ends at once
+}
+// what playback had on the board goes with it: the end's units and effects are the last word
+function pbShowEnd() {
+  PB.pend = []; PB.held = null; PB.dl = []; PB.hl = []; S.strikes = []; syncDeclared(PB.dl, PB.hl);
+  S.log = []; S.shown = []; S.queue = []; S.fresh = [];   // the end's log is the whole battle's
+  finish(PB.end); pbBar(false); MV.fit();   // the camera was following the action: back to the whole board
+}
+// THE PLAYBACK BAR: pause / play, one action at a time while paused, the speed, skip the rest, jump to the end (a watched battle), and whether the camera follows
 function pbBar(on) {
   let b = $("pbbar");
   if (!b) {
@@ -578,6 +606,7 @@ function pbBar(on) {
       else if (a === "step") PB.stepping = true;
       else if (a === "speed") { PB.speed = PB_SPEEDS[(PB_SPEEDS.indexOf(PB.speed) + 1) % PB_SPEEDS.length]; setPref("pbspeed", String(PB.speed)); }
       else if (a === "skip") { PB.skip = true; PB.skipKey = PB.curKey || null; PB.paused = false; }
+      else if (a === "end") pbJumpToEnd();
       else if (a === "follow") pbSetFollow(PB.watch ? "watch" : "live", !pbFollows());
       pbBar(true);
     });
@@ -586,7 +615,10 @@ function pbBar(on) {
   b.hidden = !on; if (!on) return;
   const busy = PB.busy;
   b.innerHTML = `<button data-pb="pause"${busy ? "" : " disabled"}>${PB.paused ? "Play" : "Pause"}</button><button data-pb="step"${busy && PB.paused ? "" : " disabled"}>Step</button>`
-    + `<button data-pb="speed">${PB.speed}x</button><button data-pb="skip"${busy ? "" : " disabled"}>Skip</button><button data-pb="follow" class="${pbFollows() ? "on" : ""}">Camera follows</button>`;
+    + `<button data-pb="speed">${PB.speed}x</button><button data-pb="skip"${busy ? "" : " disabled"}>Skip</button>`
+    // not for an online watcher: its battle runs on the host's machine
+    + (PB.watch && !S.watchOnline ? `<button data-pb="end"${PB.end && !PB.jumped ? ' class="go"' : " disabled"}>Jump to end</button>` : "")
+    + `<button data-pb="follow" class="${pbFollows() ? "on" : ""}">Camera follows</button>`;
   pbPlace();
 }
 function pbPlace() {

@@ -228,6 +228,7 @@ const ONL = (() => { try { return new URLSearchParams(location.search).get("onli
 // reloading the Lab underneath would drop the connection). Not in a frame: the page goes there itself, as before.
 function toLab(url, how) {
   if (!FRAMED) { location.href = url; return; }
+  if (S.setup && S.setup.viewer && how !== "tab") { OWNER.closeViewer(); return; }   // in the Viewer, "the setup page" is the one behind it
   if (how === "tab") { window.open(url, "_blank"); return; }
   try { how === "hide" ? OWNER.hideGameFrame() : OWNER.closeGameFrame(); } catch (e) { location.href = url; }
 }

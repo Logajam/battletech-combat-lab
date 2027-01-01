@@ -503,7 +503,7 @@ fn play(game: &Arc<Game>, sc: &Scenario, seed: u64, human_teams: &[String], colo
 /// REPLAY OF A HUMAN GAME (the owner, 2026-11-27, step 1 of P15): the battle is recorded with `history::History` as it is played
 /// (`b.events_on()` and a `mark` at every step, exactly as `Scenario::run_history` does for a bot battle). Recording only reads, so
 /// the dice and every answer are the same with or without it. `colours` ({team: "#rrggbb"}) are the setup's team colours.
-/// The end carries "replay" (the history record) and "replay_html" (the viewer page with it inside).
+/// The end carries "replay" (the history record).
 pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams: &[String], colours: &Value, resume: Option<&Value>) -> Value {
     // a saved game (`resume`: its order list) is played back first, then the person takes over
     let link: Arc<dyn Link> = match resume {
@@ -592,10 +592,9 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     drop(marks);
     let mut record = std::rc::Rc::try_unwrap(history).ok().expect("the replay record has no other owner now").into_inner().finish(&b, r);
     record["colours"] = colours.clone();
-    let replay_html = crate::history::page(&record);
     // "line": the battle as the Lab's run files keep it, so Get Results can open it in the Results tab (bug B21)
     let line = crate::results::battle_line(1, seed, r, 0.0, &Value::Null, &Value::Null);
-    json!({"winner": r.winner, "turns": r.turns_taken, "destroyed": r.destroyed, "units": units_json(&b, false), "effects": crate::history::effects(&b), "log": sent_log, "decisions": decisions, "line": line, "seed": seed.to_string(), "replay": record, "replay_html": replay_html, "orders": rec.orders(seed, human_teams)})
+    json!({"winner": r.winner, "turns": r.turns_taken, "destroyed": r.destroyed, "units": units_json(&b, false), "effects": crate::history::effects(&b), "log": sent_log, "decisions": decisions, "line": line, "seed": seed.to_string(), "replay": record, "orders": rec.orders(seed, human_teams)})
 }
 
 /// SPECTATOR PLAYBACK BY DECLARATION: sends the page the attack declarations collected since the last call (`Battle::decl_feed`), each numbered by

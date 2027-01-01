@@ -22,17 +22,20 @@ function finish(end) {
   endCard(end);
 }
 function endCard(end) {
+  // watched in the Lab's Viewer: it has its own Back button, and this one battle must not replace the run's results
+  if (S.setup && S.setup.viewer) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button class="go" data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button></div>`); return; }
   if (S.watchOnline) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button data-act="report">Show the report</button><button data-act="lab">Return to the lobby</button></div>`); return; }
-  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
+  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="save-file">Save game to a file</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }
 // WATCH REPLAY (the owner, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
-// played (play_session.rs, "replay_html"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
-function watchReplay() {
+// played (play_session.rs, "replay"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
+async function watchReplay() {
   const end = S.end; if (!end || !end.replay) return;
   // the Lab's Replay tab shows it (play.html?replay=1 inside it): the record of THIS game, your moves included, with the setup and the order list so
   // that "Play from here" can start a game from any action
-  try { localStorage.setItem("bm_replay", JSON.stringify({ record: end.replay, setup: S.setup || null, orders: end.orders || null, seed: end.seed })); }
-  catch (e) { showCard('<b>Watch replay</b><div class="msg">This browser will not hand the replay over (storage is full or off).</div>'); return; }
+  let handed = handReplay({ record: end.replay, setup: S.setup || null, orders: end.orders || null, seed: end.seed });
+  if (handed !== true) handed = await handed;     // no wait for a replay localStorage took: a browser opens a new tab only straight from the click
+  if (!handed) { showCard('<b>Watch replay</b><div class="msg">This browser will not hand the replay over (storage is full or off).</div>'); return; }
   toLab("index.html?replay=1", "tab");
 }
 // WHO PLAYED EACH TEAM, for the Results tab: the team's own bot (or the person), then whoever it was handed to on the way (the order list's `branch`
@@ -50,7 +53,7 @@ function teamDrivers(t, events) {
 // the unit files a battle carries with it (custom and edited units): unit_figs.js builds a body from one whose chassis has no model
 const ownUnits = (setup) => { window.OWN_UNITS = ((setup || {}).teams || []).flatMap((t) => t.units || []).map((u) => u.mtf_text).filter(Boolean); };
 
-function getResults() {
+async function getResults() {
   const end = S.end; if (!end || !end.line) return;
   let setup = S.setup || null; if (!setup) try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); } catch (e) { setup = null; }
   if (!setup) { showCard('<b>Get Results</b><div class="msg">This game was not started from this browser\'s setup page, so its setup is not here to open the results with.</div>'); return; }
@@ -58,8 +61,10 @@ function getResults() {
   // opened from the Results tab would be the bots' battle, not this game; `drivers` says who really played, for the Results tab: recording the person's game is the saved-game work, P2 / P11)
   const teams = (setup.teams || []).map((t) => ({ ...t, ...(t.bot === "human" ? { bot: "gladiator" } : {}), drivers: teamDrivers(t, end.orders && end.orders.events) }));
   const file = { replay: end.replay, played_orders: end.orders, played_setup: setup, battlerom_run: 1, played: true, setup: { ...setup, teams, battles: 1, seed: +end.seed || setup.seed || 1 }, lines: [end.line], crashed: [], seconds: 0, unit_files: {} };
-  // the replay record rides along so the Replay tab can show YOUR moves; a very long game may not fit in the browser's storage: then the results go without it
-  try { localStorage.setItem("bm_play_result", JSON.stringify(file)); } catch (e0) { try { localStorage.setItem("bm_play_result", JSON.stringify({ ...file, replay: null, played_orders: null, played_setup: null })); } catch (e) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is off).</div>'); return; } }
+  // the replay record rides along so the Replay tab can show YOUR moves
+  let kept = stash(localStorage, "bm_play_result", file);
+  if (kept !== true) kept = await kept;     // no wait when localStorage took it: a browser opens a new tab only straight from the click
+  if (!kept) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is full or off).</div>'); return; }
   toLab("index.html", "tab");
 }
 // ---------------------------------------------------------------- the report (the owner, 2026-11-22)
@@ -449,10 +454,11 @@ async function boot() {
   let resume = new URLSearchParams(location.search).get("resume");
   // BACK TO A FINISHED BATTLE from a timeline that was not kept (tt_layer.js `abandon`): shown again as it ended, from what this tab holds of it
   // (tt_layer.js is loaded after this file: the load event waits for it)
-  if (resume === "over") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); if (TT.backToEnd()) { history.replaceState(null, "", location.pathname); return; } }
+  if (resume === "over") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); await TT.originReady; if (TT.backToEnd()) { history.replaceState(null, "", location.pathname); return; } }
+  if (resume === "try") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); await TT.originReady; }   // the bars of a timeline on trial show the battle it came from
   // back to a battle that was being watched, from a timeline of it that was not kept
   let watched = null;
-  if (resume === "watch") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); watched = TT.backToWatch(); history.replaceState(null, "", location.pathname); resume = null; }
+  if (resume === "watch") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); await TT.originReady; watched = TT.backToWatch(); history.replaceState(null, "", location.pathname); resume = null; }
   // CAME BACK BY ITSELF = nobody pressed Resume just now: the front page's automatic resume (?back=1), or this page opened again with no request (below).
   // A request in the address (?resume=1) counts once: it is taken out of the address when the game is up, so the same page reloaded or restored by the
   // phone later is a return too (the owner, 2026-12-22: "when I reopened the game the "Welcome back" pop up did not").
@@ -477,8 +483,9 @@ async function boot() {
     else {
       try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); localStorage.removeItem("bm_play_setup"); } catch (e) { /* storage off */ }
       if (setup) { S.setup = setup; setPhase("Starting the battle..."); }   // kept for Get Results (the stored copy is used up here so a reload does not start a second battle)
-      // a crashed batch battle played again (lab_results.js drawCrashes): that battle's own seed and number, so it goes the same way up to the crash
-      if (setup && setup.crash_replay) { seed = String(setup.crash_replay.seed); sim = setup.crash_replay.sim || 1; }
+      // a batch battle played again (lab_results.js: the Viewer's `watchBattle`, or a crashed one's Replay): that battle's own seed and number, so it goes the same way
+      const again = setup && (setup.crash_replay || setup.viewer);
+      if (again) { seed = again.seed != null ? String(again.seed) : undefined; sim = again.sim || 1; }
       // WATCH (the Lab's Watch: a team set to Human with no units): the bots' battle is shown as it is played (play_playback.js)
       if (setup && (setup.teams || []).some((t) => t.bot === "human") && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     }

@@ -582,6 +582,8 @@ table.locs tr.gone td { color: var(--muted); text-decoration: line-through; }
   "use strict";
   var data = JSON.parse(document.getElementById("replay-data").textContent);
   var steps = data.steps;
+  // a step's "state" holds only the units that changed since the step before (history.rs): carry the others forward
+  steps.reduce(function (now, s) { return (s.state = Object.assign({}, now, s.state)); }, {});
   var SIDES = Object.keys(data.mechs);                       // the units, by label
   var TEAMS = data.team_order || SIDES;                       // older replays: the two units are the two teams
   var PALETTE = ["var(--red)", "var(--blue)", "var(--t3)", "var(--t4)", "var(--t5)", "var(--t6)", "var(--t7)", "var(--t8)"];
@@ -731,6 +733,7 @@ table.locs tr.gone td { color: var(--muted); text-decoration: line-through; }
   // ---- Princess's heat maps (CL21): the replay is played from the seed, so the map at any step is the memory she held then.
   // Choosing a team draws its whole map; choosing one of its units draws only the hexes that unit could reach this turn.
   var heat = data.heat || null;
+  if (heat) heat.reduce(function (was, h, i) { return (heat[i] = h || was); }, null);   // null = as the step before
   if (heat) {
     var opts = ['<option value="">Off</option>'];
     var heatTeams = {};

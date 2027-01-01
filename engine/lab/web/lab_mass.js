@@ -68,7 +68,7 @@ window.MassReplay = (function () {
     const read = (s) => names.map((n) => { const u = s.state[n]; return [u.hex, u.facing, u.prone ? 1 : 0, u.destroyed ? 1 : 0]; });
     const turns = [];
     let start = null;
-    for (const s of rec.steps) {
+    for (const s of fullStates(rec.steps)) {
       if (s.k === "deploy") { start = read(s); continue; }
       if (!turns[s.turn]) turns[s.turn] = { move: [], fire: null, phys: null, end: null };
       const T = turns[s.turn], events = s.ev ? rec.events.slice(s.ev[0], s.ev[1]) : [];
