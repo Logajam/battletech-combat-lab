@@ -689,6 +689,7 @@ impl MoveEvaluator {
                 let (a_to_d, d_to_a, atk_mod, def_mod) = (h.a_to_d, h.d_to_a, h.atk_to_def.los.modifier, h.def_to_atk.los.modifier);
                 if self.mover_physical {
                     let base = physical::base_tn(&b.units[mover], o.amm, defender_tmm, atk_mod, ar::prone_target_modifier(&b.units[defender], 1));
+                    let bare = h.atk_to_def.cover && physical::punch_finds_no_leg(&b.units[defender]);
                     let push = self.mover_planner.push_plan(b, (o.x, o.y), o.facing, a_level, defender, def_hex_label, d_level, base, side_on_def);
                     let (allowed, t_water) = self.physical_water(b, &o.label, false, def_hex_label, prone_def, mover, defender);
                     let ranged = self.mover_cond.is_some() && wet_dealt != Wet::Blocked;
@@ -696,10 +697,11 @@ impl MoveEvaluator {
                     let cases = &self.wet_cases;
                     let (mh, mv) = (o.move_heat, pre_tn);
                     let mut ranged_for = |b: &mut Battle, key: &ArcKey, held: &HashSet<ItemId>| side.score(b, cases, key, held, k_def, wet_dealt, distance, mv, mh, side_on_def, c3_dealt);
-                    dealt = with_physical(b, &mut self.mover_planner, dealt, mover_actions, mover_legs, &a_to_d, o.facing, d_level - a_level, prone_def, base, side_on_def, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
+                    dealt = with_physical(b, &mut self.mover_planner, dealt, mover_actions, mover_legs, &a_to_d, o.facing, d_level - a_level, prone_def, base, side_on_def, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water, bare);
                 }
                 if self.defender_physical && physical_reply {
                     let base = physical::base_tn(&b.units[defender], def_amm, o.tmm, def_mod, 0);
+                    let bare = h.def_to_atk.cover && physical::punch_finds_no_leg(&b.units[mover]);
                     let push = self.defender_planner.push_plan(b, def_hex, def_facing, d_level, mover, &o.label, a_level, base, side_on_mover);
                     let (allowed, t_water) = self.physical_water(b, def_hex_label, prone_def, &o.label, false, defender, mover);
                     let ranged = !no_return_fire && wet_received != Wet::Blocked;
@@ -707,7 +709,7 @@ impl MoveEvaluator {
                     let cases = &self.wet_cases;
                     let (dh, dv) = (def_move_heat, pre_tn2);
                     let mut ranged_for = |b: &mut Battle, key: &ArcKey, held: &HashSet<ItemId>| side.score(b, cases, key, held, k_mov, wet_received, distance, dv, dh, side_on_mover, c3_received);
-                    received = with_physical(b, &mut self.defender_planner, received, defender_actions, defender_legs, &d_to_a, def_facing, a_level - d_level, false, base, side_on_mover, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
+                    received = with_physical(b, &mut self.defender_planner, received, defender_actions, defender_legs, &d_to_a, def_facing, a_level - d_level, false, base, side_on_mover, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water, bare);
                 }
             }
             results.push(Candidate { hex: o.label.clone(), facing: o.facing_compass, mode: o.mode, fc: o.fc, mp_spent: o.mp_spent, distance, dealt, received, movement_heat: o.move_heat, side_on_defender: side_on_def, side_on_mover, attack: "" });
@@ -757,16 +759,17 @@ impl MoveEvaluator {
     }
 }
 
-/// _with_physical: best expected damage from a spot next to the enemy counting the Physical phase too.
+/// _with_physical: best expected damage from a spot next to the enemy counting the Physical phase too. `bare`: `base` counts a partial cover that a blow on
+/// the Punch Location Table goes over (`physical::over_cover`).
 #[allow(clippy::too_many_arguments)]
-pub fn with_physical(b: &mut Battle, planner: &mut PhysPlanner, ranged_best: f64, actions: &[ArcAction], legs: &[(String, i64)], pair_arcs: &[i64; 6], facing: i64, diff: i64, target_prone: bool, base: i64, side: &str, mut ranged_for: Option<&mut dyn FnMut(&mut Battle, &ArcKey, &HashSet<ItemId>) -> f64>, push: Option<(f64, PhysOption)>, allowed: Option<Vec<&'static str>>, t_water: Option<&'static str>) -> f64 {
+pub fn with_physical(b: &mut Battle, planner: &mut PhysPlanner, ranged_best: f64, actions: &[ArcAction], legs: &[(String, i64)], pair_arcs: &[i64; 6], facing: i64, diff: i64, target_prone: bool, base: i64, side: &str, mut ranged_for: Option<&mut dyn FnMut(&mut Battle, &ArcKey, &HashSet<ItemId>) -> f64>, push: Option<(f64, PhysOption)>, allowed: Option<Vec<&'static str>>, t_water: Option<&'static str>, bare: bool) -> f64 {
     let mut best = ranged_best;
     if !physical::reachable(diff, planner.frame) {
         return best;
     }
     let push = if allowed.as_ref().is_some_and(|a| !a.contains(&"push")) { None } else { push };
     for (key, reach) in planner.cases(b, pair_arcs, facing, actions, legs) {
-        let plans = planner.plans_in_case(b, reach, diff, target_prone, base, side, &allowed, t_water);
+        let plans = planner.plans_in_case(b, reach, diff, target_prone, base, side, &allowed, t_water, bare);
         for plan in plans.iter() {
             if plan.limbs.is_empty() || plan.value <= 0.0 {
                 continue;

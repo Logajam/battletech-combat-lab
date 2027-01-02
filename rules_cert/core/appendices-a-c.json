@@ -145,18 +145,21 @@
    "page": "236",
    "status": "partial",
    "code": [
+    "physical.rs::base_tn_for",
+    "physical.rs::over_cover",
+    "physical.rs::punch_finds_no_leg",
+    "physical.rs::bare_to_punches",
     "attack_resolution.rs::resolve_hit",
-    "los.rs::trace_los_path",
-    "physical.rs::base_tn_for"
+    "los.rs::trace_los_path"
    ],
    "proof": "read",
    "tests": [
-    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
    ],
-   "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
-   "gap": "water-punch",
+   "note": "Every leg is protected from fire; water is no cover from a punch. The rest of the water part goes with the physical-attack gap.",
+   "gap": "water-kick",
    "record": "7c21fa5363",
-   "at": "2026-12-22-b626ebee"
+   "at": "2027-01-02-25657511"
   },
   {
    "id": "CR-APX-TRI-FIRING-PRONE",
@@ -335,18 +338,21 @@
    "page": "238",
    "status": "partial",
    "code": [
+    "physical.rs::base_tn_for",
+    "physical.rs::over_cover",
+    "physical.rs::punch_finds_no_leg",
+    "physical.rs::bare_to_punches",
     "attack_resolution.rs::resolve_hit",
-    "los.rs::trace_los_path",
-    "physical.rs::base_tn_for"
+    "los.rs::trace_los_path"
    ],
    "proof": "read",
    "tests": [
-    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
    ],
-   "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
-   "gap": "water-punch",
+   "note": "Every leg is protected from fire, and water covers a quad from a punch. A kick under water still pays the +1.",
+   "gap": "water-kick",
    "record": "d939abc093",
-   "at": "2026-12-22-b626ebee"
+   "at": "2027-01-02-25657511"
   },
   {
    "id": "CR-APX-QUAD-FIRING-PRONE",

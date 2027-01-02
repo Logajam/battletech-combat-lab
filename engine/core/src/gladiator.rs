@@ -22,6 +22,8 @@ pub struct PhysPlans {
     t_level: i64,
     allowed: Option<Vec<&'static str>>,
     t_water: &'static str,
+    /// its partial cover is none against a blow on the Punch Location Table (`physical::over_cover`)
+    bare: bool,
     push: Vec<Plan>,
 }
 
@@ -52,7 +54,7 @@ pub fn physical_planner(b: &mut Battle, attacker: UnitId, target: UnitId) -> Opt
             push = vec![];
         }
     }
-    Some(PhysPlans { base, a_hex, a_facing, a_level, t_hex, t_level, allowed, t_water, push })
+    Some(PhysPlans { base, a_hex, a_facing, a_level, t_hex, t_level, allowed, t_water, bare: physical::bare_to_punches(b, attacker, target), push })
 }
 
 impl PhysPlans {
@@ -66,7 +68,7 @@ impl PhysPlans {
             let rel = physical::Reach::new(&b.units[attacker], self.a_facing, action, &pair);
             let none: HashSet<ItemId> = HashSet::default();
             let mut options = physical::options(b, attacker, &rel, diff, b.units[target].lies_low(), &none, sup);
-            options = physical::water_filter(options, self.allowed.as_deref());
+            options = physical::over_cover(physical::water_filter(options, self.allowed.as_deref()), self.bare);
             if self.t_water != crate::water::GROUND {
                 let quad = b.units[target].mech_type == "quad" || b.units[target].mech_type == "quadvee";
                 for (_, opts) in options.iter_mut() {

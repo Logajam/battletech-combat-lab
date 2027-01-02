@@ -21,10 +21,10 @@
      "fix": "small"
     },
     {
-     "id": "water-punch",
-     "title": "Water gives cover against a punch",
+     "id": "water-kick",
+     "title": "Water gives cover against a kick under water",
      "page": "p.77",
-     "what": "A 'Mech standing in Depth 1 water is one harder to punch; the water should only protect the legs.",
+     "what": "A kick from Depth 1 water at a 'Mech in Depth 1 water is one harder than it should be, a fallen one wholly under it included; and a club's or a weapon's hit on a leg that the water covers should be ignored, but lands.",
      "often": "fights in water",
      "fix": "small"
     },

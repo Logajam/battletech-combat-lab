@@ -28,11 +28,19 @@ fn board(w: i64, h: i64, special: &[(&str, i64, Value)]) -> Board {
     b
 }
 
-/// Two units standing on `brd`: (unit file in data/, hex, facing) each. Dice: seeded.
+/// A quad: in the pack of units, not among the files in data/.
+const SCORPION: &str = "Scorpion SCP-1N.mtf";
+
+/// Two units standing on `brd`: (unit file in data/, or SCORPION; hex; facing) each. Dice: seeded.
 fn duel(a: (&str, &str, &str), d: (&str, &str, &str), brd: Board) -> Battle {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     let settings = json!({"MECH_RED_MTF": a.0, "MECH_BLUE_MTF": d.0, "DEPLOYMENT": "fixed_hexes", "VERBOSE": true});
-    let mut b = Scenario::from_settings(&settings, &SetupPaths::at(&root)).unwrap().battle(Box::new(PcgDice::new(7)));
+    let paths = SetupPaths::at(&root);
+    if [a.0, d.0].contains(&SCORPION) {
+        let text = std::process::Command::new("unzip").arg("-p").arg(root.join("data/meks.zip")).arg(format!("meks/3039u/{}", SCORPION)).output().unwrap();
+        paths.held.lock().unwrap().insert(SCORPION.to_string(), String::from_utf8_lossy(&text.stdout).into_owned());
+    }
+    let mut b = Scenario::from_settings(&settings, &paths).unwrap().battle(Box::new(PcgDice::new(7)));
     b.board = brd;
     b.board_changed();
     for (u, x) in [a, d].iter().enumerate() {
@@ -259,16 +267,46 @@ fn a_limb_that_fired_at_a_hex_cannot_strike() {
     assert_eq!(at_hex.len(), 1);
 }
 
-/// CR-CMB2-PHYSICAL-WATER (p.77): Depth 1 partial cover does not apply to an attack on the Punch Location Table from above the water.
+/// CR-CMB2-PHYSICAL-WATER, CR-APX-QUAD-PARTIAL-COVER (pp.66, 77, 238): Depth 1 water is one harder to strike through, but not for a blow on the Punch Location
+/// Table, which has no leg of a 'Mech on two legs in it: a punch, or a kick from one level up. A quad keeps its cover. The number, its named items and what the
+/// bots' planner is told all say the same.
 #[test]
-fn gap_water_cover_against_a_punch() {
-    let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[wide("0504", 0, json!({"water": ["1"]})), wide("0505", 0, json!({"water": ["1"]}))]));
-    let wet = btsim_core::physical::base_tn_for(&b, 0, 1);
-    b.board = board(9, 9, &[]);
-    b.board_changed();
-    let dry = btsim_core::physical::base_tn_for(&b, 0, 1);
-    println!(">> punch base number: dry {}, both in Depth 1 {}", dry, wet);
-    assert_eq!(wet, dry + 1);
+fn water_is_no_cover_against_a_blow_that_finds_no_leg() {
+    use btsim_core::{move_eval, physical};
+    // what water adds to each attack: {kind: wet minus dry}
+    let added = |target: &str, bank: i64| {
+        let numbers = |wet: bool| {
+            let water = |w: bool| if w { json!({"water": ["1"]}) } else { json!({}) };
+            // the water's floor is a level under its surface: `bank` is how far the striker stands above its target's feet
+            let floor = if wet { 0 } else { -1 };
+            let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), (target, "0504", "N"), board(9, 9, &[wide("0505", if bank == 0 { floor } else { bank - 1 }, water(wet && bank == 0)), wide("0504", floor, water(wet))]));
+            let base = physical::base_tn_for(&b, 0, 1);
+            let opts = physical::attack_options(&mut b, 0, 1, None);
+            for o in opts.values().flatten() {
+                let mut p = physical::base_parts_for(&b, 0, 1);
+                physical::own_parts(&mut p, &b.units[1], o);
+                assert_eq!(p.iter().map(|x| x.1).sum::<i64>(), base + o.mod_, "{}: the items add up: {:?}", o.name, p);
+                assert_eq!(p.iter().any(|x| x.0 == "partial cover"), wet && !o.over_cover, "{}: {:?}", o.name, p);
+            }
+            let h = btsim_core::attack_resolution::standing();
+            let seen = move_eval::pair_info(&b, xy("0505"), xy("0504"), h, h).unwrap();
+            assert_eq!(seen.cover && physical::punch_finds_no_leg(&b.units[1]), physical::bare_to_punches(&b, 0, 1), "the bots' estimate of a move asks the same");
+            opts.iter().map(|(k, v)| (*k, v[0].table.clone(), base + v[0].mod_)).collect::<Vec<_>>()
+        };
+        let (wet, dry) = (numbers(true), numbers(false));
+        assert_eq!(wet.len(), dry.len());
+        wet.into_iter().zip(dry).map(|(w, d)| (w.0, w.1, w.2 - d.2)).collect::<Vec<_>>()
+    };
+    let of = |got: &[(&str, String, i64)], kind: &str| got.iter().find(|x| x.0 == kind).map(|x| (x.1.clone(), x.2)).unwrap();
+    let (punch, kick) = ("punch".to_string(), "kick".to_string());
+    // both in the water
+    let biped = added("Atlas AS7-K.mtf", 0);
+    assert_eq!((of(&biped, "punch"), of(&biped, "kick").0, of(&biped, "push").1), ((punch.clone(), 0), kick.clone(), 1));
+    let quad = added(SCORPION, 0);
+    assert_eq!((of(&quad, "punch"), of(&quad, "push").1), ((punch.clone(), 1), 1), "a quad's front legs are on the table");
+    // from the bank, one level up: a kick, on the Punch Location Table (p.77)
+    assert_eq!(of(&added("Atlas AS7-K.mtf", 1), "kick"), (punch.clone(), 0));
+    assert_eq!(of(&added(SCORPION, 1), "kick"), (punch, 1));
 }
 
 /// CR-CMB1-ATTACK-DECLARATION (p.61): leg weapons cannot fire through a hex that gives the FIRING 'Mech partial cover.
