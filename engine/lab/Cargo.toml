@@ -12,7 +12,7 @@ path = "src/main.rs"
 [dependencies]
 btsim_core = { path = "../core" }
 rayon = "1"
-mimalloc = { version = "0.1", default-features = false }
+mimalloc = { version = "3.7", default-features = false }
 serde_json = { version = "1", features = ["preserve_order"] }
 # reads the unit pack (data/meks.zip) and the map pack (data/maps.zip); the server itself is the standard library only
 zip = { version = "9", default-features = false, features = ["deflate"] }
