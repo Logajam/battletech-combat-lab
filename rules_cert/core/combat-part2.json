@@ -398,24 +398,31 @@
    "id": "CR-CMB2-PHYSICAL-WATER",
    "name": "Physical Attacks and Water",
    "page": "77",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "physical.rs::base_tn_for",
     "physical.rs::over_cover",
     "physical.rs::punch_finds_no_leg",
-    "physical.rs::bare_to_punches",
+    "physical.rs::Cover",
+    "physical.rs::Cover::of",
+    "physical.rs::Cover::misses",
+    "physical.rs::Cover::hides_legs",
+    "physical.rs::cover_from",
+    "physical.rs::stands_as",
+    "physical.rs::run_physical_units",
     "water.rs::physical_damage",
     "water.rs::physical_allowed",
     "physical.rs::water_filter"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg",
+    "tests/core_cert.rs::a_fallen_mech_in_the_water_has_no_cover_from_a_kick",
+    "tests/core_cert.rs::a_blow_on_legs_the_water_covers_is_ignored"
    ],
-   "note": "What may be made, half damage under water, and no cover against a blow on the Punch Location Table: right. Still not as the book has it: a kick under water pays the +1, and a leg hit that the cover should stop still lands.",
-   "gap": "water-kick",
+   "note": "What may be made, half damage under water, no cover against a blow on the Punch Location Table or a kick that starts under water, and a hit on a covered leg ignored unless it came off the Kick Location Table.",
    "record": "04f3f2271c",
-   "at": "2027-01-02-25657511"
+   "at": "2027-01-02-a24abe48"
   },
   {
    "id": "CR-CMB2-CHARGE",

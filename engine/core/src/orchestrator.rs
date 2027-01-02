@@ -768,6 +768,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         start = if entry_edge.is_some() { "off the board".to_string() } else { format!("{} {}", b.units[mover].hex.clone().unwrap(), b.units[mover].facing) };
         backward = b.cfg.b("VERBOSE") && needs_backward_move(b, mover, p, standup_mp, entry_edge.as_deref());
         let found = route_from_the_ground(b, mover, p, standup_mp, entry_edge.as_deref());
+        b.came = None;
         crate::flight::start_move(b, mover, &p.mode, p.mp_spent);
         crate::dive::start_move(b, mover, p.mp_spent);
         fell = walk_path(b, mover, p, standup_mp, entry_edge.as_deref(), gate, found);
@@ -1198,7 +1199,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
             heading = sf;
             causes = if !driven && running && b.board.hexes[&h].features.has("mud") { vec!["mud"] } else { vec![] };
             fall_at = h;
-            fall_dir = None;
+            fall_dir = b.came;
         } else {
             heading = sf;
             straight += 1;
@@ -1235,13 +1236,15 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
             let step_back = step == "backward" || step.ends_with("_back");
             causes = if driven { vec![] } else { terrain_rules::step_psr_causes(from_info.as_ref(), &b.board.hexes[&label], step_back, running) };
             fall_at = label.clone();
-            // the way it was heading into `label` (a domino it sets off by falling there goes on that way)
-            fall_dir = here.as_deref().filter(|h| b.board.hexes.contains_key(*h)).map(|h| crate::domino::combat_dir(h, &label));
+            // the way it was heading into `label` (a domino it sets off by stopping there goes on that way, p.114); onto the map it walks as it faces
+            let earlier = b.came;
+            b.came = Some(here.as_deref().filter(|h| b.board.hexes.contains_key(*h)).map_or(sf, |h| crate::domino::combat_dir(h, &label)));
+            fall_dir = b.came;
             if step_back {
                 if let Some(f) = &from_info {
                     if f.level < b.board.hexes[&label].level {
                         fall_at = here.clone().unwrap();
-                        fall_dir = None; // fell in the hex it was in: no heading (a domino goes a 1D6 way)
+                        fall_dir = earlier; // fell in the hex it was in: the way it once came into that one
                     }
                 }
             }
@@ -1251,11 +1254,17 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
             let got = hazards::enter_hex(b, mover, &label, false, None, false);
             let mined = std::mem::take(&mut b.mine_hit);
             if got.is_some() || b.is_destroyed(mover) {
+                // stuck in a hex it was only passing through (TO:AR p.60: no more movement this turn): whoever stands there is forced out (p.114)
+                b.units[mover].hex = Some(label.clone());
+                b.units[mover].facing = facing.clone();
+                crate::domino::stopped_in_occupied(b, mover);
                 return Some((label, facing, mp_after, moved, if b.is_destroyed(mover) { "destroyed" } else { "bogged down (stuck)" }));
             }
             if b.units[mover].prone {
+                // (brought down by a mine or by what it waded into)
                 b.units[mover].hex = Some(label.clone());
                 b.units[mover].facing = facing.clone();
+                crate::domino::fell_into_occupied(b, mover, b.came);
                 return Some((label, facing, mp_after, moved, "fell"));
             }
             // a mine went off under it (and it still stands): the move stops here and its player plans again from this hex (MINE_HIT_REPLAN)
@@ -1271,6 +1280,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
             if !ok {
                 b.units[mover].hex = Some(fall_at.clone());
                 b.units[mover].facing = facing.clone();
+                b.came = fall_dir;
                 let c = format!("failed {} PSR at {}", cause, fall_at);
                 b.with_piloting(mover, |b| pr::resolve_fall(b, mover, &c, 0, None));
                 // a hex it was passing through, with an immobile 'Mech in it (2026-11-12, domino::fell_into_occupied)
@@ -1287,6 +1297,9 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         if b.board.interiors && step != "turn" {
             if let Some(why) = crate::buildings::stepped(b, mover, &label, &facing, careful) {
                 let at = b.units[mover].hex.clone().unwrap_or(label);
+                if why == "fell" {
+                    crate::domino::fell_into_occupied(b, mover, b.came);
+                }
                 return Some((at, facing, mp_after, moved, why));
             }
         }

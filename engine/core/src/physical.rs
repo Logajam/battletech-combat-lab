@@ -61,6 +61,9 @@ pub fn quad_punch_location(side: &str, die: i64) -> &'static str {
     }
 }
 
+/// The part of the quad's Punch Location Table that is legs: two results of six, from every side.
+pub const QUAD_PUNCH_LEGS: f64 = 2.0 / 6.0;
+
 fn is_quad(mech_type: &str) -> bool {
     mech_type == "quad" || mech_type == "quadvee"
 }
@@ -139,6 +142,8 @@ pub struct PhysOption {
     pub tn: Option<i64>,
     /// it strikes above its target's partial cover: `mod_` takes the cover's +1 back out of the base number (`over_cover`)
     pub over_cover: bool,
+    /// its target's legs are behind water for it: a hit on one is ignored (Core p.77; set as the attack is declared, `Cover::hides_legs`)
+    pub legs_hidden: bool,
     /// the attack's own target when it is not the one the unit was asked about: a person's punch at a SECONDARY target (the owner,
     /// 2026-11-26; Core p.82: each arm may punch a target in its own side arc). The bots never set it.
     pub target: Option<UnitId>,
@@ -148,7 +153,7 @@ pub struct PhysOption {
 
 impl PhysOption {
     pub fn new(name: String, mod_: i64, damage: i64, table: &str, limb: Vec<String>) -> PhysOption {
-        PhysOption { name, mod_, damage: Num::I(damage), table: table.to_string(), limb, kick: false, club: false, weapon: false, lance: false, heat: 0, blade: None, flail: false, whip: false, push: false, fumble: false, tn: None, over_cover: false, target: None, building: None }
+        PhysOption { name, mod_, damage: Num::I(damage), table: table.to_string(), limb, kick: false, club: false, weapon: false, lance: false, heat: 0, blade: None, flail: false, whip: false, push: false, fumble: false, tn: None, over_cover: false, legs_hidden: false, target: None, building: None }
     }
 }
 
@@ -663,12 +668,46 @@ pub fn punch_finds_no_leg(target: &Mech) -> bool {
 }
 
 /// PARTIAL COVER AGAINST A BLOW. The base number of a physical attack holds the +1 of its target's partial cover, which next to it can only be Depth 1 water
-/// or a Level 1 building it stands in. But partial cover never applies to an attack whose hit location table has no leg in it, such as a punch at a 'Mech on
-/// two legs (Core p.66; for water p.77 says so again), and it is the TABLE that counts: a kick at a 'Mech one level lower is on the Punch Location Table too
-/// (p.77, Different Levels Table). A quad keeps its cover (p.238). So where the base counts a cover and `punch_finds_no_leg` (`bare`), those blows get the +1 back.
-pub fn over_cover(mut opts: Opts, bare: bool) -> Opts {
-    if bare {
-        for o in opts.values_mut().flatten().filter(|o| o.table == "punch" && !o.over_cover) {
+/// or a Level 1 building it stands in. Which blows that cover does nothing against, and what it does besides the +1:
+///   * `punches`: an attack whose hit location table has no leg in it, such as a punch at a 'Mech on two legs (Core p.66; for water p.77 says so again). It is
+///     the TABLE that counts: a kick at a 'Mech one level lower is on the Punch Location Table too (p.77, Different Levels Table). A quad keeps its cover (p.238).
+///   * `kicks`: a blow on the Kick Location Table that starts under water (p.77; quads p.238), so a kick by a 'Mech whose legs are in the water themselves. A
+///     punch on that table, up at a 'Mech one level higher, starts above it and pays. (Whoever is wholly under water meets no cover at all, p.66: los.rs.)
+///   * `legs`: where water does cover, a hit on a leg is ignored, but for one off the Kick Location Table (p.77).
+/// Charges and deaths from above have their own numbers and no cover (pp.78, 80).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Cover {
+    pub punches: bool,
+    pub kicks: bool,
+    pub legs: bool,
+}
+
+impl Cover {
+    /// `covered`: the line counts a partial cover; the two states are those of `water.rs`.
+    pub fn of(covered: bool, a_water: &str, t_water: &str, target: &Mech) -> Cover {
+        use crate::water::{PARTIAL, WADING};
+        if !covered {
+            return Cover::default();
+        }
+        let wet = t_water == PARTIAL;
+        Cover { punches: punch_finds_no_leg(target), kicks: wet && (a_water == PARTIAL || a_water == WADING), legs: wet }
+    }
+
+    /// Does this blow go over (or under) the cover?
+    fn misses(&self, o: &PhysOption) -> bool {
+        self.punches && o.table == "punch" || self.kicks && o.kick && o.table == "kick"
+    }
+
+    /// Is this blow's hit on a leg ignored?
+    pub fn hides_legs(&self, o: &PhysOption) -> bool {
+        self.legs && o.table != "kick" && !o.over_cover
+    }
+}
+
+/// The blows the target's cover does nothing against get the +1 that the base number holds for it back.
+pub fn over_cover(mut opts: Opts, cover: Cover) -> Opts {
+    if cover.punches || cover.kicks {
+        for o in opts.values_mut().flatten().filter(|o| cover.misses(o) && !o.over_cover) {
             o.mod_ -= 1;
             o.over_cover = true;
         }
@@ -676,12 +715,12 @@ pub fn over_cover(mut opts: Opts, bare: bool) -> Opts {
     opts
 }
 
-/// Does `base_tn_for` count a cover here that a blow on the Punch Location Table goes over?
-pub fn bare_to_punches(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
-    let (Some(a), Some(t)) = (crate::forces::hex_xy(b, attacker), crate::forces::hex_xy(b, target)) else { return false };
-    punch_finds_no_leg(&b.units[target])
-        && b.board.info_xy(t.0, t.1).is_some_and(|i| i.depth.unwrap_or(0) > 0 || i.interior)
-        && crate::los::trace_los_path(a, t, &b.board, crate::attack_resolution::standing(), stands_as(&b.units[target])).is_ok_and(|l| l.steps.last().is_some_and(|s| s.partial_cover > 0))
+/// The target's partial cover against the attacker's blows, from where both stand.
+pub fn cover_from(b: &Battle, attacker: UnitId, target: UnitId) -> Cover {
+    let (Some(a), Some(t)) = (crate::forces::hex_xy(b, attacker), crate::forces::hex_xy(b, target)) else { return Cover::default() };
+    let covered = b.board.info_xy(t.0, t.1).is_some_and(|i| i.depth.unwrap_or(0) > 0 || i.interior)
+        && crate::los::trace_los_path(a, t, &b.board, crate::attack_resolution::standing(), stands_as(&b.units[target])).is_ok_and(|l| l.steps.last().is_some_and(|s| s.partial_cover > 0));
+    Cover::of(covered, crate::water::state(b, attacker), crate::water::state(b, target), &b.units[target])
 }
 
 /// opts without the attack kinds the water rules out; allowed None = no restriction.
@@ -1075,6 +1114,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 b.log(format!("  [Physical] {} activates its {}: +{} heat (p.196).", an, blade, o.heat));
             }
             let tn = base + o.mod_;
+            o.legs_hidden = crate::water::state(b, target) == crate::water::PARTIAL && cover_from(b, attacker, target).hides_legs(&o);
             let roll = b.roll_2d6();
             let mut hit = roll >= tn;
             if o.flail && roll == FLAIL_FUMBLE_ROLL {
@@ -1213,6 +1253,16 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 tally_physical(b, attacker, target, &o.name, hit, Some(before));
                 continue;
             };
+            // behind Depth 1 water the hit is ignored: no damage, and nothing that a hit brings with it (Core p.77)
+            if o.legs_hidden && b.units[target].leg_locations.contains(&loc) {
+                b.log(format!("    {} comes down on {}'s {}, which the water covers: the hit is ignored (p.77).", o.name, tname, loc));
+                if o.club {
+                    crate::clubs::used(b, attacker);
+                }
+                b.event_actor(None);
+                tally_physical(b, attacker, target, &o.name, hit, Some(before));
+                continue;
+            }
             let dmg0 = match o.damage {
                 Num::I(i) => i,
                 Num::F(f) => f as i64,
@@ -1521,7 +1571,7 @@ pub fn attack_options(b: &mut Battle, attacker: UnitId, target: UnitId, action: 
         }
     }
     let allowed = crate::water::physical_allowed(crate::water::state(b, attacker), crate::water::state(b, target));
-    opts = over_cover(water_filter(opts, allowed.as_deref()), bare_to_punches(b, attacker, target));
+    opts = over_cover(water_filter(opts, allowed.as_deref()), cover_from(b, attacker, target));
     let mut blocked = gear::raised_blocks(&b.units[attacker]);
     // the whip's arm, or the arm the whip holds, cannot strike the unit it is grappled to (TO:AUE p.101)
     blocked.extend(crate::grapple::blocked_arm(b, attacker, target));
@@ -1542,9 +1592,11 @@ fn push_option_valued(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_faci
     Some(o)
 }
 
-/// The height the terrain between is judged by: as of old a standing 'Mech's for all, but a flyer has only the air around it.
+/// The height the terrain round the target is judged by: its own, as for every shot at it. A 'Mech that lies down has no partial cover (Core p.66): it is wholly
+/// under Depth 1 water (p.67), and wholly inside a Level 1 building (p.136). (Cause of the old fault, 2027-01-02: everybody was taken for a standing 'Mech, so
+/// a kick at one that had fallen in the water paid the +1.)
 fn stands_as(target: &Mech) -> crate::los::Height {
-    if target.airborne().is_some() { target.height() } else { crate::attack_resolution::standing() }
+    target.height()
 }
 
 /// base TN of an attack on the adjacent target (p.76), from where the attacker stands.
@@ -1613,6 +1665,7 @@ pub fn choose_attack(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option
     let mut base: Option<i64> = None;
     let t_water = crate::water::state(b, target);
     let quad = b.units[target].mech_type == "quad" || b.units[target].mech_type == "quadvee";
+    let cover = cover_from(b, attacker, target);
     let mut best: Option<(i64, Vec<PhysOption>, crate::mech_state::ArcAction)> = None;
     let value = |b: &Battle, worth: &mut Worth, base: i64, opts: &[PhysOption]| -> f64 {
         if t_water != crate::water::GROUND {
@@ -1620,7 +1673,7 @@ pub fn choose_attack(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option
                 .iter()
                 .map(|o| {
                     let mut o = o.clone();
-                    o.damage = Num::F(o.damage.f() * crate::water::physical_value_factor_q(quad, t_water, &o.table, &side));
+                    o.damage = Num::F(o.damage.f() * crate::water::physical_value_factor_q(quad, t_water, &o.table, &side, cover.hides_legs(&o)));
                     o
                 })
                 .collect();
@@ -1689,7 +1742,7 @@ pub struct PhysPlanner {
     pub worth: Option<Worth>,
     pub frame: Frame,
     options: HashMap<PlanCase, Opts>,
-    plans: HashMap<(PlanCase, i64, String, Option<Vec<&'static str>>, Option<&'static str>, bool), std::rc::Rc<Vec<Plan>>>,
+    plans: HashMap<(PlanCase, i64, String, Option<Vec<&'static str>>, Option<&'static str>, Cover), std::rc::Rc<Vec<Plan>>>,
     held: HashMap<Vec<String>, std::rc::Rc<HashSet<ItemId>>>,
     push_target: Option<UnitId>,
     push_values: HashMap<(String, i64), Num>,
@@ -1701,10 +1754,10 @@ impl PhysPlanner {
         PhysPlanner { mech, worth, frame, options: HashMap::default(), plans: HashMap::default(), held: HashMap::default(), push_target: None, push_values: HashMap::default() }
     }
 
-    fn plans_for(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>, bare: bool) -> std::rc::Rc<Vec<Plan>> {
+    fn plans_for(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>, cover: Cover) -> std::rc::Rc<Vec<Plan>> {
         let case = (reach, diff, target_prone);
         let side = if self.worth.is_some() { side } else { "front" };
-        let key = (case, base, side.to_string(), allowed.clone(), t_water, bare);
+        let key = (case, base, side.to_string(), allowed.clone(), t_water, cover);
         if let Some(got) = self.plans.get(&key) {
             return got.clone();
         }
@@ -1712,7 +1765,7 @@ impl PhysPlanner {
             let o = options(b, self.mech, &reach, diff, target_prone, &HashSet::default(), self.frame);
             self.options.insert(case, o);
         }
-        let mut opts = over_cover(water_filter(self.options[&case].clone(), allowed.as_deref()), bare);
+        let mut opts = over_cover(water_filter(self.options[&case].clone(), allowed.as_deref()), cover);
         if let Some(tw) = t_water {
             if tw != crate::water::GROUND {
                 let quad = self.worth.as_ref().is_some_and(|w| {
@@ -1726,7 +1779,7 @@ impl PhysPlanner {
                             k,
                             v.into_iter()
                                 .map(|mut o| {
-                                    let f = crate::water::physical_value_factor_q(quad, tw, &o.table, side);
+                                    let f = crate::water::physical_value_factor_q(quad, tw, &o.table, side, cover.hides_legs(&o));
                                     o.damage = Num::F(o.damage.f() * f);
                                     o
                                 })
@@ -1753,8 +1806,8 @@ impl PhysPlanner {
         out
     }
 
-    pub fn plans_in_case(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>, bare: bool) -> std::rc::Rc<Vec<Plan>> {
-        if reachable(diff, self.frame) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water, bare) } else { Default::default() }
+    pub fn plans_in_case(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>, cover: Cover) -> std::rc::Rc<Vec<Plan>> {
+        if reachable(diff, self.frame) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water, cover) } else { Default::default() }
     }
 
     /// [(value, limbs, option)] for the push from this spot, or None.

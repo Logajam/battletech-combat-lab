@@ -43,7 +43,7 @@ use crate::equipment_systems::{boost_multiplier, run_multiplier_by_boosters, sys
 use crate::fasthash::HashSet;
 use crate::hex_geometry::{self, State, FACING_DELTAS};
 use crate::los::{self, hex_distance};
-use crate::mech_state::{compute_heat_dissipation, compute_jump_mp, compute_running_mp, compute_walk_mp, ArcAction, Mech};
+use crate::mech_state::{compute_heat_dissipation, compute_running_mp, compute_walk_mp, ArcAction, Mech};
 use crate::pathfinder::Hex;
 use crate::ranged_combat::Pick;
 use crate::step_walk::{Step, WalkState, Walker};
@@ -253,7 +253,7 @@ impl Known {
         if kept.is_some() && !crate::fasthash::check_caches() {
             return kept.unwrap();
         }
-        let mp = compute_walk_mp(&b.units[target]).max(boosted_run(b, target)).max(compute_jump_mp(&b.units[target]));
+        let mp = compute_walk_mp(&b.units[target]).max(boosted_run(b, target)).max(crate::water::jump_mp(b, target));
         match kept {
             Some(k) => assert_eq!(k, mp, "an enemy changed while a BTTT unit was choosing"),
             None => self.pace.borrow_mut().push((target, mp)),
@@ -426,10 +426,8 @@ struct Limits {
 
 impl Limits {
     fn of(b: &mut Battle, u: UnitId, uw: &UnitWalk, allowed: Option<i64>) -> Limits {
-        let (walk, jump) = {
-            let m = &b.units[u];
-            (compute_walk_mp(m), if m.prone { 0 } else { compute_jump_mp(m) })
-        };
+        let walk = compute_walk_mp(&b.units[u]);
+        let jump = jump_from_here(b, u);
         let base_run = run_with(b, u, run_multiplier_by_boosters(0));
         let allowed = allowed.unwrap_or_else(|| compute_running_mp(&b.units[u]));
         // (a take-off or a dive comes out of the MP before the first step; `choose_movement` adds it to the bill)
@@ -464,11 +462,17 @@ fn as_jump(start: Hex, st: &WalkState) -> WalkState {
     WalkState { forward_count: d, mp: d, ..st.clone() }
 }
 
+/// The MP the unit can jump with from where it stands: none on the ground, and a 'Mech in the water does without the jets that are under it (Core p.50).
+/// (Cause of the old fault, 2027-01-02: this bot asked for the 'Mech's jump MP on dry land, so it jumped with leg jets under water.)
+fn jump_from_here(b: &Battle, u: UnitId) -> i64 {
+    if b.units[u].prone { 0 } else { crate::water::jump_mp(b, u) }
+}
+
 /// The engine's jump states for the unit (where it can land, any facing), when it has any jump MP at all.
 type Jumps = Option<crate::fasthash::IndexMap<State, i64>>;
 
 fn jump_states(b: &Battle, u: UnitId, uw: &UnitWalk) -> Jumps {
-    let jump = if b.units[u].prone { 0 } else { compute_jump_mp(&b.units[u]) };
+    let jump = jump_from_here(b, u);
     if jump <= 0 {
         return None;
     }

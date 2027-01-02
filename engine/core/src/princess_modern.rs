@@ -473,7 +473,7 @@ fn physical_options(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_label:
         return None;
     }
     let line = crate::move_eval::pair_info(b, a_xy, t_xy, if crate::convert::driven(&b.units[attacker]) { b.units[attacker].height() } else { crate::los::mech_height(false, false) }, if crate::convert::driven(&b.units[target]) { b.units[target].height() } else { crate::los::mech_height(target_prone, false) }).unwrap();
-    let opts = physical::over_cover(opts, line.cover && physical::punch_finds_no_leg(&b.units[target])); // (Core p.66)
+    let opts = physical::over_cover(opts, physical::Cover::of(line.cover, crate::water::state_in(b, attacker, a_label, false), crate::water::state_in(b, target, t_label, target_prone), &b.units[target])); // (Core pp.66, 77)
     let base = physical::base_tn(&b.units[attacker], a_amm, target_tmm, line.los.modifier, if target_prone { ar::prone_target_modifier(&b.units[target], 1) } else { 0 });
     let h = ar::standing();
     let side = ar::attack_side(b, a_xy, t_xy, t_facing, h, h);

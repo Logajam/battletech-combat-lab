@@ -152,3 +152,39 @@ fn a_bttt_unit_with_a_masc_switches_it_on_when_the_path_needs_it_and_the_engine_
     let (_, log) = sc.run(1, true);
     assert!(log.iter().any(|l| l.contains("MASC (turn")), "the engine rolled a MASC for a BTTT unit: the bot asked for it");
 }
+
+/// Jump jets in the legs of a 'Mech that stands in Depth 1 water do not fire (Core p.50), for a bot as for anybody. (650 fast games, 2027-01-02: this bot jumped
+/// with them 228 times, for it read the jump MP of dry land.)
+#[test]
+fn a_bttt_unit_in_the_water_jumps_with_the_jets_that_are_above_it() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    let (mut wet, mut dry) = (0, 0);
+    // one jet in the torso, the rest in the legs
+    let settings = serde_json::json!({"MECH_RED_MTF": "Black Hawk (Nova) F.mtf", "MECH_BLUE_MTF": "Hunchback HBK-4G.mtf", "VERBOSE": true});
+    let mut sc = Scenario::from_settings(&settings, &btsim_core::scenario::SetupPaths::at(&root)).unwrap();
+    sc.bttt_teams = vec!["Red".to_string()];
+    // every second hex is water
+    let hexes: serde_json::Map<String, serde_json::Value> = (0..16 * 17)
+        .map(|i| (format!("{:02}{:02}", i / 17 + 1, i % 17 + 1), serde_json::json!({"level": 0, "impassable": false, "features": if i % 2 == 0 { serde_json::json!({"water": ["1"]}) } else { serde_json::json!({}) }})))
+        .collect();
+    let mut board = btsim_core::board_parser::Board::from_json(&serde_json::json!({"width": 16, "height": 17, "hexes": hexes}));
+    btsim_core::terrain_rules::prepare_board(&mut board, true, true).unwrap();
+    for seed in 1..=8 {
+        let mut b = sc.battle(Box::new(btsim_core::dice::PcgDice::new(seed)));
+        b.board = board.clone();
+        b.board_changed();
+        let mut marks = |_: &mut btsim_core::battle::Battle, _: i64, _: &str| {};
+        let mut play = btsim_core::orchestrator::start_battle(&mut b, 30, &mut marks);
+        btsim_core::orchestrator::play_on(&mut b, &mut btsim_core::gladiator_bots::GladiatorBots, &mut play, &mut marks);
+        let log = b.log.lines.clone();
+        for l in log.iter().filter(|l| l.contains("[Movement] Red:") && l.contains("; budget walk") && !l.contains("off the board")) {
+            let n: Vec<i64> = l[l.rfind('(').unwrap()..].split(|c: char| !c.is_ascii_digit()).filter(|x| !x.is_empty()).map(|x| x.parse().unwrap()).collect();
+            let jumped = l.contains(", Jump (");
+            assert!(!jumped || n[0] <= n[5], "over the jump MP it has there: {}", l);
+            wet += i64::from(n[5] == 1);
+            dry += i64::from(jumped && n[5] > 1);
+        }
+    }
+    println!("jumps with every jet {dry}, moves from the water with one {wet}");
+    assert!(dry > 0 && wet > 0);
+}
