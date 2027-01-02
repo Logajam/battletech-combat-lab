@@ -333,6 +333,9 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 3. Rules checks, and readings the owner may overrule
 
+- WATER AND KICKS (Claude, 2027-01-02, found with CR-PUNCH-COVER; waits for the owner's word; gap `water-kick`): Core p.77 gives Depth 1 water no cover against a kick that
+  starts in the water (the Kick Location Table, from under water), yet it pays the +1; so does a kick at a fallen 'Mech wholly under Depth 1 water, which has no partial cover at all
+  (p.66: only a standing 'Mech has it). And where the cover does count (a club, a weapon on the standard table), a hit on a leg should be ignored, but lands.
 - BLASTS, SMOKE (Claude, 2027-01-01; CR-CORE-FOUR): an Inferno IV's fire makes its own smoke the moment it lands, as before; Core p.190 says "from the next phase" only of
   Smoke IV, so this was left. A VTOL or WiGE in the air at a burst's own level or the one above is now hit: Core p.181 speaks of units and levels, and no kind is left out.
 - BOOBY TRAP OF A UNIT IN THE AIR (TO:AUE p.109; found 2027-01-01): its blast is worked out from the level it flies at, the rest of that page's rule is not built.
@@ -504,6 +507,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **CR-PUNCH-COVER** (2027-01-02): no partial cover against a blow on the Punch Location Table (`physical.rs` `over_cover`, `bare_to_punches`).
 - **CR-CORE-FOUR** (2027-01-01): four Core rules: jump paths (`combat.rs` `jump_path`, `build_jump_states`), whom a blast reaches (`artillery.rs` `blast_reaches`), leg weapons behind own cover (`los.rs` `own_cover`), smoke from the next phase (`smoke.rs` `settle`).
 - **CR-VIEWER-WATCH** (2026-12-31): the Viewer watches a battle as it is replayed; differential feed; `stash` for big records.
 - **CR-REPLAY-DIFF** (2026-12-31): replay steps hold only changed units; readers fill them in (`fullStates`); big records go through IndexedDB.

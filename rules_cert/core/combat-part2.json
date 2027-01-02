@@ -398,21 +398,24 @@
    "id": "CR-CMB2-PHYSICAL-WATER",
    "name": "Physical Attacks and Water",
    "page": "77",
-   "status": "wrong",
+   "status": "partial",
    "code": [
     "physical.rs::base_tn_for",
+    "physical.rs::over_cover",
+    "physical.rs::punch_finds_no_leg",
+    "physical.rs::bare_to_punches",
     "water.rs::physical_damage",
     "water.rs::physical_allowed",
     "physical.rs::water_filter"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
    ],
-   "note": "What may be made, and half damage under water: right. The +1 for cover is added to every attack, and a leg hit it should stop still lands.",
-   "gap": "water-punch",
+   "note": "What may be made, half damage under water, and no cover against a blow on the Punch Location Table: right. Still not as the book has it: a kick under water pays the +1, and a leg hit that the cover should stop still lands.",
+   "gap": "water-kick",
    "record": "04f3f2271c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2027-01-02-25657511"
   },
   {
    "id": "CR-CMB2-CHARGE",

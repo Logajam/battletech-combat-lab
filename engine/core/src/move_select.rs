@@ -377,7 +377,7 @@ fn future_damage_fresh(b: &mut Battle, attacker: UnitId, target: UnitId) -> f64 
         let ranged_best = { let r1 = rf.ranged(b, 1, &none); if r1 > best { r1 } else { best } };
         let legs = rf.legs.clone();
         let mut f = |b: &mut Battle, _key: &arcs::ArcKey, held: &HashSet<usize>| rf.ranged(b, 1, held);
-        best = crate::move_eval::with_physical(b, &mut planner, ranged_best, &[arcs::no_action()], &legs, &pair, 0, 0, false, base, "front", Some(&mut f), None, None, None);
+        best = crate::move_eval::with_physical(b, &mut planner, ranged_best, &[arcs::no_action()], &legs, &pair, 0, 0, false, base, "front", Some(&mut f), None, None, None, false);
     }
     b.cfg.f("MOVEMENT_LIFETIME_INITIATIVE") * best
 }

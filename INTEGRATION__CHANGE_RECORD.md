@@ -1,3 +1,19 @@
+## CR-PUNCH-COVER (2027-01-02) REVIEW PENDING (higher-level model)
+The owner, on the +1 that Depth 1 water gave against a punch: "go ahead and fix punches that way. I might go look it up on the forums someday or ask a question, but rules as written that
+makes sense."
+- **The rule.** Partial cover never applies to an attack whose hit location table has no leg in it (Core p.66, with a punch at a 'Mech on two legs as its example; p.77 says it
+  again for water). It is the table that counts, so a kick from one level up, which is on the Punch Location Table (p.77), pays no +1 either. A quad's table has its front legs: it
+  keeps the cover (p.238).
+- **Cause:** one base number for every blow at a target, its cover included, and nobody asked which table the blow is on.
+- **Fix:** `physical.rs` `over_cover` gives those blows the +1 back, and its comment has the pages. Everything that works a blow out asks it: the attack, the numbers and their
+  named items on the page ("partial cover" is no longer among a punch's), and the bots' plans and estimates (`gladiator.rs`, `move_eval.rs`, `princess_modern.rs`).
+- The same +1 from standing in a Level 1 building goes the same way: it is the same sentence of p.66.
+- **Found beside it, not changed** (backlog, section 3): a kick from Depth 1 water at a 'Mech in it still pays the +1, a fallen one wholly under it included, and a club's hit on a covered
+  leg still lands.
+- Reference battles: four of 75 play differently (`lance_woods`, each first at such a number) and are recorded again. With them went the last death from above, so `hydra_both__ev_dfa_b` is
+  played with the older range rule as well (`HYDRA_BASE=best`), and `hydra_red__cov_melee_hatchet_jump_dfa` is new: PHYS_DFA is in two battles, a NOTE.
+- Certification: CR-CMB2-PHYSICAL-WATER (now partly done), CR-APX-QUAD-PARTIAL-COVER and CR-APX-TRI-PARTIAL-COVER corrected and renewed; the gap is now `water-kick`. Others were due before.
+
 ## CR-CORE-FOUR (2027-01-01) REVIEW PENDING (higher-level model)
 Four rules the certification found different from the Core Rulebook. The owner: "Fix." to three of them, and on jumps: "Its not shortest line. Yeah, that needs to be changed
 too. You can jump around small mountains sometimes."

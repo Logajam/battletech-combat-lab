@@ -152,6 +152,7 @@ fn phys_option(v: &Value) -> PhysOption {
         target: None,
         fumble: false,
         tn: None,
+        over_cover: flag("over_cover"),
     }
 }
 

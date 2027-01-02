@@ -98,7 +98,9 @@ VARIANTS = {
     # death-from-above happens (rare: Gladiator never makes one). Played with the prices of before 2026-12-22: with prices that hold
     # still Hydra finds no death-from-above worth it in these two
     "hydra_both__ev_dfa_a": ("ev_dfa_a", "Red,Blue", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]),
-    "hydra_both__ev_dfa_b": ("ev_dfa_b", "Red,Blue", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]),
+    # (b with the range rule of before 2027-01-01 too: with the new one it has none; the third, 2027-01-02, when the punch fix took the last other one away)
+    "hydra_both__ev_dfa_b": ("ev_dfa_b", "Red,Blue", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0", "HYDRA_BASE=best"]),
+    "hydra_red__cov_melee_hatchet_jump_dfa": ("cov_melee_hatchet_jump_dfa", "Red", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0", "HYDRA_PLAYOUT=reply"]),
 }
 
 

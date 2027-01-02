@@ -68,6 +68,7 @@ cov_pool_start  # covers HAZARD
 cov_inferno_mml_atm  # covers GEAR:CLATM3, GEAR:ISMML5, GEAR:engine Light Fusion Engine
 cov_melee_claws_talons  # covers GEAR:CLArtemisIV, GEAR:CLLBXAC20, GEAR:CLLRM20
 hydra_both__ev_dfa_a  # covers PHYS_DFA
+hydra_red__cov_melee_hatchet_jump_dfa  # covers PHYS_DFA
 cov_arrow_tag  # covers GEAR:ISFlamer, WEAPON:ISFlamer
 cov_melee_vibro  # covers GEAR:IS Super Charger, GEAR:ISMediumVibroblade, GEAR:ISSmallVibroBlade
 cov_melee_hatchet_jump_dfa  # covers GEAR:IS Ferro-Fibrous, GEAR:ISDoubleHeatSinkPrototype, GEAR:ISPrototypeImprovedJumpJet
