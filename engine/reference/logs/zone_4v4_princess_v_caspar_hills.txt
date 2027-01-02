@@ -1959,7 +1959,7 @@ FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 2: fro
 
 === TURN 12 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
-  [Movement select] Blue 1: CASPAR (modern, attack): utility -23.64 = -fall 0.00 + bravery -5.00 [1.00 x 5.00 x 1.5 - taken 12.50] - aggression 25.00 + close range 6.36 - facing 0 + hold 0.00 [312 of 312 spots; enemy still to move]
+  [Movement select] Blue 1: CASPAR (modern, attack): utility -23.64 = -fall 0.00 + bravery -5.00 [1.00 x 5.00 x 1.5 - taken 12.50] - aggression 25.00 + close range 6.36 - facing 0 + hold 0.00 [324 of 324 spots; enemy still to move]
   [Movement] Blue 1: 1301 S -> 1304 S, Walk (3 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 3: CASPAR (modern, attack): utility -24.76 = -fall 0.00 + bravery -12.05 [1.00 x 0.30 x 1.5 - taken 12.50] - aggression 23.44 + close range 8.73 - formation -2.00 - facing 0 + hold 0.00 [229 of 229 spots; enemy still to move]
   [Movement] Blue 3: 1501 SW -> 1405 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)

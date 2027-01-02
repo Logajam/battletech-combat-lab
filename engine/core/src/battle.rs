@@ -151,6 +151,8 @@ pub struct Battle {
     pub stub_counts: IndexMap<String, i64>,
     /// smoke.py: labels with smoke now
     pub smoky: IndexSet<String>,
+    /// smoke made by this phase's shots: it is in nobody's way before the next phase (smoke.rs `settle`; Core p.190)
+    pub smoke_to_come: Vec<crate::smoke::ToCome>,
     /// hexes on fire (Core p.123; Inferno IV rounds); hex_munitions.rs
     pub fires: IndexSet<String>,
     /// hex_attack.rs: heat and inferno missiles put into each hex this Ranged Attack Phase (hex, heat, missiles), toward setting it alight
@@ -396,6 +398,7 @@ impl Battle {
             board,
             stub_counts: IndexMap::default(),
             smoky: IndexSet::default(),
+            smoke_to_come: Vec::new(),
             fires: IndexSet::default(),
             hex_ignition: Vec::new(),
             ams_heat_owed: Vec::new(),

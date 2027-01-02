@@ -1041,7 +1041,7 @@ Blue 3: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 6.
 
 === TURN 8 ===
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 8).
-  [Movement select] Blue 4: score 279.569 = dealt 10.88 x1.00 + (HP 147.0 - received 3.17 x1.00 - PSR 0.00) / enemies' future on me 5.89 x my best future 11.00 [two-ply, 126 of 617 spots (grid search) x 127 replies (short list); modeled reply Red 2 -> 0916 NE Run]
+  [Movement select] Blue 4: score 279.569 = dealt 10.88 x1.00 + (HP 147.0 - received 3.17 x1.00 - PSR 0.00) / enemies' future on me 5.89 x my best future 11.00 [two-ply, 126 of 635 spots (grid search) x 127 replies (short list); modeled reply Red 2 -> 0916 NE Run]
   [Movement] Blue 4: 1417 SE -> 1612 N, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Red 2: Hydra: rate 1.148 = (team 33.5 + gain 3.41 on Blue 1) / (team 23.1 + cost 8.03 + risk 0.97) (3 of 3 enemies weighed, 127 spots; 10 spots re-scored against Blue 1's best answer)
 [Movement] Red 2: water PSR at 0512: needs 5 (G piloting skill 5). Rolled 5.
@@ -1643,7 +1643,7 @@ Red 3: Attack Phase PSR 2/2: needs 5 (G piloting skill 5 + O hit by a club 0 + O
 
 === TURN 13 ===
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 4).
-  [Movement select] Blue 4: score 1411.059 = dealt 41.93 x1.00 + (HP 147.0 - received 1.62 x1.00 - PSR 0.00) / enemies' future on me 1.31 x my best future 12.37 [two-ply, 230 of 688 spots (grid search) x 787 replies (short list); modeled reply Red 3 -> 0403 N Jump (DFA)]
+  [Movement select] Blue 4: score 1411.059 = dealt 41.93 x1.00 + (HP 147.0 - received 1.62 x1.00 - PSR 0.00) / enemies' future on me 1.31 x my best future 12.37 [two-ply, 230 of 712 spots (grid search) x 787 replies (short list); modeled reply Red 3 -> 0403 N Jump (DFA)]
   [Movement] Blue 4: 0701 S -> 0402 SW, Walk (6 MP, 3 hexes, 1 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Blue 1: score 1164.396 = dealt 36.48 x1.00 + (HP 528.0 - received 1.83 x1.00 - PSR 0.00) / enemies' future on me 5.53 x my best future 11.84 [two-ply, 45 of 58 spots (grid search) x 115 replies (short list); modeled reply Red 1 -> 1108 NW Run]
   [Movement] Blue 1: 0504 N -> 0504 SW, Walk (2 MP, 0 hexes, 1 heat; budget walk 3 / run 5 / jump 0)

@@ -10,7 +10,7 @@
   [Movement] Blue 1: 1205 NW -> 1205 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red 1: Princess (modern, attack): utility 14.60 = -fall 0.00 + bravery 25.01 [1.00 x 47.36 x 1.5 - taken 46.04] - aggression 12.50 + close range 12.09 - mutual support 10.00 - facing 0 + hold 0.00 [100 of 101 spots; 2 enemies, nearest moved]
   [Movement] Red 1: 0404 SE -> 0704 SE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue 2: Princess (modern, attack): utility -9.32 = -fall 0.00 + bravery 1.68 [1.00 x 15.99 x 1.5 - taken 22.30] - aggression 15.00 + close range 6.00 - mutual support 2.00 - facing 0 + hold 0.00 [758 of 761 spots; 2 enemies, nearest still to move]
+  [Movement select] Blue 2: Princess (modern, attack): utility -9.32 = -fall 0.00 + bravery 1.68 [1.00 x 15.99 x 1.5 - taken 22.30] - aggression 15.00 + close range 6.00 - mutual support 2.00 - facing 0 + hold 0.00 [770 of 773 spots; 2 enemies, nearest still to move]
   [Movement] Blue 2: 1212 NW -> 1207 NW, Run (7 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red 2: Princess (modern, attack): utility 3.81 = -fall 0.00 + bravery 11.72 [1.00 x 15.35 x 1.5 - taken 11.30] - aggression 10.00 + close range 5.09 - mutual support 3.00 - facing 0 + hold 0.00 [704 of 1384 spots; 2 enemies, nearest moved]
   [Movement] Red 2: 0412 SE -> 0806 NE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
@@ -109,9 +109,9 @@ Red 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
   [Movement] Red 1: 0704 SE -> 0704 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue 1: Princess (modern, defend): utility -1.84 = -fall 0.00 + bravery -7.75 [1.00 x 0.00 x 1.5 - taken 7.75] - aggression 0.00 + close range 8.91 - mutual support 3.00 - facing 0 + hold 0.00 [106 of 107 spots; 2 enemies, nearest still to move]
   [Movement] Blue 1: 1205 NW -> 1204 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Red 2: Princess (modern, defend): utility 25.03 = -fall 0.00 + bravery 16.37 [1.00 x 28.82 x 1.5 - taken 26.85] - aggression 0.00 + close range 5.09 - mutual support 3.00 - facing 0 + hold 6.57 [1184 of 1328 spots; 2 enemies, nearest moved]
+  [Movement select] Red 2: Princess (modern, defend): utility 25.03 = -fall 0.00 + bravery 16.37 [1.00 x 28.82 x 1.5 - taken 26.85] - aggression 0.00 + close range 5.09 - mutual support 3.00 - facing 0 + hold 6.57 [1196 of 1340 spots; 2 enemies, nearest moved]
   [Movement] Red 2: 0806 NE -> 0806 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 5)
-  [Movement select] Blue 2: Princess (modern, defend): utility 37.17 = -fall 0.00 + bravery 31.17 [1.00 x 32.66 x 1.5 - taken 17.83] - aggression 0.00 + close range 11.00 - mutual support 5.00 - facing 0 + hold 0.00 [547 of 556 spots; 2 enemies, nearest moved]
+  [Movement select] Blue 2: Princess (modern, defend): utility 37.17 = -fall 0.00 + bravery 31.17 [1.00 x 32.66 x 1.5 - taken 17.83] - aggression 0.00 + close range 11.00 - mutual support 5.00 - facing 0 + hold 0.00 [577 of 586 spots; 2 enemies, nearest moved]
   [Movement] Blue 2: 1207 NW -> 0707 NE, Jump (5 MP, 5 hexes, 5 heat; budget walk 4 / run 6 / jump 5)
   [Ranged] Red 1: no LOS to Blue 2 - holds fire.
   [Ranged] Blue 1 -> Red 2: range 4, base TN 6 (G gunnery skill 4 + A you walked 1 + O partial cover 1); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 34 = max 30 + sink 10 - current 5 - movement 1 - other 0; Princess plan utility 15.60, about 5.61 expected dmg)
@@ -811,7 +811,7 @@ FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 1: rea
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 5).
   [Movement select] Red 1: Princess (modern, attack): utility 2.00 = -fall 0.00 + bravery -11.50 [1.00 x 5.50 x 1.5 - taken 19.75] - aggression 2.50 + close range 16.00 - facing 0 + hold 0.00 [28 of 28 spots; 2 enemies, nearest still to move]
   [Movement] Red 1: 1204 NE -> 1204 SE, Walk (1 MP, 0 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
-  [Movement select] Blue 2: Princess (modern, attack): utility -31.42 = -fall 0.00 + bravery -12.92 [1.00 x 22.85 x 1.5 - taken 47.19] - aggression 12.50 + close range 0.00 - mutual support 6.00 - facing 0 + hold 0.00 [1 of 175 spots; enemy moved]
+  [Movement select] Blue 2: Princess (modern, attack): utility -31.42 = -fall 0.00 + bravery -12.92 [1.00 x 22.85 x 1.5 - taken 47.19] - aggression 12.50 + close range 0.00 - mutual support 6.00 - facing 0 + hold 0.00 [1 of 187 spots; enemy moved]
   [Movement] Blue 2: 0707 NE -> 0707 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 0 / run 0 / jump 3)
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 3.
   Failed to stand.

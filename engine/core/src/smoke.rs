@@ -26,6 +26,28 @@ pub fn add(b: &mut Battle, label: &str, density: &str, until: i64, source: &str)
     b.log(format!("      {} smoke fills {} (from {}; until the End Phase of turn {}).", if new.density == HEAVY { "Heavy" } else { "Light" }, label, source, new.until));
 }
 
+/// SMOKE MADE BY A SHOT WAITS FOR THE END OF THE PHASE (Core p.190: it works from the phase after the round struck). The attacks of a phase are all declared
+/// before any is resolved, but here a distant round lands before the phase's declarations and a shot at a hex is resolved in its firer's turn to
+/// declare; laying the smoke at once put it in the way of everyone who declared after that (the cause of the old fault, 2027-01-01).
+/// Every smoke a weapon makes goes through here: Smoke IV rounds and the Hypervelocity Autocannon's. Not chaff: its pod is fired before the phase.
+#[derive(Clone, Debug)]
+pub enum ToCome {
+    /// a Smoke IV round: the hexes it fills, and the turn it struck
+    Arrow { hexes: Vec<String>, turn: i64 },
+    /// one hex of heavy smoke until the End Phase of a turn, from what
+    Gun { hex: String, until: i64, source: String },
+}
+
+/// The phase is over: its smoke is there now.
+pub fn settle(b: &mut Battle) {
+    for s in std::mem::take(&mut b.smoke_to_come) {
+        match s {
+            ToCome::Arrow { hexes, turn } => crate::hex_munitions::smoke_rises(b, &hexes, turn),
+            ToCome::Gun { hex, until, source } => add(b, &hex, HEAVY, until, &source),
+        }
+    }
+}
+
 /// Clouds whose time is up blow away (printed sorted by label: the Python's set order is hash order).
 pub fn end_phase(b: &mut Battle, turn: i64) {
     // light smoke leaves first, then heavy smoke thins (Core p.190: "first remove all light smoke that is leaving play this turn")

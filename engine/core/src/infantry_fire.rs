@@ -163,7 +163,9 @@ pub fn bombs_barred(b: &Battle, u: UnitId, target: UnitId) -> Vec<ItemId> {
 
 /// Everything on the ground in `impact` and the six hexes around it, but the squad itself.
 fn under_the_bombs(b: &Battle, u: UnitId, impact: (i64, i64)) -> impl Iterator<Item = UnitId> + '_ {
-    (0..b.units.len()).filter(move |&x| x != u && !b.units[x].destroyed && !b.units[x].aloft() && crate::forces::hex_xy(b, x).is_some_and(|xy| crate::los::hex_distance(impact, xy) <= 1))
+    // they come from above, so they burst on a roof; who is hit: Core p.181 (`artillery::blast_reaches`)
+    let base = crate::artillery::burst_level(&b.board, impact, true);
+    (0..b.units.len()).filter(move |&x| x != u && !b.units[x].destroyed && crate::forces::hex_xy(b, x).is_some_and(|xy| crate::los::hex_distance(impact, xy) <= 1) && crate::artillery::blast_hits(b, impact, base, x).is_some())
 }
 
 /// The drop, hit or miss: cluster bombs of 2 a trooper on the hex and its six neighbours; a miss scatters one hex (TW pp.228, 246).

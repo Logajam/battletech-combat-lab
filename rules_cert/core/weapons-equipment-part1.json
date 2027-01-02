@@ -161,21 +161,26 @@
    "id": "CR-WEQ1-TYPE-AE",
    "name": "Weapon Type AE — Area-Effect",
    "page": "181",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "artillery.rs::area_strike",
+    "artillery.rs::burst_level",
+    "artillery.rs::blast_reaches",
+    "artillery.rs::blast_hits",
+    "artillery.rs::splash_share",
     "attack_resolution.rs::resolve_area",
     "fire_modes.rs::area_immobile_fix",
     "attack_resolution.rs::resolve_area_miss"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_blast_reaches_every_level_and_under_water"
+    "tests/core_cert.rs::a_blast_reaches_its_own_level_and_the_one_above",
+    "tests/core_cert.rs::a_wide_blast_is_stopped_by_a_hill",
+    "tests/core_cert.rs::a_booby_trap_does_not_reach_up_a_cliff"
    ],
-   "note": "Everyone in the hex, 5-point groups, the standard table, never the -4: right. The level of the struck hex is not looked at.",
-   "gap": "area-levels",
+   "note": "Everyone in the hex, 5-point groups, the standard table, never the -4. A blast reaches its own level and the one above, and a hill or the depth of the water shields from it: one question (`blast_hits`) for every area weapon.",
    "record": "b11f2b6323",
-   "at": "2026-12-22-b626ebee"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-WEQ1-TYPE-AI",
@@ -1579,38 +1584,40 @@
    "id": "CR-WEQ1-ARROW-IV-SMOKE",
    "name": "Smoke Arrow IV (Smoke IV) Missiles",
    "page": "190-191",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "hex_munitions.rs::smoke_iv",
+    "hex_munitions.rs::smoke_rises",
+    "smoke.rs::settle",
     "smoke.rs::end_phase"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_smoke_rounds_hide_units_in_the_phase_they_land"
+    "tests/core_cert.rs::smoke_rounds_hide_units_from_the_next_phase"
    ],
-   "note": "The hexes, height and thinning are right; it hides units at once, not from the next phase.",
-   "gap": "smoke-early",
+   "note": "The hexes, height and thinning; it lies there from the end of the phase it lands in.",
    "record": "6c3611182c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-STANDARD",
    "name": "Standard Arrow IV Missiles",
    "page": "191",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "weapon_profiles.rs::arrow_damage",
     "weapon_profiles.rs::splash",
-    "artillery.rs::area_strike"
+    "artillery.rs::area_strike",
+    "artillery.rs::blast_hits"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_blast_reaches_every_level_and_under_water"
+    "tests/core_cert.rs::a_blast_reaches_its_own_level_and_the_one_above",
+    "tests/core_cert.rs::a_wide_blast_is_stopped_by_a_hill"
    ],
    "note": "20 and 10. The levels are under CR-WEQ1-TYPE-AE.",
-   "gap": "area-levels",
    "record": "6732fb9ee9",
-   "at": "2026-12-22-b626ebee"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-THUNDER",

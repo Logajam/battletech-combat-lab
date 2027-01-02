@@ -29,6 +29,7 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
     let rating = engine_rating(b, u);
     let name = b.units[u].side_name.clone().unwrap_or_default();
     b.log(format!("  [BOOBY TRAP] {} sets off its booby trap in {}: destroyed completely; blast {} (Engine Rating) in its hex (TO:AUE p.109).", name, label, rating));
+    let base = b.units[u].height().rides.base(&b.board.hexes[&label]);
     b.units[u].destroyed = true;
     b.units[u].cause_of_death = Some("Booby trap".into());
     b.ev("BOOBY_TRAP").unit(u).n(rating).emit(b);
@@ -42,13 +43,14 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
         if d > 3 {
             continue;
         }
+        let Some(cover) = crate::artillery::blast_hits(b, centre, base, o) else { continue }; // (Core p.181)
         let dmg = (rating as f64 / f64::from(1 << d)).ceil() as i64;
         let facing = hex_geometry::compass_to_facing(&b.units[o].facing).unwrap();
         let side = ar::attack_side_on(b, o, centre, h, facing, ar::standing(), ar::standing());
         let oname = b.units[o].side_name.clone().unwrap_or_default();
         let oh = b.units[o].hex.clone().unwrap_or_default();
         b.log(format!("      {} in {} is at radius {} from the blast in {} ({}): {} area-effect damage.", oname, oh, d, label, ["the same hex, full damage", "adjacent, half", "two hexes, a quarter", "three hexes, an eighth"][d as usize], dmg));
-        ar::resolve_area(b, o, dmg, side, ar::Cover::No);
+        ar::resolve_area(b, o, dmg, side, cover);
     }
 }
 

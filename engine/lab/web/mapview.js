@@ -242,7 +242,7 @@
     mv.scale = (l) => { if (!is3d()) return 1; const p = tt.project(l, 0, 0, 0); return p ? p.scale : 1; };
     // 'Mechs shown as figures (unit_figs.js): only in the 3D view, only those with a model
     mv.figured = (u) => is3d() && !u.kind && tt.figured(u); mv.figTop = (u) => (is3d() ? tt.figTop(u) : 0); mv.figBase = () => (is3d() ? tt.figBase() : 0); mv.figShift = (id) => (is3d() ? tt.figShift(id) : null);
-    mv.figPace = (ms) => { if (is3d()) tt.figPace(ms); }; mv.figFly = (id, a, b, t) => { if (is3d()) tt.figFly(id, a, b, t); };
+    mv.figPace = (ms) => { if (is3d()) tt.figPace(ms); }; mv.figFly = (id, a, b, t, via) => { if (is3d()) tt.figFly(id, a, b, t, via); };
     mv.unitHeight = () => (is3d() ? tt.unitHeight() : 0);                         // the height of a unit's base above its tile (world units)
     // labels far to near (a polygon drawn later is on top, and takes the tap): the flat view keeps the order it was given
     mv.order = (labels) => { if (!is3d()) return labels; return labels.map((l) => { const p = tt.project(l, 0, 0, 0, true); return [l, p ? p.d : 0]; }).sort((a, b) => b[1] - a[1]).map((a) => a[0]); };

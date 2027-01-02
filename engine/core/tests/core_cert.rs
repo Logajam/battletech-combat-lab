@@ -51,13 +51,12 @@ fn xy(l: &str) -> (i64, i64) {
     parse_hex_label(l).unwrap()
 }
 
-/// CR-MOVE-SHORTEST-PATH (p.51): any of several equally short paths may be jumped. A tall hill on the straight line, open ground beside it.
+/// CR-MOVE-SHORTEST-PATH (p.51): any of several equally short paths may be jumped, and nothing longer. One tall hill, put in every place in turn.
 #[test]
-fn gap_jump_uses_only_the_straight_line() {
-    // 0505 to 0703: two columns over, so several shortest paths; block every hex of the straight line, one at a time
+fn a_jump_may_take_any_of_the_shortest_paths() {
     let (sx, sy) = xy("0505");
     let clear = build_jump_states(&board(9, 9, &[]), sx, sy, 3).unwrap();
-    let mut refused = Vec::new();
+    let mut round = 0;
     for (tx, ty, _) in clear.keys() {
         let target = btsim_core::hex_geometry::hex_label(*tx, *ty).unwrap();
         let dist = btsim_core::los::hex_distance((sx, sy), (*tx, *ty));
@@ -85,14 +84,65 @@ fn gap_jump_uses_only_the_straight_line() {
                 layer.contains(&(*tx, *ty))
             };
             let allowed = build_jump_states(&b, sx, sy, 3).unwrap().contains_key(&(*tx, *ty, 0));
-            assert!(open || !allowed, "never allows an illegal jump: {} over {}", target, hill);
-            if open && !allowed && !refused.contains(&(target.clone(), hill.clone())) {
-                refused.push((target.clone(), hill));
+            assert_eq!(allowed, open, "0505 to {} with a hill on {}", target, hill);
+            // the path itself: as long as the jump, step by step, never over the hill
+            let path = btsim_core::combat::jump_path(&b, (sx, sy), (*tx, *ty), 3, &|_, _| 0);
+            assert_eq!(path.is_some(), open);
+            if let Some(p) = path {
+                assert_eq!((p.len() as i64, p[0], *p.last().unwrap()), (dist + 1, (sx, sy), (*tx, *ty)));
+                assert!(p.windows(2).all(|w| btsim_core::los::hex_distance(w[0], w[1]) == 1) && !p.contains(&(*hx, *hy)));
+                round += usize::from(btsim_core::los::hex_line_sampled((sx, sy), (*tx, *ty)).iter().any(|s| *s == vec![(*hx, *hy)]));
             }
         }
     }
-    println!("legal jumps refused with one tall hex on the board: {:?}", refused);
-    assert!(!refused.is_empty());
+    assert!(round > 0, "some of them go round a hill on the straight line");
+}
+
+/// The book's own example (p.50, the Jumping Diagram): 1210 to 1413 with 4 Jumping MP out of Depth 1 water. The Level 4 hill on 1312 lies on the straight
+/// line; paths I and IV go round it.
+#[test]
+fn the_books_jump_goes_round_the_hill() {
+    let map = |hill: i64, beside: i64| {
+        board(16, 17, &[wide("1210", 0, json!({"water": ["1"]})), wide("1311", 1, json!({"woods": ["2"]})), wide("1411", 2, json!({})), wide("1412", 1, json!({})), wide("1211", beside, json!({"woods": ["1"]})), wide("1312", hill, json!({})), wide("1212", 2, json!({})), wide("1313", 1, json!({})), wide("1413", 1, json!({}))])
+    };
+    let (a, t) = (xy("1210"), xy("1413"));
+    let lands = |b: &Board, mp: i64| build_jump_states(b, a.0, a.1, mp).unwrap().contains_key(&(t.0, t.1, 0));
+    assert_eq!(map(4, 1).hexes["1210"].level, -1, "the bed of Depth 1 water");
+    assert!(lands(&map(4, 1), 4), "round the hill by path I or IV");
+    let p = btsim_core::combat::jump_path(&map(4, 1), a, t, 4, &|_, _| 0).unwrap();
+    assert!(p.len() == 5 && !p.contains(&xy("1312")));
+    assert!(btsim_core::combat::jump_path(&map(4, 1), a, t, 5, &|_, _| 0).unwrap().contains(&xy("1312")), "with 5 MP it goes straight over (paths II and III)");
+    // every shortest path shut: 1311 and 1211 are the only first hexes
+    let mut shut = map(4, 4);
+    shut.hexes.get_mut("1311").unwrap().level = 4;
+    assert!(!lands(&shut, 4), "no longer way round is allowed (p.242)");
+    // along a straight row there is one path
+    let row = board(9, 9, &[wide("0504", 4, json!({}))]);
+    assert!(!build_jump_states(&row, xy("0505").0, xy("0505").1, 3).unwrap().contains_key(&(xy("0503").0, xy("0503").1, 0)));
+}
+
+/// Which path, where the player has a choice: the one that costs least, then the straightest. A death from above (p.79) asks it for the hex it hangs in, and
+/// the page for what the hop goes round.
+#[test]
+fn a_jump_takes_the_straightest_path_that_is_open() {
+    use btsim_core::combat::{jump_detour, jump_path};
+    use btsim_core::hex_geometry::hex_label;
+    let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0101", "N"), board(9, 9, &[]));
+    let (a, t) = (xy("0505"), xy("0805"));
+    let path = jump_path(&b.board, a, t, 5, &|_, _| 0).unwrap();
+    assert!(path.iter().zip(btsim_core::los::hex_line_sampled(a, t)).all(|(h, step)| step.contains(h)), "nothing in the way: the straight line");
+    assert!(jump_detour(&b, "0505", "0805", 5).is_empty());
+    // a hex beside the goal it would rather not hang in
+    let stop = path[path.len() - 2];
+    let other = jump_path(&b.board, a, t, 5, &|h, _| i64::from(h == stop)).unwrap();
+    assert_eq!(other.len(), path.len());
+    assert!(!other.contains(&stop), "another path, as short");
+    // that hex a hill: the hop goes round it, and the page is told how
+    let hill = hex_label(stop.0, stop.1).unwrap();
+    b.board = board(9, 9, &[(&hill, 9, json!({}))]);
+    b.board_changed();
+    let round = jump_detour(&b, "0505", "0805", 5);
+    assert!(round.len() == path.len() - 2 && !round.contains(&hill), "{:?}", round);
 }
 
 /// CR-MOVE-STANDING-UP / CR-MOVE-MOVING-WHILE-PRONE (p.51): the MP left after a stand are spent in the declared mode, walk or run.
@@ -223,11 +273,14 @@ fn gap_water_cover_against_a_punch() {
 
 /// CR-CMB1-ATTACK-DECLARATION (p.61): leg weapons cannot fire through a hex that gives the FIRING 'Mech partial cover.
 #[test]
-fn gap_leg_weapons_fire_through_their_own_cover() {
+fn leg_weapons_do_not_fire_through_their_own_cover() {
     use btsim_core::attack_resolution as ar;
     use btsim_core::equipment::Slot;
-    let shot = |hill: bool| {
-        let special = if hill { vec![wide("0504", 1, json!({}))] } else { vec![] };
+    let shot = |hill: bool, high: bool| {
+        let mut special = if hill { vec![wide("0504", 1, json!({}))] } else { vec![] };
+        if high {
+            special.push(wide("0501", 2, json!({})));
+        }
         let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0501", "S"), board(9, 9, &special));
         // the Griffin's PPC moved into its right leg (the engine reads where a weapon sits from the critical slots)
         let ppc = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().find(|w| b.units[0].items[*w].name.contains("PPC")).unwrap();
@@ -240,11 +293,21 @@ fn gap_leg_weapons_fire_through_their_own_cover() {
         }
         b.units[0].crits.get_mut("Right Leg").unwrap()[4] = Slot::Item(ppc);
         assert_eq!(ar::weapon_locations(&b.units[0])[&ppc], vec!["Right Leg".to_string()]);
-        ar::weapon_attack_tns(&mut b, 0, 1, &[ppc], false).map(|(t, _, _)| t.into_iter().map(|(_, n)| n).collect::<Vec<_>>())
+        let at_unit = ar::weapon_attack_tns(&mut b, 0, 1, &[ppc], false).map_or(0, |(t, _, _)| t.len()) == 1;
+        // at the bare hex beside the target, and what a bot weighing the same line is told
+        let at_hex = !btsim_core::hex_attack::prepare(&mut b, 0, "0502", true).unwrap().unavailable.contains(&ppc);
+        let h = ar::standing();
+        let line = btsim_core::move_eval::pair_info(&b, xy("0505"), xy("0501"), h, h).unwrap();
+        assert_eq!(line.own_cover, !at_unit);
+        assert!(!btsim_core::move_eval::pair_info(&b, xy("0501"), xy("0505"), h, h).unwrap().own_cover, "the Atlas in the open has none");
+        // the arms fire all the same
+        let rest: Vec<_> = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().filter(|w| *w != ppc && b.units[0].items[*w].name.contains("LRM")).collect();
+        assert_eq!(ar::weapon_attack_tns(&mut b, 0, 1, &rest, false).unwrap().0.len(), rest.len());
+        (at_unit, at_hex)
     };
-    let (open, covered) = (shot(false), shot(true));
-    println!(">> leg PPC in the open {:?}, behind its own cover {:?}", open, covered);
-    assert_eq!(open, covered);
+    assert_eq!(shot(false, false), (true, true), "in the open");
+    assert_eq!(shot(true, false), (false, false), "behind a one-level rise");
+    assert_eq!(shot(true, true).0, true, "someone who looks down on it from a hill gives it no cover (p.66), so the rise is in nobody's way");
 }
 
 /// CR-OTH-PSR-PRONE (p.110): a prone 'Mech ignores piloting rolls made to avoid a fall. A prone 'Mech pushed out by a domino effect still rolls,
@@ -305,6 +368,7 @@ fn gap_fire_heat_is_over_the_cap_and_a_turn_early() {
 fn gap_smoke_iv_takes_the_fires_smoke_away() {
     let mut b = duel(("Griffin GRF-1N.mtf", "0909", "N"), ("Atlas AS7-K.mtf", "0101", "N"), board(9, 9, &[wide("0505", 0, json!({"woods": ["1"]}))]));
     btsim_core::hex_munitions::smoke_iv(&mut b, xy("0505"), 1);
+    btsim_core::smoke::settle(&mut b); // the end of that phase; the hex catches fire in a later one
     btsim_core::hex_attack::set_fire(&mut b, "0505");
     for t in 1..=3 {
         btsim_core::smoke::end_phase(&mut b, t);
@@ -469,27 +533,76 @@ fn silver_bullets_hit_as_fifteen_pellets() {
     assert!(btsim_core::weapon_rules::targeting_computer_eligible(&mut b, 0, w), "still a direct-fire ballistic weapon");
 }
 
-/// CR-WEQ1-TYPE-AE (p.181): only units on the struck hex's level or one above, or whose line-of-sight level reaches it; never submerged ones.
+/// CR-WEQ1-TYPE-AE (p.181): a blast hits who stands on the struck hex's level or one above, or lower if their line-of-sight level comes up to it; never
+/// anyone wholly under water.
 #[test]
-fn gap_a_blast_reaches_every_level_and_under_water() {
-    for (level, water) in [(4, None), (-4, None), (0, Some("4"))] {
+fn a_blast_reaches_its_own_level_and_the_one_above() {
+    let hurt = |struck: i64, level: i64, water: Option<&str>, prone: bool, at: &str| {
         let f = match water { Some(d) => json!({"water": [d]}), None => json!({}) };
-        let mut b = duel(("Griffin GRF-1N.mtf", "0101", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[wide("0504", level, f)]));
-        let before: f64 = b.units[1].locations.values().map(|l| l.armor.f()).sum();
+        let mut b = duel(("Griffin GRF-1N.mtf", "0101", "N"), ("Atlas AS7-K.mtf", at, "N"), board(9, 9, &[wide(at, level, f), wide("0505", struck, json!({}))]));
+        b.units[1].prone = prone;
+        let armor = |b: &Battle| b.units[1].locations.values().map(|l| l.armor.f()).sum::<f64>();
+        let before = armor(&b);
         btsim_core::artillery::area_strike(&mut b, 0, xy("0509"), xy("0505"), 20, 10, None);
-        let after: f64 = b.units[1].locations.values().map(|l| l.armor.f()).sum();
-        assert!(after < before, "level {} water {:?}: the splash still lands", level, water);
+        armor(&b) < before
+    };
+    for (struck, level, prone, hit) in [(0, 0, false, true), (0, 1, false, true), (0, 2, false, false), (0, 4, false, false), (0, -1, false, true), (0, -2, false, true), (0, -3, false, false), (0, -1, true, true), (0, -2, true, false), (2, 0, false, true), (3, 0, false, false), (2, 3, false, true)] {
+        assert_eq!(hurt(struck, level, None, prone, "0504"), hit, "struck level {}, unit on {} (prone {})", struck, level, prone);
     }
+    assert!(hurt(0, 0, Some("1"), false, "0504"), "standing in Depth 1");
+    assert!(!hurt(0, 0, Some("1"), true, "0504"), "lying in Depth 1: wholly under water");
+    assert!(!hurt(0, 0, Some("2"), false, "0504"), "standing in Depth 2");
+    // what a near miss is worth to a bot: on flat ground all of it, on a tall hill none
+    let h = btsim_core::attack_resolution::standing();
+    assert_eq!(btsim_core::artillery::splash_share(&board(9, 9, &[]), xy("0504"), h), 1.0);
+    assert_eq!(btsim_core::artillery::splash_share(&board(9, 9, &[wide("0504", 3, json!({}))]), xy("0504"), h), 0.0);
+}
+
+/// The same page: two hexes out and more the damage comes from the struck hex. Out of its sight, none; partial cover counts.
+#[test]
+fn a_wide_blast_is_stopped_by_a_hill() {
+    use btsim_core::artillery::blast_hits;
+    use btsim_core::attack_resolution::Cover;
+    let at = |hill: i64| {
+        let b = duel(("Griffin GRF-1N.mtf", "0101", "N"), ("Atlas AS7-K.mtf", "0503", "N"), board(9, 9, &[wide("0504", hill, json!({}))]));
+        blast_hits(&b, xy("0505"), 0, 1)
+    };
+    assert_eq!((at(0), at(1), at(2)), (Some(Cover::No), Some(Cover::Partial), None));
+}
+
+/// A booby trap (TO:AUE p.109, area-effect) asks the same question.
+#[test]
+fn a_booby_trap_does_not_reach_up_a_cliff() {
+    let hurt = |level: i64| {
+        let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[wide("0504", level, json!({}))]));
+        btsim_core::booby::detonate(&mut b, 0);
+        b.log.lines.iter().any(|l| l.contains("is at radius 1"))
+    };
+    assert!(hurt(1) && !hurt(2));
 }
 
 /// CR-WEQ1-ARROW-IV-SMOKE (p.190): the smoke works from the phase after the one it lands in.
 #[test]
-fn gap_smoke_rounds_hide_units_in_the_phase_they_land() {
+fn smoke_rounds_hide_units_from_the_next_phase() {
     let mut b = duel(("Griffin GRF-1N.mtf", "0509", "N"), ("Atlas AS7-K.mtf", "0501", "N"), board(9, 9, &[]));
-    let clear = btsim_core::los::trace_los_path(xy("0509"), xy("0501"), &b.board, btsim_core::attack_resolution::standing(), btsim_core::attack_resolution::standing()).unwrap().result.modifier;
+    let h = btsim_core::attack_resolution::standing();
+    let line = |b: &Battle| btsim_core::los::trace_los_path(xy("0509"), xy("0501"), &b.board, h, h).unwrap().result;
+    let clear = line(&b);
     btsim_core::hex_munitions::smoke_iv(&mut b, xy("0505"), 1);
-    let now = btsim_core::los::trace_los_path(xy("0509"), xy("0501"), &b.board, btsim_core::attack_resolution::standing(), btsim_core::attack_resolution::standing()).unwrap().result;
-    assert!(!now.los || now.modifier > clear, "it counts at once");
+    assert_eq!(line(&b), clear, "nothing in the way in the phase it lands");
+    // the end of that phase (`run_ranged_phase`), with a Hypervelocity Autocannon's smoke the same way
+    b.units[1].hex = Some("0502".into());
+    btsim_core::advanced_weapons::hvac_smoke(&mut b, 1, 0, 1);
+    assert!(b.smoky.is_empty());
+    struct Nobody;
+    impl btsim_core::attack_resolution::RangedBot for Nobody {
+        fn target_of(&mut self, _b: &mut Battle, _a: usize) -> Option<usize> { None }
+        fn choose(&mut self, _b: &mut Battle, _c: &btsim_core::attack_resolution::DeclCtx, _p: &mut btsim_core::fire_modes::Planner, _a: usize, _t: usize) -> btsim_core::attack_resolution::DeclChoice { unreachable!("nobody has a target") }
+    }
+    btsim_core::attack_resolution::run_ranged_phase(&mut b, &[0, 1], &mut Nobody);
+    let now = line(&b);
+    assert!(!now.los || now.modifier > clear.modifier, "there from the next phase on");
+    assert!(b.smoke_to_come.is_empty() && b.smoky.len() == 8, "the hex, its ring, and the autocannon's: {:?}", b.smoky);
 }
 
 /// CR-PLAY-UNEQUAL-NUMBERS (p.41): the book's two worked examples, side by side with the order the engine hands out.

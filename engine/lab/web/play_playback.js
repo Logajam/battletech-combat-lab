@@ -271,7 +271,7 @@ async function pbMove(it) {
     const jumped = !!h.jump && /jump/i.test(mode);   // an arc with no route that is not a jump (a charge's end) lands as a step
     if (h.jump && me.hex) {
       if (jumped && !quiet) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
-      await pbGrow({ a: me.hex, b: h.hex, kind: "jump", id: me.id }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
+      await pbGrow({ a: me.hex, b: h.hex, kind: "jump", id: me.id, via: pbVia(me.hex, h.hex, mv) }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing, ...(flown == null ? {} : { ut: { ...me.ut, level: PT.over(h.hex, flown) } }) });
     if (quiet) { /* no movement sound */ }
     else if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
@@ -285,6 +285,13 @@ async function pbMove(it) {
 }
 // a sound hook (play_sound.js), if one is set: it must never stop the game
 function pbHook(fn, info) { if (typeof fn === "function") try { fn(info); } catch (e) { /* a sound hook must never stop the game */ } }
+// A JUMP ROUND A MOUNTAIN (Core p.51: any of the shortest paths; 2027-01-01): the arc bends over the middle of the path the engine names (the MOVE
+// event's `loc`, here `l`, absent for a straight one). The middle: one hex, or the two either side of it.
+function pbVia(a, b, mv) {
+  const over = String((mv && mv.l) || "").split(/\s+/).filter((h) => S.board.hexes[h]); if (!over.length) return null;
+  const path = [a, ...over, b], n = path.length - 1;
+  return [path[Math.floor(n / 2)], path[Math.ceil(n / 2)]];
+}
 // a line (an attack) or an arc (a jump) that grows from `a` to `b` over `ms`, the camera on its tip when it follows
 async function pbGrow(anim, ms) {
   PB.anim = { t: 0, done: false, ...anim };
@@ -292,7 +299,7 @@ async function pbGrow(anim, ms) {
   while (done < ms && !PB.skip) {
     await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
     PB.anim.t = Math.min(1, done / ms);
-    if (anim.kind === "jump") MV.figFly(anim.id, anim.a, anim.b, PB.anim.t);
+    if (anim.kind === "jump") MV.figFly(anim.id, anim.a, anim.b, PB.anim.t, anim.via);
     PB.aim = { a: anim.a, b: anim.b, t: PB.anim.t };
     drawMap();
   }
@@ -456,7 +463,9 @@ function drawPbLine(layer) {
   const s = (sc(a.a) + sc(a.b)) / 2;
   if (a.kind === "jump") {
     // a jump: an arc bowed up the screen, drawn as far as the jump has got
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.max(30 * s, Math.hypot(x2 - x1, y2 - y1) * 0.35), pts = [];
+    // (the curve passes halfway between its ends' middle and this point: to pass over `via` the point moves twice as far)
+    const v = a.via && a.via.map((h) => at(h, uh)), bent = v && v.every((p) => p[0] != null), bx = bent ? v[0][0] + v[1][0] - x1 - x2 : 0, by = bent ? v[0][1] + v[1][1] - y1 - y2 : 0;
+    const mx = (x1 + x2) / 2 + bx, my = (y1 + y2) / 2 + by - Math.max(30 * s, Math.hypot(x2 - x1, y2 - y1) * 0.35), pts = [];
     for (let i = 0; i <= 24 * a.t; i++) { const u = i / 24; pts.push(`${(1 - u) ** 2 * x1 + 2 * u * (1 - u) * mx + u * u * x2},${(1 - u) ** 2 * y1 + 2 * u * (1 - u) * my + u * u * y2}`); }
     if (pts.length < 2) return;
     el("polyline", { points: pts.join(" "), fill: "none", stroke: "#000", "stroke-opacity": ".5", "stroke-width": 6 * s, "stroke-linecap": "round", "pointer-events": "none" }, layer);

@@ -79,14 +79,22 @@ fn unit_xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
     b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok())
 }
 
-/// Smoke IV rounds land on `impact`: heavy smoke in it and the ring (p.190).
+/// Smoke IV rounds land on `impact`: heavy smoke in it and the ring from the next phase on (p.190; `smoke::settle`).
 pub fn smoke_iv(b: &mut Battle, impact: (i64, i64), turn: i64) {
-    let labels = hex_and_ring(b, impact);
+    let hexes = hex_and_ring(b, impact);
+    if !hexes.is_empty() {
+        b.log(format!("      Smoke IV: smoke spreads over {} and is in the way from the next phase (p.190).", hexes.join(", ")));
+        b.smoke_to_come.push(crate::smoke::ToCome::Arrow { hexes, turn });
+    }
+}
+
+/// The smoke of a Smoke IV round that struck on `turn` stands in these hexes now.
+pub fn smoke_rises(b: &mut Battle, labels: &[String], turn: i64) {
     let changed = !labels.is_empty();
     for label in labels {
-        let old = b.board.hexes[&label].smoke.clone();
+        let old = b.board.hexes[label].smoke.clone();
         let until = old.as_ref().map_or(turn + 2, |o| o.until.max(turn + 2));
-        b.board.hexes.get_mut(&label).unwrap().smoke = Some(crate::board_parser::Smoke { density: crate::smoke::HEAVY.to_string(), until, thin_at: turn + 1 });
+        b.board.hexes.get_mut(label).unwrap().smoke = Some(crate::board_parser::Smoke { density: crate::smoke::HEAVY.to_string(), until, thin_at: turn + 1 });
         b.smoky.insert(label.clone());
         b.log(format!("      Smoke IV: heavy smoke fills {} (thins to light in the End Phase of turn {}, gone in turn {}; p.190).", label, turn + 1, turn + 2));
     }
@@ -431,12 +439,12 @@ pub fn airburst(b: &mut Battle, attacker: UnitId, weapon: usize, impact: (i64, i
     let mut any = false;
     b.ev("BLAST").unit(attacker).sub("ripple").what(&label).n(0).emit(b); // the explosion graphic: a ripple of small bursts
     for u in 0..b.units.len() {
-        if b.is_destroyed(u) || b.units[u].aloft() || crate::carriers::aboard(b, u) {
+        if b.is_destroyed(u) || crate::carriers::aboard(b, u) {
             continue;
         }
         let Some(xy) = b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) else { continue };
-        if xy != impact {
-            continue;
+        if xy != impact || crate::artillery::blast_hits(b, impact, crate::artillery::burst_level(&b.board, impact, true), u).is_none() {
+            continue; // (who is hit: Core p.181)
         }
         any = true;
         let name = b.units[u].side_name.clone().unwrap_or_default();

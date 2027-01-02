@@ -1260,7 +1260,7 @@ Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
   [Movement] Blue 3: 0803 S -> 0803 SE, Walk (1 MP, 0 hexes, 1 heat; budget walk 1 / run 2 / jump 2)
   [Movement select] Blue 1: CASPAR (modern, attack): utility 6.48 = -fall 0.00 + bravery -5.88 [1.00 x 3.30 x 1.5 - taken 10.83] - aggression 0.00 + close range 10.36 - formation -2.00 - facing 0 + hold 0.00 [47 of 47 spots; 3 enemies, nearest still to move]
   [Movement] Blue 1: 0507 SE -> 0606 SE, Run (4 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Red 3: score 309.323 = dealt 7.28 x1.00 + (HP 327.0 - received 2.18 x1.00 - PSR 0.00) / enemies' future on me 18.38 x my best future 17.09 [two-ply, 140 of 206 spots (grid search) x 468 replies (short list); modeled reply Blue 4 -> 0906 S Walk]
+  [Movement select] Red 3: score 309.323 = dealt 7.28 x1.00 + (HP 327.0 - received 2.18 x1.00 - PSR 0.00) / enemies' future on me 18.38 x my best future 17.09 [two-ply, 140 of 218 spots (grid search) x 468 replies (short list); modeled reply Blue 4 -> 0906 S Walk]
   [Movement] Red 3: 1617 N -> 1516 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 2: CASPAR (modern, attack): utility 24.91 = -fall 0.00 + bravery 13.28 [1.00 x 18.77 x 1.5 - taken 14.88] - aggression 0.00 + close range 7.64 - formation -4.00 - facing 0 + hold 0.00 [132 of 132 spots; 3 enemies, nearest still to move]
   [Movement] Blue 2: 0406 SE -> 0607 SE, Run (5 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0)

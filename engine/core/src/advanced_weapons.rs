@@ -485,7 +485,7 @@ pub fn nail_worth(target: &crate::mech_state::Mech, side: &str) -> f64 {
     NAIL_EXPECTED * bare
 }
 
-/// Heavy smoke in the hex behind the firer (module docstring).
+/// Heavy smoke in the hex behind the firer (module docstring), from the end of the phase (`smoke::settle`).
 pub fn hvac_smoke(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
     use crate::hex_geometry as hg;
     let ahex = b.units[attacker].hex.clone().unwrap();
@@ -504,5 +504,5 @@ pub fn hvac_smoke(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
         _ => {}
     }
     let name = b.units[attacker].side_name.clone().unwrap_or_default();
-    crate::smoke::add(b, &label, crate::smoke::HEAVY, turn + 1, &format!("{}'s HVAC fire", name));
+    b.smoke_to_come.push(crate::smoke::ToCome::Gun { hex: label, until: turn + 1, source: format!("{}'s HVAC fire", name) });
 }

@@ -88,7 +88,8 @@ pub fn hex_targets(b: &mut Battle, attacker: UnitId) -> Vec<TagHex> {
         }
         let Ok(mut ctx) = crate::hex_attack::prepare(b, attacker, &hex, true) else { continue };
         // the hex attack step leaves TAG out (it has its own step): the TAG's number is asked for all the same
-        for &w in &live {
+        let silent = if ctx.own_cover { crate::attack_resolution::leg_weapons(&b.units[attacker]) } else { Default::default() };
+        for &w in live.iter().filter(|w| !silent.contains(w)) {
             ctx.unavailable.remove(&w);
         }
         if ctx.indirect {

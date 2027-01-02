@@ -50,7 +50,7 @@
   [Movement] Green 1: 0104 NE -> 0601 NE, Run (5 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue 1: score 146.955 = dealt 1.32 x1.00 + (HP 361.0 - received 0.85 x1.00 - PSR 0.00) / enemies' future on me 22.85 x my best future 9.24 [two-ply, 86 of 218 spots (grid search) x 908 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 1: 2517 NW -> 2014 NW, Walk (5 MP, 5 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red 3: Princess (modern, attack): utility -33.83 = -fall 0.00 + bravery -5.42 [1.00 x 3.17 x 1.5 - taken 10.17] - aggression 27.50 + close range 3.09 - mutual support 4.00 - facing 0 + hold 0.00 [222 of 222 spots; 12 enemies, nearest moved]
+  [Movement select] Red 3: Princess (modern, attack): utility -33.83 = -fall 0.00 + bravery -5.42 [1.00 x 3.17 x 1.5 - taken 10.17] - aggression 27.50 + close range 3.09 - mutual support 4.00 - facing 0 + hold 0.00 [234 of 234 spots; 12 enemies, nearest moved]
   [Movement] Red 3: 2201 S -> 2305 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Green 3: Princess (modern, attack): utility -19.98 = -fall 0.00 + bravery -12.75 [1.00 x 5.00 x 1.5 - taken 20.25] - aggression 12.50 + close range 8.27 - mutual support 3.00 - facing 0 + hold 0.00 [132 of 146 spots; 6 enemies, nearest still to move]
   [Movement] Green 3: 0106 NE -> 0504 NE, Walk (4 MP, 4 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
@@ -58,7 +58,7 @@
   [Movement] Green 4: 0114 NE -> 1016 NE, Run (11 MP, 9 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Green 5: Princess (modern, attack): utility -28.83 = -fall 0.00 + bravery -16.65 [1.00 x 2.40 x 1.5 - taken 20.25] - aggression 15.00 + close range 3.82 - mutual support 1.00 - facing 0 + hold 0.00 [840 of 840 spots; 6 enemies, nearest moved]
   [Movement] Green 5: 0112 NE -> 0404 NE, Run (11 MP, 9 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
-  [Movement select] Blue 2: score 177.353 = dealt 22.92 x1.00 + (HP 326.0 - received 0.54 x1.00 - PSR 0.00) / enemies' future on me 23.38 x my best future 11.09 [two-ply, 136 of 530 spots (grid search) x 824 replies (short list); modeled reply Green 6 -> 0608 SE Jump]
+  [Movement select] Blue 2: score 177.353 = dealt 22.92 x1.00 + (HP 326.0 - received 0.54 x1.00 - PSR 0.00) / enemies' future on me 23.38 x my best future 11.09 [two-ply, 136 of 554 spots (grid search) x 824 replies (short list); modeled reply Green 6 -> 0608 SE Jump]
   [Movement] Blue 2: 1617 N -> 1415 N, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red 2: Princess (modern, attack): utility -6.77 = -fall 0.00 + bravery 1.50 [1.00 x 10.00 x 1.5 - taken 13.50] - aggression 5.00 + close range 12.73 - mutual support 16.00 - facing 0 + hold 0.00 [93 of 93 spots; 12 enemies, nearest moved]
   [Movement] Red 2: 1001 SE -> 0801 SW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -217,7 +217,7 @@
   [Movement] Green 3: 0504 NE -> 0604 N, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue 1: score 203.538 = dealt 13.70 x1.00 + (HP 361.0 - received 3.12 x1.00 - PSR 0.00) / enemies' future on me 19.38 x my best future 10.28 [two-ply, 78 of 427 spots (grid search) x 852 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 1: 2014 NW -> 2007 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red 3: Princess (modern, defend): utility -2.02 = -fall 0.00 + bravery -8.21 [1.00 x 16.48 x 1.5 - taken 32.92] - aggression 0.00 + close range 10.18 - mutual support 4.00 - facing 0 + hold 0.00 [319 of 319 spots; 12 enemies, nearest moved]
+  [Movement select] Red 3: Princess (modern, defend): utility -2.02 = -fall 0.00 + bravery -8.21 [1.00 x 16.48 x 1.5 - taken 32.92] - aggression 0.00 + close range 10.18 - mutual support 4.00 - facing 0 + hold 0.00 [361 of 361 spots; 12 enemies, nearest moved]
   [Movement] Red 3: 2305 S -> 2305 SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Green 5: Princess (modern, defend): utility -20.30 = -fall 0.00 + bravery -18.75 [1.00 x 6.00 x 1.5 - taken 27.75] - aggression 0.00 + close range 4.45 - mutual support 6.00 - facing 0 + hold 0.00 [815 of 876 spots; 6 enemies, nearest still to move]
   [Movement] Green 5: 0404 NE -> 0404 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 5)
@@ -674,9 +674,9 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 8.
   [Movement] Green 6: 0704 NE -> 1003 NE, Walk (7 MP, 3 hexes, 1 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Green 4: Princess (modern, defend): utility 29.33 = -fall 0.00 + bravery 28.85 [1.00 x 39.02 x 1.5 - taken 29.68] - aggression 0.00 + close range 7.00 - mutual support 19.00 - facing 0 + hold 12.47 [631 of 631 spots; 6 enemies, nearest still to move]
   [Movement] Green 4: 1416 NE -> 1416 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 5)
-  [Movement select] Blue 2: score 361.322 = dealt 57.62 x1.00 + (HP 319.0 - received 2.42 x1.00 - PSR 0.00) / enemies' future on me 18.94 x my best future 18.17 [two-ply, 185 of 619 spots (grid search) x 369 replies (short list); modeled reply: none with LOS]
+  [Movement select] Blue 2: score 361.322 = dealt 57.62 x1.00 + (HP 319.0 - received 2.42 x1.00 - PSR 0.00) / enemies' future on me 18.94 x my best future 18.17 [two-ply, 185 of 619 spots (grid search) x 411 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 2: 1415 N -> 1817 NW, Walk (5 MP, 4 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-  [Movement select] Red 3: Princess (modern, defend): utility 30.18 = -fall 0.00 + bravery 22.18 [1.00 x 45.16 x 1.5 - taken 45.57] - aggression 0.00 + close range 14.00 - mutual support 6.00 - facing 0 + hold 0.00 [342 of 342 spots; 12 enemies, nearest moved]
+  [Movement select] Red 3: Princess (modern, defend): utility 30.18 = -fall 0.00 + bravery 22.18 [1.00 x 45.16 x 1.5 - taken 45.57] - aggression 0.00 + close range 14.00 - mutual support 6.00 - facing 0 + hold 0.00 [384 of 384 spots; 12 enemies, nearest moved]
   [Movement] Red 3: 2305 SW -> 2206 NE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 30.3).
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 21.7).
@@ -1033,7 +1033,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 10.
   [Movement] Green 1: 0601 SE -> 0801 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red 1: Princess (modern, defend): utility 25.46 = -fall 0.00 + bravery 13.73 [1.00 x 30.32 x 1.5 - taken 31.75] - aggression 0.00 + close range 12.73 - mutual support 1.00 - facing 0 + hold 0.00 [77 of 77 spots; 12 enemies, nearest still to move]
   [Movement] Red 1: 2401 S -> 2301 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Movement select] Blue 2: score 800.061 = dealt 49.77 x1.00 + (HP 319.0 - received 0.51 x1.00 - PSR 0.00) / enemies' future on me 9.24 x my best future 21.78 [two-ply, 132 of 516 spots (grid search) x 650 replies (short list); modeled reply Green 6 -> 1207 S Run]
+  [Movement select] Blue 2: score 800.061 = dealt 49.77 x1.00 + (HP 319.0 - received 0.51 x1.00 - PSR 0.00) / enemies' future on me 9.24 x my best future 21.78 [two-ply, 132 of 540 spots (grid search) x 650 replies (short list); modeled reply Green 6 -> 1207 S Run]
   [Movement] Blue 2: 1817 NW -> 1817 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Green 8: Princess (modern, attack): utility -42.52 = -fall 0.00 + bravery -25.25 [1.00 x 1.50 x 1.5 - taken 27.50] - aggression 15.00 + close range 2.73 - mutual support 5.00 - facing 0 + hold 0.00 [112 of 145 spots; 6 enemies, nearest still to move]
   [Movement] Green 8: 0406 NE -> 0706 NE, Run (8 MP, 3 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
@@ -1275,7 +1275,7 @@ Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
   [Movement] Red 1: 2301 S -> 2301 SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
   [Movement select] Red 3: Princess (modern, defend): utility -16.07 = -fall 0.00 + bravery -17.25 [1.00 x 3.50 x 1.5 - taken 22.50] - aggression 0.00 + close range 6.18 - mutual support 5.00 - facing 0 + hold 0.00 [662 of 662 spots; 11 enemies, nearest still to move]
   [Movement] Red 3: 1908 NE -> 2205 NW, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Blue 2: score 488.810 = dealt 24.29 x1.00 + (HP 319.0 - received 3.90 x1.00 - PSR 0.00) / enemies' future on me 13.53 x my best future 19.95 [two-ply, 122 of 536 spots (grid search) x 200 replies (short list); modeled reply: none with LOS]
+  [Movement select] Blue 2: score 488.810 = dealt 24.29 x1.00 + (HP 319.0 - received 3.90 x1.00 - PSR 0.00) / enemies' future on me 13.53 x my best future 19.95 [two-ply, 122 of 560 spots (grid search) x 200 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 2: 1817 NW -> 1315 SW, Run (7 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Green 2: Princess (modern, defend): utility -17.45 = -fall 0.00 + bravery -10.00 [1.00 x 5.00 x 1.5 - taken 17.50] - aggression 0.00 + close range 3.55 - mutual support 11.00 - facing 0 + hold 0.00 [149 of 161 spots; 5 enemies, nearest moved]
   [Movement] Green 2: 0610 SE -> 0411 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -1285,7 +1285,7 @@ Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
   [Movement] Green 8: 0706 NE -> 0604 NE, Walk (5 MP, 2 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
   [Movement select] Green 1: Princess (modern, defend): utility -8.98 = -fall 0.00 + bravery -14.25 [1.00 x 5.50 x 1.5 - taken 22.50] - aggression 0.00 + close range 8.27 - mutual support 3.00 - facing 0 + hold 0.00 [35 of 35 spots; 5 enemies, nearest still to move]
   [Movement] Green 1: 0801 SE -> 0502 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Green 6: Princess (modern, defend): utility -13.68 = -fall 0.00 + bravery -16.50 [1.00 x 4.00 x 1.5 - taken 22.50] - aggression 0.00 + close range 3.82 - mutual support 1.00 - facing 0 + hold 0.00 [369 of 369 spots; 5 enemies, nearest still to move]
+  [Movement select] Green 6: Princess (modern, defend): utility -13.68 = -fall 0.00 + bravery -16.50 [1.00 x 4.00 x 1.5 - taken 22.50] - aggression 0.00 + close range 3.82 - mutual support 1.00 - facing 0 + hold 0.00 [393 of 393 spots; 5 enemies, nearest still to move]
   [Movement] Green 6: 0701 SE -> 0402 NE, Walk (6 MP, 4 hexes, 1 heat; budget walk 6 / run 9 / jump 5) - includes a backward move
   [Movement select] Red 2: Princess (modern, defend): utility -30.57 = -fall 0.00 + bravery -28.75 [1.00 x 0.00 x 1.5 - taken 28.75] - aggression 0.00 + close range 10.18 - mutual support 12.00 - facing 0 + hold 0.00 [66 of 66 spots; 11 enemies, nearest still to move]
   [Movement] Red 2: 1001 SW -> 1102 SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -1492,7 +1492,7 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 6: fr
   Initiative order (acts first to last): Red, Green, Blue (rolled Red 3, Blue 7, Green 4).
   [Movement select] Red 1: Princess (modern, defend): utility 4.03 = -fall 0.00 + bravery 1.12 [1.00 x 15.75 x 1.5 - taken 22.50] - aggression 0.00 + close range 2.91 - facing 0 + hold 0.00 [71 of 71 spots; 11 enemies, nearest still to move]
   [Movement] Red 1: 2301 SW -> 2301 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Red 3: Princess (modern, defend): utility -14.07 = -fall 0.00 + bravery -16.25 [1.00 x 5.83 x 1.5 - taken 25.00] - aggression 0.00 + close range 6.18 - mutual support 4.00 - facing 0 + hold 0.00 [427 of 427 spots; 11 enemies, nearest still to move]
+  [Movement select] Red 3: Princess (modern, defend): utility -14.07 = -fall 0.00 + bravery -16.25 [1.00 x 5.83 x 1.5 - taken 25.00] - aggression 0.00 + close range 6.18 - mutual support 4.00 - facing 0 + hold 0.00 [433 of 433 spots; 11 enemies, nearest still to move]
   [Movement] Red 3: 2205 NW -> 2204 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Green 2: Princess (modern, defend): utility -17.95 = -fall 0.00 + bravery -11.50 [1.00 x 7.50 x 1.5 - taken 22.75] - aggression 0.00 + close range 3.55 - mutual support 10.00 - facing 0 + hold 0.00 [87 of 171 spots; 5 enemies, nearest still to move]
   [Movement] Green 2: 0411 SE -> 0411 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
@@ -1702,7 +1702,7 @@ Blue 3: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 7.
   [Movement] Green 3: 0704 NE -> 0704 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red 1: Princess (modern, attack): utility -11.13 = -fall 0.00 + bravery 28.87 [1.00 x 28.25 x 1.5 - taken 13.50] - aggression 40.00 + close range 0.00 - facing 0 + hold 0.00 [71 of 71 spots; 11 enemies, nearest still to move]
   [Movement] Red 1: 2301 SW -> 2301 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Red 3: Princess (modern, attack): utility -34.23 = -fall 0.00 + bravery 4.27 [1.00 x 13.51 x 1.5 - taken 16.00] - aggression 32.50 + close range 0.00 - mutual support 6.00 - facing 0 + hold 0.00 [308 of 308 spots; 11 enemies, nearest still to move]
+  [Movement select] Red 3: Princess (modern, attack): utility -34.23 = -fall 0.00 + bravery 4.27 [1.00 x 13.51 x 1.5 - taken 16.00] - aggression 32.50 + close range 0.00 - mutual support 6.00 - facing 0 + hold 0.00 [326 of 326 spots; 11 enemies, nearest still to move]
   [Movement] Red 3: 2204 NW -> 2206 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Blue 3: score 101.372 = dealt 23.97 x1.00 + (HP 390.0 - received 0.00 x1.00 - PSR 0.00) / enemies' future on me 118.50 x my best future 23.52 [two-ply, 59 of 83 spots (grid search) x 200 replies (short list); modeled reply Green 7 -> 1204 SE Run]
   [Movement] Blue 3: 1515 SW -> 1515 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
@@ -2140,7 +2140,7 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: fr
   [Movement] Green 9: 0803 NE -> 1105 S, Run (9 MP, 4 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Movement select] Red 1: Princess (modern, attack): utility 49.82 = -fall 0.00 + bravery 61.70 [1.00 x 57.80 x 1.5 - taken 25.00] - aggression 30.00 + close range 0.00 - facing 0 + hold 18.12 [71 of 71 spots; 11 enemies, nearest still to move]
   [Movement] Red 1: 2301 SW -> 2301 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue 2: score 1076.337 = dealt 39.12 x1.00 + (HP 319.0 - received 0.68 x1.00 - PSR 0.00) / enemies' future on me 3.90 x my best future 12.69 [two-ply, 190 of 579 spots (grid search) x 325 replies (short list); modeled reply: none with LOS]
+  [Movement select] Blue 2: score 1076.337 = dealt 39.12 x1.00 + (HP 319.0 - received 0.68 x1.00 - PSR 0.00) / enemies' future on me 3.90 x my best future 12.69 [two-ply, 190 of 579 spots (grid search) x 349 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 2: 1416 N -> 1717 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
   [Movement select] Green 5: Princess (modern, attack): utility -38.57 = -fall 0.00 + bravery -16.25 [1.00 x 0.00 x 1.5 - taken 16.25] - aggression 17.50 + close range 3.18 - mutual support 8.00 - facing 0 + hold 0.00 [221 of 359 spots; 4 enemies, nearest still to move]
   [Movement] Green 5: 1302 SW -> 1602 NE, Jump (5 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 5)
@@ -2150,7 +2150,7 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: fr
   [Movement] Green 7: 1102 SE -> 1305 NE, Run (9 MP, 4 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Movement select] Green 4: Princess (modern, attack): utility -108.62 = -fall 0.00 + bravery -98.12 [1.00 x 2.96 x 1.5 - taken 102.56] - aggression 2.50 + close range 7.00 - mutual support 15.00 - facing 0 + hold 0.00 [505 of 510 spots; 4 enemies, nearest still to move]
   [Movement] Green 4: 1413 SE -> 1413 SE, Jump (1 MP, 0 hexes, 3 heat; budget walk 7 / run 11 / jump 2)
-  [Movement select] Red 3: Princess (modern, attack): utility 12.59 = -fall 0.00 + bravery 24.96 [1.00 x 21.64 x 1.5 - taken 7.50] - aggression 15.00 + close range 7.64 - mutual support 5.00 - facing 0 + hold 0.00 [325 of 325 spots; 11 enemies, nearest moved]
+  [Movement select] Red 3: Princess (modern, attack): utility 12.59 = -fall 0.00 + bravery 24.96 [1.00 x 21.64 x 1.5 - taken 7.50] - aggression 15.00 + close range 7.64 - mutual support 5.00 - facing 0 + hold 0.00 [343 of 343 spots; 11 enemies, nearest moved]
   [Movement] Red 3: 2204 SW -> 2205 NW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 8.
   Success - Awesome AWS-8Q is standing (remaining running MP 3).
@@ -2385,7 +2385,7 @@ Blue 3: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
   [Movement] Green 5: 1602 NE -> 1406 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 6 / run 9 / jump 5)
   [Movement select] Green 6: Princess (modern, attack): utility 36.39 = -fall 0.00 + bravery 48.16 [1.00 x 53.89 x 1.5 - taken 32.67] - aggression 7.50 + close range 5.73 - mutual support 10.00 - facing 0 + hold 0.00 [1189 of 1290 spots; 4 enemies, nearest moved]
   [Movement] Green 6: 1110 SE -> 1510 S, Run (9 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
-  [Movement select] Red 3: Princess (modern, attack): utility -8.59 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 12.50 + close range 8.91 - mutual support 5.00 - facing 0 + hold 0.00 [427 of 427 spots; 9 enemies, nearest moved]
+  [Movement select] Red 3: Princess (modern, attack): utility -8.59 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 12.50 + close range 8.91 - mutual support 5.00 - facing 0 + hold 0.00 [433 of 433 spots; 9 enemies, nearest moved]
   [Movement] Red 3: 2205 NW -> 1803 SW, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 8.6).
   [Spot] Green 1 spots Red 1 for indirect fire (p.70) and holds its own fire.
@@ -2504,7 +2504,7 @@ Green 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and 
   [Movement] Green 2: 0911 SE -> 0911 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Green 7: Princess (modern, defend): utility -13.07 = -fall 0.00 + bravery -11.25 [1.00 x 0.00 x 1.5 - taken 11.25] - aggression 0.00 + close range 3.18 - mutual support 5.00 - facing 0 + hold 0.00 [515 of 537 spots; 4 enemies, nearest still to move]
   [Movement] Green 7: 1408 S -> 1305 NE, Walk (6 MP, 4 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
-  [Movement select] Red 3: Princess (modern, attack): utility -20.72 = -fall 0.00 + bravery -12.12 [1.00 x 6.25 x 1.5 - taken 21.50] - aggression 12.50 + close range 8.91 - mutual support 5.00 - facing 0 + hold 0.00 [415 of 415 spots; 9 enemies, nearest still to move]
+  [Movement select] Red 3: Princess (modern, attack): utility -20.72 = -fall 0.00 + bravery -12.12 [1.00 x 6.25 x 1.5 - taken 21.50] - aggression 12.50 + close range 8.91 - mutual support 5.00 - facing 0 + hold 0.00 [421 of 421 spots; 9 enemies, nearest still to move]
   [Movement] Red 3: 1803 SW -> 1803 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 3: score 40.012 = dealt 17.02 x1.00 + (HP 295.0 - received 15.44 x1.00 - PSR 28.00) / enemies' future on me 129.96 x my best future 11.88 [two-ply, 54 of 63 spots (grid search) x 1060 replies (short list); modeled reply Green 6 -> 2008 SW Jump]
 4 damage (HAZARD) incoming to Left Leg (armor).

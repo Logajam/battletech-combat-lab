@@ -6,7 +6,7 @@ use crate::fasthash::IndexMap;
 
 use crate::battle::{Battle, UnitId};
 use crate::hex_geometry;
-use crate::los::{hex_distance, hex_line_sampled as hex_line};
+use crate::los::hex_distance;
 use crate::mech_state::*;
 use crate::move_eval::{Candidate, MoveEvaluator};
 use crate::move_options::{self, PathNotes};
@@ -233,14 +233,15 @@ impl MoverIndex {
         if dist > self.jump_mp || need > self.jump_mp {
             return vec![];
         }
-        let stop = if dist == 1 {
-            start_xy
-        } else {
-            let line = hex_line(start_xy, pose.xy);
-            line[line.len() - 2][0]
-        };
+        // it hangs beside its target on the path it took (p.79): of the shortest paths it may take, one that ends on a free hex if there is one, then the
+        // straightest
+        let held = held_hexes(b, self.mover);
+        let taken = |h: (i64, i64)| hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| held.contains(&l));
+        let goal = hex_geometry::ground(pose.xy);
+        let Some(path) = crate::combat::jump_path(&b.board, start_xy, goal, self.jump_mp, &|h, _| i64::from(hex_distance(h, goal) == 1 && taken(h))) else { return vec![] };
+        let stop = if dist == 1 { start_xy } else { path[path.len() - 2] };
         let label = hex_geometry::hex_label(stop.0, stop.1).unwrap();
-        if held_hexes(b, self.mover).contains(&label) {
+        if held.contains(&label) {
             return vec![]; // the jump would end on another unit's hex (stacking, p.49)
         }
         let facing = crate::combat::direction_facing(stop, pose.xy).unwrap();

@@ -807,9 +807,9 @@ Red 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
   [Movement] Blue 1: 0405 S -> 0405 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 1: score 509.388 = dealt 44.73 x1.00 + (HP 578.0 - received 10.37 x1.00 - PSR 0.00) / enemies' future on me 23.56 x my best future 19.29 [two-ply, 63 of 99 spots (grid search) x 105 replies (short list); modeled reply Blue 2 -> 0911 NE Run]
   [Movement] Red 1: 1010 NW -> 1010 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue 3: score 3426.486 = dealt 4.29 x1.00 + (HP 334.0 - received 0.09 x1.00 - PSR 0.00) / enemies' future on me 1.11 x my best future 11.37 [two-ply, 187 of 753 spots (grid search) x 830 replies (short list); modeled reply Red 4 -> 0712 N Run]
+  [Movement select] Blue 3: score 3426.486 = dealt 4.29 x1.00 + (HP 334.0 - received 0.09 x1.00 - PSR 0.00) / enemies' future on me 1.11 x my best future 11.37 [two-ply, 187 of 753 spots (grid search) x 854 replies (short list); modeled reply Red 4 -> 0712 N Run]
   [Movement] Blue 3: 0504 SW -> 0706 SE, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red 4: score 2994.731 = dealt 10.15 x1.00 + (HP 175.0 - received 0.33 x1.00 - PSR 0.00) / enemies' future on me 1.00 x my best future 17.09 [two-ply, 222 of 827 spots (grid search) x 105 replies (short list); modeled reply Blue 2 -> 0912 SE Run]
+  [Movement select] Red 4: score 2994.731 = dealt 10.15 x1.00 + (HP 175.0 - received 0.33 x1.00 - PSR 0.00) / enemies' future on me 1.00 x my best future 17.09 [two-ply, 222 of 851 spots (grid search) x 105 replies (short list); modeled reply Blue 2 -> 0912 SE Run]
   [Movement] Red 4: 1017 N -> 1114 N, Walk (7 MP, 4 hexes, 1 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Blue 2: score 17.851 = dealt 2.32 x1.24 + (HP 175.0 - received 38.05 x1.00 - PSR 0.00) / enemies' future on me 39.77 x my best future 4.35 [enemy held at 1408; 32 spots with LOS]
   [Movement] Blue 2: 0513 NE -> 0513 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
@@ -1787,7 +1787,7 @@ Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O st
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 7).
   [Movement select] Blue 1: score 299.847 = dealt 1.02 x1.02 + (HP 547.0 - received 0.52 x1.00 - PSR 0.00) / enemy future 3.04 x my future 1.66 [two-ply, 45 of 53 spots (grid search) x 527 replies (short list); modeled reply Red 3 -> 0113 N Jump]
   [Movement] Blue 1: 0704 NE -> 0704 S, Walk (2 MP, 0 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue 3: score 175.997 = dealt 2.61 x1.00 + (HP 293.0 - received 1.77 x0.97 - PSR 0.00) / enemy future 2.02 x my future 1.20 [two-ply, 188 of 476 spots (grid search) x 527 replies (short list); modeled reply Red 3 -> 0516 NE Jump]
+  [Movement select] Blue 3: score 175.997 = dealt 2.61 x1.00 + (HP 293.0 - received 1.77 x0.97 - PSR 0.00) / enemy future 2.02 x my future 1.20 [two-ply, 188 of 500 spots (grid search) x 527 replies (short list); modeled reply Red 3 -> 0516 NE Jump]
   [Movement] Blue 3: 1217 S -> 1214 NW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
   [Movement select] Red 3: score 334.337 = dealt 0.26 x1.00 + (HP 316.0 - received 0.82 x1.02 - PSR 0.00) / enemies' future on me 2.87 x my best future 3.04 [enemy held at 0704; 100 spots with LOS]
   [Movement] Red 3: 0416 SE -> 0813 SW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)

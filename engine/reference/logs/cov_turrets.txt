@@ -23,7 +23,7 @@
 
 === TURN 2 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 10; tie re-rolled Red 6, Blue 3).
-  [Movement select] Blue: score 79.488 = dealt 8.75 x1.00 + (HP 302.0 - received 9.06 x1.01 - PSR 0.00) / enemy future 6.49 x my future 1.57 [two-ply, 118 of 577 spots (grid search) x 451 replies (short list); modeled reply Red -> 0104 NE Jump]
+  [Movement select] Blue: score 79.488 = dealt 8.75 x1.00 + (HP 302.0 - received 9.06 x1.01 - PSR 0.00) / enemy future 6.49 x my future 1.57 [two-ply, 118 of 577 spots (grid search) x 469 replies (short list); modeled reply Red -> 0104 NE Jump]
   [Movement] Blue: 0508 N -> 0203 N, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Movement select] Red: score 1652.206 = dealt 2.51 x1.01 + (HP 399.0 - received 0.58 x1.00 - PSR 0.00) / enemy future 1.57 x my future 6.49 [enemy held at 0203; 181 spots with LOS]
   [Movement] Red: 0301 S -> 0503 SW, Jump (5 MP, 3 hexes, 6 heat; budget walk 5 / run 7 / jump 5)
@@ -171,7 +171,7 @@
 
 === TURN 9 ===
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 5).
-  [Movement select] Blue: score 81.554 = dealt 8.75 x1.00 + (HP 272.0 - received 9.32 x0.92 - PSR 0.00) / enemy future 6.13 x my future 1.69 [two-ply, 132 of 420 spots (grid search) x 359 replies (short list); modeled reply Red -> 1214 NE Jump]
+  [Movement select] Blue: score 81.554 = dealt 8.75 x1.00 + (HP 272.0 - received 9.32 x0.92 - PSR 0.00) / enemy future 6.13 x my future 1.69 [two-ply, 132 of 420 spots (grid search) x 371 replies (short list); modeled reply Red -> 1214 NE Jump]
   [Movement] Blue: 1314 SE -> 1314 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
   [Movement select] Red: score 1388.708 = dealt 4.58 x0.92 + (HP 388.5 - received 5.83 x1.00 - PSR 0.00) / enemy future 1.69 x my future 6.13 [enemy held at 1314; 119 spots with LOS]
   [Movement] Red: 1617 NW -> 1115 NE, Jump (5 MP, 5 hexes, 10 heat; budget walk 5 / run 7 / jump 5)
@@ -355,7 +355,7 @@
 
 === TURN 19 ===
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 5).
-  [Movement select] Blue: score 77.350 = dealt 8.75 x1.00 + (HP 257.0 - received 20.55 x1.06 - PSR 0.00) / enemy future 3.99 x my future 1.17 [two-ply, 156 of 590 spots (grid search) x 451 replies (short list); modeled reply Red -> 1203 SW Run]
+  [Movement select] Blue: score 77.350 = dealt 8.75 x1.00 + (HP 257.0 - received 20.55 x1.06 - PSR 0.00) / enemy future 3.99 x my future 1.17 [two-ply, 156 of 590 spots (grid search) x 463 replies (short list); modeled reply Red -> 1203 SW Run]
   [Movement] Blue: 0706 N -> 1104 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Movement select] Red: score 1305.624 = dealt 3.30 x1.06 + (HP 381.5 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.17 x my future 3.99 [enemy held at 1104; 151 spots with LOS]
   [Movement] Red: 1501 SW -> 1506 NW, Jump (5 MP, 5 hexes, 10 heat; budget walk 5 / run 7 / jump 5)

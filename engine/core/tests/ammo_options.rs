@@ -75,6 +75,8 @@ fn smoke_iv_fills_the_hex_and_its_ring_with_heavy_smoke_that_thins_then_clears()
     let at = xy(&mut b, 0);
     let label = hex_geometry::hex_label(at.0, at.1).unwrap();
     hm::smoke_iv(&mut b, at, 2);
+    assert!(b.board.hexes[&label].smoke.is_none(), "not before the next phase (p.190)");
+    btsim_core::smoke::settle(&mut b);
     let s = b.board.hexes[&label].smoke.clone().expect("smoke in the struck hex");
     assert_eq!(s.density, btsim_core::smoke::HEAVY);
     assert!(hm::hex_and_ring(&b, at).len() >= 4, "the ring is on the board");
@@ -189,7 +191,10 @@ fn an_arrow_iv_launcher_lays_smoke_fire_and_a_minefield_on_the_targets_hex() {
         fire(&mut b, a, w, t, munition);
         assert_eq!(hp(&b), before, "{} does no damage", munition);
         match munition {
-            "smoke" => assert_eq!(b.board.hexes[&label].smoke.as_ref().unwrap().density, btsim_core::smoke::HEAVY),
+            "smoke" => {
+                btsim_core::smoke::settle(&mut b); // the end of the phase
+                assert_eq!(b.board.hexes[&label].smoke.as_ref().unwrap().density, btsim_core::smoke::HEAVY)
+            }
             "inferno_iv" => assert!(b.fires.contains(&label) && b.units[t].outside_heat == Some(10)),
             _ => assert_eq!((b.minefields.len(), b.minefields[0].clusters, b.minefields[0].hex.clone()), (1, 6, label)),
         }

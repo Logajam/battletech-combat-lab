@@ -71,7 +71,7 @@ Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 
 
 === TURN 4 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
-  [Movement select] Blue: score 2198.395 = dealt 0.95 x1.00 + (HP 406.0 - received 0.42 x1.01 - PSR 0.00) / enemy future 1.33 x my future 7.19 [two-ply, 66 of 384 spots (grid search) x 695 replies (short list); modeled reply Red -> 1405 S Run]
+  [Movement select] Blue: score 2198.395 = dealt 0.95 x1.00 + (HP 406.0 - received 0.42 x1.01 - PSR 0.00) / enemy future 1.33 x my future 7.19 [two-ply, 66 of 384 spots (grid search) x 719 replies (short list); modeled reply Red -> 1405 S Run]
   [Movement] Blue: 1605 S -> 1612 SW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Movement select] Red: score 30.147 = dealt 0.42 x1.01 + (HP 162.0 - received 0.95 x1.00 - PSR 0.00) / enemy future 7.19 x my future 1.33 [enemy held at 1612; 161 spots with LOS]
   [Movement] Red: 1301 NE -> 1405 S, Run (9 MP, 5 hexes, 2 heat; budget walk 6 / run 9 / jump 6)

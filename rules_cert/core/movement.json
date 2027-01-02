@@ -492,36 +492,41 @@
    "id": "CR-MOVE-JUMPING-LEVEL-CHANGE",
    "name": "Jumping Level Change",
    "page": "50",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "combat.rs::build_jump_states",
+    "combat.rs::jump_path",
+    "combat.rs::JumpRules",
     "combat.rs::JUMP_BLOCK_MARGIN"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+    "tests/core_cert.rs::a_jump_may_take_any_of_the_shortest_paths",
+    "tests/core_cert.rs::the_books_jump_goes_round_the_hill"
    ],
-   "note": "The height limit is right; it is tested on one path only.",
-   "gap": "jump-path",
+   "note": "The height limit holds for every hex passed over, on any of the shortest paths; the book's own example is a test.",
    "record": "07ac1bbfcc",
-   "at": "2026-12-23-d0b50d56"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-MOVE-SHORTEST-PATH",
    "name": "Jumping — Shortest Path",
    "page": "51",
-   "status": "wrong",
+   "status": "correct",
    "code": [
-    "combat.rs::build_jump_states"
+    "combat.rs::build_jump_states",
+    "combat.rs::jump_path",
+    "buildings.rs::jump_route"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+    "tests/core_cert.rs::a_jump_may_take_any_of_the_shortest_paths",
+    "tests/core_cert.rs::the_books_jump_goes_round_the_hill",
+    "tests/core_cert.rs::a_jump_takes_the_straightest_path_that_is_open"
    ],
-   "note": "A legal jump is refused when a tall hex stands on the straight line and another equally short way is open.",
-   "gap": "jump-path",
+   "note": "Any of the shortest paths will do; blocked only when all are. The player is not asked which one: the game takes the one that breaks the fewest civilian buildings, then the straightest.",
    "record": "03f8911f8b",
-   "at": "2026-12-23-d0b50d56"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-MOVE-PRONE",

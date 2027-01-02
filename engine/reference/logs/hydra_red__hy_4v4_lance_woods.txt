@@ -2307,7 +2307,7 @@ FALL (failed Movement Phase PSR (running)): Hunchback HBK-4G takes 5 falling dam
   [Movement] Blue 4: 1409 SE -> 0810 NW, Run (11 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Red 3: Hydra: rate 0.891 = (team 9.7 + gain 9.18 on Blue 4) / (team 16.4 + cost 4.76 + risk 0.00) (2 of 2 enemies weighed, 546 spots; play-out of 59 spots, responders Blue 3)
   [Movement] Red 3: 0516 NW -> 0315 NW, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue 3: score 1411.987 = dealt 1.34 x1.00 + (HP 302.0 - received 0.15 x1.00 - PSR 0.00) / enemies' future on me 1.38 x my best future 6.45 [two-ply, 96 of 406 spots (grid search) x 1 replies (short list); modeled reply: none with LOS]
+  [Movement select] Blue 3: score 1411.987 = dealt 1.34 x1.00 + (HP 302.0 - received 0.15 x1.00 - PSR 0.00) / enemies' future on me 1.38 x my best future 6.45 [two-ply, 96 of 430 spots (grid search) x 1 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 3: 0617 NE -> 1014 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
 Stand attempt 1: needs 6 (G piloting skill 5 + O gyro hits taken earlier 2 + O standing up -1). Rolled 3.
   Failed to stand.

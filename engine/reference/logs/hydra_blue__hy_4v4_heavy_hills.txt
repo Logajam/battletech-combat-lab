@@ -2190,7 +2190,7 @@ Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
 
 === TURN 19 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
-  [Movement select] Red 4: score 411.458 = dealt 1.67 x1.00 + (HP 335.0 - received 1.75 x1.00 - PSR 0.00) / enemies' future on me 10.84 x my best future 13.33 [two-ply, 98 of 179 spots (grid search) x 455 replies (short list); modeled reply Blue 4 -> 1407 SW Walk]
+  [Movement select] Red 4: score 411.458 = dealt 1.67 x1.00 + (HP 335.0 - received 1.75 x1.00 - PSR 0.00) / enemies' future on me 10.84 x my best future 13.33 [two-ply, 98 of 191 spots (grid search) x 455 replies (short list); modeled reply Blue 4 -> 1407 SW Walk]
   [Movement] Red 4: 1617 SW -> 1316 SW, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 2: Hydra: rate 19.058 = (team 103.4 + gain 0.71 on Red 4) / (team 5.4 + cost 0.02 + risk 0.00) (1 of 1 enemies weighed, 113 spots; play-out of 21 spots, responders Blue 1, Blue 4, Blue 3)
   [Movement] Blue 2: 0614 NE -> 0812 N, Run (5 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)

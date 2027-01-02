@@ -338,8 +338,66 @@ pub fn wide_blast(b: &mut Battle, by: UnitId, w: ItemId) {
     b.blast_far = crate::weapon_profiles::artillery_kind(b, by, w).map_or(&[], crate::weapon_profiles::far_rings);
 }
 
+// ---- WHOM A BLAST REACHES (Core p.181, type AE) --------------------------------------------------------------------------
+// One answer for every area weapon (artillery, bombs, booby traps, airburst mortars, Apollo saturation) and for what the bots expect of one. The cause of
+// the old fault (blasts ignored height and depth, 2027-01-01) was that each of them kept its own list of "everyone this near" and none asked how high
+// anyone stood. Core's wording takes in every unit, so this is one rule for all kinds (the owner, 2026-12-22: Core's shared rules for every unit).
+
+/// The level a burst on `impact` goes off at: the ground or the water's surface, or the roof of a building there.
+pub fn burst_level(board: &crate::board_parser::Board, impact: (i64, i64), on_roof: bool) -> i64 {
+    let Some(info) = board.info_xy(impact.0, impact.1) else { return 0 };
+    if info.bld.is_some() && !on_roof {
+        return info.ground_level.unwrap_or(info.level);
+    }
+    info.surface_level.unwrap_or(info.level)
+}
+
+/// Does a burst on `impact` at level `base` reach a unit of height `h` at `xy`, and is that unit in partial cover from it? None: it is spared.
+///   * It reaches the level it goes off at and the one above, units in the air by the level they fly at.
+///   * Someone who stands lower is hit only if their line-of-sight level comes up to it. Nobody wholly under water is ever hit.
+///   * Two hexes out and more the damage comes from the struck hex, from a source two levels tall: out of its sight, no damage; partial cover counts.
+pub fn blast_reaches(board: &crate::board_parser::Board, impact: (i64, i64), base: i64, xy: (i64, i64), h: crate::los::Height) -> Option<crate::attack_resolution::Cover> {
+    use crate::attack_resolution::Cover;
+    use crate::los::{Height, Rides};
+    let info = board.info_xy(xy.0, xy.1)?;
+    if h.submerged(info) {
+        return None;
+    }
+    // (inside a building: its floors are shared out by `hybrid_buildings::blast_share`; here its ground counts)
+    let level = if let Rides::Floor(_) = h.rides { info.surface_level.unwrap_or(info.level) } else { h.rides.base(info) };
+    if level > base + 1 || level < base && level + h.levels < base {
+        return None;
+    }
+    if hex_distance(hex_geometry::ground(impact), hex_geometry::ground(xy)) >= 2 {
+        let source = Height { levels: 2, standing: true, superheavy: false, rides: Rides::Air(base) };
+        let line = crate::los::trace_los_path(impact, xy, board, source, h).ok()?;
+        if !line.result.los {
+            return None;
+        }
+        if line.steps.last().is_some_and(|s| s.partial_cover > 0) {
+            return Some(Cover::Partial);
+        }
+    }
+    Some(Cover::No)
+}
+
+/// `blast_reaches` for unit `u` where it stands now.
+pub fn blast_hits(b: &Battle, impact: (i64, i64), base: i64, u: UnitId) -> Option<crate::attack_resolution::Cover> {
+    blast_reaches(&b.board, impact, base, hex_xy(b, u)?, b.units[u].height())
+}
+
+/// The part of the hexes round `xy` from which a burst would still reach a unit of height `h` there: what a near miss is worth to a bot.
+pub fn splash_share(board: &crate::board_parser::Board, xy: (i64, i64), h: crate::los::Height) -> f64 {
+    let (x, y) = hex_geometry::ground(xy);
+    let round: Vec<(i64, i64)> = hex_geometry::FACING_DELTAS.iter().map(|d| (x + d.0, y + d.1)).filter(|n| board.info_xy(n.0, n.1).is_some()).collect();
+    if round.is_empty() {
+        return 1.0;
+    }
+    round.iter().filter(|n| blast_reaches(board, **n, burst_level(board, **n, false), xy, h).is_some()).count() as f64 / round.len() as f64
+}
+
 /// Area-effect damage landing on `impact` (pp.182-183): `damage` to every unit standing in the hex, `splash` to every unit
-/// in the six hexes next to it, friend or foe, roster order. The hit-location side is taken from `from` (the launcher)
+/// in the six hexes next to it, friend or foe, roster order, as far as the blast reaches them (`blast_reaches`, p.181). The hit-location side is taken from `from` (the launcher)
 /// for the impact hex and from the impact hex for its ring. `skip`: a unit the caller has already dealt with.
 pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i64), damage: i64, splash: i64, skip: Option<UnitId>) {
     // CORE_BUILDINGS (p.136): aimed at someone on a roof it bursts up there, on the building and everyone on the roof; aimed at a hex, or at
@@ -348,6 +406,7 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
     // HYBRID_BUILDINGS: the floor it bursts on inside, the aimed unit's own
     let floor = skip.or(b.buildings.burst_on).map_or(0, |t| b.units[t].floor);
     let impact = hex_geometry::ground(impact);
+    let base = burst_level(&b.board, impact, on_roof);
     let far = std::mem::take(&mut b.blast_far);
     let out_to = |d: i64| -> i64 { if d >= 2 { far.get(d as usize - 2).copied().unwrap_or(0) } else { 0 } };
     if b.board.interiors && !far.is_empty() {
@@ -379,8 +438,8 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         ev.emit(b);
     }
     for u in 0..b.units.len() {
-        if Some(u) == skip || b.is_destroyed(u) || b.units[u].aloft() || crate::carriers::aboard(b, u) {
-            continue; // (a blast on the ground does not reach what flies over it, nor passengers: their carrier takes it, TW p.228)
+        if Some(u) == skip || b.is_destroyed(u) || crate::carriers::aboard(b, u) {
+            continue; // (not its passengers: their carrier takes it, TW p.228)
         }
         let Some(xy) = hex_xy(b, u) else { continue };
         let d = hex_distance(impact, xy);
@@ -393,6 +452,11 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
         if amount <= 0 || origin == xy {
             continue;
         }
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let Some(cover) = blast_hits(b, impact, base, u) else {
+            b.log(format!("      {} is {}, but the blast does not reach it there (height, depth or a hill between; p.181).", name, where_));
+            continue;
+        };
         if b.board.interiors {
             let h = b.units[u].hex.clone().unwrap_or_default();
             let (within, stands) = (hex_geometry::is_inside_label(&h), crate::buildings::at(&b.board, &h).is_some());
@@ -406,10 +470,9 @@ pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i
                 }
             }
         }
-        let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
         let side = crate::attack_resolution::attack_side_on(b, u, origin, xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
         b.log(format!("      {} is {}: {} area-effect damage.", name, where_, amount));
-        crate::attack_resolution::resolve_area(b, u, amount, side, crate::attack_resolution::Cover::No);
+        crate::attack_resolution::resolve_area(b, u, amount, side, cover);
     }
 }

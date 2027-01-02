@@ -359,9 +359,9 @@
 
 === TURN 22 ===
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
-  [Movement select] Blue: score 103.660 = dealt 2.70 x1.00 + (HP 288.0 - received 1.85 x0.80 - PSR 0.00) / enemy future 3.98 x my future 1.40 [two-ply, 277 of 1174 spots (grid search) x 473 replies (short list); modeled reply Red -> 0113 NE Jump]
+  [Movement select] Blue: score 103.660 = dealt 2.70 x1.00 + (HP 288.0 - received 1.85 x0.80 - PSR 0.00) / enemy future 3.98 x my future 1.40 [two-ply, 277 of 1174 spots (grid search) x 485 replies (short list); modeled reply Red -> 0113 NE Jump]
   [Movement] Blue: 0709 SE -> 0709 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 1.125 = (team 3.4 + gain 6.27 on Blue) / (team 3.0 + cost 5.58 + risk 0.00) (1 of 1 enemies weighed, 473 spots)
+  [Movement select] Red: Hydra: rate 1.125 = (team 3.4 + gain 6.27 on Blue) / (team 3.0 + cost 5.58 + risk 0.00) (1 of 1 enemies weighed, 485 spots)
   [Movement] Red: 0217 N -> 0210 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
   [Ranged] Blue -> Red: range 5, base TN 7 (G gunnery skill 4 + T target's movement 3); firing ['PPC'] (weapon heat 10 of budget 14 = max 4 + sink 12 - current 2 - movement 0 - other 0; expected dmg 5.83)

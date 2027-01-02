@@ -12,9 +12,9 @@
   [Movement] Blue 2: 1111 NW -> 1011i SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 2: Princess (modern, attack): utility 52.33 = -fall 0.00 + bravery 48.30 [1.00 x 76.21 x 1.5 - taken 66.02] - aggression 12.50 + close range 11.45 - mutual support 4.00 - facing 0 + hold 9.08 [263 of 263 spots; 2 enemies, nearest moved]
   [Movement] Red 2: 0510 SE -> 0510 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
-  [Movement select] Blue 1: score 182.185 = dealt 26.12 x1.00 + (HP 368.0 - received 38.75 x1.00 - PSR 0.00) / enemies' future on me 19.22 x my best future 9.11 [two-ply, 115 of 255 spots (grid search) x 487 replies (short list); modeled reply Red 1 -> 1107 N Run]
+  [Movement select] Blue 1: score 182.185 = dealt 26.12 x1.00 + (HP 368.0 - received 38.75 x1.00 - PSR 0.00) / enemies' future on me 19.22 x my best future 9.11 [two-ply, 115 of 267 spots (grid search) x 529 replies (short list); modeled reply Red 1 -> 1107 N Run]
   [Movement] Blue 1: 1106 NW -> 1106 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Red 1: Princess (modern, attack): utility -1.00 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 5.00 + close range 10.00 - mutual support 6.00 - facing 0 + hold 0.00 [487 of 487 spots; 2 enemies, nearest moved]
+  [Movement select] Red 1: Princess (modern, attack): utility -1.00 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 5.00 + close range 10.00 - mutual support 6.00 - facing 0 + hold 0.00 [529 of 529 spots; 2 enemies, nearest moved]
   [Movement] Red 1: 0506 SE -> 0906 NE, Jump (5 MP, 4 hexes, 4 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 27.7).
   [Ranged] Blue 2 -> Red 2: range 5, base TN 6 (G gunnery skill 4 + A you walked 1 + O woods on the line 1); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 31 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 27.68)
@@ -291,7 +291,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   Success - Highlander IIC 2 is standing (remaining running MP 1).
   [Movement select] Red 2: Princess (modern, defend): utility 7.84 = -fall 0.00 + bravery 2.39 [1.00 x 30.72 x 1.5 - taken 43.69] - aggression 0.00 + close range 11.45 - mutual support 6.00 - facing 0 + hold 0.00 [8 of 8 spots; enemy moved]
   [Movement] Red 2: 0510 SE -> 0510 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 2 / run 3 / jump 3; stood up with 1 MP left)
-  [Movement select] Red 1: Princess (modern, defend): utility 6.00 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 0.00 + close range 6.00 - facing 0 + hold 0.00 [367 of 367 spots; enemy moved]
+  [Movement select] Red 1: Princess (modern, defend): utility 6.00 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 0.00 + close range 6.00 - facing 0 + hold 0.00 [373 of 373 spots; enemy moved]
   [Movement] Red 1: 0906 NE -> 0906 S, Run (6 MP, 2 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Blue 2 -> Red 2: range 5, base TN 6 (G gunnery skill 4 + O woods on the line 1 + O your heat 1); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 31 of budget 38 = max 30 + sink 20 - current 12 - movement 0 - other 0; expected dmg 27.68)
   [Ranged] Blue 2 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser', 'ISLRM20'].
@@ -343,7 +343,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
   [Movement select] Red 2: Princess (modern, defend): utility 301.48 = -fall 0.00 + bravery 261.02 [1.00 x 174.02 x 1.5 - taken 0.00] - aggression 0.00 + close range 11.45 - mutual support 6.00 - facing 0 + hold 35.00 [236 of 236 spots; enemy moved]
   [Movement] Red 2: 0510 SE -> 0510 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 3)
-  [Movement select] Red 1: Princess (modern, defend): utility 56.17 = -fall 0.00 + bravery 51.17 [1.00 x 34.12 x 1.5 - taken 0.00] - aggression 0.00 + close range 6.00 - mutual support 1.00 - facing 0 + hold 0.00 [368 of 368 spots; enemy moved]
+  [Movement select] Red 1: Princess (modern, defend): utility 56.17 = -fall 0.00 + bravery 51.17 [1.00 x 34.12 x 1.5 - taken 0.00] - aggression 0.00 + close range 6.00 - mutual support 1.00 - facing 0 + hold 0.00 [374 of 374 spots; enemy moved]
   [Movement] Red 1: 0906 S -> 0806 S, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
   [Movement] Blue 2: shut down - skips movement (immobile).
   [Ranged] Red 1 -> Blue 2: range 6, base TN 3 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O target is inside a building 2); firing ['LRM 10', 'PPC'] (aimed at Right Torso) (weapon heat 14 of budget 41 = max 30 + sink 12 - current 0 - movement 1 - other 0; Princess plan utility 34.12, about 15.50 expected dmg)
