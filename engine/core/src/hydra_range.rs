@@ -110,7 +110,8 @@ pub fn typical_turn(b: &mut Battle, mine: &[Entry], theirs: &[Entry]) -> Option<
 pub fn could_do(b: &mut Battle, e: UnitId, u: UnitId, spots: impl Iterator<Item = (i64, i64)>) -> Vec<f64> {
     let key = (e, u, move_select::fd_fingerprint(b, e, u));
     let mut fire = b.hydra.range.fire.remove(&key).unwrap_or_else(|| DirectProfile::new(b, e, u));
-    let its_move = fastest(b, e);
+    // this turn's move starts where it stands now: jets under water do not lift it (Core p.50)
+    let its_move = if is_immobile(&b.units[e]) { 0 } else { crate::mech_state::compute_running_mp(&b.units[e]).max(crate::water::jump_mp(b, e)).max(0) };
     // most spots share a distance and a modifier
     let mut seen: HashMap<(i64, i64), f64> = HashMap::default();
     let out = spots.map(|(d, tmm)| *seen.entry((d, tmm)).or_insert_with(|| fire.within(b, tmm, (d - its_move).max(1), d))).collect();

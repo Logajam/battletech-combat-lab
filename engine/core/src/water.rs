@@ -439,12 +439,13 @@ fn leg_share_q(quad: bool, side: &str) -> f64 {
     crate::pyfmt::py_sum(terms)
 }
 
-/// How much of a physical attack's damage lands at full strength, for movement scoring.
+/// How much of a physical attack's damage lands at full strength, for movement scoring (no partial cover: charges and deaths from above).
 pub fn physical_value_factor(target: &Mech, t_state: &str, table: &str, side: &str) -> f64 {
-    physical_value_factor_q(target.mech_type == "quad" || target.mech_type == "quadvee", t_state, table, side)
+    physical_value_factor_q(target.mech_type == "quad" || target.mech_type == "quadvee", t_state, table, side, false)
 }
 
-pub fn physical_value_factor_q(quad: bool, t_state: &str, table: &str, side: &str) -> f64 {
+/// `covered`: partial cover in the water applies, so a hit on a leg is ignored unless it comes off the Kick Location Table (Core p.77).
+pub fn physical_value_factor_q(quad: bool, t_state: &str, table: &str, side: &str, covered: bool) -> f64 {
     if t_state == GROUND || table == "displacement" {
         return 1.0;
     }
@@ -452,7 +453,7 @@ pub fn physical_value_factor_q(quad: bool, t_state: &str, table: &str, side: &st
         return 0.5;
     }
     if table == "punch" {
-        return 1.0;
+        return if covered && quad { 1.0 - crate::physical::QUAD_PUNCH_LEGS } else { 1.0 };
     }
-    1.0 - 0.5 * leg_share_q(quad, side)
+    1.0 - if covered { 1.0 } else { 0.5 } * leg_share_q(quad, side)
 }

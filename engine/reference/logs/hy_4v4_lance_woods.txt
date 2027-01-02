@@ -534,7 +534,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   [Movement] Red 4: 1207 NE -> 1212 NE, Jump (5 MP, 5 hexes, 5 heat; budget walk 7 / run 11 / jump 5)
   [Movement select] Blue 3: score 1452.167 = dealt 13.83 x1.00 + (HP 334.0 - received 0.98 x1.00 - PSR 0.00) / enemies' future on me 3.53 x my best future 15.26 [two-ply, 237 of 792 spots (grid search) x 56 replies (short list); modeled reply Red 2 -> 0612 N Walk]
   [Movement] Blue 3: 0406 S -> 0606 S, Run (8 MP, 2 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red 2: score 147.265 = dealt 26.87 x1.00 + (HP 291.0 - received 37.18 x1.00 - PSR 1.39) / enemies' future on me 26.79 x my best future 12.78 [two-ply, 49 of 56 spots (grid search) x 93 replies (short list); modeled reply Blue 2 -> 0514 SE Walk]
+  [Movement select] Red 2: score 146.561 = dealt 26.87 x1.00 + (HP 291.0 - received 38.66 x1.00 - PSR 1.39) / enemies' future on me 26.79 x my best future 12.78 [two-ply, 49 of 56 spots (grid search) x 93 replies (short list); modeled reply Blue 2 -> 0514 SE Walk]
 [Movement] Red 2: water PSR at 0614: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 4.
   Failed - falls.
 FALL (failed water PSR at 0614): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 6: front table, 5-pt clusters).
@@ -547,7 +547,7 @@ FALL (failed water PSR at 0614): Hunchback HBK-4G takes 2 falling damage (halved
 Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 10.
   Success - Hunchback HBK-4G is standing (remaining running MP 0).
   [Movement] Red 2: ends at 0614 S, Run (5 MP, 1 hexes, 2 heat).
-  [Movement select] Blue 2: score 173.919 = dealt 45.97 x1.20 + (HP 274.0 - received 27.51 x1.04 - PSR 0.00) / enemies' future on me 24.87 x my best future 12.05 [enemy held at 0614; 58 spots with LOS]
+  [Movement select] Blue 2: score 177.253 = dealt 48.75 x1.20 + (HP 274.0 - received 27.51 x1.04 - PSR 0.00) / enemies' future on me 24.87 x my best future 12.05 [enemy held at 0614; 58 spots with LOS]
   [Movement] Blue 2: 0515 N -> 0514 NE, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
     Red 2's Right Leg has no armor left and is under water - BREACHED (p.127).
     Red 2's Right Leg floods - its components stop working (p.127).

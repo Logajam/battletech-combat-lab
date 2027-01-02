@@ -866,7 +866,7 @@ fn would_be_chargers(b: &mut Battle, enemies: &[UnitId]) -> Vec<(UnitId, (i64, i
         .map(|e| {
             let m = &b.units[e];
             let run = crate::mech_state::compute_running_mp(m).max(0);
-            let jump = crate::mech_state::compute_jump_mp(m).max(0);
+            let jump = crate::water::jump_mp(b, e).max(0); // (from where it stands: no jets under water, Core p.50)
             (e, xy(b, e).unwrap(), run, jump, m.piloting)
         })
         .collect()
@@ -1813,7 +1813,7 @@ pub fn move_pick(b: &mut Battle, candidates: &[UnitId]) -> UnitId {
     let worth = &b.hydra.order[&team];
     let stake = |u: UnitId| -> f64 {
         let Some(at) = xy(b, u) else { return 0.0 };
-        let reach = crate::mech_state::compute_running_mp(&b.units[u]).max(crate::mech_state::compute_jump_mp(&b.units[u]));
+        let reach = crate::mech_state::compute_running_mp(&b.units[u]).max(crate::water::jump_mp(b, u)); // (from where it stands, Core p.50)
         let (my_guns, my_price) = worth.get(&u).copied().unwrap_or((MIN_GUNS, 1.0));
         let mut sum = 0.0;
         for &e in &enemies {

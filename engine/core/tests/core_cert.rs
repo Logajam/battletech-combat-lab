@@ -290,7 +290,8 @@ fn water_is_no_cover_against_a_blow_that_finds_no_leg() {
             }
             let h = btsim_core::attack_resolution::standing();
             let seen = move_eval::pair_info(&b, xy("0505"), xy("0504"), h, h).unwrap();
-            assert_eq!(seen.cover && physical::punch_finds_no_leg(&b.units[1]), physical::bare_to_punches(&b, 0, 1), "the bots' estimate of a move asks the same");
+            let states = [0, 1].map(|u| btsim_core::water::state(&b, u));
+            assert_eq!(physical::Cover::of(seen.cover, states[0], states[1], &b.units[1]), physical::cover_from(&b, 0, 1), "the bots' estimate of a move asks the same");
             opts.iter().map(|(k, v)| (*k, v[0].table.clone(), base + v[0].mod_)).collect::<Vec<_>>()
         };
         let (wet, dry) = (numbers(true), numbers(false));
@@ -299,14 +300,84 @@ fn water_is_no_cover_against_a_blow_that_finds_no_leg() {
     };
     let of = |got: &[(&str, String, i64)], kind: &str| got.iter().find(|x| x.0 == kind).map(|x| (x.1.clone(), x.2)).unwrap();
     let (punch, kick) = ("punch".to_string(), "kick".to_string());
-    // both in the water
+    // both in the water: the kick starts under it (pp.77, 238), the punch and the push above it
     let biped = added("Atlas AS7-K.mtf", 0);
-    assert_eq!((of(&biped, "punch"), of(&biped, "kick").0, of(&biped, "push").1), ((punch.clone(), 0), kick.clone(), 1));
+    assert_eq!((of(&biped, "punch"), of(&biped, "kick"), of(&biped, "push").1), ((punch.clone(), 0), (kick.clone(), 0), 1));
     let quad = added(SCORPION, 0);
-    assert_eq!((of(&quad, "punch"), of(&quad, "push").1), ((punch.clone(), 1), 1), "a quad's front legs are on the table");
+    assert_eq!((of(&quad, "punch"), of(&quad, "kick"), of(&quad, "push").1), ((punch.clone(), 1), (kick, 0), 1), "a quad's front legs are on the table");
     // from the bank, one level up: a kick, on the Punch Location Table (p.77)
     assert_eq!(of(&added("Atlas AS7-K.mtf", 1), "kick"), (punch.clone(), 0));
     assert_eq!(of(&added(SCORPION, 1), "kick"), (punch, 1));
+}
+
+/// CR-CMB2-PHYSICAL-WATER, CR-CMB1-PARTIAL-COVER (pp.66, 67): a 'Mech that has fallen has no partial cover. In Depth 1 water it is wholly under it, and a kick from
+/// beside it, the one blow that may be made, pays nothing for the water.
+#[test]
+fn a_fallen_mech_in_the_water_has_no_cover_from_a_kick() {
+    use btsim_core::physical;
+    for target in ["Atlas AS7-K.mtf", SCORPION] {
+        let water = || json!({"water": ["1"]});
+        let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), (target, "0504", "N"), board(9, 9, &[wide("0505", 0, water()), wide("0504", 0, water())]));
+        let standing = physical::base_tn_for(&b, 0, 1);
+        b.units[1].prone = true;
+        // -2 for a prone target beside it, and the cover's +1 gone
+        assert_eq!(physical::base_tn_for(&b, 0, 1), standing - 3);
+        assert!(!physical::base_parts_for(&b, 0, 1).iter().any(|p| p.0 == "partial cover"));
+        let opts = physical::attack_options(&mut b, 0, 1, None);
+        assert_eq!(opts.keys().copied().collect::<Vec<_>>(), vec!["kick"]);
+        assert!(!opts["kick"][0].over_cover, "nothing to go under");
+        // and the bots' look at a place it might lie in says the same
+        let seen = btsim_core::move_eval::pair_info(&b, xy("0505"), xy("0504"), btsim_core::attack_resolution::standing(), b.units[1].height()).unwrap();
+        assert!(!seen.cover);
+    }
+}
+
+/// The first unit strikes the other with this blow; nobody strikes back.
+struct OneBlow(btsim_core::physical::PhysOption);
+impl btsim_core::physical::PhysicalBot for OneBlow {
+    fn target_of(&mut self, _: &mut Battle, attacker: usize) -> Option<usize> {
+        (attacker == 0).then_some(1)
+    }
+    fn choose_physical(&mut self, b: &mut Battle, attacker: usize, target: usize) -> Option<(i64, Vec<btsim_core::physical::PhysOption>, btsim_core::mech_state::ArcAction)> {
+        (attacker == 0).then(|| (btsim_core::physical::base_tn_for(b, 0, target), vec![self.0.clone()], btsim_core::arcs::no_action()))
+    }
+}
+
+/// CR-CMB2-PHYSICAL-WATER (p.77): where water covers the target, a hit on its legs is ignored, unless it came off the Kick Location Table. So a club's or a
+/// physical weapon's (the Hit Location Table), and a punch's at a quad; a kick under water counts, at half damage. What the bots expect of a blow says the same.
+#[test]
+fn a_blow_on_legs_the_water_covers_is_ignored() {
+    use btsim_core::physical::{self, PhysOption};
+    use btsim_core::pyfmt::Num;
+    let legs_hurt = |target: &str, table: &str, kick: bool, wet: bool| {
+        let (mut hurt, mut ignored) = (0, 0);
+        for seed in 0..60 {
+            let f = || if wet { json!({"water": ["1"]}) } else { json!({}) };
+            let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), (target, "0504", "N"), board(9, 9, &[wide("0505", 0, f()), wide("0504", 0, f())]));
+            *b.dice.borrow_mut() = Box::new(PcgDice::new(seed));
+            let mut o = PhysOption::new("blow".into(), -20, 8, table, vec![if kick { "Right Leg" } else { "Right Arm" }.into()]);
+            o.kick = kick;
+            let cover = physical::cover_from(&b, 0, 1);
+            o = physical::over_cover([("x", vec![o])].into_iter().collect(), cover)["x"][0].clone();
+            let mut reports = [Default::default(), Default::default()];
+            physical::run_physical_units(&mut b, &[0, 1], &mut reports, &mut OneBlow(o));
+            let leg = b.log.lines.iter().any(|l| l.contains("blow hits") && l.contains("Leg for"));
+            let gone = b.log.lines.iter().any(|l| l.contains("the hit is ignored (p.77)"));
+            assert!(!(leg && gone));
+            let untouched = b.units[1].leg_locations.iter().all(|l| b.units[1].locations[l].armor == Num::I(b.units[1].max_armor[l]));
+            assert!(untouched != leg || b.units[1].prone, "seed {seed}: (a fall hurts legs too)");
+            (hurt, ignored) = (hurt + i64::from(leg), ignored + i64::from(gone));
+        }
+        (hurt > 0, ignored > 0)
+    };
+    assert_eq!(legs_hurt("Atlas AS7-K.mtf", "standard", false, true), (false, true), "a club");
+    assert_eq!(legs_hurt("Atlas AS7-K.mtf", "standard", false, false), (true, false), "on dry land it lands");
+    assert_eq!(legs_hurt(SCORPION, "punch", false, true), (false, true), "a punch at a quad");
+    assert_eq!(legs_hurt(SCORPION, "kick", true, true), (true, false), "a kick under water");
+    assert_eq!(legs_hurt("Atlas AS7-K.mtf", "kick", false, true), (true, false), "a punch up at a 'Mech one level higher, on the Kick Location Table");
+    let f = |quad, table, covered| btsim_core::water::physical_value_factor_q(quad, btsim_core::water::PARTIAL, table, "front", covered);
+    assert!(f(false, "standard", true) < f(false, "standard", false) && f(true, "punch", true) < 1.0);
+    assert_eq!((f(false, "punch", true), f(true, "kick", true)), (1.0, 0.5));
 }
 
 /// CR-CMB1-ATTACK-DECLARATION (p.61): leg weapons cannot fire through a hex that gives the FIRING 'Mech partial cover.

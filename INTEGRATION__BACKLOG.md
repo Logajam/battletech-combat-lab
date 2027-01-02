@@ -333,9 +333,11 @@ Its items are worked from that file; finished items go to the Change Record as u
 
 ## 3. Rules checks, and readings the owner may overrule
 
-- WATER AND KICKS (Claude, 2027-01-02, found with CR-PUNCH-COVER; waits for the owner's word; gap `water-kick`): Core p.77 gives Depth 1 water no cover against a kick that
-  starts in the water (the Kick Location Table, from under water), yet it pays the +1; so does a kick at a fallen 'Mech wholly under Depth 1 water, which has no partial cover at all
-  (p.66: only a standing 'Mech has it). And where the cover does count (a club, a weapon on the standard table), a hit on a leg should be ignored, but lands.
+- BOGGED DOWN AND DISPLACED (Claude, 2027-01-02, found with CR-WET-JUMPS; TO:AR p.61): a 'Mech that is stuck and is pushed, charged or jumped on out of its hex should fall in the next
+  one and be out of the bog. A domino effect does that now; `charge.rs`, `dfa.rs` and `physical.rs` `resolve_pushes` still carry the "stuck" along into the new hex.
+- A FALL IN A FRIEND'S HEX, WHEN (Claude, 2027-01-02): the one standing there is pushed out at once, as MegaMek does and as Core p.113 times every displacement. TW p.57 pushes it
+  out only if the fallen one "cannot manage to stand up and move out of the hex"; Core p.49 counts the 'Mechs in a hex at the end of the phase. The owner's call if it matters.
+- STANDOFFS (Claude, 2027-01-02; 650 fast games): 26 games ran to turn 100, 20 of them on Twycross Great Gash and one Ishiyama map: nobody has a shot and no bot walks round.
 - BLASTS, SMOKE (Claude, 2027-01-01; CR-CORE-FOUR): an Inferno IV's fire makes its own smoke the moment it lands, as before; Core p.190 says "from the next phase" only of
   Smoke IV, so this was left. A VTOL or WiGE in the air at a burst's own level or the one above is now hit: Core p.181 speaks of units and levels, and no kind is left out.
 - BOOBY TRAP OF A UNIT IN THE AIR (TO:AUE p.109; found 2027-01-01): its blast is worked out from the level it flies at, the rest of that page's rule is not built.

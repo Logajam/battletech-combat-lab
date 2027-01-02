@@ -1,3 +1,21 @@
+## CR-WET-JUMPS (2027-01-02) REVIEW PENDING (higher-level model)
+Three faults that 650 fast games on the published build turned up. The owner: "1. yes. 2. That should cause a domino effect. 3. check and fix if needed."
+- **Jump jets under water (Core p.50).** BTTT jumped with leg jets that were under water (228 jumps). Cause: it read the jump MP a 'Mech has on dry land. It now asks `water::jump_mp`, for
+  itself and for how far its target may come. The same reading sat in two of Hydra's estimates of this turn's moves (`would_be_chargers`, `could_do`), in its order of moving, and in the
+  jump MP the play page shows a person; all ask the same now. Left alone: figures of what a unit can do in general (deployment, roles, Princess's and CASPAR's weights, as MegaMek has them).
+- **A move that ends early in a hex somebody stands in (Core pp.49, 113-114; TW p.57).** A 'Mech bogged down in magma in a friend's hex and both stayed there. Cause: only a fall in a
+  terrain roll and a stop by a mine asked who else was there. `walk_path` now asks wherever it ends a move early: bogged down, brought down by a mine or by what the magma burnt, a fall in
+  a building. The one already there makes its roll and is pushed on, away from the hexside the mover came in by (`Battle::came`; before, the way the mover faced, or a 1D6). One that is
+  itself bogged down cannot step aside and falls in the next hex (TO:AR p.61).
+- **Blows and water (Core pp.66, 77, 238).** No +1 for a kick that starts under water, nor against a 'Mech that has fallen; and where the water does cover, a hit on a leg is ignored unless
+  it came off the Kick Location Table (a club, a physical weapon, a punch at a quad). Causes: the height a target is judged by was a standing 'Mech's for everybody
+  (`physical.rs` `stands_as`), and nobody asked where the kick started or where the blow landed. One answer for the attack, its named items and the bots' plans: `physical.rs` `Cover`.
+  With its own height a fallen 'Mech in a Level 1 building is wholly inside it: +2, not +1 (p.136).
+- Not changed, in the backlog: a stuck 'Mech that is pushed, charged or jumped on; when exactly a fall in a friend's hex pushes it out; the standoffs the same games showed.
+- Reference battles: three of 76 play differently (`lance_woods`, each first at such a kick or a bot's estimate of one) and are recorded again.
+- 1,099 fast games on the fixed code, read by script: no jump over the MP a unit has where it stands, no two 'Mechs in one hex, every kick and leg hit as above.
+- Certification: CR-CMB2-PHYSICAL-WATER, CR-APX-QUAD-PARTIAL-COVER and CR-APX-TRI-PARTIAL-COVER corrected, now correct, and renewed; the gap `water-kick` is closed. Others were due before.
+
 ## CR-PUNCH-COVER (2027-01-02) REVIEW PENDING (higher-level model)
 The owner, on the +1 that Depth 1 water gave against a punch: "go ahead and fix punches that way. I might go look it up on the forums someday or ask a question, but rules as written that
 makes sense."

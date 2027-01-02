@@ -143,23 +143,28 @@
    "id": "CR-APX-TRI-PARTIAL-COVER",
    "name": "Tripod Partial Cover",
    "page": "236",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "physical.rs::base_tn_for",
     "physical.rs::over_cover",
     "physical.rs::punch_finds_no_leg",
-    "physical.rs::bare_to_punches",
+    "physical.rs::Cover",
+    "physical.rs::Cover::of",
+    "physical.rs::Cover::misses",
+    "physical.rs::Cover::hides_legs",
+    "physical.rs::cover_from",
+    "physical.rs::stands_as",
     "attack_resolution.rs::resolve_hit",
     "los.rs::trace_los_path"
    ],
    "proof": "read",
    "tests": [
-    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg",
+    "tests/core_cert.rs::a_blow_on_legs_the_water_covers_is_ignored"
    ],
-   "note": "Every leg is protected from fire; water is no cover from a punch. The rest of the water part goes with the physical-attack gap.",
-   "gap": "water-kick",
+   "note": "Every leg is protected from fire. Water is no cover from a punch or from a kick under it.",
    "record": "7c21fa5363",
-   "at": "2027-01-02-25657511"
+   "at": "2027-01-02-a24abe48"
   },
   {
    "id": "CR-APX-TRI-FIRING-PRONE",
@@ -336,23 +341,29 @@
    "id": "CR-APX-QUAD-PARTIAL-COVER",
    "name": "Quad Partial Cover",
    "page": "238",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "physical.rs::base_tn_for",
     "physical.rs::over_cover",
     "physical.rs::punch_finds_no_leg",
-    "physical.rs::bare_to_punches",
+    "physical.rs::Cover",
+    "physical.rs::Cover::of",
+    "physical.rs::Cover::misses",
+    "physical.rs::Cover::hides_legs",
+    "physical.rs::cover_from",
+    "physical.rs::stands_as",
     "attack_resolution.rs::resolve_hit",
     "los.rs::trace_los_path"
    ],
-   "proof": "read",
+   "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg"
+    "tests/core_cert.rs::water_is_no_cover_against_a_blow_that_finds_no_leg",
+    "tests/core_cert.rs::a_fallen_mech_in_the_water_has_no_cover_from_a_kick",
+    "tests/core_cert.rs::a_blow_on_legs_the_water_covers_is_ignored"
    ],
-   "note": "Every leg is protected from fire, and water covers a quad from a punch. A kick under water still pays the +1.",
-   "gap": "water-kick",
+   "note": "Every leg is protected from fire. Water covers a standing quad from every blow but one on the Kick Location Table that starts under it, and a punch that finds a covered leg is ignored.",
    "record": "d939abc093",
-   "at": "2027-01-02-25657511"
+   "at": "2027-01-02-a24abe48"
   },
   {
    "id": "CR-APX-QUAD-FIRING-PRONE",

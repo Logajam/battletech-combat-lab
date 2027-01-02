@@ -1376,7 +1376,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
     let m = &b.units[mover];
     let req = json!({"kind": "movement", "unit": mover, "name": name(b, mover), "hex": m.hex, "facing": m.facing, "standup_mp": standup_mp, "standup_walk": standup_mp.map(|_| b.stand_walk_of(mover)),
                      "entry": entry_edge.is_some(), "walk": ms::compute_walk_mp(m), "run": if boost { equip::run_mp_by_boosters(m)[0] } else { ms::compute_running_mp(m) },
-                     "jump": ms::compute_jump_mp(m), "options": list, "attacks": attacks.iter().map(|a| a.0.clone()).collect::<Vec<_>>()});
+                     "jump": crate::water::jump_mp(b, mover), "options": list, "attacks": attacks.iter().map(|a| a.0.clone()).collect::<Vec<_>>()});
     let mut req = req;
     if let Some(j) = careful_row {
         req["careful"] = j;

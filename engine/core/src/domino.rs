@@ -56,7 +56,7 @@ pub fn displace_into_occupied(b: &mut Battle, mover: UnitId, label: &str, direct
 /// it falls in the hex it was moving out of). The book does not cover this; MegaMek does
 /// (TWGameManager.doEntityFallsInto): the faller takes its normal fall (already resolved by the caller), then the 'Mech
 /// already there suffers a domino effect (p.114) - pushed out heading the way the faller was going (`direction`), or,
-/// when the faller fell in the hex it was already in (None), in a 1D6 direction. Found 2026-11-12 by a Hydra trial: the
+/// when nobody knows which way it came (None), in a 1D6 direction. Found 2026-11-12 by a Hydra trial: the
 /// two 'Mechs were left stacked and the next movement table crashed. Nothing happens when no other 'Mech is there.
 pub fn fell_into_occupied(b: &mut Battle, mover: UnitId, direction: Option<i64>) {
     let here = b.units[mover].hex.clone().unwrap();
@@ -70,16 +70,18 @@ pub fn fell_into_occupied(b: &mut Battle, mover: UnitId, direction: Option<i64>)
     push_out(b, other, direction, &here);
 }
 
-/// `mover` has ended its move in a hex another 'Mech stands in, one it was only passing through: a mine or a collapsing building stopped it there and it
-/// had no MP (or no wish) to go on. Two 'Mechs never share a hex (Core p.48), and the book has no rule for this, so it is settled the way
-/// `fell_into_occupied` settles a fall there: the one already there suffers a domino effect, pushed the way the mover faces.
+/// `mover` has ended its move in a hex another 'Mech stands in, one it was only passing through: it bogged down there, or a mine or a collapsing building
+/// stopped it and it had no MP (or no wish) to go on. Only one 'Mech may be in a hex, and where that is broken against its will one of them is forced out
+/// (Core p.49): the one already there, by a domino effect, away from the hexside the mover came in by (p.114; TW p.57 names this very case). At once, as
+/// every displacement (p.113). The owner, 2027-01-02, of a 'Mech that bogged down in magma in a friend's hex: "That should cause a domino effect." (Cause
+/// of that fault: only a move cut short by a mine asked this; `walk_path` now asks it wherever it ends a move early.)
 pub fn stopped_in_occupied(b: &mut Battle, mover: UnitId) {
     if b.is_destroyed(mover) {
         return;
     }
     let Some(here) = b.units[mover].hex.clone() else { return };
     let Some(other) = crate::hex_share::dislodged(b, mover, &here) else { return };
-    let direction = hex_geometry::compass_to_facing(&b.units[mover].facing).unwrap_or(0);
+    let direction = b.came.unwrap_or_else(|| hex_geometry::compass_to_facing(&b.units[mover].facing).unwrap_or(0));
     let line = format!("    {} is stopped in {}, where {} stands: DOMINO EFFECT (p.114).", name(b, mover), here, name(b, other));
     b.log(line);
     push_out(b, other, direction, &here);
@@ -124,11 +126,13 @@ fn legal_dodges(b: &mut Battle, mech: UnitId, origin: &str) -> Vec<String> {
     options
 }
 
-/// The domino effect on `other`: an intruder just entered its hex heading `direction` from `origin`.
+/// The domino effect on `other`: an intruder just entered its hex heading `direction` from `origin`. One that is bogged down cannot step aside; it is torn
+/// out of the bog and falls in the hex it is forced into, whatever its roll (TO:AR p.61).
 fn push_out(b: &mut Battle, other: UnitId, direction: i64, origin: &str) {
     let n = name(b, other);
     let passed = psr(b, other, DOMINO_PSR, &format!("[Domino] {} PSR", n));
-    if passed && b.cfg.b("DOMINO_DODGE") && !b.units[other].prone && !is_immobile(&b.units[other]) {
+    let stuck = hazards::is_stuck(&b.units[other]);
+    if passed && !stuck && b.cfg.b("DOMINO_DODGE") && !b.units[other].prone && !is_immobile(&b.units[other]) {
         let dodges = legal_dodges(b, other, origin);
         if !dodges.is_empty() {
             b.log(format!("    {} steps out of the way to {} (p.114).", n, dodges[0]));
@@ -152,12 +156,16 @@ fn push_out(b: &mut Battle, other: UnitId, direction: i64, origin: &str) {
         return;
     }
     let label = label.unwrap();
+    if stuck {
+        b.units[other].stuck = Some(None);
+    }
+    let falls = !passed || stuck;
     let mut fell = false;
     if occupant(b, &label, &[other]).is_some() {
         fell = displace_into_occupied(b, other, &label, direction, drop, "a domino effect");
     } else {
         let old = b.units[other].hex.replace(label.clone()).unwrap();
-        b.log(format!("    {} is forced {} -> {}{} (p.114).", n, old, label, if passed { "" } else { " and falls" }));
+        b.log(format!("    {} is forced {} -> {}{} (p.114).", n, old, label, if falls { " and falls" } else { "" }));
         hazards::enter_hex(b, other, &label, false, Some(&format!("forced into {}", label)), true);
     }
     if b.is_destroyed(other) || fell {
@@ -166,8 +174,8 @@ fn push_out(b: &mut Battle, other: UnitId, direction: i64, origin: &str) {
     if drop >= 2 {
         b.log(format!("    {} is displaced {} levels down - automatic fall (p.114).", n, drop));
         pr::resolve_fall(b, other, "domino effect, displaced down", drop, None);
-    } else if !passed {
-        pr::resolve_fall(b, other, "failed the domino effect PSR", 0, None);
+    } else if falls {
+        pr::resolve_fall(b, other, if passed { "torn out of the bog by a domino effect" } else { "failed the domino effect PSR" }, 0, None);
     }
 }
 

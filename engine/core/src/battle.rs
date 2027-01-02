@@ -181,6 +181,8 @@ pub struct Battle {
     /// a minefield HIT the unit that has just entered a hex (set by `hex_munitions::trigger`; the walk reads and clears it: the move stops there so its
     /// player can replan, orchestrator.rs `mine_replan`)
     pub mine_hit: bool,
+    /// the way (0-5) the unit now moving was heading when it entered the hex it is in: where a 'Mech it runs into there is pushed (`domino`, Core p.114)
+    pub came: Option<i64>,
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
     /// the leg and swarm attacks declared this Weapon Attack Phase (`anti_mech`)
     pub assaults: Vec<(UnitId, UnitId, crate::anti_mech::Assault)>,
@@ -409,6 +411,7 @@ impl Battle {
             moved_route: Default::default(),
             stand_walk: None,
             mine_hit: false,
+            came: None,
             fire_declared: Vec::new(),
             assaults: Vec::new(),
             blow: (0, crate::mech_state::DamageType::Physical),

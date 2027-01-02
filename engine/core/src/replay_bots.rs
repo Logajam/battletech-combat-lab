@@ -153,6 +153,7 @@ fn phys_option(v: &Value) -> PhysOption {
         fumble: false,
         tn: None,
         over_cover: flag("over_cover"),
+        legs_hidden: flag("legs_hidden"),
     }
 }
 
