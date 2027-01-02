@@ -1,3 +1,21 @@
+## CR-CORE-FOUR (2027-01-01) REVIEW PENDING (higher-level model)
+Four rules the certification found different from the Core Rulebook. The owner: "Fix." to three of them, and on jumps: "Its not shortest line. Yeah, that needs to be changed
+too. You can jump around small mountains sometimes."
+- **Jumps (pp.50-51, 242).** Cause: only the straight line was looked at. Now a jump is legal if ANY of the equally short paths is clear, and refused only when all are blocked
+  (`combat.rs` `build_jump_states`, `jump_path`). The book's own example on p.50, which was refused, is a test. Two to four times faster than before (16x17, jump 8: 75 us to 24 us).
+  The bots use the same list. A MOVE event names the hexes passed over when a jump goes round something (`loc`), and the page's hop bends round it, on the flat map and in 3D.
+- **Which path, where it matters** (the player's pick in the book; the engine's here): the one that breaks the fewest civilian buildings (p.132), then the straightest; a death
+  from above hangs in a free hex beside its target if one of the paths ends on one (p.79), before the straightest.
+- **Blasts (p.181).** Cause: each area weapon kept its own list of "everyone this near", and none asked how high anyone stood. Now one question for all of them (`artillery.rs`
+  `blast_reaches`): the level of the burst and the one above; nobody wholly under water; two hexes out and more, a hill in between shields and partial cover counts. Artillery, bombs,
+  booby traps, airburst mortars, saturation fire, and what the bots expect of each. A VTOL low over a burst is hit now; it never was.
+- **Leg weapons (p.61).** Cause: a line of sight worked out the target's partial cover and never the firer's. Now it has both (`LOSTrace::own_cover`): leg weapons are greyed out through
+  the firer's own cover, at a unit or at a hex; indirect fire is free of it. The bots' movement estimates count it.
+- **Smoke (p.190).** Cause: a round laid its smoke as it landed, while others still had to fire. It now waits for the end of the phase (`smoke.rs` `settle`). Same cause, same fix: HVAC smoke.
+- **Home edges: a ruling, not a gap.** The owner: "That is something players decide before the game." The game stays as it is.
+- Reference battles re-recorded on purpose: 48 of 75 the same, 27 differ, each first at a unit's count of places to go (more jumps allowed), but `cov_hvac` (its smoke rises at the phase's end).
+- Certification: seven rules corrected and renewed, three turned into rulings; CR-PLAY-DEPLOYMENT-DEFAULT and the others `--mine` lists were due before this and are left due.
+
 ## CR-HYDRA-PRESENT (2027-01-01) REVIEW PENDING (higher-level model)
 The owner, on a run of 36 Hunchbacks (BTTT) against 15 Clan 'Mechs (Hydra): "Why is hydra letting BTTT beat the snot out of it?"; "that's supposed to be the kalidasa map".
 - Cause: Hydra judged each trade against a typical turn read off every gun at its best range. Against 36 AC/20s that said the Clans take 665 for every 192 they deal, so a

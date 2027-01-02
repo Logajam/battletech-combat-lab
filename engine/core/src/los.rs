@@ -66,6 +66,9 @@ impl LOSStep {
 pub struct LOSTrace {
     pub steps: Vec<LOSStep>,
     pub result: LOSResult,
+    /// the hex in front of the ATTACKER gives it partial cover on this line: its leg weapons cannot fire through that hex (Core p.61).
+    /// On a line between two hexes, the side that is worse for the attacker, as for the rest of the line.
+    pub own_cover: bool,
 }
 
 // ---- cube-coordinate line geometry -------------------------------------------------------------------------------
@@ -212,8 +215,8 @@ pub fn hex_line_flat(a: Hex, b: Hex) -> HexLine {
 }
 
 /// The old line: one sampled point per hex step from centre to centre (cube interpolation, from the Python), both hexes
-/// where a sample falls on an edge. Kept where a path must step from hex to ADJACENT hex (jump paths, a death from above's
-/// last hex); line of sight uses `hex_line`. Worked out from (0, 0) to the offset and shifted onto `a`, as the Python does
+/// where a sample falls on an edge. Kept only for a place off the map's own columns (`hex_line_flat`); line of sight uses `hex_line`, and a jump's
+/// path is `combat::jump_path` (any shortest path, not a line). Worked out from (0, 0) to the offset and shifted onto `a`, as the Python does
 /// (its cache), because the float arithmetic from a different origin can round differently.
 pub fn hex_line_sampled(a: Hex, b: Hex) -> Vec<Vec<Hex>> {
     let (a, b) = (crate::hex_geometry::ground(a), crate::hex_geometry::ground(b));
@@ -296,6 +299,22 @@ pub const SUPERHEAVY_STANDING: Height = Height { levels: 3, standing: true, supe
 pub const SUPERHEAVY_PRONE: Height = Height { levels: 2, standing: false, superheavy: true, rides: Rides::Ground };
 pub const SUPERHEAVY_COVER_STEP: i64 = 2;
 
+impl Height {
+    /// Is a unit of this height wholly under water in this hex (Core p.67: lying down at Depth 1, standing at Depth 2; a superheavy one deeper)?
+    pub fn submerged(&self, info: &HexInfo) -> bool {
+        match self.rides {
+            Rides::Sunk(depth) => depth > 0,
+            Rides::Ground => info.depth.unwrap_or(0) >= if self.standing { 2 } else { 1 } + i64::from(self.superheavy),
+            _ => false,
+        }
+    }
+}
+
+/// How many levels higher the hex beside a 'Mech must be to give it partial cover (Core p.66; a superheavy p.240).
+fn cover_step(h: &Height) -> i64 {
+    if h.superheavy { SUPERHEAVY_COVER_STEP } else { 1 }
+}
+
 /// The LOS height code of a 'Mech (p.57; p.240).
 pub fn mech_height(prone: bool, superheavy: bool) -> Height {
     if superheavy {
@@ -373,6 +392,7 @@ struct Walked {
     blocked_at: Option<i64>,
     modifier: i64,
     cover: i64,
+    own_cover: bool,
 }
 
 fn evaluate(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: Height, target_height: Height) -> Result<LOSTrace, String> {
@@ -407,7 +427,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             st.level = a_level;
             st.is_endpoint = true;
             st.blocked = true;
-            return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: false, modifier: 0, distance: 0 } });
+            return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: false, modifier: 0, distance: 0 }, own_cover: false });
         }
         let mut st = LOSStep::new(0, attacker_hex);
         st.level = a_level;
@@ -430,9 +450,9 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             st.cumulative_modifier = own + apart + half;
             st.blocked = apart > crate::hybrid_buildings::FLOORS_SEEN;
             let result = LOSResult { los: !st.blocked, modifier: own + apart + half, distance: 0 };
-            return Ok(LOSTrace { steps: vec![st], result });
+            return Ok(LOSTrace { steps: vec![st], result, own_cover: false });
         }
-        return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: true, modifier: 0, distance: 0 } });
+        return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: true, modifier: 0, distance: 0 }, own_cover: false });
     }
 
     // woods and hills next to the attacker or the target count at their height (p.57): ADJACENT, not the first / last step,
@@ -458,7 +478,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
 
     // between ships, submarines and what stands under water, the water itself hides nothing (TW pp.102, 108): only the bed and the land do
     let boat = |h: &Height| matches!(h.rides, Rides::Afloat | Rides::Sunk(_));
-    let under = |h: &Height, info: &HexInfo| h.rides == Rides::Ground && info.depth.unwrap_or(0) >= if h.standing { 2 } else { 1 } + i64::from(h.superheavy);
+    let under = |h: &Height, info: &HexInfo| h.rides == Rides::Ground && h.submerged(info);
     let clear_water = boat(&attacker_height) && (boat(&target_height) || under(&target_height, b_info)) || boat(&target_height) && under(&attacker_height, a_info);
     let top_of = |info: &HexInfo| if clear_water && info.depth.unwrap_or(0) >= 1 { info.level } else { info.surface_level.unwrap_or(info.level) };
 
@@ -511,16 +531,19 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             st.smoke_contrib = smoke;
             steps.push(st);
         }
-        let mut cover = 0;
+        // the hex next to a standing 'Mech gives it partial cover from someone who does not look down on it (p.66)
+        // (a civilian building never covers, Core p.135: `bld` is set with CORE_BUILDINGS only)
+        let covers = |h: Hex, who: &Height, level: i64, own: i64, other: i64| -> bool {
+            let info = hex_info(board, h).unwrap();
+            who.standing && info.level == level + cover_step(who) && info.depth.unwrap_or(0) == 0 && other <= own && !crate::buildings::is_civilian(info)
+        };
+        let (mut cover, mut own_cover) = (0, false);
         if blocked_at.is_none() {
+            own_cover = n >= 2 && covers(hexes_on[0], &attacker_height, a_level, a_los, b_los);
             if target_height.standing {
-                let step = if target_height.superheavy { SUPERHEAVY_COVER_STEP } else { 1 };
-                if n >= 2 {
-                    let info = hex_info(board, *hexes_on.last().unwrap()).unwrap();
-                    // (a civilian building never covers, Core p.135: `bld` is set with CORE_BUILDINGS only)
-                    if info.level == b_level + step && info.depth.unwrap_or(0) == 0 && a_los <= b_los && !crate::buildings::is_civilian(info) {
-                        cover = 1;
-                    }
+                let step = cover_step(&target_height);
+                if n >= 2 && covers(*hexes_on.last().unwrap(), &target_height, b_level, b_los, a_los) {
+                    cover = 1;
                 }
                 let a_depth = a_info.depth.unwrap_or(0) - if attacker_height.superheavy { 1 } else { 0 };
                 let a_submerged = matches!(attacker_height.rides, Rides::Sunk(_)) || attacker_height.rides == Rides::Ground && (a_depth >= 2 || (a_depth >= 1 && !attacker_height.standing));
@@ -534,7 +557,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
                 last.cumulative_modifier = woods + fields.div_euclid(FIELDS_PER_POINT) + cover;
             }
         }
-        Walked { steps, blocked_at, modifier: woods + fields.div_euclid(FIELDS_PER_POINT) + cover, cover }
+        Walked { steps, blocked_at, modifier: woods + fields.div_euclid(FIELDS_PER_POINT) + cover, cover, own_cover }
     };
 
     let walked: Vec<Walked> = sides.iter().map(walk).collect();
@@ -547,7 +570,9 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             best = k;
         }
     }
-    let Walked { mut steps, blocked_at, mut modifier, mut cover } = walked.into_iter().nth(best).unwrap();
+    // two sides that count the same: the attacker gets the one that stops its leg weapons
+    let own_cover = walked.iter().any(|w| w.own_cover && (w.blocked_at.is_some(), w.modifier) == (walked[best].blocked_at.is_some(), walked[best].modifier));
+    let Walked { mut steps, blocked_at, mut modifier, mut cover, .. } = walked.into_iter().nth(best).unwrap();
     let blocked_at = if hidden { blocked_at.or(Some(1)) } else { blocked_at };
     if sides.len() > 1 {
         let other_side = &sides[1 - best];
@@ -596,7 +621,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     steps.push(last);
     let los = blocked_at.is_none();
     // the range in hexes (the line itself can have more steps than that: it lists every hex it passes through)
-    Ok(LOSTrace { steps, result: LOSResult { los, modifier, distance: if los { hex_distance(attacker_hex, target_hex) } else { blocked_at.unwrap() } } })
+    Ok(LOSTrace { steps, result: LOSResult { los, modifier, distance: if los { hex_distance(attacker_hex, target_hex) } else { blocked_at.unwrap() } }, own_cover: los && own_cover })
 }
 
 /// The to-hit modifier of the target's own hex alone (woods / jungle, smoke) - indirect fire with no spotter.

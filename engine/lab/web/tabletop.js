@@ -657,7 +657,7 @@
         V.reframe(); V.request(); },
       // FIGURES (unit_figs.js): is this unit one, how thick its base is, how far it is shown from its hex while it walks; how long a hex takes; a jump's flight
       figured(u) { return !!(V.figured && V.figured(u)); }, figBase() { return V.figBase || 0; }, figTop(u) { return V.figTop ? V.figTop(u) : V.baseH; }, figShift(id) { return V.figShift ? V.figShift(id) : null; },
-      figPace(ms) { V.figPace = ms; }, figFly(id, a, b, t) { if (V.figFly) { V.figFly(id, a, b, t); V.request(); } },
+      figPace(ms) { V.figPace = ms; }, figFly(id, a, b, t, via) { if (V.figFly) { V.figFly(id, a, b, t, via); V.request(); } },
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
       unitHeight() { return V.baseH; },
       // how far a hex's tile top stands above the table floor (world units): the length of its drop-line

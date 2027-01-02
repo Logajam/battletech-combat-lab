@@ -62,18 +62,19 @@
    "id": "CR-APX-MISC-MOVE-4-JUMP-SHORTEST-PATH-ONLY",
    "name": "Misconception: jumping may detour if shortest paths illegal",
    "page": "242",
-   "status": "wrong",
+   "status": "correct",
    "code": [
-    "combat.rs::build_jump_states"
+    "combat.rs::build_jump_states",
+    "combat.rs::jump_path"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+    "tests/core_cert.rs::a_jump_may_take_any_of_the_shortest_paths",
+    "tests/core_cert.rs::the_books_jump_goes_round_the_hill"
    ],
-   "note": "Never allows an illegal jump, but refuses legal ones: it tries one shortest path, not all of them.",
-   "gap": "jump-path",
+   "note": "Never a longer way round; refused only when every shortest path is blocked.",
    "record": "7b7c6d1120",
-   "at": "2026-12-23-d0b50d56"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-APX-MISC-MOVE-5-NO-CRAWLING",

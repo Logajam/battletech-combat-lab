@@ -21,7 +21,7 @@ pub const KINDS: &[(&str, &str)] = &[
     // initiative
     ("INITIATIVE_ROLL", "one team's Initiative throw: sub = team, roll = the 2D6, n = round (1 = first throw, 2+ = a tie re-roll among the tied teams)"),
     // movement
-    ("MOVE", "a unit's move: sub = mode (walk, run, jump, ...), n = MP used, what = destination hex"),
+    ("MOVE", "a unit's move: sub = mode (walk, run, jump, ...), n = MP used, what = destination hex, loc = for a jump that had to go round something (Core p.51): the hexes it passed over, joined by spaces"),
     ("MOVE_PATH", "the route of the MOVE just before it, for a ground move (not a jump or a charge): what = the steps as \"HEX/S/MP\" entries joined by spaces (the hex after the step, S = F forward, B backward, L or R a turn, E0-E5 entering the board with that facing (0 = N, clockwise); MP spent so far), n = number of steps, sub = the mode. The engine's own best route to the destination (most hexes moved, so the best TMM): only the ends of a move are checked by the rules"),
     ("STAND_ATTEMPT", "a prone unit tries to stand: tn, roll, ok = it stood"),
     ("FALL", "a unit falls: sub = cause (movement, hit, pilot, ...), n = fall damage"),

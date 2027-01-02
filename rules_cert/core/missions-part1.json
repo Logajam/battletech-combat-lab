@@ -70,7 +70,7 @@
    "id": "CR-MSN1-STANDARD-SETUP",
    "name": "Standard Setup",
    "page": "213",
-   "status": "partial",
+   "status": "ruling",
    "code": [
     "orchestrator.rs::edges_for_teams",
     "orchestrator.rs::edge_hexes",
@@ -79,8 +79,7 @@
     "play_session.rs::Screen::deploy"
    ],
    "proof": "read",
-   "note": "The edges themselves and which hexes belong to them are right. The side that did not choose the map gets no choice of edge: it is rolled or set in the options.",
-   "gap": "home-edge",
+   "note": "The edges themselves and which hexes belong to them are right. Who picks an edge: a ruling, not a gap: the edges are rolled or set in the options, and the page does not ask the side that lost the roll. The owner (2027-01-01): \"That is something players decide before the game.\"",
    "record": "98230aa6bf",
    "at": "2026-12-22-ca4c5906"
   },
@@ -516,7 +515,7 @@
    "id": "CR-MSN1-HOME-EDGE",
    "name": "Home Edge",
    "page": "223-224",
-   "status": "partial",
+   "status": "ruling",
    "code": [
     "orchestrator.rs::edges_for_teams",
     "orchestrator.rs::edge_hexes",
@@ -525,8 +524,7 @@
     "play_session.rs::Screen::deploy"
    ],
    "proof": "read",
-   "note": "The edges themselves and which hexes belong to them are right. The side that did not choose the map gets no choice of edge: it is rolled or set in the options.",
-   "gap": "home-edge",
+   "note": "The edges themselves and which hexes belong to them are right. Who picks an edge: a ruling, not a gap: the edges are rolled or set in the options, and the page does not ask the side that lost the roll. The owner (2027-01-01): \"That is something players decide before the game.\"",
    "record": "924bd1a7bb",
    "at": "2026-12-22-ca4c5906"
   },

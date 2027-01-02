@@ -572,7 +572,7 @@
    "id": "CR-PLAY-DEPLOYMENT-DEFAULT",
    "name": "Default Deployment",
    "page": "37",
-   "status": "partial",
+   "status": "ruling",
    "code": [
     "orchestrator.rs::deploy_teams",
     "orchestrator.rs::edges_for_teams",
@@ -590,8 +590,7 @@
    "tests": [
     "tests/start_states.rs"
    ],
-   "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's CHOICE of edge is not offered: it is rolled or set in the options.",
-   "gap": "home-edge",
+   "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's choice of edge: a ruling, not a gap: the edges are rolled or set in the options, and the page does not ask the side that lost the roll. The owner (2027-01-01): \"That is something players decide before the game.\"",
    "record": "89c4d4732e",
    "at": "2026-12-22-5a72eebd"
   },

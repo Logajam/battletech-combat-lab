@@ -325,6 +325,17 @@ fn weapons_in(b: &Battle, u: UnitId, place: &[&str]) -> HashSet<ItemId> {
     get_weapons(&b.units[u]).into_iter().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| place.contains(&x.as_str())))).collect()
 }
 
+/// The weapons mounted in a leg. They cannot fire through a hex that gives the FIRING 'Mech partial cover (Core p.61): every place that works out what a
+/// unit can fire leaves these out when `LOSTrace::own_cover` is set (a unit target, a hex target, TAG, and the bots' movement estimates). Water has its own
+/// rule for them (`water::blocked_weapon_ids`, p.67), and an indirect shot goes over the cover.
+pub fn leg_weapons(m: &Mech) -> HashSet<ItemId> {
+    if m.leg_locations.is_empty() {
+        return HashSet::default();
+    }
+    let locs = weapon_locations(m);
+    get_weapons(m).into_iter().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| m.leg_locations.contains(x)))).collect()
+}
+
 /// No leg gone and no hip hit: a prone quad then fires as if it stood (Core p.238), a tripod from its legs.
 fn legs_sound(m: &Mech) -> bool {
     m.destroyed_hip_locations.is_empty() && !m.leg_locations.iter().any(|l| m.locations[l.as_str()].destroyed)
@@ -701,6 +712,9 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
     let key = arcs::key_for(&arcs::arcs_between(a_hex, t_hex), a_facing, &arcs::current_action(&b.units[attacker]), &gunner.legs);
     let mut unavailable = unavailable;
     unavailable.extend(blocked);
+    if trace.own_cover {
+        unavailable.extend(leg_weapons(&b.units[attacker]));
+    }
     if own_hex {
         unavailable.extend(crate::infantry_fire::barred_here(&b.units[attacker]));
     }
@@ -1844,6 +1858,9 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         return Prep::Done;
     };
     unavailable.extend(water_blocked);
+    if !indirect && trace.own_cover {
+        unavailable.extend(leg_weapons(&b.units[attacker]));
+    }
     let kick_ids = water::kick_table_weapon_ids(&b.units[attacker], &all_w, &w_locs, a_water, t_water);
     let prone_mod = prone_target_modifier(&b.units[target], distance);
     // p.70: a spotter that also attacks takes +1 on its own attacks; an indirect attack adds the spotter's modifiers
@@ -2835,6 +2852,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     if !b.hex_ignition.is_empty() {
         crate::hex_attack::ignite(b);
     }
+    // and the smoke its shots made is there from the next phase on (Core p.190)
+    smoke::settle(b);
     for &m in order {
         let forced_bola = crate::tac_munitions::take_bola_psr(b, m);
         b.with_piloting(m, |b| crate::piloting_rolls::resolve_weapon_phase_psr(b, m, &forced_bola));

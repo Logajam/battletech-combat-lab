@@ -152,7 +152,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 6).
   [Movement select] Blue 2: BTTT: 3 steps toward Red 2 (value 5.93), Run 6 MP
   [Movement] Blue 2: 0512 NE -> 0810 NE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red 4: score 994.713 = dealt 16.83 x1.00 + (HP 368.0 - received 4.71 x1.00 - PSR 0.00) / enemies' future on me 7.16 x my best future 19.27 [two-ply, 114 of 241 spots (grid search) x 55 replies (short list); modeled reply Blue 1 -> 0407 SE Walk]
+  [Movement select] Red 4: score 994.713 = dealt 16.83 x1.00 + (HP 368.0 - received 4.71 x1.00 - PSR 0.00) / enemies' future on me 7.16 x my best future 19.27 [two-ply, 114 of 259 spots (grid search) x 55 replies (short list); modeled reply Blue 1 -> 0407 SE Walk]
   [Movement] Red 4: 1417 SW -> 1116 NW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 1: BTTT: 1 steps toward Red 4 (value 15.66), Walk 3 MP
   [Movement] Blue 1: 0507 SE -> 0607 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)

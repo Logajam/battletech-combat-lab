@@ -215,23 +215,24 @@
    "id": "CR-CMB1-ATTACK-DECLARATION",
    "name": "Attack Declaration",
    "page": "61",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "attack_resolution.rs::declare_attacks",
     "attack_resolution.rs::prepare_declaration",
     "attack_resolution.rs::arc_unavailable",
+    "attack_resolution.rs::leg_weapons",
     "water.rs::blocked_weapon_ids",
+    "los.rs::trace_los_path",
     "attack_resolution.rs::weapon_attack_tns",
     "attack_resolution.rs::weapon_attack_tns_by"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_leg_weapons_fire_through_their_own_cover"
+    "tests/core_cert.rs::leg_weapons_do_not_fire_through_their_own_cover"
    ],
-   "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
-   "gap": "leg-own-cover",
+   "note": "Weapons in the legs stay silent through the hex that gives the firing 'Mech partial cover, at a unit or at a hex; indirect fire is free of it.",
    "record": "fd07609a0c",
-   "at": "2026-12-22-b626ebee"
+   "at": "2027-01-01-fa15f99b"
   },
   {
    "id": "CR-CMB1-CHANGING-FIRING-ARCS",

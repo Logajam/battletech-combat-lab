@@ -5,14 +5,6 @@
    "why": "Built, but not as the book has it, in things that need a special case or special gear.",
    "gaps": [
     {
-     "id": "jump-path",
-     "title": "A jump is tested along one path only",
-     "page": "pp.50-51",
-     "what": "When a tall hex stands on the straight line, a jump is refused even if an equally short way round is open.",
-     "often": "hilly maps, a few hexes at a time",
-     "fix": "medium: `combat.rs::build_jump_states`"
-    },
-    {
      "id": "fire-heat-cap",
      "title": "Heat from fire is added outside the cap on outside heat",
      "page": "p.103",
@@ -26,30 +18,6 @@
      "page": "p.124",
      "what": "If the hex already had smoke from a Smoke Arrow IV round, the fire makes none of its own, and the hex is clear once that round's smoke ends.",
      "often": "rare",
-     "fix": "small"
-    },
-    {
-     "id": "smoke-early",
-     "title": "Smoke from an Arrow IV hides units at once",
-     "page": "p.190",
-     "what": "The smoke should count from the next phase; attacks later in the same phase already get the modifier.",
-     "often": "games with Smoke Arrow IV rounds",
-     "fix": "small"
-    },
-    {
-     "id": "area-levels",
-     "title": "Area damage ignores height and depth",
-     "page": "p.181",
-     "what": "A blast reaches units two or more levels above or below the hex it hits, and 'Mechs wholly under water.",
-     "often": "artillery on hilly maps",
-     "fix": "small to medium: one test in `artillery.rs::area_strike`"
-    },
-    {
-     "id": "leg-own-cover",
-     "title": "Leg weapons fire through the shooter's own cover",
-     "page": "p.61",
-     "what": "Weapons in the legs should not fire through the hex that gives the shooter partial cover.",
-     "often": "'Mechs with leg weapons behind a hill",
      "fix": "small"
     },
     {
@@ -303,14 +271,6 @@
      "what": "Left out by the owner, 2026-12-18.",
      "often": "superheavies only",
      "fix": "medium"
-    },
-    {
-     "id": "home-edge",
-     "title": "The side that lost the roll does not choose its edge",
-     "page": "pp.36, 223",
-     "what": "The home edges are rolled, or set in the options.",
-     "often": "every battle set up between people",
-     "fix": "small"
     },
     {
      "id": "homing-bv",

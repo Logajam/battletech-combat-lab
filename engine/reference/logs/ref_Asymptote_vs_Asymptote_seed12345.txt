@@ -402,7 +402,7 @@ Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 8.
 
 === TURN 25 ===
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 9).
-  [Movement select] Blue: score 746.818 = dealt 2.50 x1.01 + (HP 671.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 2.81 x my future 3.13 [two-ply, 94 of 378 spots (grid search) x 704 replies (short list); modeled reply Red -> 0603 SW Jump]
+  [Movement select] Blue: score 746.818 = dealt 2.50 x1.01 + (HP 671.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 2.81 x my future 3.13 [two-ply, 94 of 402 spots (grid search) x 704 replies (short list); modeled reply Red -> 0603 SW Jump]
   [Movement] Blue: 0901 S -> 0403 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 600.238 = dealt 2.50 x1.00 + (HP 668.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 3.13 x my future 2.81 [enemy held at 0403; 72 spots with LOS]
   [Movement] Red: 1105 N -> 0603 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -795,7 +795,7 @@ Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 5.
 
 === TURN 50 ===
   Initiative: Blue lost the roll, moves first (rolled Red 5, Blue 5; tie re-rolled Red 10, Blue 5).
-  [Movement select] Blue: score 585.111 = dealt 0.00 x1.00 + (HP 659.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.65 x my future 1.46 [two-ply, 88 of 378 spots (grid search) x 660 replies (short list); modeled reply Red -> 0505 NE Stand Still]
+  [Movement select] Blue: score 585.111 = dealt 0.00 x1.00 + (HP 659.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.65 x my future 1.46 [two-ply, 94 of 402 spots (grid search) x 660 replies (short list); modeled reply Red -> 0505 NE Stand Still]
   [Movement] Blue: 0701 SE -> 1201 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 753.205 = dealt 0.83 x1.02 + (HP 668.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.46 x my future 1.65 [enemy held at 1201; 98 spots with LOS]
   [Movement] Red: 0505 NW -> 1006 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -860,7 +860,7 @@ Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 5.
 
 === TURN 53 ===
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 8).
-  [Movement select] Blue: score 581.846 = dealt 5.00 x1.00 + (HP 656.0 - received 8.33 x1.00 - PSR 0.00) / enemy future 1.61 x my future 1.43 [two-ply, 105 of 288 spots (grid search) x 669 replies (short list); modeled reply Red -> 1405 N Jump]
+  [Movement select] Blue: score 581.846 = dealt 5.00 x1.00 + (HP 656.0 - received 8.33 x1.00 - PSR 0.00) / enemy future 1.61 x my future 1.43 [two-ply, 105 of 300 spots (grid search) x 669 replies (short list); modeled reply Red -> 1405 N Jump]
   [Movement] Blue: 1501 S -> 1501 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 746.644 = dealt 0.00 x1.01 + (HP 665.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.43 x my future 1.61 [enemy held at 1501; 169 spots with LOS]
   [Movement] Red: 1107 NE -> 1106 NE, Run (4 MP, 1 hexes, 2 heat; budget walk 3 / run 4 / jump 5)
@@ -873,7 +873,7 @@ Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 5.
 
 === TURN 54 ===
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 6).
-  [Movement select] Blue: score 582.315 = dealt 2.50 x1.00 + (HP 656.0 - received 5.00 x1.00 - PSR 0.00) / enemy future 1.58 x my future 1.41 [two-ply, 75 of 288 spots (grid search) x 696 replies (short list); modeled reply Red -> 1405 NW Jump]
+  [Movement select] Blue: score 582.315 = dealt 2.50 x1.00 + (HP 656.0 - received 5.00 x1.00 - PSR 0.00) / enemy future 1.58 x my future 1.41 [two-ply, 75 of 300 spots (grid search) x 696 replies (short list); modeled reply Red -> 1405 NW Jump]
   [Movement] Blue: 1501 S -> 1104 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 748.837 = dealt 5.00 x1.00 + (HP 665.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 1.41 x my future 1.58 [enemy held at 1104; 198 spots with LOS]
   [Movement] Red: 1106 NE -> 1405 NW, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -1122,7 +1122,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 66 ===
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 9; tie re-rolled Red 7, Blue 7; tie re-rolled Red 7, Blue 6).
-  [Movement select] Blue: score 560.892 = dealt 34.68 x1.00 + (HP 635.0 - received 40.96 x1.00 - PSR 0.00) / enemy future 1.60 x my future 1.42 [two-ply, 85 of 226 spots (grid search) x 665 replies (short list); modeled reply Red -> 0505 N Stand Still]
+  [Movement select] Blue: score 560.892 = dealt 34.68 x1.00 + (HP 635.0 - received 40.96 x1.00 - PSR 0.00) / enemy future 1.60 x my future 1.42 [two-ply, 85 of 238 spots (grid search) x 665 replies (short list); modeled reply Red -> 0505 N Stand Still]
   [Movement] Blue: 0101 NW -> 0504 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 738.653 = dealt 40.96 x1.00 + (HP 653.0 - received 34.57 x1.01 - PSR 0.00) / enemy future 1.42 x my future 1.60 [enemy held at 0504; 190 spots with LOS]
   [Movement] Red: 0505 SE -> 0505 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
@@ -1253,7 +1253,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 69 ===
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
-  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.87 x my future 1.72 [two-ply, 88 of 383 spots (grid search) x 665 replies (short list); modeled reply Red -> 0505 NE Stand Still]
+  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.87 x my future 1.72 [two-ply, 88 of 407 spots (grid search) x 665 replies (short list); modeled reply Red -> 0505 NE Stand Still]
   [Movement] Blue: 0901 SW -> 1401 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 681.886 = dealt 0.00 x1.03 + (HP 628.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.72 x my future 1.87 [enemy held at 1401; 181 spots with LOS]
   [Movement] Red: 0505 SE -> 1006 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -1279,7 +1279,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 71 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
-  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.82 x my future 1.67 [two-ply, 109 of 334 spots (grid search) x 571 replies (short list); modeled reply Red -> 0504 NE Stand Still]
+  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.82 x my future 1.67 [two-ply, 109 of 352 spots (grid search) x 571 replies (short list); modeled reply Red -> 0504 NE Stand Still]
   [Movement] Blue: 1301 NW -> 1301 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 681.886 = dealt 0.00 x1.03 + (HP 628.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.67 x my future 1.82 [enemy held at 1301; 144 spots with LOS]
   [Movement] Red: 0504 SW -> 0604 S, Jump (5 MP, 1 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -1292,7 +1292,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 72 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 8).
-  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.79 x my future 1.65 [two-ply, 109 of 334 spots (grid search) x 655 replies (short list); modeled reply Red -> 0604 NE Stand Still]
+  [Movement select] Blue: score 563.637 = dealt 0.00 x1.00 + (HP 612.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.79 x my future 1.65 [two-ply, 109 of 352 spots (grid search) x 655 replies (short list); modeled reply Red -> 0604 NE Stand Still]
   [Movement] Blue: 1301 NW -> 1301 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 684.990 = dealt 8.33 x1.03 + (HP 628.0 - received 5.07 x1.00 - PSR 0.00) / enemy future 1.65 x my future 1.79 [enemy held at 1301; 117 spots with LOS]
   [Movement] Red: 0604 S -> 1106 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -1331,7 +1331,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 73 ===
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 12, Blue 8).
-  [Movement select] Blue: score 507.493 = dealt 0.00 x1.00 + (HP 603.0 - received 0.00 x1.05 - PSR 0.00) / enemy future 1.93 x my future 1.62 [two-ply, 79 of 334 spots (grid search) x 694 replies (short list); modeled reply Red -> 1109 NE Jump]
+  [Movement select] Blue: score 507.493 = dealt 0.00 x1.00 + (HP 603.0 - received 0.00 x1.05 - PSR 0.00) / enemy future 1.93 x my future 1.62 [two-ply, 79 of 352 spots (grid search) x 694 replies (short list); modeled reply Red -> 1109 NE Jump]
   [Movement] Blue: 1301 NW -> 1405 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Red: score 746.185 = dealt 0.00 x1.05 + (HP 628.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.62 x my future 1.93 [enemy held at 1405; 148 spots with LOS]
   [Movement] Red: 1106 N -> 0806 NE, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -1494,7 +1494,7 @@ Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 11.
 
 === TURN 83 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 8).
-  [Movement select] Red: score 695.786 = dealt 12.79 x1.00 + (HP 622.0 - received 17.74 x1.00 - PSR 0.00) / enemy future 1.49 x my future 1.69 [two-ply, 96 of 294 spots (grid search) x 662 replies (short list); modeled reply Blue -> 0505 N Stand Still]
+  [Movement select] Red: score 695.786 = dealt 12.79 x1.00 + (HP 622.0 - received 17.74 x1.00 - PSR 0.00) / enemy future 1.49 x my future 1.69 [two-ply, 96 of 312 spots (grid search) x 662 replies (short list); modeled reply Blue -> 0505 N Stand Still]
   [Movement] Red: 0301 NE -> 0503 S, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 539.200 = dealt 17.74 x1.00 + (HP 603.0 - received 12.91 x1.05 - PSR 0.00) / enemy future 1.69 x my future 1.49 [enemy held at 0503; 182 spots with LOS]
   [Movement] Blue: 0505 NE -> 0505 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)

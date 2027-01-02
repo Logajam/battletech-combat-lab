@@ -51,7 +51,7 @@ impl Candidate {
     }
 }
 
-/// The water case of one firing line: None = dry (the old path); Blocked = no attack crosses the water line.
+/// What water, or its own partial cover, does to one firing line: Dry = nothing; Blocked = no attack crosses the water line; Case = some weapons cannot fire.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Wet {
     Dry,
@@ -294,6 +294,8 @@ pub struct PairInfo {
     pub arcs: [i64; 6],
     /// the target end has partial cover (Core p.66): its leg hits strike the cover (N8)
     pub cover: bool,
+    /// the firing end has partial cover on this line: its leg weapons cannot fire (Core p.61)
+    pub own_cover: bool,
 }
 
 pub fn pair_info(b: &Battle, a: (i64, i64), t: (i64, i64), ah: Height, th: Height) -> Option<PairInfo> {
@@ -317,7 +319,7 @@ pub fn pair_info(b: &Battle, a: (i64, i64), t: (i64, i64), ah: Height, th: Heigh
             let steps = &trace.steps;
             let entry_dir = if steps.len() >= 2 { crate::combat::direction_facing(t, steps[steps.len() - 2].hex).unwrap() } else { 0 };
             let cover = steps.last().is_some_and(|s| s.partial_cover > 0);
-            Some(PairInfo { los: trace.result, entry_dir, distance: hex_distance(a, t), arcs: arcs::arcs_between(a, t), cover })
+            Some(PairInfo { los: trace.result, entry_dir, distance: hex_distance(a, t), arcs: arcs::arcs_between(a, t), cover, own_cover: trace.own_cover })
         }
         Err(_) => None,
     };
@@ -408,7 +410,9 @@ pub struct MoveEvaluator {
     defender_side: FireSide,
     water_depths: Option<crate::fasthash::IndexMap<String, i64>>,
     wet_cases: Vec<WetCase>,
-    wet_index: HashMap<(bool, i64, bool, i64, bool, bool), Wet>,
+    wet_index: HashMap<(bool, i64, bool, i64, bool, bool, bool), Wet>,
+    /// has the mover / the defender a weapon in a leg (only then does its own cover matter to its fire, Core p.61)?
+    legs_armed: [bool; 2],
     mover_arcs: Rc<(Vec<ArcAction>, Vec<(String, i64)>)>,
     defender_arcs: Rc<(Vec<ArcAction>, Vec<(String, i64)>)>,
     pub mover_physical: bool,
@@ -499,6 +503,7 @@ impl MoveEvaluator {
             water_depths,
             wet_cases: vec![],
             wet_index: HashMap::default(),
+            legs_armed: [mover, defender].map(|u| !ar::leg_weapons(&b.units[u]).is_empty()),
             mover_arcs,
             defender_arcs,
             mover_physical,
@@ -529,17 +534,18 @@ impl MoveEvaluator {
         self
     }
 
-    /// _wet: the water case of `firer` at f_label shooting `target` at t_label.
+    /// _wet: the water case of `firer` at f_label shooting `target` at t_label. `walled`: the firer has partial cover of its own on this line.
     #[allow(clippy::too_many_arguments)]
-    fn wet(&mut self, b: &Battle, firer_is_mover: bool, f_label: &str, f_prone: bool, t_label: &str, t_prone: bool) -> Wet {
-        let depths = self.water_depths.as_ref().unwrap();
-        let (f_depth, t_depth) = (depths.get(f_label).copied().unwrap_or(0), depths.get(t_label).copied().unwrap_or(0));
-        if f_depth == 0 && t_depth == 0 {
+    fn wet(&mut self, b: &Battle, firer_is_mover: bool, f_label: &str, f_prone: bool, t_label: &str, t_prone: bool, walled: bool) -> Wet {
+        let walled = walled && self.legs_armed[if firer_is_mover { 0 } else { 1 }];
+        let depth = |l: &str| self.water_depths.as_ref().and_then(|d| d.get(l).copied()).unwrap_or(0);
+        let (f_depth, t_depth) = (depth(f_label), depth(t_label));
+        if f_depth == 0 && t_depth == 0 && !walled {
             return Wet::Dry;
         }
         let (firer, target) = if firer_is_mover { (self.mover, self.defender) } else { (self.defender, self.mover) };
         let line = f_depth > 0 && t_depth > 0 && get_weapons(&b.units[firer]).iter().any(|w| crate::weapon_rules::is_torpedo(&b.units[firer], *w)) && water::water_line(&b.board, f_label, t_label);
-        let key = (firer_is_mover, f_depth, f_prone, t_depth, t_prone, line);
+        let key = (firer_is_mover, f_depth, f_prone, t_depth, t_prone, line, walled);
         if let Some(c) = self.wet_index.get(&key) {
             return *c;
         }
@@ -549,7 +555,10 @@ impl MoveEvaluator {
         let locs = ar::weapon_locations(&b.units[firer]);
         let case = match water::blocked_weapon_ids(&b.units[firer], &weapons, &locs, f_state, t_state, line) {
             None => Wet::Blocked,
-            Some(blocked) => {
+            Some(mut blocked) => {
+                if walled {
+                    blocked.extend(ar::leg_weapons(&b.units[firer]));
+                }
                 let mut bl: Vec<ItemId> = blocked.into_iter().collect();
                 bl.sort();
                 self.wet_cases.push(WetCase { state: f_state, blocked: bl, bonus: water::dissipation_bonus(b, firer, Some(f_state)) });
@@ -720,11 +729,8 @@ impl MoveEvaluator {
         }
         let distance = atk_to_def.distance;
         let side_on_def = ar::side_by_relative_hexside((atk_to_def.entry_dir - def_facing).rem_euclid(6));
-        let (mut wet_dealt, mut wet_received) = (Wet::Dry, Wet::Dry);
-        if self.water_depths.is_some() {
-            wet_dealt = self.wet(b, true, &o.label, false, def_hex_label, prone_def);
-            wet_received = self.wet(b, false, def_hex_label, prone_def, &o.label, false);
-        }
+        let wet_dealt = self.wet(b, true, &o.label, false, def_hex_label, prone_def, atk_to_def.own_cover);
+        let wet_received = self.wet(b, false, def_hex_label, prone_def, &o.label, false, def_to_atk.own_cover);
         let dealt_hex = dealt_base + atk_to_def.los.modifier + if prone_def { ar::prone_target_modifier(&b.units[self.defender], distance) } else { 0 };
         let received_hex = received_base + def_to_atk.los.modifier;
         let (r_cls, r_keys) = if no_return_fire { (0, Rc::new(vec![])) } else { self.defender_classes.of(defender_actions, defender_legs, &def_to_atk.arcs, def_facing) };

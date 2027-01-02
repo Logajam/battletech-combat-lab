@@ -181,9 +181,11 @@
     }
     // before every frame (tabletop.js render): true = another frame is wanted
     V.figTick = (now) => { let busy = false; for (const f of figs.values()) if (f.root.parent && (f.step || Object.keys(f.tw).length)) { busy = pose(f, now) || busy; V.figMoves++; } return busy; };
-    // a jump: unit `id` is t (0..1) of the way from hex a to hex b, on an arc
-    V.figFly = (id, a, b, t) => { const f = figs.get(id), p = V.hexOf(a), q = V.hexOf(b); if (!f || !p || !q) return; const d = Math.hypot(q.x - p.x, q.z - p.z);
-      f.fly = { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, y: p.top + (q.top - p.top) * t + 4 * t * (1 - t) * (R * 1.2 + d * 0.16) };
+    // a jump: unit `id` is t (0..1) of the way from hex a to hex b, on an arc; `via`: the two hexes (or one twice) its path has in its middle, when it goes
+    // round something (play_playback.js `pbVia`): the arc bends over them
+    V.figFly = (id, a, b, t, via) => { const f = figs.get(id), p = V.hexOf(a), q = V.hexOf(b); if (!f || !p || !q) return; const d = Math.hypot(q.x - p.x, q.z - p.z);
+      const m = via && via.map((h) => V.hexOf(h)), k = m && m[0] && m[1] ? 2 * t * (1 - t) : 0, bx = k ? k * (m[0].x + m[1].x - p.x - q.x) : 0, bz = k ? k * (m[0].z + m[1].z - p.z - q.z) : 0;
+      f.fly = { x: p.x + (q.x - p.x) * t + bx, z: p.z + (q.z - p.z) * t + bz, y: p.top + (q.top - p.top) * t + 4 * t * (1 - t) * (R * 1.2 + d * 0.16) };
       f.at.x = f.fly.x; f.at.y = f.fly.y; f.at.z = f.fly.z; f.tw = {}; pose(f, performance.now()); V.figMoves++; };
     // how far a figure is shown from the hex the page has it in (world units), for the marks the page draws round its base
     V.figShift = (id) => { const f = figs.get(id); return f && f.root ? f.root.position : null; };

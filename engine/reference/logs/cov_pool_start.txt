@@ -257,7 +257,7 @@ Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
   [Movement select] Blue: Princess (modern, defend): utility -0.34 = -fall 0.00 + bravery -3.25 [1.00 x 0.70 x 1.5 - taken 4.30] - aggression 0.00 + close range 2.91 - facing 0 + hold 0.00 [1417 of 1473 spots; 2 enemies, nearest still to move]
   [Movement] Blue: 0906 SW -> 0509 NE, Run (17 MP, 7 hexes, 2 heat; budget walk 11 / run 17 / jump 0)
-  [Movement select] Red 1: Princess (modern, attack): utility -13.23 = -fall 0.00 + bravery -7.04 [1.00 x 0.00 x 1.5 - taken 7.04] - aggression 10.00 + close range 5.82 - mutual support 2.00 - facing 0 + hold 0.00 [71 of 773 spots; enemy moved]
+  [Movement select] Red 1: Princess (modern, attack): utility -13.23 = -fall 0.00 + bravery -7.04 [1.00 x 0.00 x 1.5 - taken 7.04] - aggression 10.00 + close range 5.82 - mutual support 2.00 - facing 0 + hold 0.00 [71 of 785 spots; enemy moved]
   [Movement] Red 1: 1107 SE -> 0908 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red 2: score 665.762 = dealt 3.40 x1.28 + (HP 178.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 1.17 x my future 4.34 [enemy held at 0509; 136 spots with LOS]
   [Movement] Red 2: 0806 NE -> 0409 SE, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)

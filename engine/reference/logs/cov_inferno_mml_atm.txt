@@ -261,7 +261,7 @@
 
 === TURN 12 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 5).
-  [Movement select] Red: score 171.571 = dealt 0.00 x1.02 + (HP 212.0 - received 0.00 x0.87 - PSR 0.00) / enemy future 2.72 x my future 2.20 [two-ply, 204 of 711 spots (grid search) x 786 replies (short list); modeled reply Blue -> 0703 NE Walk]
+  [Movement select] Red: score 171.571 = dealt 0.00 x1.02 + (HP 212.0 - received 0.00 x0.87 - PSR 0.00) / enemy future 2.72 x my future 2.20 [two-ply, 204 of 711 spots (grid search) x 816 replies (short list); modeled reply Blue -> 0703 NE Walk]
   [Movement] Red: 1516 SW -> 1315 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 1101 NE -> 0703 NE, Walk (4 MP, 4 hexes, 1 heat; budget walk 6 / run 9 / jump 6) - includes a backward move
@@ -287,7 +287,7 @@
 
 === TURN 14 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 9).
-  [Movement select] Blue: score 309.255 = dealt 0.45 x1.00 + (HP 250.0 - received 0.09 x1.00 - PSR 0.00) / enemy future 1.92 x my future 2.38 [two-ply, 210 of 695 spots (grid search) x 778 replies (short list); modeled reply Red -> 1617 N Run]
+  [Movement select] Blue: score 309.255 = dealt 0.45 x1.00 + (HP 250.0 - received 0.09 x1.00 - PSR 0.00) / enemy future 1.92 x my future 2.38 [two-ply, 210 of 719 spots (grid search) x 778 replies (short list); modeled reply Red -> 1617 N Run]
   [Movement] Blue: 1301 NE -> 1203 SW, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 6)
   [Movement select] Red: score 171.676 = dealt 0.53 x1.00 + (HP 212.0 - received 0.46 x1.14 - PSR 0.00) / enemy future 2.38 x my future 1.92 [enemy held at 1203; 44 spots with LOS]
   [Movement] Red: 1416 NW -> 0413 NW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
@@ -689,9 +689,9 @@ Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 6.
 
 === TURN 32 ===
   Initiative: Red lost the roll, moves first (rolled Red 11, Blue 11; tie re-rolled Red 7, Blue 12).
-  [Movement select] Red: score 220.849 = dealt 0.00 x1.00 + (HP 191.0 - received 0.35 x1.00 - PSR 0.00) / enemy future 1.78 x my future 2.06 [two-ply, 189 of 761 spots (grid search) x 695 replies (short list); modeled reply Blue -> 0802 S Walk]
+  [Movement select] Red: score 220.849 = dealt 0.00 x1.00 + (HP 191.0 - received 0.35 x1.00 - PSR 0.00) / enemy future 1.78 x my future 2.06 [two-ply, 189 of 761 spots (grid search) x 719 replies (short list); modeled reply Blue -> 0802 S Walk]
   [Movement] Red: 1415 NE -> 1116 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Blue: score 184.224 = dealt 0.35 x1.00 + (HP 213.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 2.06 x my future 1.78 [enemy held at 1116; 40 spots with LOS]
+  [Movement select] Blue: score 184.224 = dealt 0.35 x1.00 + (HP 213.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 2.06 x my future 1.78 [enemy held at 1116; 46 spots with LOS]
   [Movement] Blue: 1301 NE -> 0802 SE, Walk (6 MP, 5 hexes, 1 heat; budget walk 6 / run 9 / jump 6) - includes a backward move
   [Ranged] Red -> Blue: range 15, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue -> Red: range 15, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLERLargeLaser'] (weapon heat 12 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.28)

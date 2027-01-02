@@ -891,7 +891,9 @@ impl<'a> Planner<'a> {
         let p = crate::combat::hit_probability(tn);
         if plan.kind == "artillery" || plan.kind == "distant" || wp::is_art_cannon(b, a, w) {
             let near = crate::combat::hit_probability(tn - 2) - p;
-            return Some((p * damage_per(b, a, w, &plan).unwrap_or(0) as f64 + near * wp::splash(b, a, w) as f64, tn));
+            // a near miss bursts on a hex beside it, which may be too high or too low to reach it (Core p.181)
+            let share = b.units[t].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()).map_or(1.0, |xy| crate::artillery::splash_share(&b.board, xy, b.units[t].height()));
+            return Some((p * damage_per(b, a, w, &plan).unwrap_or(0) as f64 + near * share * wp::splash(b, a, w) as f64, tn));
         }
         if electronics::is_narc(b, a, w) {
             let worth = if plan.munition() == "explosive" {

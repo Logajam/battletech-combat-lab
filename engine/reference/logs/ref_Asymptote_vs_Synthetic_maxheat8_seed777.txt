@@ -404,7 +404,7 @@
 
 === TURN 20 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: no spot deals damage even before the reply (two-ply, 348 spots) - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement select] Red: no spot deals damage even before the reply (two-ply, 366 spots) - closing fallback found nothing; nearest reachable spot to the enemy
   [Movement] Red: 0417 N -> 0613 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 140.290 = dealt 5.01 x1.24 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.73 x my future 1.60 [enemy held at 0613; 74 spots with LOS]
   [Movement] Blue: 0905 SW -> 0807 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)

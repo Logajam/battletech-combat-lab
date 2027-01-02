@@ -75,6 +75,8 @@ pub struct HexCtx {
     pub arc_choices: Vec<(ArcKey, ArcAction)>,
     pub arc_extra: Vec<(ArcKey, ArcAction)>,
     pub unavailable: HashSet<ItemId>,
+    /// the firer has partial cover of its own on this line: nothing in a leg fires (Core p.61)
+    pub own_cover: bool,
     pub adjust: Adjuster,
     pub dissipation: i64,
     pub other_heat: i64,
@@ -308,6 +310,10 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         Some(blocked) => unavailable.extend(blocked),
         None => return Err("it can't attack across the water line".into()),
     }
+    // leg weapons cannot fire through the hex that gives the firer partial cover (Core p.61)
+    if !indirect && trace.own_cover {
+        unavailable.extend(ar::leg_weapons(&b.units[attacker]));
+    }
     let a_facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
     let pair_arcs = arcs::arcs_between(a_hex, t_hex);
     let options = if secondary { vec![arcs::current_action(&b.units[attacker])] } else { arcs::arc_options(&b.units[attacker], "ranged") };
@@ -390,6 +396,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         arc_choices,
         arc_extra,
         unavailable,
+        own_cover: !indirect && trace.own_cover,
         adjust,
         dissipation,
         other_heat,
@@ -926,7 +933,11 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     }
     // CORE_BUILDINGS: the salvo hits the building and everyone inside it, nobody on the roof (Core p.197)
     crate::buildings::strike(b, attacker, &ctx.hex, total);
+    let base = crate::artillery::burst_level(&b.board, ctx.t_hex, false);
     for u in here {
+        if crate::artillery::blast_hits(b, ctx.t_hex, base, u).is_none() {
+            continue; // (too high in the air, or wholly under water: Core p.181)
+        }
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
         let side = ar::attack_side_on(b, u, ctx.a_hex, ctx.t_hex, facing, ar::standing(), ar::standing());

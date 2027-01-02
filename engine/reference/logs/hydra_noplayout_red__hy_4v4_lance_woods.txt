@@ -3329,7 +3329,7 @@ Stand attempt 4: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O st
 
 === TURN 42 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
-  [Movement select] Blue 4: score 201.485 = dealt 0.00 x1.00 + (HP 95.0 - received 0.16 x0.92 - PSR 2.89) / enemy future 2.23 x my future 4.88 [two-ply, 72 of 256 spots (grid search) x 508 replies (short list); modeled reply Red 3 -> 0708 N Walk]
+  [Movement select] Blue 4: score 201.485 = dealt 0.00 x1.00 + (HP 95.0 - received 0.16 x0.92 - PSR 2.89) / enemy future 2.23 x my future 4.88 [two-ply, 72 of 280 spots (grid search) x 508 replies (short list); modeled reply Red 3 -> 0708 N Walk]
   [Movement] Blue 4: 0501 S -> 1002 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 1 / run 2 / jump 5)
 Blue 4: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (G piloting skill 5 + O legs destroyed earlier 4). Rolled 5.
   Failed - falls.

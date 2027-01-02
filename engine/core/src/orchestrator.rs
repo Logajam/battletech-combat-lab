@@ -755,6 +755,12 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     // the route, for the MOVE_PATH event: found BEFORE the unit moves (the search starts from where it stands) and only when events are on
     let route = if b.ev("MOVE_PATH").live() || !b.player.units.is_empty() { move_route(b, mover, pick.as_ref(), standup_mp, entry_edge.as_deref()) } else { None };
 
+    // a jump that has to go round something: the hexes it passes over (only for the pages, which draw the hop and the line)
+    let detour = match (&pick, &from_hex) {
+        (Some(p), Some(f)) if p.mode == "Jump" && (b.ev("MOVE").live() || keeps_routes(b)) => crate::combat::jump_detour(b, f, &p.hex, jump),
+        _ => Vec::new(),
+    };
+
     let mut fell: Option<(String, String, i64, i64, &'static str)> = None;
     let mut start = String::new();
     let mut backward = false;
@@ -837,7 +843,11 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             ) };
             b.log(line);
             let (hexl, mp) = (b.units[mover].hex.clone().unwrap_or_default(), b.units[mover].mp_spent);
-            b.ev("MOVE").unit(mover).sub(&p.mode.to_lowercase()).what(&hexl).n(mp).emit(b);
+            let mut ev = b.ev("MOVE").unit(mover).sub(&p.mode.to_lowercase()).what(&hexl).n(mp);
+            if !detour.is_empty() {
+                ev = ev.loc(&detour.join(" "));
+            }
+            ev.emit(b);
             emit_move_path(b, mover, &p.mode, route, None);
         }
         (None, _) => {
@@ -861,7 +871,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     if keeps_routes(b) && b.moved_route.get(&mover).is_none_or(|r| r.is_empty()) {
         if let (Some(f), Some(t)) = (from_hex.clone(), b.units[mover].hex.clone()) {
             if f != t {
-                b.moved_route.insert(mover, vec![f, t]);
+                b.moved_route.insert(mover, std::iter::once(f).chain(detour).chain(std::iter::once(t)).collect());
             }
         }
     }
@@ -1930,6 +1940,7 @@ pub fn start_battle(b: &mut Battle, max_turns: i64, marks: Marks) -> Play {
 pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: DeployHook) -> Play {
     b.limbs_on_ground.clear();
     b.smoky.clear();
+    b.smoke_to_come.clear();
     b.fires.clear();
     // hexes the map marks on fire start the battle burning (Core p.123: a fire hex has that status from the start; code review G-A1)
     let burning: Vec<String> = b.board.hexes.iter().filter(|(_, h)| h.features.has("fire")).map(|(l, _)| l.clone()).collect();

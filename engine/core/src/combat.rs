@@ -91,64 +91,151 @@ pub fn classify_movement_mode(mp_spent: i64, walking_mp: i64) -> &'static str {
 
 pub const JUMP_BLOCK_MARGIN: i64 = 1;
 
+// ---- JUMP PATHS (Core pp.50-51, 242; TW p.53) ------------------------------------------------------------------------------
+// A jump takes the fewest hexes there are to its goal. Several paths are often equally short, and the player picks one: the jump is legal if ANY of them
+// is clear, and only a goal all of whose shortest paths are blocked is out of reach. (Until 2027-01-01 only the straight line was looked at, which
+// refused the book's own example on p.50; the owner: "You can jump around small mountains sometimes.") Along a straight row of hexes there is one path.
+
+/// The hexes a jump passes over when it has to go round something: none when the straight line will do. For the page, which draws the hop.
+pub fn jump_detour(b: &crate::battle::Battle, from: &str, to: &str, jump_mp: i64) -> Vec<String> {
+    use crate::hex_geometry::{ground, hex_label, parse_hex_label};
+    let (Ok(a), Ok(t)) = (parse_hex_label(from), parse_hex_label(to)) else { return Vec::new() };
+    let Some(path) = crate::buildings::jump_route(&b.board, a, t, jump_mp) else { return Vec::new() };
+    let line = crate::los::hex_line_sampled(ground(a), ground(t));
+    if path.iter().zip(&line).all(|(h, step)| step.contains(h)) {
+        return Vec::new();
+    }
+    path[1..path.len() - 1].iter().filter_map(|h| hex_label(h.0, h.1).ok()).collect()
+}
+
+type JumpBoard = crate::board_parser::Board;
+type JumpHex = crate::board_parser::Hex;
+
+/// What a jump from one hex meets on its way.
+struct JumpRules {
+    /// the first level it cannot pass over
+    too_high: i64,
+    /// it starts inside a building: its first hex may not be another building (p.132)
+    from_inside: bool,
+}
+
+impl JumpRules {
+    fn of(start: &JumpHex, jump_mp: i64) -> JumpRules {
+        JumpRules { too_high: start.level + jump_mp + JUMP_BLOCK_MARGIN, from_inside: start.interior }
+    }
+    /// May it pass over (or come down in) this hex, `step` hexes from the start? A civilian building is as if it were not there (p.132; it does not
+    /// survive it: buildings.rs `jump_breaks`).
+    fn open(&self, info: &JumpHex, step: i64) -> bool {
+        let height = if crate::buildings::is_civilian(info) { info.ground_level.unwrap_or(info.level) } else { info.level };
+        height < self.too_high && !(step == 1 && self.from_inside && info.bld.is_some())
+    }
+}
+
 /// Every (x, y, facing) state reachable by jumping, given jump_mp: {state: forward_count} in board-hex order.
-pub fn build_jump_states(board: &crate::board_parser::Board, start_x: i64, start_y: i64, jump_mp: i64) -> Result<crate::fasthash::IndexMap<(i64, i64, i64), i64>, String> {
-    use crate::hex_geometry::hex_label;
-    use crate::los::{hex_distance, hex_line_sampled as hex_line};
-    let hex_info = |h: (i64, i64)| board.info_xy(h.0, h.1);
+pub fn build_jump_states(board: &JumpBoard, start_x: i64, start_y: i64, jump_mp: i64) -> Result<crate::fasthash::IndexMap<(i64, i64, i64), i64>, String> {
+    use crate::hex_geometry::{ground, hex_label, FACING_DELTAS};
+    use crate::los::hex_distance;
     let start_hex = (start_x, start_y);
-    let start_info = hex_info(start_hex).ok_or_else(|| format!("Jump start hex {} is not on the loaded board.", crate::pyfmt::py_repr_str(&hex_label(start_x, start_y).unwrap_or_default())))?;
+    let start_info = board.info_xy(start_x, start_y).ok_or_else(|| format!("Jump start hex {} is not on the loaded board.", crate::pyfmt::py_repr_str(&hex_label(start_x, start_y).unwrap_or_default())))?;
     if start_info.impassable {
         return Err(format!("Jump start hex {} is marked impassable.", crate::pyfmt::py_repr_str(&hex_label(start_x, start_y).unwrap())));
     }
-    // a jump goes through a civilian building as if it were not there (p.132; it does not survive it: buildings.rs `jump_breaks`)
-    let height = |i: &crate::board_parser::Hex| if crate::buildings::is_civilian(i) { i.ground_level.unwrap_or(i.level) } else { i.level };
-    let block_threshold = start_info.level + jump_mp + JUMP_BLOCK_MARGIN;
+    let rules = JumpRules::of(start_info, jump_mp);
     let mut states = crate::fasthash::IndexMap::default();
-    let (gx, gy) = crate::hex_geometry::ground(start_hex);
-    for (cand, info) in board.near(gx, gy, jump_mp) {
-        if info.impassable {
-            continue;
+    let (gx, gy) = ground(start_hex);
+    let near = board.near(gx, gy, jump_mp);
+    // Worked out ring by ring: a hex can be jumped over if it is open and some hex one step nearer the start can be. One look at each hex in reach and its
+    // neighbours, whatever the distance (the straight line was traced anew for every goal).
+    let side = 2 * jump_mp + 1;
+    let slot = |x: i64, y: i64| -> Option<usize> {
+        let (i, j) = (x - gx + jump_mp, y - gy + 2 * jump_mp);
+        (i >= 0 && i < side && j >= 0 && j < 2 * side).then(|| (i * 2 * side + j) as usize)
+    };
+    let mut passed = vec![false; (2 * side * side) as usize];
+    passed[slot(gx, gy).unwrap()] = true;
+    let mut rings: Vec<Vec<(i64, i64, bool)>> = vec![Vec::new(); jump_mp as usize + 1];
+    for &(h, info) in &near {
+        // (the place inside a building is no hex of the map: nobody jumps over it or into it)
+        let d = hex_distance((gx, gy), h);
+        if d >= 1 && d <= jump_mp && ground(h) == h {
+            rings[d as usize].push((h.0, h.1, rules.open(info, d)));
         }
-        if cand == start_hex {
+    }
+    for (d, ring) in rings.iter().enumerate().skip(1) {
+        for &(x, y, open) in ring {
+            if !open {
+                continue;
+            }
+            let reached = FACING_DELTAS.iter().any(|(dx, dy)| slot(x + dx, y + dy).is_some_and(|i| passed[i]) && hex_distance((gx, gy), (x + dx, y + dy)) == d as i64 - 1);
+            if reached {
+                passed[slot(x, y).unwrap()] = true;
+            }
+        }
+    }
+    for (cand, info) in near {
+        if info.impassable || cand == start_hex {
             continue;
         }
         // CORE_BUILDINGS: a jump never ends inside a building, nor on the roof straight above (it needs a first hex, Core p.132)
-        if board.interiors && (info.interior || cand == crate::hex_geometry::ground(start_hex)) {
+        if board.interiors && (info.interior || cand == (gx, gy)) {
+            continue;
+        }
+        if ground(cand) != cand || !slot(cand.0, cand.1).is_some_and(|i| passed[i]) {
             continue;
         }
         let dist = hex_distance(start_hex, cand);
-        if dist > jump_mp {
-            continue;
-        }
-        if height(info) >= block_threshold {
-            continue;
-        }
-        let path = hex_line(start_hex, cand);
-        // out of a building the jump's first hex may not be another building (p.132)
-        let mut blocked = start_info.interior && path[1].iter().all(|h| hex_info(*h).is_some_and(|i| i.bld.is_some()));
-        if path.len() > 2 {
-            for step in &path[1..path.len() - 1] {
-                let infos: Vec<Option<&crate::board_parser::Hex>> = step.iter().map(|h| hex_info(*h)).collect();
-                if infos.iter().any(|i| i.is_none()) {
-                    blocked = true;
-                    break;
-                }
-                let chosen = infos.iter().map(|i| height(i.unwrap())).min().unwrap();
-                if chosen >= block_threshold {
-                    blocked = true;
-                    break;
-                }
-            }
-        }
-        if blocked {
-            continue;
-        }
         for facing in 0..6 {
             states.insert((cand.0, cand.1, facing), dist);
         }
     }
     Ok(states)
+}
+
+/// One of the shortest paths a jump of `jump_mp` may take from `from` to `to` (both ends included), or None when every one of them is blocked. Where there is
+/// a choice: the one with the least `price` in all (what the jumper would rather not pass over), then the one nearest the straight line.
+/// The goal itself is not looked at: `build_jump_states` says where a jump may end, and a death from above has its own height rule (p.79).
+pub fn jump_path(board: &JumpBoard, from: (i64, i64), to: (i64, i64), jump_mp: i64, price: &dyn Fn((i64, i64), &JumpHex) -> i64) -> Option<Vec<(i64, i64)>> {
+    use crate::hex_geometry::{ground, FACING_DELTAS};
+    use crate::los::hex_distance;
+    let start = board.info_xy(from.0, from.1)?;
+    let rules = JumpRules::of(start, jump_mp);
+    let (a, t) = (ground(from), ground(to));
+    let n = hex_distance(a, t);
+    if n > jump_mp {
+        return None;
+    }
+    // how far off the straight line a hex lies (the area of the triangle it makes with the two ends)
+    let off = |h: (i64, i64)| ((h.0 - a.0) * (t.1 - a.1) - (h.1 - a.1) * (t.0 - a.0)).abs();
+    // step by step: each hex some shortest path passes, its best price so far and the hex before it
+    type Reached = ((i64, i64), (i64, i64), usize);
+    let mut steps: Vec<Vec<Reached>> = vec![vec![(a, (0, 0), 0)]];
+    for step in 1..n {
+        let mut next: Vec<Reached> = Vec::new();
+        for (k, (h, cost, _)) in steps[step as usize - 1].iter().enumerate() {
+            for (dx, dy) in FACING_DELTAS {
+                let c = (h.0 + dx, h.1 + dy);
+                if hex_distance(c, t) != n - step {
+                    continue;
+                }
+                let Some(info) = board.info_xy(c.0, c.1).filter(|i| rules.open(i, step)) else { continue };
+                let sum = (cost.0 + price(c, info), cost.1 + off(c));
+                match next.iter_mut().find(|r| r.0 == c) {
+                    Some(r) if r.1 <= sum => {}
+                    Some(r) => *r = (c, sum, k),
+                    None => next.push((c, sum, k)),
+                }
+            }
+        }
+        steps.push(next);
+    }
+    let mut k = (0..steps.last()?.len()).min_by_key(|i| steps.last().unwrap()[*i].1)?;
+    let mut path = if n == 0 { vec![] } else { vec![t] };
+    for s in steps.iter().rev() {
+        path.push(s[k].0);
+        k = s[k].2;
+    }
+    path.reverse();
+    Some(path)
 }
 
 #[cfg(test)]

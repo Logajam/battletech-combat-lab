@@ -730,7 +730,7 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 6.
 
 === TURN 37 ===
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 4).
-  [Movement select] Blue: score 120.844 = dealt 0.70 x1.00 + (HP 319.0 - received 17.25 x0.98 - PSR 0.00) / enemy future 2.51 x my future 1.00 [two-ply, 60 of 215 spots (grid search) x 1019 replies (short list); modeled reply Red -> 0407 N Stand Still]
+  [Movement select] Blue: score 120.844 = dealt 0.70 x1.00 + (HP 319.0 - received 17.25 x0.98 - PSR 0.00) / enemy future 2.51 x my future 1.00 [two-ply, 60 of 233 spots (grid search) x 1019 replies (short list); modeled reply Red -> 0407 N Stand Still]
   [Movement] Blue: 0101 S -> 0505 NW, Jump (6 MP, 6 hexes, 3 heat; budget walk 1 / run 2 / jump 6)
   [Movement select] Red: score 749.308 = dealt 17.25 x0.98 + (HP 292.0 - received 0.70 x1.03 - PSR 0.00) / enemy future 1.00 x my future 2.51 [enemy held at 0505; 333 spots with LOS]
   [Movement] Red: 0407 NE -> 0407 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)

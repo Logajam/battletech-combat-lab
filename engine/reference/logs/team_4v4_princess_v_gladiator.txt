@@ -1883,7 +1883,7 @@ Red 3: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolle
 
 === TURN 11 ===
   Initiative: Blue lost the roll, moves first (rolled Red 4, Blue 4; tie re-rolled Red 12, Blue 5).
-  [Movement select] Blue 2: score 105.988 = dealt 10.00 x1.00 + (HP 276.0 - received 4.50 x1.00 - PSR 0.00) / enemies' future on me 13.44 x my best future 4.75 [two-ply, 121 of 514 spots (grid search) x 484 replies (short list); modeled reply Red 3 -> 1013 SE Jump]
+  [Movement select] Blue 2: score 105.988 = dealt 10.00 x1.00 + (HP 276.0 - received 4.50 x1.00 - PSR 0.00) / enemies' future on me 13.44 x my best future 4.75 [two-ply, 121 of 538 spots (grid search) x 484 replies (short list); modeled reply Red 3 -> 1013 SE Jump]
   [Movement] Blue 2: 0817 SW -> 1315 N, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red 3: Princess (modern, defend): utility 7.74 = -fall 0.00 + bravery -1.98 [1.00 x 5.21 x 1.5 - taken 9.79] - aggression 0.00 + close range 12.73 - mutual support 3.00 - facing 0 + hold 0.00 [484 of 484 spots; enemy moved]
   [Movement] Red 3: 0816 NE -> 1115 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4)

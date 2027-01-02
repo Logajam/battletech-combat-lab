@@ -737,7 +737,8 @@ fn artillery_danger(b: &mut Battle, mover: UnitId, enemy: UnitId, hexes: &[(i64,
                     if let Some(x) = extra {
                         let hit = crate::combat::hit_probability(base + x);
                         let close = crate::combat::hit_probability(base + x - 2) - hit;
-                        hurt = shells.iter().map(|(full, splash)| hit * full + close * splash).sum::<f64>() / targets;
+                        let share = crate::artillery::splash_share(&b.board, to, m_h); // (a shell next door may not reach it: Core p.181)
+                        hurt = shells.iter().map(|(full, splash)| hit * full + close * share * splash).sum::<f64>() / targets;
                     }
                 }
                 at.insert(to, hurt);
@@ -1967,6 +1968,9 @@ pub fn shell_hex(b: &mut Battle, attacker: UnitId) -> Option<(String, Vec<crate:
     for h in spots {
         let Ok(label) = hex_geometry::hex_label(h.0, h.1) else { continue };
         let Ok(ctx) = ha::prepare(b, attacker, &label, true) else { continue };
+        // whom a shell there would reach (Core p.181)
+        let level = crate::artillery::burst_level(&b.board, h, false);
+        let under: Vec<(i64, f64)> = units.iter().filter(|(_, at, _)| hex_distance(*at, h) <= 1).filter(|(u, _, _)| crate::artillery::blast_hits(b, h, level, *u).is_some()).map(|(_, at, p)| (hex_distance(*at, h), *p)).collect();
         let bears = |b: &Battle, w: &crate::equipment::ItemId| {
             if !ctx.secondary {
                 // its first declaration: any twist it may still make
@@ -1986,7 +1990,7 @@ pub fn shell_hex(b: &mut Battle, attacker: UnitId) -> Option<(String, Vec<crate:
             let heat = crate::fire_modes::heat(b, attacker, w, &r.plan);
             let Ok(tn) = ha::weapon_tn(b, &ctx, w, &r) else { continue };
             let (full, splash) = (crate::weapon_profiles::arrow_damage(b, attacker, w) as f64, crate::weapon_profiles::splash(b, attacker, w) as f64);
-            let blast: f64 = units.iter().map(|(_, at, p)| match hex_distance(*at, h) { 0 => p * full, 1 => p * splash, _ => 0.0 }).sum();
+            let blast: f64 = under.iter().map(|(d, p)| if *d == 0 { p * full } else { p * splash }).sum();
             let v = crate::combat::hit_probability(tn) * blast;
             if v > 0.0 && heat <= left {
                 left -= heat;

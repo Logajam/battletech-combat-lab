@@ -742,24 +742,28 @@ pub fn arrived(b: &mut Battle, u: UnitId, label: &str, jumped: bool) {
     }
 }
 
+/// Is a civilian building too tall for a jump of `jump_mp` from `from` to pass over, so that it goes through it?
+fn too_tall_from(board: &Board, from: (i64, i64), jump_mp: i64) -> Option<impl Fn(&Hex) -> bool> {
+    let reach = board.info_xy(from.0, from.1)?.level + jump_mp + crate::combat::JUMP_BLOCK_MARGIN;
+    Some(move |i: &Hex| is_civilian(i) && i.level >= reach)
+}
+
+/// The path a jump takes, of those it may take (p.51; the player's pick): the one that breaks the fewest civilian buildings, then the straightest.
+pub fn jump_route(board: &Board, from: (i64, i64), to: (i64, i64), jump_mp: i64) -> Option<Vec<(i64, i64)>> {
+    let too_tall = too_tall_from(board, from, jump_mp)?;
+    crate::combat::jump_path(board, from, to, jump_mp, &|_, i| i64::from(too_tall(i)))
+}
+
 /// A jump passes over buildings lower than it can reach and is stopped by higher ones, but goes straight THROUGH a civilian building it cannot
 /// clear, which destroys it (p.132). The hexes it breaks on the way from `from` to `to` (labels), the landing hex not included.
 pub fn jump_breaks(board: &Board, from: &str, to: &str, jump_mp: i64) -> Vec<String> {
     let (Ok(a), Ok(t)) = (hex_geometry::parse_hex_label(from), hex_geometry::parse_hex_label(to)) else { return Vec::new() };
-    let Some(start) = board.hexes.get(from).filter(|_| board.interiors) else { return Vec::new() };
-    let reach = start.level + jump_mp + crate::combat::JUMP_BLOCK_MARGIN;
-    let path = crate::los::hex_line_sampled(a, t);
-    let mut out = Vec::new();
-    for step in path.iter().take(path.len().saturating_sub(1)).skip(1) {
-        // a hexside: it takes the side that is in nobody's way
-        let too_tall = |h: &(i64, i64)| board.info_xy(h.0, h.1).is_some_and(|i| is_civilian(i) && i.level >= reach);
-        if step.iter().all(too_tall) {
-            if let Ok(l) = hex_geometry::hex_label(step[0].0, step[0].1) {
-                out.push(l);
-            }
-        }
+    if !board.interiors {
+        return Vec::new();
     }
-    out
+    let (Some(path), Some(too_tall)) = (jump_route(board, a, t, jump_mp), too_tall_from(board, a, jump_mp)) else { return Vec::new() };
+    let between = path.iter().take(path.len().saturating_sub(1)).skip(1);
+    between.filter(|h| board.info_xy(h.0, h.1).is_some_and(&too_tall)).filter_map(|h| hex_geometry::hex_label(h.0, h.1).ok()).collect()
 }
 
 /// May `u`, no 'Mech, jump from `from` to `to`? Only a 'Mech crashes through a civilian building it cannot clear (p.132); to anybody else it is a building
